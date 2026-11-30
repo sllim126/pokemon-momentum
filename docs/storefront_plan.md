@@ -5,7 +5,8 @@ Last reviewed: 2026-11-26
 through a Cloudflare Tunnel (runbook "poke6s.com hosting"); Stripe Checkout has been live since
 2026-11-13. Phases 1 to 3 are complete: the LAN-only admin covers orders, shipping, products,
 pricing, refunds, reports and supplier tools. Phase 4's build (articles, social cards, Merchant
-Center feed, market buy button) is done; Phase 5 (binders) waits on the owner's designs. Google Search Console is set up, and its
+Center feed, market buy button) is done; Phase 5 (binders) waits on the owner's designs. Phase 6
+(video and voice) is planned; its voice-over tool is built. Google Search Console is set up, and its
 numbers are on Grafana's Store dashboard.
 Developer guide for the code: `storefront/README.md`. See "Progress log" at the end.
 
@@ -518,6 +519,46 @@ live test order, Search Console and Merchant Center, then the "After launch" ste
 **Phase 5: custom binders and accessories (waiting: owner's demo images and design decisions)**
 - Product variants, pre-order and made-to-order flags, design gallery.
 
+**Phase 6: video and voice (future; owner, 2026-11-30)**
+
+The owner is starting YouTube videos again. Each video is a companion to an article, not a
+page of its own. A cloned voice lets voice-overs go on when the owner is unwell, and lets
+narrated videos be rebuilt when the site changes.
+1. Voice-over maker. **Done 2026-11-30**, on the Ollama server (http://192.168.1.217:7861,
+   home network only).
+   - It runs Chatterbox TTS, which has an MIT licence. It clones a voice from a 15–30 second
+     sample, and its guided set-up tab checks the recording and plays a test line.
+   - Details are in ISI-Knowledge, `docs/systems/ollama/media-tools.md`.
+   - Owner: record and save the sample on a day the voice is normal, then compare the test line
+     with the real sample.
+2. Videos in articles, built when the first video is posted.
+   - A click-to-play block near the top of the matching post: the thumbnail shows first, and
+     YouTube's player (youtube-nocookie.com) loads only on click. This needs `frame-src` in the
+     store's CSP.
+   - VideoObject structured data, so Google can show the video in search.
+   - The YouTube description links back to the post, and the channel is linked in the footer
+     and on About.
+   - A /videos page once there are enough of them.
+3. Narrated walkthroughs that rebuild themselves.
+   - Each video's script is a text file split into steps, each with on-screen actions and the
+     words to say.
+   - Playwright records the real site doing the actions, the voice-over maker reads the words,
+     and ffmpeg (free) joins them. Each step stays on screen until its narration ends, with
+     optional subtitles from the same text.
+   - When the site changes, rerun the build. A step whose page changed stops the build and is
+     named.
+   - Candidates: how to use the market tools, wishlist and account, ordering and shipping.
+   - The same pipeline can serve the owner's other projects.
+4. Better voice, only if the quick clone falls short.
+   - The owner records about 30 minutes of clean speech on good days (same room and mic, a mix
+     of article text, card names, numbers and prices), kept private and off the public repo.
+   - Then fine-tune a model on it: community scripts exist for Chatterbox, but it may not fit
+     the 12 GB GPU. The paid alternative is ElevenLabs' professional clone, which needs the
+     owner's OK under "no new costs".
+
+Rules: label videos as YouTube's rules require. Real footage of cards and products comes first;
+the cloned voice narrates, and no AI video is used (WanGP was tried and removed on 2026-11-30).
+
 ## Owner decisions
 
 Reviewed with the owner on 2026-10-31. D2 decided 2026-11-05.
@@ -594,3 +635,4 @@ Reviewed with the owner on 2026-10-31. D2 decided 2026-11-05.
 | 2026-11-25 | Claude | **Shipping $10 for everything but oversize boxes** (owner, D3): large sealed dropped from $20, since one booster box ships for about $7.50 and two for about $10 via Pirate Ship. A new "oversize" class ($20, migration 012) is ticked per product on the admin's Details panel, for the Costco bundles and premium collections. Free over $150 unchanged; Supplier Profitability's outbound label default is now $7.50 | Owner: consider raising the free-shipping line, since free orders now cost the label |
 | 2026-11-26 | Claude | **Phase 4: Google Merchant Center feed** at https://poke6s.com/feeds/google.xml: all 47 visible products (each needs a photo), price, stock, new/used, brand Pokémon (not on accessories), barcode or `identifier_exists` no (no product has a barcode yet), product type ("Booster box > Japanese"), and one-unit US shipping as checkout charges it ($10, $20 oversize, free from $150). Empty while checkout is off | Owner: add the feed in Merchant Center (scheduled daily fetch), set returns, handling time and tax there; add UPC/JAN barcodes on products over time |
 | 2026-11-26 | Claude | **Phase 4: social cards per article.** Each article's og:image/twitter:image is now a drawn 1200×630 card (`app/social_cards.py`, `/cards/articles/<slug>.png`): category, title, the cover photo faded in on the right (posts without a cover show their description), Poke6s logo and poke6s.com. Cards are drawn once and kept in `data/storefront/cards/`; the URL carries a key, so a new title or cover is re-fetched by Discord and Facebook | Owner: share a post link in Discord to see it |
+| 2026-11-30 | Claude | **Phase 6 added: video and voice** (owner). The voice-over maker is built on the Ollama server (Chatterbox TTS, guided set-up, 15–30 s sample; first 10 s matter most). Planned: click-to-play videos in articles, narrated walkthroughs rebuilt from script files, and an optional 30-minute recording for a fine-tuned voice | Owner: record the voice sample on a good day and try the test line. Claude: video block when the first video is posted |
