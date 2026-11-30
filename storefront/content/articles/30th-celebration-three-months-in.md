@@ -63,7 +63,7 @@ The [Japanese 30th Celebration booster box](tcgplayer:718620) went from $203 in 
 
 ## How that compares with other special sets
 
-Over the same first ten weeks, measured the same way:
+Back to English prices from here on. Over the same first ten weeks, measured the same way, here's how 30th Celebration's Elite Trainer Box compares with the other recent English special sets:
 
 | Elite Trainer Box | Second week | Ten weeks in | Change |
 |---|---:|---:|---:|
