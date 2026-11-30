@@ -45,6 +45,18 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-11-30 Pullbacks recheck (a full month of feed without gaps): 78 Pullbacks and 133
+  Whole-set Dips on Nov 29 data (80 and 141 on Oct 23), none down over the year, median 28% off
+  the 90-day high, spread over 34-35 sets (Black Bolt and White Flare hold 47 of the Dips).
+  Rules unchanged.
+- 2026-11-30 TCGCSV archive size check: data/tcgcsv_archive/ is 317 MB after 7 weeks (about
+  2.4 GB a year) and data/raw 3.3 GB, with 263 GB free; keep collecting every game.
+- 2026-11-30 Full offsite TCGCSV copy (planned for Nov 1) closed: data/raw has every archive
+  file from 2024-02-08 (backfilled 2026-11-01, one new day each night), the catalogue crawl runs
+  daily, and the yearly and monthly torrents put copies outside the server.
+  Kept from the plan: ask TCGCSV (their Discord) before any bulk download beyond what runs now;
+  priority for unpacking other games is Magic, Yu-Gi-Oh, One Piece, Lorcana, then the rest.
+  Still open from it: switching daily prices to the one archive file per day (step 5).
 - 2026-11-30 Todo clean-up: closed the Squarespace importer, sealed Squarespace intake and
   listing clean-up (ENG-BORING-PACK) items now that Squarespace is retired; merged the two
   "retire Squarespace scripts" items into one.
@@ -817,7 +829,7 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
 - [planned] Market Sealed Deals on a phone (/sealed-deals at 390 px) is 1644 px wide, so the whole
   page scrolls sideways (found 2026-11-25 while checking the footers; the live page does it too).
   Phones mostly use the phone app, but the old address still opens it.
-- [next] Touchscreen and iPad pass (owner, 2026-10-21; before the Nov 1 launch). Use the
+- [planned] Touchscreen and iPad pass (owner, 2026-10-21; the Nov 1 date passed, no new date). Use the
   desktop app and the desktop pages on an iPad (1024 and 1180 px wide, portrait and landscape)
   and a touchscreen laptop: things that only work on hover (tooltips, menus, chart readouts),
   tap targets under ~40 px, drag and pinch (Binder Art preview, charts), and whether iPads
@@ -852,8 +864,6 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
   matches to pick from. Image matching against the cached card images is a later step if OCR
   isn't reliable enough. Camera access needs HTTPS (the site has it) and a photo-upload
   fallback.
-- [planned] Mid-November: recheck the Pullbacks numbers once the feed has a full month
-  without gaps.
 - [idea] Save each list's cards every night (a small table), so the next rule change can be
   judged on how the listed cards actually moved, not just on today's data.
 - [planned] Speed follow-ups: Sealed Deals takes ~0.5 s (it works out pack prices for every
@@ -911,48 +921,6 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
   2026-11-27 the owner took all bulk off TCGplayer and will not relist it; if it comes back, look
   at selling it as lots rather than singles.
 
-- [planned] Nov 1, 2026: full offsite copy of TCGCSV when the price archive returns (owner,
-  2026-10-19; storage is not a constraint, more can be added or a network share used).
-  CptSpaceToaster plans the archive for Nov 1; archive syncs are "one and no more".
-  Status 2026-10-31: CptSpaceToaster is fine with downloading as needed if we follow the
-  rules (owner). data/raw already holds every archive file 2024-02-08 to 2026-09-15 (951 files,
-  3 GB), so step 2 is only the gap. Gap script built: `scripts/download/backfill_tcgcsv_archive.py`
-  (runbook "Backfill missing TCGCSV archive days"). First run 2026-10-31: one request, 403
-  "temporarily removed ... still being archived behind-the-scenes"; rerun on another day.
-  Runs nightly at 21:30 UTC from 2026-11-01 (owner: first run on the 1st, then until all the
-  data is in), with a Discord summary. Then the catalogue crawl (step 4).
-  Status 2026-11-02: the archive is back. The 2026-11-01 run fetched all 46 missing files
-  (2026-09-16 to 10-31), so data/raw is complete from 2024-02-08; steps 2 and the Pokemon part
-  of 3 are done (the 09-16 to 10-07 gap loaded for English and Japanese on 2026-11-02). Each
-  night now fetches one new day. Next: step 4 (catalogue crawl).
-  TCGCSV Discord, 2026-11-01: the return drew ~80 GB of downloads on day one (~$200/month if
-  sustained) and CptSpaceToaster is banning repeat full-archive downloads in the first week.
-  We fetched only the 46 missing files, once each. Owner (2026-11-02): download everything we
-  can within his rules. Step 4 built: `scripts/download/crawl_tcgcsv_catalogue.py` (sets and
-  products for every game, at most 4,000 requests a day, refreshed monthly; runbook "TCGCSV
-  catalogue crawl"). Runs daily at 12:00 UTC (crontab added by the owner 2026-11-02). First
-  slice 2026-11-02: 3,999 files, 531 MB, 94 games; the rest follows over the next nights.
-  1. (done: owner has the OK) Tell CptSpaceToaster first (it is effectively a mirror; ties in with the owner's torrent
-     offer) and confirm a daily single-file archive pull is fine.
-  2. Day 1: download every daily archive file since Feb 2024 once (~1,000 files, ~1 GB, all
-     games, prices only); keep them compressed, verify each, never re-pull the set.
-  3. Backfill Pokemon (English + Japanese) from it, including the 2026-09-16 to 10-07 gap; other
-     games stay compressed until needed. Then build the odd-sale cleanup on the full history.
-  4. Catalogue for all ~94 games (groups + products + current prices; not in the archive):
-     ~6,000-10,000 groups, ~12,000-20,000 requests, so spread over 2-4 nights at ~5,000 a night
-     next to the normal ~1,900, keeping the 10,000/day limit, 150 ms spacing, stop on 403/429.
-  5. Ongoing: if confirmed, switch daily prices to the one archive file per day (lighter on
-     TCGCSV than ~1,900 per-group requests); refresh the catalogue weekly.
-  Priority order (owner, 2026-10-19), for unpacking/backfill and for the catalogue nights:
-  (a) Pokemon English history and the gap, (b) Pokemon Japanese, (c) the games already
-  collected (Magic, Yu-Gi-Oh, One Piece, Lorcana), (d) every other game. Each archive file holds
-  all games at once, so the history download itself is one step (no separate history download
-  is ever needed for Magic, Yu-Gi-Oh, One Piece, Lorcana or any other game; the other-games
-  collector keeps running until the daily archive file replaces it); the order applies to what is
-  unpacked and loaded first, and to the catalogue fetch. Aim for ~5,500 extra requests a night
-  (total with the normal ~1,900 stays under 10,000); night 1 starts with categories + groups
-  (~95 requests) to get the exact count and plan the remaining nights.
-  Ask TCGCSV (their Discord) before any bulk download beyond this plan.
 - [in progress] TCGCSV archive torrents (owner, 2026-11-02): 2024 and 2025 posted in the TCGCSV
   Discord's #useful-shares on 2026-11-02 (CptSpaceToaster OK'd it; take them down if he ever
   asks), seeding from the owner's qBittorrent (runbook "TCGCSV archive torrents"). Outside
@@ -1006,8 +974,6 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
   note the home IP can change after outages. Our own daily TCGCSV load is ~1,900 requests
   (Pokemon 220 + Japanese 461 groups, Magic 456, Yu-Gi-Oh 658, One Piece 87, Lorcana 21), well
   under the 10,000/day limit in the new usage guidelines.
-- [planned] Check the size of `data/tcgcsv_archive/` after a month and decide how many
-  games to keep collecting.
 - [idea] Sites for other games (Magic, Yu-Gi-Oh, One Piece) once 6-12 months of history
   exist. They would need their own rarity rules, set eras, sealed product types and
   screener tuning; PriceCharting graded prices would need a separate download and permission.
@@ -1154,8 +1120,8 @@ Active Queue
 - [planned] Search ranking can put a promo above the main printing (example: "charizard 199").
 - [waiting] Confirm the fee and shipping numbers marked ESTIMATE in
   `scripts/common/selling_costs.py` against real invoices (owner has the invoices).
-- [planned] Ignore single odd sales in changes and lists (agreed 2026-10-17; start after the
-  Pullbacks review ~2026-10-24, ideally once the feed gap is behind us, mid-November).
+- [planned] Ignore single odd sales in changes and lists (agreed 2026-10-17; the Pullbacks
+  recheck it waited on was done 2026-11-30, so it can start).
   Problem: TCGplayer's market price averages recent sales, so one junk sale (damaged copy,
   fake, or a graded card sold as raw) can hold it far off for months on rarely sold cards.
   Venusaur 1st Ed. (Base Shadowless 015/102): a ~$72 sale on 2025-08-14 held the price at
