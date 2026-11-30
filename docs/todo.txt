@@ -56,7 +56,7 @@ Recently Completed
   daily, and the yearly and monthly torrents put copies outside the server.
   Kept from the plan: ask TCGCSV (their Discord) before any bulk download beyond what runs now;
   priority for unpacking other games is Magic, Yu-Gi-Oh, One Piece, Lorcana, then the rest.
-  Still open from it: switching daily prices to the one archive file per day (step 5).
+  Still open from it: the [idea] below on switching daily prices to the archive file.
 - 2026-11-30 Todo clean-up: closed the Squarespace importer, sealed Squarespace intake and
   listing clean-up (ENG-BORING-PACK) items now that Squarespace is retired; merged the two
   "retire Squarespace scripts" items into one.
@@ -921,6 +921,9 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
   2026-11-27 the owner took all bulk off TCGplayer and will not relist it; if it comes back, look
   at selling it as lots rather than singles.
 
+- [idea] Switch the daily price fetch (~1,900 per-group requests) to TCGCSV's one archive file
+  per day, which is lighter on TCGCSV, and retire the other-games collector then (step 5 of the
+  closed offsite-copy plan, 2026-10-19). Confirm with TCGCSV first.
 - [in progress] TCGCSV archive torrents (owner, 2026-11-02): 2024 and 2025 posted in the TCGCSV
   Discord's #useful-shares on 2026-11-02 (CptSpaceToaster OK'd it; take them down if he ever
   asks), seeding from the owner's qBittorrent (runbook "TCGCSV archive torrents"). Outside
