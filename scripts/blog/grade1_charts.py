@@ -33,7 +33,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-DATE = "2026-11-25"
+DATE = "2026-11-30"
 SOURCE = f"/app/data/pricecharting/raw/pokemon-cards-{DATE}.csv.gz"
 OUT = "/app/.chart_tmp/"
 BG, TEXT, MUTED, FAINT, GRID = "#0e1828", "#eaf1ff", "#93a6c8", "#6f82a6", "#1d2a40"
@@ -178,7 +178,7 @@ for i, (pc_id, label) in enumerate(CARDS):
 ax.set_yticks(range(len(CARDS)))
 ax.set_yticklabels([label for _, label in CARDS], color=TEXT)
 ax.set_ylim(len(CARDS) - 0.5, -0.7)
-ax.set_xlim(0, 2300)
+ax.set_xlim(0, 2700)
 ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"${v:,.0f}"))
 x = 0.25
 for name, _, color in SERIES:

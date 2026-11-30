@@ -1,19 +1,19 @@
 ---
 title: Why a Grade 1 Pokémon Card Can Sell for More Than a Grade 5
 date: 2026-12-01
-description: Across 4,687 Pokémon cards with graded prices, a Grade 1 sold for more than a Grade 5 82% of the time, and the cheapest grade is usually a 2.
+description: Across 4,718 Pokémon cards with graded prices, a Grade 1 sold for more than a Grade 5 82% of the time, and the cheapest grade is usually a 2.
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, Grading, Graded Cards, TCG Market Analysis
-cover: grade-1-price-by-grade-f92629628b
+cover: grade-1-price-by-grade-1b6053221d
 old_path: 
 draft: false
 ---
 You'd expect graded prices to climb with the grade: a 1 is the worst condition a grader will put in a slab, so it should be the cheapest, right? For most Pokémon cards it isn't. A Grade 1 usually sells for more than a Grade 5, and often for more than the same card ungraded.
 
-*Graded prices are from [PriceCharting](https://www.pricecharting.com/category/pokemon-cards) as of November 25, 2026. Their grades cover any grading company, not only PSA.*
+*Graded prices are from [PriceCharting](https://www.pricecharting.com/category/pokemon-cards) as of November 30, 2026. Their grades cover any grading company, not only PSA.*
 
-To answer this question, I compared every Pokémon card that has both a Grade 1 and a Grade 5 price: 4,687 cards, English and Japanese.
+To answer this question, I compared every Pokémon card that has both a Grade 1 and a Grade 5 price: 4,718 cards, English and Japanese.
 
 ## What a Grade 1 actually is
 
@@ -29,13 +29,13 @@ A 1 doesn't always look wrecked, though. Plenty have a clean front and all the d
 - The typical Grade 1 sold for about **2.4 times** the Grade 5.
 - **79%** sold above the ungraded card, and 13% even above a Grade 9.
 
-It isn't a one-day quirk. On October 9, the first day I have this data, it was 83%. It holds for English (82%) and Japanese cards (85%), and for vintage cards from the Wizards of the Coast years (81%) as much as for newer ones.
+It isn't a one-day quirk. On October 9, the first day I have this data, it was 83%. It holds for English (81%) and Japanese cards (84%), and for vintage cards from the Wizards of the Coast years (81%) as much as for newer ones.
 
 ## The cheapest grade is usually a 2
 
-The surprise isn't only the 1. Of the 4,534 cards with a price at every grade from 1 to 9, the cheapest grade was a **2 for 4,398 of them, 97%**. Prices fall off a cliff from 1 to 2, then climb steadily back up through the grades:
+The surprise isn't only the 1. Of the 4,565 cards with a price at every grade from 1 to 9, the cheapest grade was a **2 for 4,417 of them, 97%**. Prices fall off a cliff from 1 to 2, then climb steadily back up through the grades:
 
-![Price by grade from 1 to 9 for three cards. Mega Charizard X ex and Pikachu with Grey Felt Hat are highest at Grade 1, drop sharply at Grade 2, and climb back up to Grade 9, still below their Grade 1. Base Set Charizard dips slightly from Grade 1 to 2, then rises to over $2,100 at Grade 9.](/media/1200/grade-1-price-by-grade-f92629628b.webp)
+![Price by grade from 1 to 9 for three cards. Mega Charizard X ex and Pikachu with Grey Felt Hat are highest at Grade 1, drop sharply at Grade 2, and climb back up to Grade 9, still below their Grade 1. Base Set Charizard dips slightly from Grade 1 to 2, then rises to over $2,400 at Grade 9.](/media/1200/grade-1-price-by-grade-1b6053221d.webp)
 
 A 2 is a badly damaged card that isn't damaged *enough*. It's not the worst copy, so the people chasing 1s don't want it, and it's far from a nice copy, so nobody else does either.
 
@@ -45,10 +45,10 @@ The premium depends on what the card is worth. Grouping the cards by their Grade
 
 - **Under $20:** the Grade 1 was higher 97% of the time, typically 5.4 times as much
 - **$20 to $100:** higher 93% of the time, about 2.4 times
-- **$100 to $500:** a coin flip (52%)
+- **$100 to $500:** a coin flip (51%)
 - **Over $500:** higher only 20% of the time; here the normal order mostly holds
 
-![Share of cards whose Grade 1 price is above the Grade 5, by Grade 5 price: 97% under $20, 93% from $20 to $100, 52% from $100 to $500 and 20% over $500.](/media/1200/grade-1-vs-grade-5-by-price-f53404f70a.webp)
+![Share of cards whose Grade 1 price is above the Grade 5, by Grade 5 price: 97% under $20, 93% from $20 to $100, 52% from $100 to $500 and 20% over $500.](/media/1200/grade-1-vs-grade-5-by-price-007e3e85c1.webp)
 
 So a beat-up copy of a $10 card can be worth several times a mid-grade one, while a beat-up Base Set Charizard is still worth less than a better one.
 
@@ -56,18 +56,18 @@ So a beat-up copy of a $10 card can be worth several times a mid-grade one, whil
 
 Ungraded → Grade 1 → Grade 5 → Grade 9, from PriceCharting:
 
-- **[Rayquaza VMAX #218, Evolving Skies](https://www.pricecharting.com/game/pokemon-evolving-skies/rayquaza-vmax-218):** $825 → **$1,035** → $249 → $940
-- **[Mega Charizard X ex #125, Phantasmal Flames](https://www.pricecharting.com/game/pokemon-phantasmal-flames/mega-charizard-x-ex-125):** $504 → **$728** → $241 → $510
-- **[Pikachu with Grey Felt Hat #85](https://www.pricecharting.com/game/pokemon-promo/pikachu-with-grey-felt-hat-85):** $827 → **$1,890** → $384 → $785
-- **[Umbreon ex #161, Prismatic Evolutions](https://www.pricecharting.com/game/pokemon-prismatic-evolutions/umbreon-ex-161):** $1,075 → **$800** → $464 → $977
+- **[Rayquaza VMAX #218, Evolving Skies](https://www.pricecharting.com/game/pokemon-evolving-skies/rayquaza-vmax-218):** $805 → **$1,035** → $249 → $915
+- **[Mega Charizard X ex #125, Phantasmal Flames](https://www.pricecharting.com/game/pokemon-phantasmal-flames/mega-charizard-x-ex-125):** $512 → **$728** → $235 → $528
+- **[Pikachu with Grey Felt Hat #85](https://www.pricecharting.com/game/pokemon-promo/pikachu-with-grey-felt-hat-85):** $756 → **$1,890** → $369 → $790
+- **[Umbreon ex #161, Prismatic Evolutions](https://www.pricecharting.com/game/pokemon-prismatic-evolutions/umbreon-ex-161):** $1,005 → **$800** → $458 → $995
 
 The Pikachu is the extreme one: its Grade 1 is worth more than twice a Grade 9. And the exception, an expensive vintage card where grade still wins:
 
-- **[Charizard #4, Base Set](https://www.pricecharting.com/game/pokemon-base-set/charizard-4):** $345 → $329 → $400 → $2,121
+- **[Charizard #4, Base Set](https://www.pricecharting.com/game/pokemon-base-set/charizard-4):** $353 → $332 → $390 → $2,460
 
 The same five cards side by side, with the Grade 1 price marked:
 
-![Five cards with their ungraded, Grade 1, Grade 5 and Grade 9 prices on one dollar scale. For Rayquaza VMAX, Mega Charizard X ex and Pikachu with Grey Felt Hat, Grade 1 is the highest of the four; Umbreon ex's Grade 1 is above its Grade 5 but below ungraded; for Base Set Charizard, Grade 1 is the lowest and Grade 9 is far higher.](/media/1200/grade-1-examples-by-grade-7f0b656461.webp)
+![Five cards with their ungraded, Grade 1, Grade 5 and Grade 9 prices on one dollar scale. For Rayquaza VMAX, Mega Charizard X ex and Pikachu with Grey Felt Hat, Grade 1 is the highest of the four; Umbreon ex's Grade 1 is above its Grade 5 but below ungraded; for Base Set Charizard, Grade 1 is the lowest and Grade 9 is far higher.](/media/1200/grade-1-examples-by-grade-1b15423b1b.webp)
 
 Here are the four modern cards today. These boxes show the ungraded TCGplayer market price and update every day, so they won't match the dated numbers above.
 
@@ -100,7 +100,7 @@ Over the two years, the tone changed a little. In 2024 people were asking what e
 These are guide prices, not a list of sales, and a few things are worth knowing before you lean on them:
 
 - **Some grades are thin.** A Grade 1 price often rests on a handful of sales. One collector paying up can move it a long way, in either direction.
-- **Some grades look estimated.** On more than 1,000 of these cards, the Grade 5 price is within half a percent of 80% of the Grade 6. Real sales don't line up that neatly, so where a grade has few sales, the guide appears to fill it in from the grades around it.
+- **Some grades look estimated.** On about 1,000 of these cards, the Grade 5 price is within half a percent of 80% of the Grade 6. Real sales don't line up that neatly, so where a grade has few sales, the guide appears to fill it in from the grades around it.
 - **"Grade 1" mixes companies.** A PSA 1, a CGC 1 and a BGS 1 don't always sell for the same, and the guide price blends them.
 
 None of that changes the overall pattern, since it shows up across thousands of cards and on every day I've checked. But it does mean a single card's Grade 1 price is a starting point, not a quote.
@@ -118,6 +118,6 @@ And please don't damage a card to chase the number. Trimming or recolouring gets
 
 ## If you just want the card
 
-If you're after the best value for a card rather than a particular grade, look in the middle: Grades 4 to 6. A 1, 2 or 3 has obvious wear, and 7 to 10 are near mint or mint and priced like it. The middle is where nobody's looking, and the prices show it. Across the 4,533 cards with a price at every grade, the typical Grade 4 cost about two-thirds of the ungraded price, and a Grade 5 about 87%. A Grade 6 cost a little more than ungraded, about 1.2 times.
+If you're after the best value for a card rather than a particular grade, look in the middle: Grades 4 to 6. A 1, 2 or 3 has obvious wear, and 7 to 10 are near mint or mint and priced like it. The middle is where nobody's looking, and the prices show it. Across the 4,564 cards with a price at every grade, the typical Grade 4 cost about two-thirds of the ungraded price, and a Grade 5 about 88%. A Grade 6 cost a little more than ungraded, about 1.2 times.
 
 So a mid-grade slab often gets you the card, checked as real by a grader, in a known condition, with plenty of copies to choose from, for less than an ungraded copy.
