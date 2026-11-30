@@ -733,7 +733,8 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
   Voice-overs: "Voice-over maker" on the Ollama server, http://192.168.1.217:7861 (home network
   only; ~/voice-clone, Chatterbox TTS, MIT licence; starts at boot from adam's crontab). Clones a
   voice from a 10-30 s sample; output carries Resemble's inaudible watermark. Uses ~3.3 GB of the
-  GPU, so it can share with Ollama and WanGP (7860) unless a big model is loaded.
+  GPU, so it can share with Ollama unless a big model is loaded. WanGP (7860) on the same server
+  was a one-off experiment (owner, 2026-11-30), not a tool in use.
 - [next] Merchant Center set-up (owner, about 20 minutes; free): merchants.google.com, the same
   Google account as Search Console. 1) Business info: poke6s.com, claim the site (already verified
   in Search Console). 2) Products -> Add products -> "Add products from a file" -> "Enter a link
