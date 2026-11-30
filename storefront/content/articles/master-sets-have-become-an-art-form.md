@@ -54,3 +54,5 @@ There's no master set police. You make the rules, and you decide when it's done.
 - **Add title cards.** I put title cards in my [Journey Together master set](/articles/journey-together-master-set-checklist-and-promo-guide) to remember which product each card came from and to break the binder up a bit: all the promos, then the prize pack cards, then the Japanese promos, and so on. You can [download them](/placeholders) from the Placeholder Library too.
 
 Collect what makes you happy, set a budget before you start, and then go make it pretty. The best master set is the one you enjoy finishing, and enjoy looking at.
+
+*Thanks to [Card Binder Ideas](https://www.cardbinderideas.com) for the inspiration behind this post. Their gallery of hand-painted binders, inserts, and submissions is worth a scroll before you start on your own.*
