@@ -84,7 +84,7 @@ def test_bulk_request_is_saved_with_its_estimate(client, imported, monkeypatch):
     # 2,000 x $10/1,000 + 500 x $30/1,000 + 10 x $0.25 + 3 x $2.00 = 20 + 15 + 2.50 + 6
     assert saved["kind"] == "bulk" and saved["estimate_cents"] == 4350 and saved["email"] == "brock@example.com"
     assert json.loads(saved["details"])["counts"]["common_uncommon"] == 2000
-    assert pings == ["New sell request #1 (bulk) on poke6s.com. Read it on the admin Overview."]
+    assert pings == ["New buy request #1 (bulk) on poke6s.com: someone wants to sell us cards. Read it on the admin Overview."]
     assert "Brock" not in pings[0] and "@" not in pings[0]
     thanks = client.get("/sell-your-bulk/thanks")
     assert thanks.status_code == 200 and "got your counts" in thanks.text and "noindex" in thanks.text
@@ -118,7 +118,7 @@ def test_collection_request_keeps_photos_without_location(client, imported, monk
         assert 0x8825 not in stored.getexif()   # no GPS
     # Private: the public site doesn't serve the folder.
     assert client.get("/sell_photos/1/1.jpg").status_code == 404
-    assert pings == ["New sell request #1 (collection) on poke6s.com. Read it on the admin Overview."]
+    assert pings == ["New buy request #1 (collection) on poke6s.com: someone wants to sell us cards. Read it on the admin Overview."]
 
 
 def test_collection_form_checks(client, imported, monkeypatch):

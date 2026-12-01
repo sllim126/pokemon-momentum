@@ -978,7 +978,8 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
 
         number = await asyncio.to_thread(save)
         await asyncio.to_thread(notify.discord, settings,
-                                f"New sell request #{number} ({kind}) on poke6s.com. Read it on the admin Overview.")
+                                f"New buy request #{number} ({kind}) on poke6s.com: someone wants to sell us cards. "
+                                "Read it on the admin Overview.")
         return RedirectResponse(done, status_code=303)
 
     # --- text pages (registered last so they never shadow the routes above) --------------
