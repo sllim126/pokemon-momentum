@@ -135,6 +135,8 @@ class AdminConfig:
     stripe_refund_key: str = ""
     # The blog's Markdown files, the same folder the public store reads (Blog drafts page).
     articles_dir: Path = ADMIN_DIR.parent / "content" / "articles"
+    # Planned posts not written yet, "YYYY-MM-DD | title" per line (Blog drafts, "Up next").
+    articles_plan_file: Path = ADMIN_DIR.parent / "content" / "articles_plan.txt"
 
     @property
     def ready(self) -> bool:
@@ -148,6 +150,25 @@ def _day_label(value: str) -> str:
     except (TypeError, ValueError):
         return value or ""
     return f"{when:%a %b} {when.day}"
+
+
+def planned_posts(path: Path, written_dates: set[str], today: str) -> list[dict]:
+    """The plan file's titles that have no article yet: one dict per "YYYY-MM-DD | title" line
+    dated today or later whose date no article (draft, scheduled or live) has. Blank lines,
+    # comments and lines that don't parse are skipped; a missing file means no plan."""
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    planned = []
+    for line in lines:
+        date, sep, title = line.partition("|")
+        date, title = date.strip(), title.strip()
+        if line.lstrip().startswith("#") or not sep or not title or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            continue
+        if date >= today and date not in written_dates:
+            planned.append({"date": date, "title": title})
+    return planned
 
 
 def load_config(settings: Settings) -> AdminConfig:
@@ -1211,6 +1232,7 @@ def create_admin_app(settings: Settings | None = None, config: AdminConfig | Non
             status_code=303)
 
     # --- blog drafts (2026-12-01): the owner's reading list for posts that aren't live yet -------
+    # Planned titles from content/articles_plan.txt join the list until a post with their date exists.
     # Read-only. The articles are read fresh on every visit, so a post merged and deployed a minute
     # ago is listed; each title opens the public page, which already shows drafts and scheduled
     # posts in full (with their price boxes) to anyone who has the address.
@@ -1222,8 +1244,13 @@ def create_admin_app(settings: Settings | None = None, config: AdminConfig | Non
             return to_login()
         articles = Articles(config.articles_dir)
         today = _today()
+        # Written posts and planned titles in one list, soonest first; a planned row has no slug.
+        up_next = [{"date": a.date, "title": a.title, "slug": a.slug, "draft": a.draft,
+                    "minutes": a.minutes, "description": a.description} for a in articles.waiting(today)]
+        up_next += planned_posts(config.articles_plan_file, {a.date for a in articles.all}, today)
+        up_next.sort(key=lambda row: (row["date"], "slug" not in row))
         return page(request, "blog_drafts.html", cookie, active="blog", today=today,
-                    waiting=articles.waiting(today), recent=articles.published(today)[:5])
+                    waiting=up_next, recent=articles.published(today)[:5])
 
     @app.exception_handler(404)
     async def not_found(request: Request, _exc):

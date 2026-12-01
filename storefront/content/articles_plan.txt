@@ -1,0 +1,11 @@
+# Planned blog posts that aren't written yet: one "YYYY-MM-DD | Working title" per line.
+# The store admin's Blog drafts page lists these under "Up next" with a "Not written yet" tag,
+# and drops a line by itself once an article with that date exists in content/articles/.
+# Edit when the schedule changes (docs/blog_guide.md). Lines starting with # are ignored.
+2026-12-15 | What Happens When a Set Goes Out of Print
+2026-12-17 | The Pokémon Tax: Same Rarity, Different Pokémon
+2026-12-19 | Stocking Stuffers Under $10
+2026-12-22 | The Biggest Single-Card Movers of 2026
+2026-12-26 | Do Prices Dip After Christmas?
+2026-12-29 | Sealed in 2026
+2026-12-31 | 2026 in Pokémon Cards

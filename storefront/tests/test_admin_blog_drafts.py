@@ -23,7 +23,10 @@ def test_blog_drafts_lists_waiting_and_recent_posts(imported, config, tmp_path):
     write(folder, "old-post", "2020-01-02", False, "An Old Post")
     write(folder, "later-draft", "2099-03-01", True, "A Later Draft")
     write(folder, "soon-scheduled", "2099-01-05", False, "Scheduled Soon")
-    app = create_admin_app(imported, replace(config, articles_dir=folder))
+    plan = tmp_path / "plan.txt"
+    plan.write_text("# a comment\n2099-01-05 | Already Written\n2099-02-01 | Planned Middle\n"
+                    "2020-05-05 | Long Past\nnot a line\n", encoding="utf-8")
+    app = create_admin_app(imported, replace(config, articles_dir=folder, articles_plan_file=plan))
     with TestClient(app, client=HOME, follow_redirects=False) as client:
         assert client.get("/blog-drafts").status_code == 303          # signed out: to the login page
         page = sign_in(client).get("/blog-drafts").text
@@ -35,10 +38,15 @@ def test_blog_drafts_lists_waiting_and_recent_posts(imported, config, tmp_path):
     assert ">Draft<" in up_next and ">Scheduled<" in up_next and "About A Later Draft." in up_next
     assert "Mon Jan 5" in up_next
     assert "An Old Post" in recent and "An Old Post" not in up_next
+    # Planned titles sit in date order with their tag; one whose date has a post, or that's past, is dropped.
+    assert up_next.index("Scheduled Soon") < up_next.index("Planned Middle") < up_next.index("A Later Draft")
+    assert "Not written yet" in up_next
+    assert "Already Written" not in page and "Long Past" not in page and "a comment" not in page
 
 
 def test_blog_drafts_with_nothing_waiting(imported, config, tmp_path):
-    app = create_admin_app(imported, replace(config, articles_dir=tmp_path / "missing"))
+    app = create_admin_app(imported, replace(config, articles_dir=tmp_path / "missing",
+                                             articles_plan_file=tmp_path / "no-plan.txt"))
     with TestClient(app, client=HOME, follow_redirects=False) as client:
         page = sign_in(client).get("/blog-drafts").text
     assert "Nothing waiting" in page
