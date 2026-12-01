@@ -58,7 +58,7 @@ Even small Illustration Rares get it. In Stellar Crown, [Squirtle](tcgplayer:567
 
 The Special Illustration Rares of trainers (the human characters) usually sell for less than the Pokémon around them: typically **two-thirds** of their set's typical Special Illustration Rare. Out of 43 of them, only Iono and Miriam sell well above their set's typical card.
 
-That's the opposite of Japan, where trainer cards often sell for several times the English price. See [Which Pokémon Cards Sell for More in Japanese?](/articles/which-pokemon-cards-sell-for-more-in-japanese)
+That's the opposite of Japan, where trainer cards often sell for several times the English price (see [Which Pokémon Cards Sell for More in Japanese?](/articles/which-pokemon-cards-sell-for-more-in-japanese)). Collectors call it the waifu tax: full-art cards of popular female trainers like Iono, Miriam and Lisia that sell for far more in Japanese. That one deserves its own post, and it's coming.
 
 ## Popular Pokémon, plus good art
 
