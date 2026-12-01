@@ -1,5 +1,5 @@
 ---
-title: "30th Celebration, Three Months In: Where the Prices Landed"
+title: 30th Celebration, Three Months In: Where the Prices Landed
 date: 2026-12-10
 description: The 30th Celebration ETB is down 30% since its second week and the top cards are down by more than half, faster than any recent special set.
 author: Adam Mills
