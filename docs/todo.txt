@@ -442,6 +442,10 @@ The few items that matter most right now. Everything else lives in the sections 
     their Japanese source sets (SIR↔SAR, IR↔AR by name; the set map is in the chat only, so
     rebuild it from group release dates when refreshing). Refresh every number before it goes
     live. The "Why?" section is a guess; ask the owner for their reasons.
+  - [idea] "The waifu tax" post (owner, 2026-12-01): full-art female trainer cards (Iono, Miriam,
+    Lisia, Dendra) that sell for several times the English price in Japanese. The Dec 17 Pokémon
+    tax post says it's coming. Start from the Dec 12 post's English-Japanese matching. Not dated yet;
+    add it to storefront/content/articles_plan.txt once it has a date.
   - Posts can show live product boxes with `[[market <ids>]]` (storefront/README.md "Articles").
   - Topics: Nov 24 Delta Reign, two weeks in (see above) · Nov 26
     Is sealed cheaper on Black Friday? (Nov–Dec 2024/2025) · Nov 28 Gift guide by budget
