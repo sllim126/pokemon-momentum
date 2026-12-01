@@ -413,6 +413,11 @@ The few items that matter most right now. Everything else lives in the sections 
     from Nov 25 prices on `blog/30th-celebration-three-months`. Refresh every number before it
     goes live. Owner's "why it fell" reasons and the RGB Mew description are in (2026-11-27);
     owner is reviewing the text.
+  - [next] Japanese premium post (`which-pokemon-cards-sell-for-more-in-japanese.md`, Dec 12):
+    drafted 2026-11-30 from Nov 29 prices, on main as a draft. English SV/Mega sets matched to
+    their Japanese source sets (SIR↔SAR, IR↔AR by name; the set map is in the chat only, so
+    rebuild it from group release dates when refreshing). Refresh every number before it goes
+    live. The "Why?" section is a guess; ask the owner for their reasons.
   - Posts can show live product boxes with `[[market <ids>]]` (storefront/README.md "Articles").
   - Topics: Nov 24 Delta Reign, two weeks in (see above) · Nov 26
     Is sealed cheaper on Black Friday? (Nov–Dec 2024/2025) · Nov 28 Gift guide by budget
