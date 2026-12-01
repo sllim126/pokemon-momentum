@@ -50,12 +50,22 @@
         {% if checkout_enabled %}<a class="cart-link" href="/cart" {% if path == '/cart' %}aria-current="page"{% endif %}>Cart<span class="cart-count" data-cart-count hidden></span></a>{% endif %}
       </nav>
     </div>
-    <nav class="wrap cat-nav" aria-label="Categories">
-      <a href="/shop" {% if path == '/shop' %}aria-current="page"{% endif %}>Shop all</a>
-      {% for c in nav %}<a href="/c/{{ c.slug }}" {% if path == '/c/' ~ c.slug %}aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
+    {#- Main menu (owner, 2026-12-01): what the site offers, short enough for a phone. The product
+        categories are a second row shown only where people are shopping. -#}
+    {% set shopping = path == '/' or path == '/shop' or path.startswith('/c/') or path.startswith('/p/') %}
+    <nav class="wrap cat-nav" aria-label="Main menu">
+      <a href="/shop" {% if shopping and path != '/' %}aria-current="page"{% endif %}>Shop</a>
       <a href="/sets" {% if path.startswith('/sets') %}aria-current="page"{% endif %}>Sets</a>
       <a href="/articles" {% if path.startswith('/articles') %}aria-current="page"{% endif %}>Articles</a>
+      <a href="/collector-hub" {% if path in ('/collector-hub', '/binder-art') or path.startswith('/placeholders') %}aria-current="page"{% endif %}><span class="nav-long">Collector tools</span><span class="nav-short">Tools</span></a>
+      <a href="/sell-your-collection" {% if path.startswith('/sell-your') %}aria-current="page"{% endif %}>Sell to us</a>
     </nav>
+    {% if shopping %}
+    <nav class="wrap shop-nav" aria-label="Product categories">
+      <a href="/shop" {% if path == '/shop' %}aria-current="page"{% endif %}>All</a>
+      {% for c in nav %}<a href="/c/{{ c.slug }}" {% if path == '/c/' ~ c.slug %}aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
+    </nav>
+    {% endif %}
   </header>
 
   {% if not checkout_enabled and path != '/notify' %}
