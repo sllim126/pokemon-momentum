@@ -4,7 +4,7 @@ How any agent (Claude Code, Codex, others) drafts a post for the owner. The mech
 articles (front matter, `[[market]]` boxes, images) are in `storefront/README.md` "Articles";
 this file covers how to write one and get it out. Topics and dates: `docs/todo.txt`, "Blog posts".
 
-Last reviewed: 2026-11-26.
+Last reviewed: 2026-12-01.
 
 ## The arrangement
 
@@ -93,8 +93,9 @@ Last reviewed: 2026-11-26.
 3. On "merge and deploy": merge to `main` with `--no-ff`, push, run
    `deploy/update_storefront.sh`, then check the live page with curl (it answers, the draft
    note shows, the boxes render).
-4. The owner reads the draft (each draft page lists the other drafts and scheduled posts in a
-   "Not live yet" box) and edits it, or asks for changes.
+4. The owner reads the draft (the store admin's **Blog drafts** page, http://192.168.1.240:8011/blog-drafts,
+   lists every draft and scheduled post; each draft page also lists the others in a "Not live yet"
+   box) and edits it, or asks for changes.
 5. When the owner approves: set `draft: false`, keep the date, merge and deploy. A post with a
    future date is scheduled and goes live by itself on that date (Mountain time); check the page
    says "Scheduled: goes live on <date>". Move the item to Recently Completed in `docs/todo.txt`.

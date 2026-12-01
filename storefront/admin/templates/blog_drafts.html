@@ -1,0 +1,45 @@
+{#- Blog drafts (2026-12-01): every post that isn't live yet, soonest first, and the last few that
+    went live. Read-only: each title opens the public page in a new tab, where drafts and scheduled
+    posts show in full with their price boxes. Posts are written in storefront/content/articles/
+    (docs/blog_guide.md); nothing here edits them. -#}
+{% extends "base.html" %}
+{% block title %}Blog drafts{% endblock %}
+{% block main %}
+<div class="page-head"><h1>Blog drafts</h1></div>
+
+<section class="panel">
+  <h2>Up next</h2>
+  {% if waiting %}
+  <ul class="posts">
+    {% for a in waiting %}
+    <li>
+      <span class="when">{{ a.date | day }}</span>
+      <div>
+        <a class="title" href="{{ settings.base_url }}/articles/{{ a.slug }}" target="_blank" rel="noopener">{{ a.title }}</a>
+        <span class="badge{% if a.draft %} bad{% endif %}">{{ "Draft" if a.draft else "Scheduled" }}</span>
+        <span class="small muted">· {{ a.minutes }} min read</span>
+        {% if a.description %}<p class="small muted">{{ a.description }}</p>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="small muted">Drafts are waiting for your read-through; scheduled posts go live by themselves on their date (Mountain time).</p>
+  {% else %}
+  <p class="muted">Nothing waiting: every post is live.</p>
+  {% endif %}
+</section>
+
+{% if recent %}
+<section class="panel">
+  <h2>Recently published</h2>
+  <ul class="posts">
+    {% for a in recent %}
+    <li>
+      <span class="when">{{ a.date | day }}</span>
+      <div><a class="title" href="{{ settings.base_url }}/articles/{{ a.slug }}" target="_blank" rel="noopener">{{ a.title }}</a></div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
