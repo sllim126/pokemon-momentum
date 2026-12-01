@@ -32,13 +32,13 @@ from urllib.parse import quote, urlencode, urlsplit
 
 import requests
 from fastapi import FastAPI, Form, Request
-from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from ..app import notify
 from ..app import orders as store_orders
-from ..app import product_changes, product_details, support
+from ..app import product_changes, product_details, sell, support
 from ..app.classify import PRODUCT_TYPE_LABELS
 from ..app.articles import Articles, _today
 from ..app.db import connect, latest_migration, migrate
@@ -335,6 +335,42 @@ def create_admin_app(settings: Settings | None = None, config: AdminConfig | Non
             support.mark_answered(conn, message_id)
         log.info("Support message #%s marked answered", message_id)
         return RedirectResponse("/#support", status_code=303)
+
+    # --- "Sell to Poke6s" requests (app/sell.py; owner 2026-12-01) --------------------------------
+
+    @app.get("/sell/{request_id:int}", response_class=HTMLResponse)
+    def sell_detail(request: Request, request_id: int):
+        """One sell request: every answer, the estimate (bulk), the photos and Reply / Mark answered."""
+        cookie = signed_in(request)
+        if not cookie:
+            return to_login()
+        with db() as conn:
+            item = sell.get(conn, request_id)
+        if item is None:
+            return PlainTextResponse("No such request.", status_code=404)
+        return page(request, "sell_request.html", cookie, r=item, active="overview")
+
+    @app.get("/sell/{request_id:int}/photo/{number:int}")
+    def sell_photo(request: Request, request_id: int, number: int):
+        """A request's photo, from the private folder (never served by the public site)."""
+        if not signed_in(request):
+            return to_login()
+        path = sell.photos_dir(settings.data_dir, request_id) / f"{number}.jpg"
+        if not 1 <= number <= sell.MAX_PHOTOS or not path.is_file():
+            return PlainTextResponse("Not found.", status_code=404)
+        return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, no-store"})
+
+    @app.post("/sell/{request_id:int}/answered")
+    def sell_answered(request: Request, request_id: int, form_token: str = Form("")):
+        cookie = signed_in(request)
+        if not cookie:
+            return to_login()
+        if not form_ok(cookie, form_token):
+            return expired_form()
+        with writer() as conn:
+            sell.mark_answered(conn, request_id)
+        log.info("Sell request #%s marked answered", request_id)
+        return RedirectResponse("/#sell", status_code=303)
 
     @contextmanager
     def writer() -> Iterator[sqlite3.Connection]:

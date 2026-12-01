@@ -449,13 +449,21 @@ The few items that matter most right now. Everything else lives in the sections 
   them (MACHO's shop page lists JAN codes).
 - [next] Owner's notes on individual store listings (owner has them, 2026-11-14): go through
   them one listing at a time.
-- [planned] "Sell your collection" page on poke6s.com (owner, 2026-11-27): a page inviting people
-  to sell their cards and collections to Poke6s. To decide with the owner before building: what
-  we buy (singles, sealed, graded, bulk, Japanese), local pick-up or mail-in, how sellers send
-  details (photos and a list through a form, with no on-site bug-style forms reused), how offers
-  are made and paid (cash or store credit), and where it links from (header, footer, home page).
-  Payout rates are the owner's business detail: keep them in docs/private/ or on the live page
-  only, not in the repo. Build it like the other content pages (storefront/content/pages/).
+- [waiting] Sell to Poke6s pages, built 2026-12-01 (owner; modelled on Poke Pastor's two pages):
+  https://poke6s.com/sell-your-collection (what they have, 1-6 photos, how many, how soon; the
+  owner replies with an offer) and https://poke6s.com/sell-your-bulk (rates per 1,000 for commons/
+  uncommons and holos/reverse holos, per card for EX/V, VSTAR/VMAX and Full Art/IR; the owner chose
+  a competitor's published rates, see the private file; English, NM, sorted, no energy or code
+  cards; counts with a running estimate).
+  Paid by PayPal, Venmo or Zelle after the cards are checked, or cash at a Salt Lake area
+  meet-up; no store credit (no credit system). Nobody ships until the owner replies with the
+  address. Requests: admin Overview -> "Sell requests", Discord ping with the number only.
+  Rates live in data/storefront/sell_rates.json (private; edit and reload). Both pages are
+  noindex and linked from nowhere (owner: "not linked yet").
+  Before linking them (header/footer/home page): (1) owner reads both pages' text, including
+  the promises "reply within two business days" and "paid within two business days";
+  (2) check whether Utah's secondhand-dealer law (buying used goods from the public) covers
+  trading cards and needs seller ID or records; (3) a test request of each kind on the live site.
 - [in progress] TCGCSV archive torrents (owner, 2026-11-02): 2024 and 2025 posted in the TCGCSV
   Discord's #useful-shares on 2026-11-02 (CptSpaceToaster OK'd it; take them down if he ever
   asks), seeding from the owner's qBittorrent (runbook "TCGCSV archive torrents"). Outside

@@ -1,0 +1,66 @@
+{#- /sell-your-bulk (app/sell.py): set rates per category from the private rates file, the rules,
+    and a form for estimated counts. Not linked from the menus yet (owner, 2026-12-01). -#}
+{% extends "base.html" %}
+{% block content %}
+<article class="text-page sell-page">
+  <h1>Sell your bulk</h1>
+  <p class="lead">Turn your bulk Pokémon cards into cash. Send us your estimated counts, and once we've approved
+    them we'll email you where to send the cards. We pay when they arrive and are counted.</p>
+
+  {% if rates %}
+  <h2>What we pay</h2>
+  <table class="sell-rates">
+    <thead><tr><th scope="col">Cards</th><th scope="col">We pay</th></tr></thead>
+    <tbody>{% for r in rates %}<tr><td>{{ r.label }}</td><td>{{ r.text }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="flash">Our bulk rates are being updated. Please check back soon, or <a href="/sell-your-collection">tell us
+    what you have</a> and we'll make you an offer.</p>
+  {% endif %}
+
+  <h2>The rules</h2>
+  <ul>
+    <li>English cards only, in Near Mint condition.</li>
+    <li>Sorted into the categories above.</li>
+    <li>No basic energy, code cards, damaged cards or non-English cards.</li>
+    <li>For anything more valuable (singles, sealed, graded), use <a href="/sell-your-collection">Sell your collection</a> instead.</li>
+  </ul>
+
+  <h2>How it works</h2>
+  <ol class="sell-steps">
+    <li>Send your estimated counts with the form below.</li>
+    <li>We reply by email, usually within two business days, with where to send them (or a meet-up if you're
+      local to the Salt Lake area).</li>
+    <li>Pack the cards so they can't shift: stacks in team bags or rubber-banded by category, in a sturdy box.
+      A printed copy of our email inside the box helps us match it to you.</li>
+    <li>We count and check the cards, then pay you within two business days by PayPal, Venmo or Zelle. If the
+      counts or condition differ from your estimate, we'll tell you the final amount before paying.</li>
+  </ol>
+  <p class="sell-warning"><strong>Please don't send anything until we've replied.</strong></p>
+
+  {% if rates %}
+  <section class="sell-form-wrap" id="sell-form" aria-labelledby="sell-form-h">
+    <h2 id="sell-form-h">Your estimated counts</h2>
+    {% if sent %}<p class="flash good" role="status">Thanks, we've got your counts. We'll reply by email, usually within two business days.</p>{% endif %}
+    {% if error %}<p class="flash bad" role="alert">{{ error }}</p>{% endif %}
+    <form class="support-form sell-form" method="post" action="/sell/bulk" data-bulk-estimate>
+      {% for r in rates %}
+      <label>{{ r.label }}
+        <input type="number" name="count_{{ r.key }}" value="{{ typed['count_' ~ r.key] or '' }}" min="0" max="1000000" step="1"
+          inputmode="numeric" placeholder="0" data-rate="{{ r.rate }}" data-unit="{{ r.unit }}">
+        <span class="small muted">{{ r.text }}</span></label>
+      {% endfor %}
+      <p class="wide sell-estimate" aria-live="polite" hidden>Estimate: <strong data-estimate-total>$0.00</strong>
+        <span class="small muted">The final amount is set when your cards are counted.</span></p>
+      <fieldset class="sell-choices wide">
+        <legend>Please confirm</legend>
+        {% for key, text in sell.BULK_RULES %}<label class="choice"><input type="checkbox" name="rule_{{ key }}" value="1" {% if typed['rule_' ~ key] %}checked{% endif %} required> {{ text }}</label>{% endfor %}
+      </fieldset>
+      {% include "_sell_contact.html" %}
+      <p class="wide"><button type="submit" class="btn primary">Send my counts</button>
+        <span class="small muted">We keep your request to answer it (<a href="/privacy">privacy</a>).</span></p>
+    </form>
+  </section>
+  {% endif %}
+</article>
+{% endblock %}

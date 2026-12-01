@@ -3,6 +3,7 @@
 // - product photos: thumbnails swap the main photo, clicking the main photo opens a zoom dialog.
 // - the cart (Phase 2), kept in localStorage as SKUs and quantities only. Prices, stock and
 //   shipping always come from the server (POST /cart/quote), never from what is stored here.
+// - the bulk sell form (/sell-your-bulk) shows a running estimate; the server works it out again.
 "use strict";
 
 document.querySelectorAll("select[data-autosubmit]").forEach((select) => {
@@ -218,4 +219,26 @@ if (cartRoot) {
   }
 
   refresh();
+}
+
+// /sell-your-bulk: a running estimate from the counts typed in (rates are on each input). Only a
+// guide for the seller: the server works out the estimate again, and the final amount is set
+// when the cards are counted.
+const bulkForm = document.querySelector("form[data-bulk-estimate]");
+if (bulkForm) {
+  const inputs = [...bulkForm.querySelectorAll("input[data-rate]")];
+  const line = bulkForm.querySelector(".sell-estimate");
+  const total = bulkForm.querySelector("[data-estimate-total]");
+  const update = () => {
+    let dollars = 0;
+    inputs.forEach((input) => {
+      const n = Math.max(0, Math.floor(Number(input.value) || 0));
+      const rate = Number(input.dataset.rate) || 0;
+      dollars += input.dataset.unit === "per_1000" ? (n * rate) / 1000 : n * rate;
+    });
+    total.textContent = money(Math.floor(dollars * 100 + 1e-6));
+    line.hidden = dollars <= 0;
+  };
+  inputs.forEach((input) => input.addEventListener("input", update));
+  update();
 }

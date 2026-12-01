@@ -1,0 +1,20 @@
+{#- The fields both sell forms share (app/sell.py): who, where, how to pay, notes, the owner's
+    confirmation and the bot trap. `typed` holds what was entered before an error. -#}
+<label>Your name<input type="text" name="name" value="{{ typed.name }}" maxlength="100" autocomplete="name" required></label>
+<label>Email for our reply<input type="email" name="email" value="{{ typed.email }}" maxlength="254" autocomplete="email" required></label>
+<label>Where are you?<input type="text" name="location" value="{{ typed.location }}" maxlength="200"
+  placeholder="City and state, e.g. Sandy, UT" required>
+  <span class="small muted">City and state only, please: no street address.</span></label>
+<fieldset class="sell-choices sell-pay wide">
+  <legend>How would you like to be paid?</legend>
+  {% for value, label in sell.PAY %}<label class="choice"><input type="radio" name="pay" value="{{ value }}" {% if typed.pay == value %}checked{% endif %} required> {{ label }}</label>{% endfor %}
+  <p class="small muted">Cash is for local meet-ups in the Salt Lake area. Everything else is paid once your cards
+    arrive and we've checked them.</p>
+</fieldset>
+<label class="wide"><span>Anything else we should know? <span class="muted small optional">(optional)</span></span>
+  <textarea name="notes" rows="4" maxlength="4000">{{ typed.notes }}</textarea></label>
+<label class="wide choice"><input type="checkbox" name="agree" value="1" {% if typed.agree %}checked{% endif %} required>
+  These cards are mine to sell, and Poke6s may email me about them. I understand sending this form doesn't
+  guarantee an offer.</label>
+{#- A trap for bots: hidden from people and screen readers. -#}
+<label class="trap" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
