@@ -250,8 +250,12 @@ class QuerySupportTests(unittest.TestCase):
         self.assertIsNone(normalized["list_value"][1]["nested"])
 
     def test_build_metadata_cte_optionally_includes_classification_fields(self):
-        plain_sql = query_support.build_metadata_cte(3, include_classification=False)
-        classified_sql = query_support.build_metadata_cte(3, include_classification=True)
+        # Stub the metadata lookups: a clean checkout has no data/ files, and this test is
+        # about the SQL text only.
+        with patch.object(query_support, "products_from", return_value="pokemon_products"), \
+                patch.object(query_support, "groups_from", return_value="pokemon_groups"):
+            plain_sql = query_support.build_metadata_cte(3, include_classification=False)
+            classified_sql = query_support.build_metadata_cte(3, include_classification=True)
 
         self.assertIn("COALESCE(g.name, 'Unknown Group') AS groupName", plain_sql)
         self.assertNotIn("AS productClass", plain_sql)
