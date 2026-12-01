@@ -25,6 +25,8 @@ pre { background: var(--panel-2); padding: 10px 12px; border-radius: 8px; overfl
 .top nav { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 .top nav a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 8px; }
 .top nav a[aria-current="page"], .top nav a:hover { color: var(--text); background: var(--panel-2); }
+/* The line between the shop's pages and the blog's (Blog drafts). */
+.top nav .nav-sep { width: 1px; align-self: stretch; margin: 4px 6px; background: var(--line-strong); }
 .top-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
 .top-right form { margin: 0; }
 button { font: inherit; cursor: pointer; border-radius: 8px; border: 0; padding: 9px 16px;
@@ -283,3 +285,13 @@ a.sp-sort:hover { text-decoration: underline; }
 .support-list li { margin-bottom: 12px; }
 .support-text { white-space: pre-wrap; margin: 4px 0; max-height: 9em; overflow: auto; }
 .inline-form { display: inline; }
+
+/* Blog drafts: one row per post, date on the left. */
+ul.posts { list-style: none; margin: 0; padding: 0; }
+ul.posts li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 4px 14px; padding: 12px 0;
+  border-bottom: 1px solid var(--line); }
+ul.posts li:last-child { border-bottom: 0; }
+ul.posts .when { color: var(--muted); font-variant-numeric: tabular-nums; }
+ul.posts .title { font-weight: 600; }
+ul.posts p { margin: 4px 0 0; }
+@media (max-width: 600px) { ul.posts li { grid-template-columns: minmax(0, 1fr); } }

@@ -40,6 +40,7 @@ from ..app import notify
 from ..app import orders as store_orders
 from ..app import product_changes, product_details, support
 from ..app.classify import PRODUCT_TYPE_LABELS
+from ..app.articles import Articles, _today
 from ..app.db import connect, latest_migration, migrate
 from ..app.market import MarketReference
 from ..app.settings import Settings, load_settings
@@ -132,11 +133,21 @@ class AdminConfig:
     # The admin's own restricted Stripe key (Charges and Refunds write), for refunds (refunds.py).
     # The public store never gets it (docker-compose passes it to the admin only).
     stripe_refund_key: str = ""
+    # The blog's Markdown files, the same folder the public store reads (Blog drafts page).
+    articles_dir: Path = ADMIN_DIR.parent / "content" / "articles"
 
     @property
     def ready(self) -> bool:
         """Sign-in works only once both the password hash and the session secret are set."""
         return bool(self.password_hash and len(self.session_secret) >= 32)
+
+
+def _day_label(value: str) -> str:
+    try:
+        when = datetime.strptime(value, "%Y-%m-%d")
+    except (TypeError, ValueError):
+        return value or ""
+    return f"{when:%a %b} {when.day}"
 
 
 def load_config(settings: Settings) -> AdminConfig:
@@ -209,6 +220,8 @@ def create_admin_app(settings: Settings | None = None, config: AdminConfig | Non
     templates.env.filters["hours"] = overview.hours_label
     # A form number without a pointless ".0" (13800.0 -> 13800, 2.9 -> 2.9).
     templates.env.filters["num"] = lambda value: f"{value:g}" if isinstance(value, float) else value
+    # An article date as "Fri Dec 4" (Blog drafts); anything that isn't a date is shown as is.
+    templates.env.filters["day"] = _day_label
     templates.env.globals.update(settings=settings)
     market = MarketReference(settings.market_reference_path)
     # Product photos for the Products pages (the 480 px copies; images.py has the layout).
@@ -1160,6 +1173,21 @@ def create_admin_app(settings: Settings | None = None, config: AdminConfig | Non
         return RedirectResponse("/supplier-pricing?" + urlencode(
             {"saved": result["quote_id"], "n": result["saved"], "m": result["matched"], "r": result["remembered"]}),
             status_code=303)
+
+    # --- blog drafts (2026-12-01): the owner's reading list for posts that aren't live yet -------
+    # Read-only. The articles are read fresh on every visit, so a post merged and deployed a minute
+    # ago is listed; each title opens the public page, which already shows drafts and scheduled
+    # posts in full (with their price boxes) to anyone who has the address.
+
+    @app.get("/blog-drafts", response_class=HTMLResponse)
+    def blog_drafts(request: Request):
+        cookie = signed_in(request)
+        if not cookie:
+            return to_login()
+        articles = Articles(config.articles_dir)
+        today = _today()
+        return page(request, "blog_drafts.html", cookie, active="blog", today=today,
+                    waiting=articles.waiting(today), recent=articles.published(today)[:5])
 
     @app.exception_handler(404)
     async def not_found(request: Request, _exc):

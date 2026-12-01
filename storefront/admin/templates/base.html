@@ -25,6 +25,8 @@
       <a href="/pricing" {% if active == 'pricing' %}aria-current="page"{% endif %}>Pricing</a>
       <a href="/reports" {% if active == 'reports' %}aria-current="page"{% endif %}>Reports</a>
       <a href="/supplier-profitability" {% if active == 'suppliers' %}aria-current="page"{% endif %}>Suppliers</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <a href="/blog-drafts" {% if active == 'blog' %}aria-current="page"{% endif %}>Blog drafts</a>
     </nav>
     <div class="top-right">
       <form method="post" action="/logout">
