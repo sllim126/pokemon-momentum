@@ -5,7 +5,6 @@ Defaults marked ESTIMATE are not confirmed against an invoice yet:
 - Marketplace fees are the commonly published TCGplayer rate (commission plus payment
   processing). One real order (a $5.20 sale that netted $4.15) suggests TCGplayer's
   effective take may be slightly higher; check the Seller Portal fee page and adjust.
-- Squarespace is card processing only; add your plan's transaction fee if it has one.
 - Shipping tiers follow how the store ships: plain envelope under $35, tracked from
   $35, tracked with signature from $50.
 """
@@ -25,7 +24,6 @@ class Channel:
 CHANNELS = {
     "tcgplayer": Channel("TCGplayer", fee_pct=0.1325, fee_fixed=0.30),  # ESTIMATE
     "ebay": Channel("eBay", fee_pct=0.1325, fee_fixed=0.30),  # ESTIMATE: same as TCGplayer per owner
-    "squarespace": Channel("Squarespace", fee_pct=0.029, fee_fixed=0.30),  # ESTIMATE: processing only
 }
 DEFAULT_CHANNEL = "tcgplayer"
 
