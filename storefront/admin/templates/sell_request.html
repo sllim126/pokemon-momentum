@@ -2,11 +2,11 @@
     folder, through /sell/<id>/photo/<n>) or bulk counts with the estimate, how they'd like to be
     paid, and Reply / Mark answered. The owner replies by email. -#}
 {% extends "base.html" %}
-{% block title %}Sell request #{{ r.id }}{% endblock %}
+{% block title %}Buy request #{{ r.id }}{% endblock %}
 {% block main %}
 <p class="small"><a href="/#sell">← Overview</a></p>
 <div class="page-head">
-  <h1>Sell request #{{ r.id }}</h1>
+  <h1>Buy request #{{ r.id }}</h1>
   <span class="badge">{{ r.kind }}</span>
   <span class="status big s-{{ 'paid' if r.status == 'new' else 'shipped' }}">{{ 'to answer' if r.status == 'new' else 'answered' }}</span>
 </div>
