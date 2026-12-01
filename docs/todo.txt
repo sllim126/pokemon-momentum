@@ -45,6 +45,14 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-01 Sell to Poke6s pages, public (owner): https://poke6s.com/sell-your-collection (what
+  they have, 1-6 photos, how many, how soon; the owner replies with an offer) and
+  https://poke6s.com/sell-your-bulk (set rates per 1,000 and per card from the private
+  data/storefront/sell_rates.json; English NM, sorted or not; energy and code cards mixed in aren't
+  paid for). Paid by PayPal, Venmo or Zelle after checking, or cash at a Salt Lake area meet-up;
+  reply and pay "within two business days" (owner confirmed). Nobody ships until the owner replies.
+  Each form lands on a thanks page (noindex). Requests: admin Overview -> "Buy requests", Discord
+  ping "New buy request #N". In the sitemap with the footer link "Sell us your cards".
 - 2026-12-01 Phase 4 (content and reach) complete: the owner set up Google Merchant Center
   (2026-11-30) with the daily feed. The plan gains an "Ongoing" section for routine work with no end date.
 - 2026-12-01 ENG-BORING-PACK retired (owner: it never really sold; just bulk): its rows removed
@@ -459,24 +467,10 @@ The few items that matter most right now. Everything else lives in the sections 
   them (MACHO's shop page lists JAN codes).
 - [next] Owner's notes on individual store listings (owner has them, 2026-11-14): go through
   them one listing at a time.
-- [waiting] Sell to Poke6s pages, built 2026-12-01 (owner; modelled on Poke Pastor's two pages):
-  https://poke6s.com/sell-your-collection (what they have, 1-6 photos, how many, how soon; the
-  owner replies with an offer) and https://poke6s.com/sell-your-bulk (rates per 1,000 for commons/
-  uncommons and holos/reverse holos, per card for EX/V, VSTAR/VMAX and Full Art/IR; the owner chose
-  a competitor's published rates, see the private file; English, NM; sorted or not; energy and
-  code cards may come mixed in but aren't paid for, just not a box of only those; counts with a
-  running estimate).
-  Paid by PayPal, Venmo or Zelle after the cards are checked, or cash at a Salt Lake area
-  meet-up; no store credit (no credit system). Nobody ships until the owner replies with the
-  address. Requests: admin Overview -> "Sell requests", Discord ping with the number only.
-  Rates live in data/storefront/sell_rates.json (private; edit and reload). Both pages are
-  noindex and linked from nowhere (owner: "not linked yet").
-  Sending either form lands on a thanks page (/sell-your-collection/thanks, /sell-your-bulk/thanks)
-  saying what happens next. The "two business days" promises (reply and pay) are confirmed (owner,
-  2026-12-01).
-  Before linking them (header/footer/home page): (1) owner reads both pages' text;
-  (2) check whether Utah's secondhand-dealer law (buying used goods from the public) covers
-  trading cards and needs seller ID or records; (3) a test request of each kind on the live site.
+- [owner] Sell to Poke6s pages (live 2026-12-01, see Recently Completed): check whether Utah's
+  secondhand-dealer law (buying used goods from the public) covers trading cards and needs seller
+  ID or records, and send one test request of each kind. Still open: a header or home-page link
+  (only the footer links them so far).
 - [in progress] TCGCSV archive torrents (owner, 2026-11-02): 2024 and 2025 posted in the TCGCSV
   Discord's #useful-shares on 2026-11-02 (CptSpaceToaster OK'd it; take them down if he ever
   asks), seeding from the owner's qBittorrent (runbook "TCGCSV archive torrents"). Outside

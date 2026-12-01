@@ -431,7 +431,7 @@ that address out for 15 minutes and post a Discord alert.
 
 | Address | Page |
 |---|---|
-| `/` | Overview: orders to ship (late ones flagged after 24 hours), this month's net sales (live orders only), order emails retrying or failed, last nightly backup, disputes, sold-out products still on show, store set-up, support messages and sell requests to answer |
+| `/` | Overview: orders to ship (late ones flagged after 24 hours), this month's net sales (live orders only), order emails retrying or failed, last nightly backup, disputes, sold-out products still on show, store set-up, support messages and buy requests (people selling to us) to answer |
 | `/orders?view=&q=` | Orders: tabs To ship (oldest first), Shipped, Refunds & disputes, All sales, Unfinished checkouts; search by number, name or email |
 | `/orders/<number>` | One order: items, totals, ship-to address, customer, Stripe link, timeline, notes |
 | `POST /orders/<number>/ship` | Mark shipped with carrier and tracking (spaces allowed); sends the tracking email and says whether it went, went to the outbox, or is queued for retry |
@@ -449,7 +449,7 @@ that address out for 15 minutes and post a Discord alert.
 | `POST /products/<id>/details` | Title, kind, language, set, TCGplayer IDs, barcode, description (the web address and SKU never change) |
 | `POST /products/<id>/photos` | Upload photos (JPEG, PNG or WebP, 15 MB each, 12 per product; checked to be real images) |
 | `POST /products/<id>/photos/<photo>/main`, `.../remove` | Make a photo the main one; remove one (its resized copies go, the original stays in `images/original` and the backup) |
-| `/sell/<id>` | One sell request (from /sell-your-collection or /sell-your-bulk): what they're selling, their photos or bulk counts with the estimate, how they'd like to be paid, Reply and Mark answered (`POST /sell/<id>/answered`) |
+| `/sell/<id>` | One buy request (from /sell-your-collection or /sell-your-bulk): what they're selling, their photos or bulk counts with the estimate, how they'd like to be paid, Reply and Mark answered (`POST /sell/<id>/answered`) |
 | `/sell/<id>/photo/<n>` | A sell request's photo, from the private `data/storefront/sell_photos/` folder (signed in only) |
 | `/shipping` | Shipping: paid orders waiting for a label, with what the Pirate Ship file fills in (see "Shipping through Pirate Ship") |
 | `POST /shipping/export` | Download the ticked orders as a CSV for Pirate Ship's spreadsheet import; marks them "in a file" |
@@ -613,7 +613,7 @@ The writer for the market prices lives with the market app:
 | `/order/thanks?session_id=` | After payment (confirms with Stripe if the webhook hasn't arrived) |
 | `/order/<number>?k=<token>` | Order status; the link is in the order emails |
 | `/account` | Your account (one Poke6s account): signed out, a "Sign in with Google" link to the market site; signed in, the live orders placed with that email (`app/accounts.py`) and the wishlist. Never cached |
-| `/sell-your-collection`, `/sell-your-bulk` | Sell to Poke6s (owner, 2026-12-01): what we buy, how it works, and a form. **Not linked anywhere yet and noindex** (not in the sitemap) until the owner says so. The bulk page shows the rates from `data/storefront/sell_rates.json` (private; without it the page says rates are coming and has no form) |
+| `/sell-your-collection`, `/sell-your-bulk` | Sell to Poke6s (owner, 2026-12-01): what we buy, how it works, and a form. Public and in the sitemap since 2026-12-01 (owner); the footer links "Sell us your cards". The bulk page shows the rates from `data/storefront/sell_rates.json` (private; without it the page says rates are coming and has no form) |
 | `POST /sell/collection`, `POST /sell/bulk` | The sell forms (`app/sell.py`; `website` is a bot trap): collection takes 1-6 photos (JPEG, PNG or WebP, 10 MB each, re-encoded, location data dropped); bulk takes counts per category (sorted or not; energy and code cards mixed in aren't paid for) and saves the estimate. Saved, Discord ping with the number only, 3 an hour per visitor and 20 for the site. Then on to `/sell-your-collection/thanks` or `/sell-your-bulk/thanks` (what happens next; noindex). Nobody ships until the owner replies with the address |
 | `POST /support` | The Contact page's message box (`name`, `email`, `order_number`, `message`; `website` is a bot trap): saved, Discord ping with the number only, 3 an hour per visitor and 30 for the site (`app/support.py`) |
 | `/contact?order=<number>` | Contact page with email, Discord and the message box; the order number filled in ("Get help with this order" on `/account`) |

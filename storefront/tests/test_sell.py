@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
@@ -50,13 +51,18 @@ def set_rates(settings, rates=RATES) -> None:
     (settings.data_dir / sell.RATES_FILE).write_text(json.dumps(rates), encoding="utf-8")
 
 
-def test_pages_are_not_indexed_or_linked(client, imported):
+def test_pages_are_indexed_and_linked(client, imported):
+    sitemap = client.get("/sitemap.xml").text
+    # The test site blocks indexing everywhere, so compare with an ordinary page: same robots line.
+    robots = re.search(r'<meta name="robots"[^>]*>', client.get("/shop").text)
+    robots = robots.group(0) if robots else None
     for path in ("/sell-your-collection", "/sell-your-bulk"):
         page = client.get(path)
-        assert page.status_code == 200 and '<meta name="robots" content="noindex' in page.text
+        found = re.search(r'<meta name="robots"[^>]*>', page.text)
+        assert page.status_code == 200 and (found.group(0) if found else None) == robots
         assert page.headers["cache-control"] == "private, no-store"
-    assert "sell-your" not in client.get("/sitemap.xml").text
-    assert "sell-your" not in client.get("/").text
+        assert path + "</loc>" in sitemap
+    assert 'href="/sell-your-collection"' in client.get("/").text   # the footer link
     collection = client.get("/sell-your-collection").text
     assert 'action="/sell/collection"' in collection and 'enctype="multipart/form-data"' in collection
     assert 'name="website"' in collection and "don't send anything until we've replied" in collection
@@ -84,7 +90,7 @@ def test_bulk_request_is_saved_with_its_estimate(client, imported, monkeypatch):
     # 2,000 x $10/1,000 + 500 x $30/1,000 + 10 x $0.25 + 3 x $2.00 = 20 + 15 + 2.50 + 6
     assert saved["kind"] == "bulk" and saved["estimate_cents"] == 4350 and saved["email"] == "brock@example.com"
     assert json.loads(saved["details"])["counts"]["common_uncommon"] == 2000
-    assert pings == ["New sell request #1 (bulk) on poke6s.com. Read it on the admin Overview."]
+    assert pings == ["New buy request #1 (bulk) on poke6s.com: someone wants to sell us cards. Read it on the admin Overview."]
     assert "Brock" not in pings[0] and "@" not in pings[0]
     thanks = client.get("/sell-your-bulk/thanks")
     assert thanks.status_code == 200 and "got your counts" in thanks.text and "noindex" in thanks.text
@@ -118,7 +124,7 @@ def test_collection_request_keeps_photos_without_location(client, imported, monk
         assert 0x8825 not in stored.getexif()   # no GPS
     # Private: the public site doesn't serve the folder.
     assert client.get("/sell_photos/1/1.jpg").status_code == 404
-    assert pings == ["New sell request #1 (collection) on poke6s.com. Read it on the admin Overview."]
+    assert pings == ["New buy request #1 (collection) on poke6s.com: someone wants to sell us cards. Read it on the admin Overview."]
 
 
 def test_collection_form_checks(client, imported, monkeypatch):
@@ -160,7 +166,7 @@ def test_admin_lists_shows_and_answers(imported, config, monkeypatch):  # noqa: 
     with TestClient(create_admin_app(imported, config), client=HOME, follow_redirects=False) as client:
         assert client.get("/sell/1/photo/1").status_code == 303   # signed out: to the login page
         home = sign_in(client).get("/").text
-        assert "Sell requests (2 to answer)" in home and "2 sell requests to answer" in home
+        assert "Buy requests (2 to answer)" in home and "2 buy requests to answer" in home
         assert "Sealed product" in home and "bulk, 2,513 cards" in home and "$43.50" in home
         detail = client.get("/sell/1").text
         assert "Two sealed Evolving Skies" in detail and "PayPal" in detail and 'src="/sell/1/photo/1"' in detail
@@ -172,7 +178,7 @@ def test_admin_lists_shows_and_answers(imported, config, monkeypatch):  # noqa: 
         token = detail.split('name="form_token" value="')[1].split('"')[0]
         response = client.post("/sell/1/answered", data={"form_token": token})
         assert response.status_code == 303 and response.headers["location"] == "/#sell"
-        assert "Sell requests (1 to answer)" in client.get("/").text
+        assert "Buy requests (1 to answer)" in client.get("/").text
         assert client.post("/sell/2/answered", data={"form_token": "nope"}).status_code == 403
 
 

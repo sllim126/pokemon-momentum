@@ -882,8 +882,8 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
         return RedirectResponse("/contact?sent=1#support", status_code=303)
 
     # --- Sell to Poke6s (sell.py; owner 2026-12-01) ------------------------------------------
-    # Not linked from the menus yet and kept out of search engines (noindex, not in the sitemap)
-    # until the owner says it's ready.
+    # Public and in the sitemap since 2026-12-01 (owner), linked from the footer. The thanks
+    # pages stay noindex: they only make sense after sending a form.
 
     SELL_PAGES = {"collection": "/sell-your-collection", "bulk": "/sell-your-bulk"}
 
@@ -892,9 +892,15 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
         rates = sell.load_rates(settings.data_dir)
         title = "Sell your collection" if kind == "collection" else "Sell your bulk"
         crumbs = [("Home", "/"), (title, SELL_PAGES[kind])]
+        description = (
+            "Sell your Pokémon cards, sealed product, graded slabs or whole collection to Poke6s. "
+            "Send a few photos and we'll reply with an offer, usually within two business days."
+            if kind == "collection" else
+            "Sell your Pokémon bulk to Poke6s: set rates per 1,000 commons, uncommons and reverse holos, "
+            "plus per-card rates for ex, V and Full Arts. Paid by PayPal, Venmo or Zelle.")
+        # A form shown again with an error (status 400) is never one to index.
         response = page(request, f"sell_{kind}.html", status_code=status_code, title=title, crumbs=crumbs,
-                        description="Sell your Pokémon cards to Poke6s: tell us what you have and we'll "
-                                    "reply with an offer.", noindex=True, sell=sell,
+                        description=description, noindex=status_code != 200, sell=sell,
                         rates=sell.bulk_lines(rates) if rates else None, error=error,
                         typed=typed or {})
         response.headers["Cache-Control"] = "private, no-store"
@@ -978,7 +984,8 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
 
         number = await asyncio.to_thread(save)
         await asyncio.to_thread(notify.discord, settings,
-                                f"New sell request #{number} ({kind}) on poke6s.com. Read it on the admin Overview.")
+                                f"New buy request #{number} ({kind}) on poke6s.com: someone wants to sell us cards. "
+                                "Read it on the admin Overview.")
         return RedirectResponse(done, status_code=303)
 
     # --- text pages (registered last so they never shadow the routes above) --------------

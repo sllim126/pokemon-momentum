@@ -68,7 +68,7 @@
         {% if d.emails.retrying %}<li class="warn">{{ d.emails.retrying }} order email{{ '' if d.emails.retrying == 1 else 's' }} waiting to retry (every 15 minutes).</li>{% endif %}
         {% if d.backup.stale %}<li class="bad">{% if d.backup.found %}The last backup is {{ d.backup.hours | hours }} old: the nightly job may have failed.{% else %}No backup found.{% endif %} See the runbook, "Store backups".</li>{% endif %}
         {% if not d.status.checkout_on %}<li class="warn">Checkout is {{ d.status.checkout | trim('.') }}.</li>{% endif %}
-        {% if d.sell.open %}<li class="warn">{{ d.sell.open }} sell request{{ '' if d.sell.open == 1 else 's' }} to answer (below).</li>{% endif %}
+        {% if d.sell.open %}<li class="warn">{{ d.sell.open }} buy request{{ '' if d.sell.open == 1 else 's' }} to answer (below).</li>{% endif %}
         {% if d.support.open %}<li class="warn">{{ d.support.open }} support message{{ '' if d.support.open == 1 else 's' }} to answer (below).</li>{% endif %}
         {% if d.bugs.open %}<li class="warn">{{ d.bugs.open }} open bug report{{ '' if d.bugs.open == 1 else 's' }} (below).</li>{% endif %}
         {% if not (d.disputed or d.emails.failed or d.emails.retrying or d.backup.stale or not d.status.checkout_on or d.bugs.open or d.support.open or d.sell.open) %}<li class="good">All clear.</li>{% endif %}
@@ -110,7 +110,7 @@
     </section>
 
     <section class="panel" id="sell">
-      <h2>Sell requests{% if d.sell.open %} ({{ d.sell.open }} to answer){% endif %}</h2>
+      <h2>Buy requests{% if d.sell.open %} ({{ d.sell.open }} to answer){% endif %}</h2>
       {% if d.sell.newest %}
       <ul class="plain support-list">
         {% for r in d.sell.newest %}
