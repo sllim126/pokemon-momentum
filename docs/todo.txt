@@ -471,8 +471,10 @@ The few items that matter most right now. Everything else lives in the sections 
   address. Requests: admin Overview -> "Sell requests", Discord ping with the number only.
   Rates live in data/storefront/sell_rates.json (private; edit and reload). Both pages are
   noindex and linked from nowhere (owner: "not linked yet").
-  Before linking them (header/footer/home page): (1) owner reads both pages' text, including
-  the promises "reply within two business days" and "paid within two business days";
+  Sending either form lands on a thanks page (/sell-your-collection/thanks, /sell-your-bulk/thanks)
+  saying what happens next. The "two business days" promises (reply and pay) are confirmed (owner,
+  2026-12-01).
+  Before linking them (header/footer/home page): (1) owner reads both pages' text;
   (2) check whether Utah's secondhand-dealer law (buying used goods from the public) covers
   trading cards and needs seller ID or records; (3) a test request of each kind on the live site.
 - [in progress] TCGCSV archive torrents (owner, 2026-11-02): 2024 and 2025 posted in the TCGCSV

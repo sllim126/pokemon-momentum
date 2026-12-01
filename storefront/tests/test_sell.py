@@ -79,14 +79,15 @@ def test_bulk_request_is_saved_with_its_estimate(client, imported, monkeypatch):
     monkeypatch.setattr(notify, "discord", lambda settings, text: pings.append(text))
     set_rates(imported)
     response = client.post("/sell/bulk", data=BULK)
-    assert response.status_code == 303 and response.headers["location"] == "/sell-your-bulk?sent=1#sell-form"
+    assert response.status_code == 303 and response.headers["location"] == "/sell-your-bulk/thanks"
     saved = requests(imported)[0]
     # 2,000 x $10/1,000 + 500 x $30/1,000 + 10 x $0.25 + 3 x $2.00 = 20 + 15 + 2.50 + 6
     assert saved["kind"] == "bulk" and saved["estimate_cents"] == 4350 and saved["email"] == "brock@example.com"
     assert json.loads(saved["details"])["counts"]["common_uncommon"] == 2000
     assert pings == ["New sell request #1 (bulk) on poke6s.com. Read it on the admin Overview."]
     assert "Brock" not in pings[0] and "@" not in pings[0]
-    assert "we've got your counts" in client.get("/sell-your-bulk?sent=1").text
+    thanks = client.get("/sell-your-bulk/thanks")
+    assert thanks.status_code == 200 and "got your counts" in thanks.text and "noindex" in thanks.text
 
 
 def test_bulk_form_checks(client, imported, monkeypatch):
@@ -108,7 +109,7 @@ def test_collection_request_keeps_photos_without_location(client, imported, monk
     monkeypatch.setattr(notify, "discord", lambda settings, text: pings.append(text))
     files = [("photos", ("a.jpg", photo(gps=True), "image/jpeg")), ("photos", ("b.png", photo("PNG"), "image/png"))]
     response = client.post("/sell/collection", data=COLLECTION, files=files)
-    assert response.status_code == 303 and response.headers["location"] == "/sell-your-collection?sent=1#sell-form"
+    assert response.status_code == 303 and response.headers["location"] == "/sell-your-collection/thanks"
     saved = requests(imported)[0]
     assert saved["kind"] == "collection" and saved["photos"] == 2 and saved["estimate_cents"] is None
     folder = sell.photos_dir(imported.data_dir, 1)

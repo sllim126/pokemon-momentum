@@ -29,7 +29,6 @@
 
   <section class="sell-form-wrap" id="sell-form" aria-labelledby="sell-form-h">
     <h2 id="sell-form-h">Tell us what you have</h2>
-    {% if sent %}<p class="flash good" role="status">Thanks, we've got it. We'll reply by email, usually within two business days.</p>{% endif %}
     {% if error %}<p class="flash bad" role="alert">{{ error }}</p>{% endif %}
     <form class="support-form sell-form" method="post" action="/sell/collection" enctype="multipart/form-data">
       <fieldset class="sell-choices wide">
