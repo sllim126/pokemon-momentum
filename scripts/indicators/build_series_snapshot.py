@@ -6,6 +6,10 @@
 - <slug>_long_series_snapshot: everything older than that, one price per week (the
   week's last price, with the moving averages as they stood that day). Added to the
   730-day row for the "All" chart window and the 6-Month Hold's track record.
+
+prices_json is TCGplayer's own market price (what the charts show). clean_prices_json is the
+same list with single odd sales taken out (scripts/common/odd_sales.py), for the 6-Month Hold,
+price records and market mood; it is NULL for the many printings that have no odd-sale days.
 """
 
 import argparse
@@ -20,7 +24,7 @@ if str(ROOT) not in sys.path:
 
 from scripts.common.category_config import get_category_config
 from scripts.common.duckdb_settings import connect_capped
-from scripts.common.price_views import prices_by_current_group
+from scripts.common.price_views import cleaned_prices_by_current_group
 
 
 EXTRACTED_DIR = "/app/data/extracted"
@@ -53,8 +57,9 @@ def main() -> int:
     table_name = category.series_snapshot_table
 
     con = connect_capped(DB_PATH)
-    # One history per card even when TCGplayer moved it to another set (see price_views).
-    prices = prices_by_current_group(con, category.category_id)
+    # One history per card even when TCGplayer moved it to another set; marketPrice is the cleaned
+    # price and rawMarketPrice TCGplayer's (see price_views).
+    prices = cleaned_prices_by_current_group(con, category.category_id)
     con.execute(
         f"""
         CREATE OR REPLACE TABLE {table_name} AS
@@ -71,7 +76,8 @@ def main() -> int:
                 productId,
                 subTypeName,
                 date,
-                marketPrice AS price
+                rawMarketPrice AS price,
+                marketPrice AS clean_price
             FROM {prices}
             WHERE categoryId = {category.category_id}
               AND marketPrice IS NOT NULL
@@ -85,6 +91,7 @@ def main() -> int:
                 subTypeName,
                 date,
                 price,
+                clean_price,
                 AVG(price) OVER (
                     PARTITION BY groupId, productId, subTypeName
                     ORDER BY date
@@ -107,7 +114,9 @@ def main() -> int:
             TO_JSON(LIST(price ORDER BY date)) AS prices_json,
             TO_JSON(LIST(sma7 ORDER BY date)) AS sma7_json,
             TO_JSON(LIST(sma30 ORDER BY date)) AS sma30_json,
-            COUNT(*) AS point_count
+            COUNT(*) AS point_count,
+            CASE WHEN BOOL_OR(clean_price <> price)
+                 THEN TO_JSON(LIST(clean_price ORDER BY date)) END AS clean_prices_json
         FROM with_ma
         GROUP BY categoryId, groupId, productId, subTypeName
         """
@@ -143,13 +152,14 @@ def main() -> int:
                 productId,
                 subTypeName,
                 date,
-                marketPrice AS price,
-                AVG(marketPrice) OVER (
+                rawMarketPrice AS price,
+                marketPrice AS clean_price,
+                AVG(rawMarketPrice) OVER (
                     PARTITION BY groupId, productId, subTypeName
                     ORDER BY date
                     ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
                 ) AS sma7,
-                AVG(marketPrice) OVER (
+                AVG(rawMarketPrice) OVER (
                     PARTITION BY groupId, productId, subTypeName
                     ORDER BY date
                     ROWS BETWEEN 29 PRECEDING AND CURRENT ROW
@@ -178,7 +188,9 @@ def main() -> int:
             TO_JSON(LIST(price ORDER BY date)) AS prices_json,
             TO_JSON(LIST(sma7 ORDER BY date)) AS sma7_json,
             TO_JSON(LIST(sma30 ORDER BY date)) AS sma30_json,
-            COUNT(*) AS point_count
+            COUNT(*) AS point_count,
+            CASE WHEN BOOL_OR(clean_price <> price)
+                 THEN TO_JSON(LIST(clean_price ORDER BY date)) END AS clean_prices_json
         FROM weekly
         WHERE week_rank = 1
         GROUP BY categoryId, groupId, productId, subTypeName

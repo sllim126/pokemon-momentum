@@ -160,6 +160,11 @@ The following pages require a Google sign-in listed in `POKEMON_MOMENTUM_ADMIN_U
   functions; `scripts/dashboards/api.py`'s header maps its routes and data paths.
 - Collector Hub and generated placeholder/checklist workflow
 
+- Odd sales taken out of the signals (2026-12-01): a nightly step finds days whose market price
+  is a single junk sale (`scripts/common/odd_sales.py`) and the snapshots use the last good price
+  for changes, lists, scores, the 6-Month Hold and price records. Card pages and charts still
+  show TCGplayer's own price. Runbook "Odd sales (cleaned prices)".
+
 Added 2026-10:
 
 - Per-set TCGCSV download that follows TCGCSV's usage guidelines, replacing the retired archive

@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2026-12-01 (Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2026-12-01 (Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -1812,6 +1812,42 @@ LOG_DIR=/tmp/t LOCK_DIR=/tmp/t NOTIFY=0 DAILY_CATEGORY_IDS="" EXTRA_CATEGORY_IDS
 Run as a normal user, the clean-up of `data/processed_next/` fails on a folder the container
 creates as root; remove it with
 `docker run --rm -v /opt/pokemon-momentum/data:/d pokemon-momentum-pokemon-momentum rm -rf /d/processed_next`.
+
+
+Odd sales (cleaned prices)
+--------------------------
+Since 2026-12-01 the nightly update takes single odd sales out of the signals. TCGplayer's market
+price averages recent sales, so one junk sale (a damaged copy, a fake, a graded card sold as raw)
+can hold a rarely sold card's price far off for months. The step "Find <market> odd sales"
+(`scripts/indicators/build_odd_sale_overrides.py`, rule in `scripts/common/odd_sales.py`) runs
+before the snapshots and writes `<slug>_odd_sale_overrides`: each ignored day with TCGplayer's
+price and the last good price held instead. Raw prices are never changed.
+
+- Lists, % changes, averages, scores, the 6-Month Hold and price records use the cleaned price.
+- Card pages and charts show TCGplayer's own price (`market_price` in the signal snapshot,
+  `prices_json` in the series snapshot).
+- The step is soft: if it fails, the Discord summary warns and the snapshots use the previous
+  night's overrides.
+
+See which printings are being ignored today, biggest first:
+
+```bash
+cd /opt/pokemon-momentum
+docker-compose exec -T pokemon-momentum python - <<'EOF'
+import duckdb
+con = duckdb.connect("/app/data/processed/prices_db.duckdb", read_only=True)
+print(con.execute("""
+    SELECT productId, subTypeName, raw_price, clean_price
+    FROM pokemon_odd_sale_overrides
+    WHERE date = (SELECT MAX(date) FROM pokemon_odd_sale_overrides)
+    ORDER BY clean_price DESC LIMIT 20
+""").fetchall())
+EOF
+```
+
+Turn it off: remove the "Find ... odd sales" step from `scripts/pipeline/run_daily_update.py`
+and drop the tables (`pokemon_odd_sale_overrides`, `pokemon_jp_odd_sale_overrides`,
+`lorcana_odd_sale_overrides`); without them the snapshots use TCGplayer's prices everywhere.
 
 
 If DuckDB reports a file lock error

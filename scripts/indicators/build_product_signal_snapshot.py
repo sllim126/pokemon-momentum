@@ -7,8 +7,11 @@ price has held above its 30-day average (hold_days, cross_date), bullish and ear
 streaks, a trend_score, how actively it trades (distinct prices, readings), and the
 precomputed top_mover_* columns behind /top_movers' fast path.
 
-Reads prices through price_views.prices_by_current_group, so a card TCGplayer moved to another
-set keeps one history. Run by run_daily_update.py after the price load:
+Reads prices through price_views.cleaned_prices_by_current_group, so a card TCGplayer moved to
+another set keeps one history and single odd sales are taken out (scripts/common/odd_sales.py):
+every change, average and score uses the cleaned price, and latest_price is the cleaned price too
+so list rows agree with their % changes (owner, 2026-12-01). market_price is TCGplayer's own
+latest price, for card pages. Run by run_daily_update.py after the price load:
 
     python scripts/indicators/build_product_signal_snapshot.py --category-id 3
 
@@ -27,7 +30,7 @@ if str(ROOT) not in sys.path:
 
 from scripts.common.category_config import get_category_config
 from scripts.common.duckdb_settings import connect_capped
-from scripts.common.price_views import prices_by_current_group
+from scripts.common.price_views import cleaned_prices_by_current_group
 from scripts.common.product_classification import get_product_class_sql, get_product_kind_sql
 
 
@@ -60,8 +63,9 @@ def main() -> int:
     table_name = category.product_signal_table
 
     con = connect_capped(DB_PATH)
-    # One history per card even when TCGplayer moved it to another set (see price_views).
-    prices = prices_by_current_group(con, category.category_id)
+    # One history per card even when TCGplayer moved it to another set, with odd sales taken out
+    # (see price_views and scripts/common/odd_sales.py).
+    prices = cleaned_prices_by_current_group(con, category.category_id)
 
     # Expected input state:
     # - pokemon_prices contains historical fact rows for this category
@@ -87,7 +91,8 @@ base AS (
         groupId,
         productId,
         subTypeName,
-        marketPrice AS price
+        marketPrice AS price,
+        rawMarketPrice AS raw_price
     FROM {prices}
     WHERE categoryId = {category.category_id}
       AND marketPrice IS NOT NULL
@@ -101,6 +106,7 @@ with_ma AS (
         productId,
         subTypeName,
         price,
+        raw_price,
         AVG(price) OVER (
             PARTITION BY groupId, productId, subTypeName
             ORDER BY date
@@ -440,6 +446,7 @@ enriched AS (
         {PRODUCT_KIND_SQL} AS productKind,
         l.subTypeName,
         l.price AS latest_price,
+        l.raw_price AS market_price,
         p7.price_7d,
         p30.price_30d,
         p90.price_90d,
@@ -602,7 +609,9 @@ SELECT
         15 * CASE WHEN latest_price >= high_90d AND high_90d IS NOT NULL THEN 1 ELSE 0 END +
         10 * CASE WHEN latest_price > sma_30 AND sma_30 IS NOT NULL THEN 1 ELSE 0 END +
         10 * CASE WHEN latest_price > sma_90 AND sma_90 IS NOT NULL THEN 1 ELSE 0 END
-    ) AS trend_score
+    ) AS trend_score,
+    -- TCGplayer's own latest price; differs from latest_price only on an odd-sale day.
+    market_price
 FROM enriched
 ORDER BY trend_score DESC, roc_30d_pct DESC, latest_price DESC
 """)

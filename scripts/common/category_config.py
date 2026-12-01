@@ -77,6 +77,12 @@ class CategoryConfig:
         return f"{self.slug}_health_snapshot.csv"
 
     @property
+    def odd_sale_overrides_table(self) -> str:
+        """Days whose market price is ignored as an odd sale, with the price held instead
+        (scripts/indicators/build_odd_sale_overrides.py)."""
+        return f"{self.slug}_odd_sale_overrides"
+
+    @property
     def series_snapshot_table(self) -> str:
         return f"{self.slug}_series_snapshot"
 
