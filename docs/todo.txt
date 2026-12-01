@@ -437,7 +437,7 @@ The few items that matter most right now. Everything else lives in the sections 
   no restocking fee, no exchanges, refund time left blank (the page promises no number of days).
   Feed source "poke6s feed" = https://poke6s.com/feeds/google.xml, daily: first fetch 47
   products, all attributes recognised, no file issues. Google's own website crawl ("Found by
-  Google") had added 21 products with stale prices; owner to switch that source off.
+  Google") had added 21 products with stale prices; owner switched it off (47 products left).
   Next: after Google's review (up to ~10 days for the return policy) check Products -> Needs
   attention and fix any disapprovals; if Google ever wants a refund-time number or a holiday
   return window, add it to the Returns page first so the two match. Barcodes: Google matches
