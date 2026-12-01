@@ -436,9 +436,11 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(payload["items"][0]["category_id"], 3)
         self.assertEqual(payload["items"][1]["category_id"], 85)
 
+    # health_snapshot_from is stubbed so the test runs on a clean checkout without data/ files.
+    @patch.object(api, "health_snapshot_from", return_value="health_snapshot")
     @patch.object(api, "prices_from", return_value="read_parquet('/tmp/mock.parquet')")
     @patch.object(api, "q", return_value=(["rows", "latest"], [(321, "2026-03-30")]))
-    def test_health_route_reports_snapshot_details(self, q_mock, _prices_from_mock):
+    def test_health_route_reports_snapshot_details(self, q_mock, _prices_from_mock, _health_snapshot_mock):
         response = self.client.get("/health?category_id=85")
 
         self.assertEqual(response.status_code, 200)
@@ -985,6 +987,8 @@ class ApiRouteTests(unittest.TestCase):
         with patch.object(api, "q", return_value=(["groupId"], [])) as q_mock, patch.object(
             api, "prices_from", return_value="prices_source"
         ), patch.object(api, "groups_from", return_value="groups_source"), patch.object(
+            api, "product_signal_from", return_value="product_signal_source"
+        ), patch.object(
             api, "category_config", return_value=api.category_config(85)
         ):
             api.groups(limit=500, offset=1000, category_id=85)
@@ -1653,6 +1657,9 @@ class ApiRouteTests(unittest.TestCase):
         ), patch.object(api, "groups_from", return_value="groups_source"), patch.object(
             api, "build_set_basket_filter", return_value="1=1"
         ), patch.object(api, "build_generation_case", return_value="'SV'"), patch.object(
+            # Release dates come from the groups metadata file, which a clean checkout lacks.
+            api, "add_release_dates", side_effect=lambda cols, rows, category_id: (cols, rows)
+        ), patch.object(
             api, "category_config", return_value=api.category_config(3)
         ):
             api.set_baskets(category_id=3)
