@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-11-30 (Merchant Center set up)
+Last updated: 2026-12-01 (Phase 4 complete)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,8 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-01 Phase 4 (content and reach) complete: the owner set up Google Merchant Center
+  (2026-11-30) with the daily feed. The plan gains an "Ongoing" section for routine work with no end date.
 - 2026-12-01 Cyber Weekend note removed from the desktop app and the phone app (#eventBar and
   its CSS). The Black Friday and gift guide articles still mention Cyber Weekend as dated posts.
 - 2026-11-30 Todo restructured: High Priority cut from about 115 items to 10; the rest moved,
@@ -427,7 +429,7 @@ The few items that matter most right now. Everything else lives in the sections 
     set goes out of print · Dec 17 The Pokémon tax (same rarity, different Pokémon) · Dec 19
     Stocking stuffers under $10 · Dec 22 Biggest single-card movers of 2026 · Dec 26 Do prices
     dip after Christmas? · Dec 29 Sealed in 2026 · Dec 31 2026 in Pokémon cards.
-- [in progress] Merchant Center (set up by the owner 2026-11-30, under the poke6s.com Google
+- [waiting] Owner, about 2026-12-08: Merchant Center check (set up by the owner 2026-11-30, under the poke6s.com Google
   account; free listings only, no Google Ads). Settings entered, all matching the site's pages:
   shipping US, USPS Ground Advantage, handling up to 1 business day Mon-Fri, transit 2-5 days,
   flat $10, free from $150 (the feed's per-product shipping, incl. the $20 oversize, overrides
