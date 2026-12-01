@@ -1,8 +1,8 @@
-"""Post a job summary (nightly update, Squarespace price sync, the collect-only TCGCSV
+"""Post a job summary (nightly update, the collect-only TCGCSV
 archive, the TCGCSV archive backfill, the catalogue crawl or the monthly torrent) to a Discord webhook.
 
 Runs on the host (stdlib only) at the end of run_daily_update_host.sh,
-run_squarespace_price_sync.sh and run_tcgcsv_collect_host.sh, so it still reports when Docker or the job itself is
+and run_tcgcsv_collect_host.sh (and the other host jobs), so it still reports when Docker or the job itself is
 what broke. Settings come from the environment or the repo's .env file:
 
 - POKE6S_DISCORD_WEBHOOK_URL: channel webhook (without it the message is only printed)
@@ -147,37 +147,6 @@ def daily_update_summary(args: argparse.Namespace, lines: list[str]) -> tuple[st
     return "✅ succeeded", GREEN, fields
 
 
-def price_sync_summary(args: argparse.Namespace, lines: list[str]) -> tuple[str, int, list[dict]]:
-    """Status, color and fields for the Squarespace price sync: SKUs matched, updates proposed
-    and made, and any updates Squarespace rejected."""
-    def first_value(prefix: str) -> str:
-        """Text after the colon on the first log line starting with prefix."""
-        return next((line.split(":", 1)[1].strip() for line in lines if line.startswith(prefix)), "?")
-
-    updated = [line for line in lines if line.startswith("UPDATED ")]
-    failed = [line.strip() for line in lines if line.startswith(("FAILED ", "ERROR "))]
-    missing = sum(1 for line in lines if "missing from Squarespace export" in line)
-    fields = [
-        {"name": "Matched SKUs", "value": first_value("Matched SKUs"), "inline": True},
-        {"name": "Proposed", "value": first_value("Proposed updates"), "inline": True},
-        {"name": "Updated", "value": str(len(updated)), "inline": True},
-    ]
-    if missing:
-        fields.append({"name": "Rules not in Squarespace export", "value": str(missing), "inline": True})
-    if failed:
-        fields.append({
-            "name": f"Failed updates ({len(failed)})",
-            "value": f"```\n{chr(10).join(failed[:10])[:950]}\n```",
-            "inline": False,
-        })
-    if args.exit_code != 0:
-        fields.append(error_field(lines))
-        return f"❌ FAILED (exit {args.exit_code})", RED, fields
-    if failed:
-        return f"⚠️ finished with {len(failed)} failed update(s)", ORANGE, fields
-    return "✅ succeeded", GREEN, fields
-
-
 def collect_summary(args: argparse.Namespace, lines: list[str]) -> tuple[str, int, list[dict]]:
     """Status, color and fields for the collect-only archive: one line per game archived."""
     archived = [re.sub(r" in \d+s -> .*$", "", line.strip()[len("ARCHIVED "):])
@@ -300,7 +269,6 @@ def store_reprice_summary(args: argparse.Namespace, lines: list[str]) -> tuple[s
 # Job name -> (message title, default log file, summary builder).
 JOBS = {
     "daily-update": ("Nightly market update", ROOT / "logs" / "daily_update.log", daily_update_summary),
-    "price-sync": ("Squarespace price sync", ROOT / "logs" / "squarespace_price_sync_cron.log", price_sync_summary),
     "collect": ("Other games price archive", ROOT / "logs" / "tcgcsv_collect.log", collect_summary),
     "archive-backfill": ("TCGCSV archive backfill", ROOT / "logs" / "archive_backfill.log", backfill_summary),
     "catalogue": ("TCGCSV catalogue crawl", ROOT / "logs" / "tcgcsv_catalogue.log", catalogue_summary),

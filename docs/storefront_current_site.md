@@ -1,6 +1,6 @@
 # poke6s.com today (Squarespace): what the new storefront replaces
 
-Last reviewed: 2026-10-31
+Last reviewed: 2026-12-01
 
 A snapshot of the current Squarespace store, so the new storefront (`docs/storefront_plan.md`)
 can cover everything it does and redirect its old addresses. Taken from the public site on
@@ -93,7 +93,13 @@ file was put into the saved copy and the new article instead.
   MPN, up to 6 option pairs, price, sale price, on-sale flag, stock, categories, tags,
   weight and dimensions, visible, hosted image URLs.
 
-## How this repo works with it today
+## How this repo worked with it
+
+Update 2026-12-01: the Squarespace scripts in the first, second and fifth rows (price sync,
+listing intake and creation, image caching), plus `scripts/card_image_cache.py` and
+`scripts/scrydex_images.py`, were deleted; git history keeps them (last on main before the
+merge of `cleanup/retire-squarespace`). `scripts/build_store_price_targets.py` stays: the store
+admin's supplier pages read its output.
 
 | What | Where | What happens when the plan ends |
 |---|---|---|

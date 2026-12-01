@@ -1,6 +1,6 @@
 # Pokemon Momentum Project Status
 
-Last reviewed: 2026-11-25
+Last reviewed: 2026-12-01
 
 This is the concise map of what exists, what is operational, and what was in progress
 when development paused. Detailed implementation and operating instructions remain in
@@ -151,8 +151,8 @@ The following pages require a Google sign-in listed in `POKEMON_MOMENTUM_ADMIN_U
   stand-in (`scripts/dashboards/product_image_standins.csv`) and our own files in
   `images/products/` win over those (`scripts/utilities/apply_product_image_overrides.py`,
   run after the nightly product refresh)
-- Squarespace price sync and inventory audit
-- Singles listing workflow with cached, square-padded Scrydex artwork
+- Squarespace price sync, inventory audit and singles listing workflow: deleted 2026-12-01 with
+  the rest of the Squarespace scripts (git history keeps them); poke6s.com's own store replaced them
 - Clean-up and code review (2026-11-05): the price database was compacted from 13.9 GB to
   8.0 GB after dropping the old pre-March tables, and 29 unused scripts were removed
   (`scripts/utilities/compact_duckdb.py` does future compactions; runbook "Compacting the price
@@ -163,8 +163,7 @@ The following pages require a Google sign-in listed in `POKEMON_MOMENTUM_ADMIN_U
 Added 2026-10:
 
 - Per-set TCGCSV download that follows TCGCSV's usage guidelines, replacing the retired archive
-- Discord pass/fail alerts for the nightly update and the Squarespace price sync
-- Squarespace listing retirement script (hide + stock 0, logged, reversible)
+- Discord pass/fail alerts for the nightly update and the other host jobs
 - PriceCharting graded prices with a nightly history (shown with a required link back)
 - 6-Month Hold check (break-even after fees and shipping, trend, past track record)
 - Shared site header and five area pages

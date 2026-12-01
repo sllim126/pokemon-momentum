@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2026-11-25 (Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2026-12-01 (Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -1183,9 +1183,10 @@ sudo docker-compose run --rm pokemon-momentum bash -lc 'python scripts/pipeline/
 
 Alerts (Discord)
 ----------------
-Both scheduled jobs post a summary to the private pipeline-alerts channel when they finish,
+The scheduled jobs post a summary to the private pipeline-alerts channel when they finish,
 including when they fail. The sender is `scripts/pipeline/notify_discord.py`, called from
-`scripts/pipeline/run_daily_update_host.sh` and `scripts/run_squarespace_price_sync.sh`.
+`scripts/pipeline/run_daily_update_host.sh` and the other host job wrappers. (The Squarespace
+price sync it also reported on was deleted 2026-12-01.)
 
 What the colors mean:
 
@@ -2006,9 +2007,7 @@ Main docs:
 Logs:
 
 - `/opt/pokemon-momentum/logs/daily_update.log`
-- `/opt/pokemon-momentum/logs/squarespace_price_sync_cron.log`
 - `/opt/pokemon-momentum/logs/tcgcsv_collect.log` (other games archive)
-- `/opt/pokemon-momentum/output/squarespace_retired_listings.jsonl` (listing retirements)
 
 Core scripts:
 

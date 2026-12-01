@@ -168,6 +168,52 @@ class BuildStorePriceTargetsTests(unittest.TestCase):
         self.assertEqual(rows[0]["target_price"], "249.00")
         self.assertEqual(rows[0]["market_source"], "en")
 
+    def test_build_target_rows_supports_multi_product_id_rules(self):
+        with TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            export_csv = root / "export.csv"
+            jp_signal_csv = root / "jp_signal.csv"
+            en_signal_csv = root / "en_signal.csv"
+            rules_csv = root / "rules.csv"
+            supplier_quotes_csv = root / "supplier_quotes.csv"
+            created_csv = root / "created.csv"
+
+            export_csv.write_text(
+                "SKU,Title\n"
+                "ENG-G25-TIN,Poke Ball Tin G25 - English\n",
+                encoding="utf-8",
+            )
+            jp_signal_csv.write_text(
+                "productId,productName,latest_price\n",
+                encoding="utf-8",
+            )
+            en_signal_csv.write_text(
+                "productId,productName,latest_price\n"
+                "688965,Pokemon - Poke Ball Tin - Ultra Ball (Q4 2025),27.12\n"
+                "688968,Pokemon - Poke Ball Tin - Repeat Ball (Q4 2025),22.78\n",
+                encoding="utf-8",
+            )
+            rules_csv.write_text(
+                "sku,market_source,lookup_type,lookup_value,pricing_mode,min_price,note\n"
+                "ENG-G25-TIN,en,product_id,688965|688968,market_minus_5_pct_99,,Sealed tin made of two products\n",
+                encoding="utf-8",
+            )
+            supplier_quotes_csv.write_text("sku,cost_jpy\n", encoding="utf-8")
+            created_csv.write_text("sku,product_id,variant_id\n", encoding="utf-8")
+
+            with patch.object(build_store_price_targets, "JP_SIGNAL_CSV", jp_signal_csv), \
+                 patch.object(build_store_price_targets, "EN_SIGNAL_CSV", en_signal_csv), \
+                 patch.object(build_store_price_targets, "RULES_CSV", rules_csv), \
+                 patch.object(build_store_price_targets, "SUPPLIER_QUOTES_CSV", supplier_quotes_csv), \
+                 patch.object(build_store_price_targets, "CREATED_SINGLE_LISTINGS_CSV", created_csv):
+                output_rows, unmatched = build_store_price_targets.build_target_rows(export_csv=export_csv)
+
+        self.assertEqual(unmatched, [])
+        self.assertEqual(len(output_rows), 1)
+        self.assertEqual(output_rows[0]["sku"], "ENG-G25-TIN")
+        self.assertEqual(output_rows[0]["market_price"], "24.95")
+        self.assertEqual(output_rows[0]["market_title"], "Pokemon - Poke Ball Tin - Ultra Ball (Q4 2025)")
+
 
 class SupplierQuoteCaseTests(unittest.TestCase):
     def test_lower_case_skus_join_the_upper_case_product(self):
