@@ -1,0 +1,30 @@
+{#- /sell-your-collection/thanks and /sell-your-bulk/thanks: where the sell forms land once sent
+    (app/main.py sell_thanks). The promises here match the forms' "How it works". -#}
+{% extends "base.html" %}
+{% block content %}
+<article class="text-page sell-page">
+  <h1>Thanks, we've got {% if kind == "bulk" %}your counts{% else %}your request{% endif %}</h1>
+  <p class="lead">We look at every request ourselves and reply by email, usually within two business days.</p>
+
+  <h2>What happens next</h2>
+  <ol class="sell-steps">
+    {% if kind == "bulk" %}
+    <li>We reply by email with where to send your cards, or to set up a meet-up if you're local to the Salt Lake area.</li>
+    <li>Pack the cards so they can't shift: stacks in team bags or rubber-banded, in a sturdy box. A printed copy
+      of our email inside the box helps us match it to you.</li>
+    <li>We count and check the cards, then pay you within two business days. If the counts or condition differ
+      from your estimate, we'll tell you the final amount before paying.</li>
+    {% else %}
+    <li>We look over your photos and reply by email with an offer, or questions if we need a closer look.</li>
+    <li>If you accept, we send you shipping instructions, or arrange to meet if you're local to the Salt Lake area.</li>
+    <li>We check the cards when they arrive and pay you within two business days.</li>
+    {% endif %}
+  </ol>
+  <p class="sell-warning"><strong>Please don't send anything until we've replied.</strong></p>
+  <p>Our reply comes from <a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a>. If you
+    haven't heard from us in a few days, check your spam folder, or write to us there.</p>
+  <p><a class="btn primary" href="/shop">Back to the shop</a>
+    {% if kind == "bulk" %}<a class="btn" href="/sell-your-collection">Selling something else?</a>
+    {% else %}<a class="btn" href="/sell-your-bulk">Have bulk too?</a>{% endif %}</p>
+</article>
+{% endblock %}

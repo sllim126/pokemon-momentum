@@ -42,7 +42,6 @@
   {% if rates %}
   <section class="sell-form-wrap" id="sell-form" aria-labelledby="sell-form-h">
     <h2 id="sell-form-h">Your estimated counts</h2>
-    {% if sent %}<p class="flash good" role="status">Thanks, we've got your counts. We'll reply by email, usually within two business days.</p>{% endif %}
     {% if error %}<p class="flash bad" role="alert">{{ error }}</p>{% endif %}
     <form class="support-form sell-form" method="post" action="/sell/bulk" data-bulk-estimate>
       {% for r in rates %}

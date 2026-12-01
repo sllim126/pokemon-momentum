@@ -896,7 +896,17 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
                         description="Sell your Pokémon cards to Poke6s: tell us what you have and we'll "
                                     "reply with an offer.", noindex=True, sell=sell,
                         rates=sell.bulk_lines(rates) if rates else None, error=error,
-                        typed=typed or {}, sent=request.query_params.get("sent") == "1")
+                        typed=typed or {})
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
+
+    def sell_thanks(request: Request, kind: str) -> HTMLResponse:
+        """Where both sell forms land once sent: what happens next. noindex like the forms."""
+        title = "Thanks for your request"
+        crumbs = [("Home", "/"), ("Sell your collection" if kind == "collection" else "Sell your bulk",
+                                  SELL_PAGES[kind]), ("Thanks", f"{SELL_PAGES[kind]}/thanks")]
+        response = page(request, "sell_thanks.html", title=title, crumbs=crumbs, noindex=True, kind=kind,
+                        description="Thanks for your request to sell to Poke6s.")
         response.headers["Cache-Control"] = "private, no-store"
         return response
 
@@ -907,6 +917,14 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
     @app.get("/sell-your-bulk", response_class=HTMLResponse)
     def sell_bulk_page(request: Request):
         return sell_page(request, "bulk")
+
+    @app.get("/sell-your-collection/thanks", response_class=HTMLResponse)
+    def sell_collection_thanks(request: Request):
+        return sell_thanks(request, "collection")
+
+    @app.get("/sell-your-bulk/thanks", response_class=HTMLResponse)
+    def sell_bulk_thanks(request: Request):
+        return sell_thanks(request, "bulk")
 
     @app.post("/sell/{kind}")
     async def sell_send(request: Request, kind: str):
@@ -919,7 +937,7 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
             return PlainTextResponse("Form came from another site.", status_code=403)
         # Read by hand to cap the number of files and fields; each photo's size is capped as it's read.
         form = await request.form(max_files=sell.MAX_PHOTOS + 1, max_fields=40)
-        done = f"{SELL_PAGES[kind]}?sent=1#sell-form"
+        done = f"{SELL_PAGES[kind]}/thanks"
         # Bots fill every field; people never see "website" (hidden with CSS).
         if str(form.get("website") or ""):
             return RedirectResponse(done, status_code=303)
