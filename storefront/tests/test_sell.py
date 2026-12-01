@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
@@ -50,13 +51,18 @@ def set_rates(settings, rates=RATES) -> None:
     (settings.data_dir / sell.RATES_FILE).write_text(json.dumps(rates), encoding="utf-8")
 
 
-def test_pages_are_not_indexed_or_linked(client, imported):
+def test_pages_are_indexed_and_linked(client, imported):
+    sitemap = client.get("/sitemap.xml").text
+    # The test site blocks indexing everywhere, so compare with an ordinary page: same robots line.
+    robots = re.search(r'<meta name="robots"[^>]*>', client.get("/shop").text)
+    robots = robots.group(0) if robots else None
     for path in ("/sell-your-collection", "/sell-your-bulk"):
         page = client.get(path)
-        assert page.status_code == 200 and '<meta name="robots" content="noindex' in page.text
+        found = re.search(r'<meta name="robots"[^>]*>', page.text)
+        assert page.status_code == 200 and (found.group(0) if found else None) == robots
         assert page.headers["cache-control"] == "private, no-store"
-    assert "sell-your" not in client.get("/sitemap.xml").text
-    assert "sell-your" not in client.get("/").text
+        assert path + "</loc>" in sitemap
+    assert 'href="/sell-your-collection"' in client.get("/").text   # the footer link
     collection = client.get("/sell-your-collection").text
     assert 'action="/sell/collection"' in collection and 'enctype="multipart/form-data"' in collection
     assert 'name="website"' in collection and "don't send anything until we've replied" in collection
