@@ -71,8 +71,8 @@ BULK = [("common_uncommon", "Commons and uncommons", "per_1000"),
 # owner sorts and counts it (owner, 2026-12-01). Not a box of only energy or code cards, though.
 BULK_RULES = [("english", "All the cards are English."),
               ("near_mint", "They're Near Mint (damaged cards taken out)."),
-              ("removed", "It isn't just basic energy or code cards. Those can come mixed in, but we don't pay "
-                          "for them."),
+              ("removed", "It's real bulk, sorted or unsorted, not a box of only basic energy or code cards. "
+                          "Energy and code cards mixed in are fine, but they aren't counted or paid for."),
               ("estimate", "I understand these counts are estimates: the final amount is set when the cards "
                            "arrive and are counted.")]
 
