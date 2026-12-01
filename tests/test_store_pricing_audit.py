@@ -1,4 +1,5 @@
 from pathlib import Path
+import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -10,19 +11,23 @@ class StorePricingAuditTests(unittest.TestCase):
     def test_build_audit_rows_classifies_expected_and_missing_items(self):
         with TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
-            export_csv = root / "export.csv"
+            store_db = root / "store.db"
             rules_csv = root / "rules.csv"
             market_csv = root / "market.csv"
             expectations_csv = root / "expectations.csv"
 
-            export_csv.write_text(
-                "SKU,Title,Price,Stock,Categories,Visible\n"
-                "AUTO-1,Automated Item,10.00,5,/sealed,Yes\n"
-                "MANUAL-1,Manual Item,20.00,2,/other,Yes\n"
-                "HOLD-1,Hold Item,30.00,1,/booster-box/japanese,Yes\n"
-                "MISS-1,Missing Item,40.00,3,/sealed,Yes\n",
-                encoding="utf-8",
-            )
+            con = sqlite3.connect(store_db)
+            con.execute("CREATE TABLE products (sku TEXT, title TEXT, price_cents INTEGER, stock INTEGER, kind TEXT, visible INTEGER)")
+            con.executemany("INSERT INTO products VALUES (?, ?, ?, ?, ?, ?)", [
+                ("AUTO-1", "Automated Item", 1000, 5, "sealed", 1),
+                ("MANUAL-1", "Manual Item", 2000, 2, "sealed", 1),
+                ("HOLD-1", "Hold Item", 3000, 1, "sealed", 1),
+                ("MISS-1", "Missing Item", 4000, 3, "sealed", 1),
+                ("MAT-1", "Play Mat", 2500, 4, "accessory", 1),
+                ("HIDDEN-1", "Hidden Item", 500, 0, "sealed", 0),
+            ])
+            con.commit()
+            con.close()
             rules_csv.write_text(
                 "sku,pricing_mode\n"
                 "AUTO-1,market\n"
@@ -40,7 +45,7 @@ class StorePricingAuditTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            with patch.object(audit_store_pricing_coverage, "EXPORT_CSV", export_csv), patch.object(
+            with patch.object(audit_store_pricing_coverage, "STORE_DB", store_db), patch.object(
                 audit_store_pricing_coverage, "RULES_CSV", rules_csv
             ), patch.object(audit_store_pricing_coverage, "MARKET_CSV", market_csv), patch.object(
                 audit_store_pricing_coverage, "EXPECTATIONS_CSV", expectations_csv
@@ -52,6 +57,9 @@ class StorePricingAuditTests(unittest.TestCase):
         self.assertEqual(by_sku["MANUAL-1"]["classification"], "manual_expected")
         self.assertEqual(by_sku["HOLD-1"]["classification"], "hold_expected")
         self.assertEqual(by_sku["MISS-1"]["classification"], "missing_unexpected")
+        self.assertEqual(by_sku["MAT-1"]["classification"], "manual_expected")
+        self.assertNotIn("HIDDEN-1", by_sku)
+        self.assertEqual(by_sku["AUTO-1"]["price"], "10.00")
 
 
 if __name__ == "__main__":

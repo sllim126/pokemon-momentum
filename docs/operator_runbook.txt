@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2026-12-01 (Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2026-12-01 (store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -622,6 +622,10 @@ mounted the job fails after the local backup ("is the NAS share mounted?"): `sud
 Storefront linking (`Poke6s` button)
 ------------------------------------
 
+Out of date: since 2026-11-14 `/store_link` reads poke6s.com's own database
+(`data/storefront/store.db`) and links to the product's `/p/<slug>` page. The Squarespace export
+and mapping described below are no longer used for it.
+
 The dashboard can now show a `Poke6s` button beside `TCGplayer`, but only when the
 current item is actually purchasable on the storefront.
 
@@ -727,7 +731,7 @@ Generated target file fields
 
 If pricing looks wrong:
 
-1. Check whether the SKU appears in `products_Apr-09_04-31-18PM.csv`.
+1. Check the product is in the store (store admin, Products) with the same SKU as its rule.
 2. Check its rule row in `data/store_price_rules.csv`.
 3. Check its latest supplier quote in `data/storefront/supplier_quotes.csv`.
 4. Rebuild targets:
@@ -749,7 +753,8 @@ python3 scripts/utilities/audit_store_pricing_coverage.py
 - `automated`
   - visible SKU is covered by the generated pricing target file
 - `manual_expected`
-  - visible SKU is intentionally manual, such as custom or print-on-demand items
+  - visible SKU is intentionally manual: a `manual` rule, or an accessory (play mats, stands) with
+    no rule, since accessories have no market price
 - `hold_expected`
   - visible SKU is intentionally excluded until release or usable market data exists
 - `missing_unexpected`
@@ -757,7 +762,9 @@ python3 scripts/utilities/audit_store_pricing_coverage.py
 
 Daily automation:
 
-- the host-driven daily update now runs this audit once after the category pipelines finish
+- after the English pipeline, the nightly update rebuilds `data/market_prices_latest.csv`
+  (`scripts/build_store_price_targets.py`, from store.db and the snapshots just built; since
+  2026-12-01) and then runs this audit
 - if the audit finds `missing_unexpected` SKUs, the daily update log records a warning without failing the whole refresh
 
 

@@ -228,14 +228,19 @@ for CATEGORY_ID in $DAILY_CATEGORY_IDS; do
   " 2>&1 | tee -a "$LOG_DIR/daily_update.log"
 done
 
-echo "[$STAMP] Running store pricing coverage audit"
+# Expected result: data/market_prices_latest.csv holds today's market and target price for every
+# store product with a pricing rule (from the snapshots just built and store.db), for the store
+# admin's supplier pages; then the audit checks every visible product is covered. A failure here
+# only warns: the store's own repricing doesn't use this file.
+echo "[$STAMP] Building store price targets and running the store pricing coverage audit"
 if ! docker-compose run --rm -T "${MOUNT_ARGS[@]}" "$SERVICE_NAME" bash -lc "
   set -euo pipefail
   cd /app
+  python scripts/build_store_price_targets.py
   python scripts/utilities/audit_store_pricing_coverage.py
 " 2>&1 | tee -a "$LOG_DIR/daily_update.log"; then
   AUDIT_STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "[$AUDIT_STAMP] Warning: store pricing coverage audit reported missing_unexpected SKUs" | tee -a "$LOG_DIR/daily_update.log"
+  echo "[$AUDIT_STAMP] Warning: store price targets failed or the coverage audit reported missing_unexpected SKUs" | tee -a "$LOG_DIR/daily_update.log"
 fi
 
 # Expected result: extra markets update after Pokemon is safely done. A failure is logged and

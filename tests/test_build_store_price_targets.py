@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 from pathlib import Path
+import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -7,22 +8,27 @@ from unittest.mock import patch
 from scripts import build_store_price_targets
 
 
+def make_store_db(path: Path, products: list[tuple[str, str]]) -> Path:
+    """A minimal store.db: the products table's sku and title columns."""
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE products (sku TEXT, title TEXT)")
+    con.executemany("INSERT INTO products VALUES (?, ?)", products)
+    con.commit()
+    con.close()
+    return path
+
+
 class BuildStorePriceTargetsTests(unittest.TestCase):
     def test_stale_jp_quote_uses_market_plus_25_pct(self):
         with TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
-            export_csv = root / "export.csv"
+            store_db = root / "store.db"
             jp_signal_csv = root / "jp_signal.csv"
             en_signal_csv = root / "en_signal.csv"
             rules_csv = root / "rules.csv"
             supplier_quotes_csv = root / "supplier_quotes.csv"
-            created_csv = root / "created.csv"
 
-            export_csv.write_text(
-                "SKU,Title\n"
-                "JP-TF-BB,Pokemon Terastal Festival Booster Box - Japanese\n",
-                encoding="utf-8",
-            )
+            make_store_db(store_db, [("JP-TF-BB", "Pokemon Terastal Festival Booster Box - Japanese")])
             jp_signal_csv.write_text(
                 "productId,productName,latest_price\n"
                 "123,Terastal Festival Booster Box,130.00\n",
@@ -39,20 +45,14 @@ class BuildStorePriceTargetsTests(unittest.TestCase):
                 "20260501T000000Z,2026-05-01,Test Supplier,Sheet,screenshot,Terastal Festival,JP-TF-BB,17000,test.png,\n",
                 encoding="utf-8",
             )
-            created_csv.write_text(
-                "created_at,sku,product_id,variant_id,canonical_product_id,subtype,title,target_price,quantity,language,condition,url_slug,squarespace_url,store_page_id,visibility,tags,categories,image_url,notes\n",
-                encoding="utf-8",
-            )
 
             with patch.object(build_store_price_targets, "JP_SIGNAL_CSV", jp_signal_csv), patch.object(
                 build_store_price_targets, "EN_SIGNAL_CSV", en_signal_csv
             ), patch.object(build_store_price_targets, "RULES_CSV", rules_csv), patch.object(
                 build_store_price_targets, "SUPPLIER_QUOTES_CSV", supplier_quotes_csv
-            ), patch.object(
-                build_store_price_targets, "CREATED_SINGLE_LISTINGS_CSV", created_csv
             ):
                 rows, unmatched = build_store_price_targets.build_target_rows(
-                    export_csv=export_csv,
+                    store_db=store_db,
                     now=datetime(2026, 5, 17, tzinfo=UTC),
                 )
 
@@ -67,18 +67,13 @@ class BuildStorePriceTargetsTests(unittest.TestCase):
     def test_fresh_jp_quote_keeps_landed_markup_flow(self):
         with TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
-            export_csv = root / "export.csv"
+            store_db = root / "store.db"
             jp_signal_csv = root / "jp_signal.csv"
             en_signal_csv = root / "en_signal.csv"
             rules_csv = root / "rules.csv"
             supplier_quotes_csv = root / "supplier_quotes.csv"
-            created_csv = root / "created.csv"
 
-            export_csv.write_text(
-                "SKU,Title\n"
-                "JP-TF-BB,Pokemon Terastal Festival Booster Box - Japanese\n",
-                encoding="utf-8",
-            )
+            make_store_db(store_db, [("JP-TF-BB", "Pokemon Terastal Festival Booster Box - Japanese")])
             jp_signal_csv.write_text(
                 "productId,productName,latest_price\n"
                 "123,Terastal Festival Booster Box,130.00\n",
@@ -95,20 +90,14 @@ class BuildStorePriceTargetsTests(unittest.TestCase):
                 "20260515T000000Z,2026-05-15,Test Supplier,Sheet,screenshot,Terastal Festival,JP-TF-BB,17000,test.png,\n",
                 encoding="utf-8",
             )
-            created_csv.write_text(
-                "created_at,sku,product_id,variant_id,canonical_product_id,subtype,title,target_price,quantity,language,condition,url_slug,squarespace_url,store_page_id,visibility,tags,categories,image_url,notes\n",
-                encoding="utf-8",
-            )
 
             with patch.object(build_store_price_targets, "JP_SIGNAL_CSV", jp_signal_csv), patch.object(
                 build_store_price_targets, "EN_SIGNAL_CSV", en_signal_csv
             ), patch.object(build_store_price_targets, "RULES_CSV", rules_csv), patch.object(
                 build_store_price_targets, "SUPPLIER_QUOTES_CSV", supplier_quotes_csv
-            ), patch.object(
-                build_store_price_targets, "CREATED_SINGLE_LISTINGS_CSV", created_csv
             ):
                 rows, unmatched = build_store_price_targets.build_target_rows(
-                    export_csv=export_csv,
+                    store_db=store_db,
                     now=datetime(2026, 5, 17, tzinfo=UTC),
                 )
 
@@ -117,72 +106,16 @@ class BuildStorePriceTargetsTests(unittest.TestCase):
         self.assertEqual(rows[0]["target_source"], "jp_landed_markup")
         self.assertNotEqual(rows[0]["profit_floor_price"], "")
 
-    def test_created_variant_single_rows_are_appended_for_daily_sync(self):
-        with TemporaryDirectory() as tmpdir:
-            root = Path(tmpdir)
-            export_csv = root / "export.csv"
-            jp_signal_csv = root / "jp_signal.csv"
-            en_signal_csv = root / "en_signal.csv"
-            rules_csv = root / "rules.csv"
-            supplier_quotes_csv = root / "supplier_quotes.csv"
-            created_csv = root / "created.csv"
-
-            export_csv.write_text("SKU,Title\n84840-reverse-holofoil,Ditto RH\n", encoding="utf-8")
-            jp_signal_csv.write_text(
-                "productId,productName,subTypeName,latest_price\n",
-                encoding="utf-8",
-            )
-            en_signal_csv.write_text(
-                "productId,productName,groupName,subTypeName,latest_price\n"
-                "84840,Ditto - 63/113 (Pikachu),EX Delta Species,Reverse Holofoil,249.00\n",
-                encoding="utf-8",
-            )
-            rules_csv.write_text(
-                "sku,market_source,lookup_type,lookup_value,pricing_mode,min_price,note\n",
-                encoding="utf-8",
-            )
-            supplier_quotes_csv.write_text(
-                "quote_id,quote_date,supplier_name,source_name,source_type,item_name_raw,sku,cost_jpy,image_name,notes\n",
-                encoding="utf-8",
-            )
-            created_csv.write_text(
-                "created_at,sku,product_id,variant_id,canonical_product_id,subtype,title,target_price,quantity,language,condition,url_slug,squarespace_url,store_page_id,visibility,tags,categories,image_url,notes\n"
-                "2026-07-29T00:00:00Z,84840-reverse-holofoil,store-prod-1,var-1,84840,Reverse Holofoil,Ditto RH,249.00,1,english,Near Mint,ditto-rh,,,,,,,\n",
-                encoding="utf-8",
-            )
-
-            with patch.object(build_store_price_targets, "JP_SIGNAL_CSV", jp_signal_csv), patch.object(
-                build_store_price_targets, "EN_SIGNAL_CSV", en_signal_csv
-            ), patch.object(build_store_price_targets, "RULES_CSV", rules_csv), patch.object(
-                build_store_price_targets, "SUPPLIER_QUOTES_CSV", supplier_quotes_csv
-            ), patch.object(build_store_price_targets, "CREATED_SINGLE_LISTINGS_CSV", created_csv):
-                rows, unmatched = build_store_price_targets.build_target_rows(
-                    export_csv=export_csv,
-                    now=datetime(2026, 7, 29, tzinfo=UTC),
-                )
-
-        self.assertEqual(unmatched, [])
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["sku"], "84840-reverse-holofoil")
-        self.assertEqual(rows[0]["market_price"], "249.00")
-        self.assertEqual(rows[0]["target_price"], "249.00")
-        self.assertEqual(rows[0]["market_source"], "en")
-
     def test_build_target_rows_supports_multi_product_id_rules(self):
         with TemporaryDirectory() as tmpdir:
             root = Path(tmpdir)
-            export_csv = root / "export.csv"
+            store_db = root / "store.db"
             jp_signal_csv = root / "jp_signal.csv"
             en_signal_csv = root / "en_signal.csv"
             rules_csv = root / "rules.csv"
             supplier_quotes_csv = root / "supplier_quotes.csv"
-            created_csv = root / "created.csv"
 
-            export_csv.write_text(
-                "SKU,Title\n"
-                "ENG-G25-TIN,Poke Ball Tin G25 - English\n",
-                encoding="utf-8",
-            )
+            make_store_db(store_db, [("ENG-G25-TIN", "Poke Ball Tin G25 - English")])
             jp_signal_csv.write_text(
                 "productId,productName,latest_price\n",
                 encoding="utf-8",
@@ -199,14 +132,12 @@ class BuildStorePriceTargetsTests(unittest.TestCase):
                 encoding="utf-8",
             )
             supplier_quotes_csv.write_text("sku,cost_jpy\n", encoding="utf-8")
-            created_csv.write_text("sku,product_id,variant_id\n", encoding="utf-8")
 
             with patch.object(build_store_price_targets, "JP_SIGNAL_CSV", jp_signal_csv), \
                  patch.object(build_store_price_targets, "EN_SIGNAL_CSV", en_signal_csv), \
                  patch.object(build_store_price_targets, "RULES_CSV", rules_csv), \
-                 patch.object(build_store_price_targets, "SUPPLIER_QUOTES_CSV", supplier_quotes_csv), \
-                 patch.object(build_store_price_targets, "CREATED_SINGLE_LISTINGS_CSV", created_csv):
-                output_rows, unmatched = build_store_price_targets.build_target_rows(export_csv=export_csv)
+                 patch.object(build_store_price_targets, "SUPPLIER_QUOTES_CSV", supplier_quotes_csv):
+                output_rows, unmatched = build_store_price_targets.build_target_rows(store_db=store_db)
 
         self.assertEqual(unmatched, [])
         self.assertEqual(len(output_rows), 1)
@@ -230,3 +161,30 @@ class SupplierQuoteCaseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StoreDatabaseTests(unittest.TestCase):
+    def test_rules_for_products_not_in_the_store_are_reported(self):
+        with TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            store_db = make_store_db(root / "store.db", [("ENG-IN-STORE", "In the store")])
+            rules_csv = root / "rules.csv"
+            rules_csv.write_text(
+                "sku,market_source,lookup_type,lookup_value,pricing_mode,min_price,note\n"
+                "ENG-IN-STORE,en,product_id,1,market,,\n"
+                "567364,jp,product_id,2,market,,old Squarespace single\n",
+                encoding="utf-8",
+            )
+            signal = root / "signal.csv"
+            signal.write_text("productId,productName,latest_price\n1,Some Box,10.00\n2,Some Card,3.00\n", encoding="utf-8")
+            quotes = root / "quotes.csv"
+            quotes.write_text("sku,cost_jpy\n", encoding="utf-8")
+            with patch.object(build_store_price_targets, "JP_SIGNAL_CSV", signal), \
+                 patch.object(build_store_price_targets, "EN_SIGNAL_CSV", signal), \
+                 patch.object(build_store_price_targets, "RULES_CSV", rules_csv), \
+                 patch.object(build_store_price_targets, "SUPPLIER_QUOTES_CSV", quotes):
+                rows, unmatched = build_store_price_targets.build_target_rows(store_db=store_db)
+
+        self.assertEqual([row["sku"] for row in rows], ["ENG-IN-STORE"])
+        self.assertEqual(rows[0]["title"], "In the store")
+        self.assertEqual(unmatched, ["567364: not in the store"])
