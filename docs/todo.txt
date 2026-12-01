@@ -45,6 +45,8 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-01 Cyber Weekend note removed from the desktop app and the phone app (#eventBar and
+  its CSS). The Black Friday and gift guide articles still mention Cyber Weekend as dated posts.
 - 2026-11-30 Todo restructured: High Priority cut from about 115 items to 10; the rest moved,
   unchanged, into new sections (Storefront, Market Site, Mobile App, TCGCSV, Home Lab and
   Grafana). Nothing was closed by the move.
@@ -388,9 +390,6 @@ The few items that matter most right now. Everything else lives in the sections 
   Next: [owner] ship orders as they come and pull sold cards from the binder; no MassPrice run
   (Charmeleon Delta is priced by hand above market, keep it out of any rule). After Dec 1,
   decide what to do with unsold cards and record the weekend's sales in the books.
-- [planned] After 2026-12-01: remove the Cyber Weekend note (#eventBar block and .event-bar CSS)
-  from desktop_home.html and mobile_app.html. It hides itself outside 2026-11-28 14:00 UTC to
-  2026-12-02 04:00 UTC, so leaving it a few days longer does no harm.
 - [next] Blog posts, 2–3 a week to the end of 2026 (owner, 2026-11-20). Draft each one a few
   days ahead from fresh data as `draft: true`, no images unless asked; the owner proofreads
   and adds their own voice before it goes live (set `draft: false` + the date to schedule it).
