@@ -431,7 +431,7 @@ that address out for 15 minutes and post a Discord alert.
 
 | Address | Page |
 |---|---|
-| `/` | Overview: orders to ship (late ones flagged after 24 hours), this month's net sales (live orders only), order emails retrying or failed, last nightly backup, disputes, sold-out products still on show, store set-up, support messages and sell requests to answer |
+| `/` | Overview: orders to ship (late ones flagged after 24 hours), this month's net sales (live orders only), order emails retrying or failed, last nightly backup, disputes, sold-out products still on show, store set-up, support messages and buy requests (people selling to us) to answer |
 | `/orders?view=&q=` | Orders: tabs To ship (oldest first), Shipped, Refunds & disputes, All sales, Unfinished checkouts; search by number, name or email |
 | `/orders/<number>` | One order: items, totals, ship-to address, customer, Stripe link, timeline, notes |
 | `POST /orders/<number>/ship` | Mark shipped with carrier and tracking (spaces allowed); sends the tracking email and says whether it went, went to the outbox, or is queued for retry |
@@ -449,7 +449,7 @@ that address out for 15 minutes and post a Discord alert.
 | `POST /products/<id>/details` | Title, kind, language, set, TCGplayer IDs, barcode, description (the web address and SKU never change) |
 | `POST /products/<id>/photos` | Upload photos (JPEG, PNG or WebP, 15 MB each, 12 per product; checked to be real images) |
 | `POST /products/<id>/photos/<photo>/main`, `.../remove` | Make a photo the main one; remove one (its resized copies go, the original stays in `images/original` and the backup) |
-| `/sell/<id>` | One sell request (from /sell-your-collection or /sell-your-bulk): what they're selling, their photos or bulk counts with the estimate, how they'd like to be paid, Reply and Mark answered (`POST /sell/<id>/answered`) |
+| `/sell/<id>` | One buy request (from /sell-your-collection or /sell-your-bulk): what they're selling, their photos or bulk counts with the estimate, how they'd like to be paid, Reply and Mark answered (`POST /sell/<id>/answered`) |
 | `/sell/<id>/photo/<n>` | A sell request's photo, from the private `data/storefront/sell_photos/` folder (signed in only) |
 | `/shipping` | Shipping: paid orders waiting for a label, with what the Pirate Ship file fills in (see "Shipping through Pirate Ship") |
 | `POST /shipping/export` | Download the ticked orders as a CSV for Pirate Ship's spreadsheet import; marks them "in a file" |

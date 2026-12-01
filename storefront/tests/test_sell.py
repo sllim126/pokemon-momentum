@@ -160,7 +160,7 @@ def test_admin_lists_shows_and_answers(imported, config, monkeypatch):  # noqa: 
     with TestClient(create_admin_app(imported, config), client=HOME, follow_redirects=False) as client:
         assert client.get("/sell/1/photo/1").status_code == 303   # signed out: to the login page
         home = sign_in(client).get("/").text
-        assert "Sell requests (2 to answer)" in home and "2 sell requests to answer" in home
+        assert "Buy requests (2 to answer)" in home and "2 buy requests to answer" in home
         assert "Sealed product" in home and "bulk, 2,513 cards" in home and "$43.50" in home
         detail = client.get("/sell/1").text
         assert "Two sealed Evolving Skies" in detail and "PayPal" in detail and 'src="/sell/1/photo/1"' in detail
@@ -172,7 +172,7 @@ def test_admin_lists_shows_and_answers(imported, config, monkeypatch):  # noqa: 
         token = detail.split('name="form_token" value="')[1].split('"')[0]
         response = client.post("/sell/1/answered", data={"form_token": token})
         assert response.status_code == 303 and response.headers["location"] == "/#sell"
-        assert "Sell requests (1 to answer)" in client.get("/").text
+        assert "Buy requests (1 to answer)" in client.get("/").text
         assert client.post("/sell/2/answered", data={"form_token": "nope"}).status_code == 403
 
 
