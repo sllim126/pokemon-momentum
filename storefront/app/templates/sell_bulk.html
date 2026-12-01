@@ -20,9 +20,10 @@
 
   <h2>The rules</h2>
   <ul>
-    <li>English cards only, in Near Mint condition.</li>
-    <li>Sorted into the categories above.</li>
-    <li>No basic energy, code cards, damaged cards or non-English cards.</li>
+    <li>English cards in Near Mint condition. Damaged and non-English cards aren't paid for.</li>
+    <li>Sorted or unsorted, both are fine: we sort and count everything when it arrives.</li>
+    <li>Basic energy and code cards can come mixed in with the rest, but we don't pay for them (so please don't
+      send a box of only energy or code cards).</li>
     <li>For anything more valuable (singles, sealed, graded), use <a href="/sell-your-collection">Sell your collection</a> instead.</li>
   </ul>
 
@@ -31,7 +32,7 @@
     <li>Send your estimated counts with the form below.</li>
     <li>We reply by email, usually within two business days, with where to send them (or a meet-up if you're
       local to the Salt Lake area).</li>
-    <li>Pack the cards so they can't shift: stacks in team bags or rubber-banded by category, in a sturdy box.
+    <li>Pack the cards so they can't shift: stacks in team bags or rubber-banded, in a sturdy box.
       A printed copy of our email inside the box helps us match it to you.</li>
     <li>We count and check the cards, then pay you within two business days by PayPal, Venmo or Zelle. If the
       counts or condition differ from your estimate, we'll tell you the final amount before paying.</li>
@@ -50,6 +51,7 @@
           inputmode="numeric" placeholder="0" data-rate="{{ r.rate }}" data-unit="{{ r.unit }}">
         <span class="small muted">{{ r.text }}</span></label>
       {% endfor %}
+      <p class="wide small muted">Not sorted? Give us your best guess for each kind; we count them properly when they arrive.</p>
       <p class="wide sell-estimate" aria-live="polite" hidden>Estimate: <strong data-estimate-total>$0.00</strong>
         <span class="small muted">The final amount is set when your cards are counted.</span></p>
       <fieldset class="sell-choices wide">

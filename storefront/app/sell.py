@@ -4,7 +4,8 @@ Two forms, modelled on how other one-person shops buy cards:
 
 - **Collection**: the seller says what they have (sealed, singles, graded, whole collections),
   roughly how much, and sends 1 to MAX_PHOTOS photos; the owner replies by email with an offer.
-- **Bulk**: English, Near Mint cards sorted by rarity, with estimated counts per category, paid
+- **Bulk**: English, Near Mint cards (sorted or not; energy and code cards may come mixed in but
+  aren't paid for), with estimated counts per category, paid
   at the rates in a private file (RATES_FILE in the store's data folder, not in this public
   repository: payout rates are the owner's business detail). The page shows an estimate; the
   final amount is set when the cards arrive and are counted.
@@ -66,9 +67,12 @@ BULK = [("common_uncommon", "Commons and uncommons", "per_1000"),
         ("vstar_vmax", "VSTAR and VMAX", "each"),
         ("full_art", "Full Art and Illustration Rare", "each")]
 # What a bulk seller confirms before sending counts (all four are required).
+# Energy and code cards may come mixed in (they aren't paid for), and unsorted bulk is fine: the
+# owner sorts and counts it (owner, 2026-12-01). Not a box of only energy or code cards, though.
 BULK_RULES = [("english", "All the cards are English."),
-              ("near_mint", "They're Near Mint, sorted into the categories above."),
-              ("removed", "I've taken out basic energy, code cards, damaged cards and non-English cards."),
+              ("near_mint", "They're Near Mint (damaged cards taken out)."),
+              ("removed", "It isn't just basic energy or code cards. Those can come mixed in, but we don't pay "
+                          "for them."),
               ("estimate", "I understand these counts are estimates: the final amount is set when the cards "
                            "arrive and are counted.")]
 

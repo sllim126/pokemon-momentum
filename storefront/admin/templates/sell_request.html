@@ -37,8 +37,8 @@
         <tbody>{% for c in r.count_lines %}<tr><td>{{ c.label }}</td><td class="num">{{ '{:,}'.format(c.count) }}</td></tr>{% endfor %}</tbody>
       </table>
       <p>Estimate at the rates shown that day: <strong>{{ r.estimate_cents | money }}</strong></p>
-      <p class="muted small">They confirmed: English, Near Mint, sorted, no energy, code or damaged cards, and that the
-        final amount is set when the cards are counted.</p>
+      <p class="muted small">They confirmed: English, Near Mint, not only energy or code cards (those may be mixed
+        in, unpaid; unsorted is fine), and that the final amount is set when the cards are counted.</p>
     </section>
     {% endif %}
     {% if r.notes %}<section class="panel"><h2>Their notes</h2><p class="support-text">{{ r.notes }}</p></section>{% endif %}

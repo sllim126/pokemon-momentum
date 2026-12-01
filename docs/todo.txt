@@ -453,8 +453,9 @@ The few items that matter most right now. Everything else lives in the sections 
   https://poke6s.com/sell-your-collection (what they have, 1-6 photos, how many, how soon; the
   owner replies with an offer) and https://poke6s.com/sell-your-bulk (rates per 1,000 for commons/
   uncommons and holos/reverse holos, per card for EX/V, VSTAR/VMAX and Full Art/IR; the owner chose
-  a competitor's published rates, see the private file; English, NM, sorted, no energy or code
-  cards; counts with a running estimate).
+  a competitor's published rates, see the private file; English, NM; sorted or not; energy and
+  code cards may come mixed in but aren't paid for, just not a box of only those; counts with a
+  running estimate).
   Paid by PayPal, Venmo or Zelle after the cards are checked, or cash at a Salt Lake area
   meet-up; no store credit (no credit system). Nobody ships until the owner replies with the
   address. Requests: admin Overview -> "Sell requests", Discord ping with the number only.
