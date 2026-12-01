@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-11-27 (Black Friday listing live on TCGplayer)
+Last updated: 2026-11-30 (Merchant Center set up)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -423,16 +423,20 @@ The few items that matter most right now. Everything else lives in the sections 
     set goes out of print · Dec 17 The Pokémon tax (same rarity, different Pokémon) · Dec 19
     Stocking stuffers under $10 · Dec 22 Biggest single-card movers of 2026 · Dec 26 Do prices
     dip after Christmas? · Dec 29 Sealed in 2026 · Dec 31 2026 in Pokémon cards.
-- [next] Merchant Center set-up (owner, about 20 minutes; free): merchants.google.com, the same
-  Google account as Search Console. 1) Business info: poke6s.com, claim the site (already verified
-  in Search Console). 2) Products -> Add products -> "Add products from a file" -> "Enter a link
-  to your file": https://poke6s.com/feeds/google.xml, daily fetch, country US, language English.
-  3) Shipping and returns: returns policy (the site's /returns page), handling time 0-1 business
-  days, transit 2-5 days (the feed carries the shipping price). 4) Sales tax: US, Utah only (we
-  collect where Stripe Tax is registered). 5) Turn on free listings ("Growth" -> "Manage
-  programs" -> Free listings). Then check Diagnostics after the first fetch and report any
-  disapprovals. Barcodes: Google matches products better with a GTIN; add the UPC/JAN on each
-  product's Details panel as you handle them (MACHO's shop page lists JAN codes).
+- [in progress] Merchant Center (set up by the owner 2026-11-30, under the poke6s.com Google
+  account; free listings only, no Google Ads). Settings entered, all matching the site's pages:
+  shipping US, USPS Ground Advantage, handling up to 1 business day Mon-Fri, transit 2-5 days,
+  flat $10, free from $150 (the feed's per-product shipping, incl. the $20 oversize, overrides
+  it); returns https://poke6s.com/returns, new/unopened only, 14 days, by mail, customer's label,
+  no restocking fee, no exchanges, refund time left blank (the page promises no number of days).
+  Feed source "poke6s feed" = https://poke6s.com/feeds/google.xml, daily: first fetch 47
+  products, all attributes recognised, no file issues. Google's own website crawl ("Found by
+  Google") had added 21 products with stale prices; owner to switch that source off.
+  Next: after Google's review (up to ~10 days for the return policy) check Products -> Needs
+  attention and fix any disapprovals; if Google ever wants a refund-time number or a holiday
+  return window, add it to the Returns page first so the two match. Barcodes: Google matches
+  products better with a GTIN; add the UPC/JAN on each product's Details panel as you handle
+  them (MACHO's shop page lists JAN codes).
 - [next] Owner's notes on individual store listings (owner has them, 2026-11-14): go through
   them one listing at a time.
 - [planned] "Sell your collection" page on poke6s.com (owner, 2026-11-27): a page inviting people
