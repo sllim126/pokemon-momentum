@@ -8,7 +8,7 @@
   <title>{% if title %}{{ title }} · {% endif %}Poke6s</title>
   {% if description %}<meta name="description" content="{{ description }}">{% endif %}
   <link rel="canonical" href="{{ canonical }}">
-  {% if not settings.allow_indexing %}<meta name="robots" content="noindex, nofollow">{% endif %}
+  {% if not settings.allow_indexing or noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
   <meta property="og:site_name" content="Poke6s">
   <meta property="og:type" content="{{ og_type or 'website' }}">
   <meta property="og:title" content="{{ title or 'Poke6s' }}">

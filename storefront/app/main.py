@@ -36,7 +36,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import accounts, catalog, social_cards, support, wishlist, classify, collector_hub, images, notify, notify_list, orders, placeholder_library, redirects, seo, stripe_api
+from . import accounts, catalog, sell, social_cards, support, wishlist, classify, collector_hub, images, notify, notify_list, orders, placeholder_library, redirects, seo, stripe_api
 from .articles import Articles, cheaper_here, market_boxes, tcgplayer_links, tcgplayer_url
 from .binder_art import SetLogos
 from .placeholder_library import PlaceholderFiles
@@ -68,6 +68,9 @@ SIGNUPS_PER_HOUR = 5
 # addresses can't flood the admin either.
 SUPPORT_PER_HOUR = 3
 SUPPORT_SITE_PER_HOUR = 30
+# "Sell to Poke6s" requests (sell.py): fewer, as each may carry photos.
+SELL_PER_HOUR = 3
+SELL_SITE_PER_HOUR = 20
 log = logging.getLogger("storefront")
 
 SECURITY_HEADERS = {
@@ -132,6 +135,8 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
     signup_attempts: dict[str, deque] = defaultdict(deque)
     support_attempts: dict[str, deque] = defaultdict(deque)
     support_site: deque = deque()
+    sell_attempts: dict[str, deque] = defaultdict(deque)
+    sell_site: deque = deque()
     # Order numbers of each visitor's checkouts, to count what they still hold (held_by).
     open_checkouts: dict[str, set[str]] = defaultdict(set)
 
@@ -144,6 +149,8 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
             counts["wishlists_dropped"] = wishlist.drop_deleted_accounts(conn, settings)
             # Answered support messages are kept a year (privacy page).
             counts["support_dropped"] = support.drop_old(conn)
+            # So are answered "sell to us" requests, photos included.
+            counts["sell_dropped"] = sell.drop_old(conn, settings.data_dir)
         # Order emails that failed earlier get another try (notify.py, review item 12).
         counts.update({f"email_{k}": v for k, v in notify.retry_queued(settings).items()})
         if any(counts.values()):
@@ -873,6 +880,88 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
         await asyncio.to_thread(notify.discord, settings,
                                 f"New support message #{number}{about} on poke6s.com. Read it on the admin Overview.")
         return RedirectResponse("/contact?sent=1#support", status_code=303)
+
+    # --- Sell to Poke6s (sell.py; owner 2026-12-01) ------------------------------------------
+    # Not linked from the menus yet and kept out of search engines (noindex, not in the sitemap)
+    # until the owner says it's ready.
+
+    SELL_PAGES = {"collection": "/sell-your-collection", "bulk": "/sell-your-bulk"}
+
+    def sell_page(request: Request, kind: str, status_code: int = 200, error: str = "",
+                  typed: dict | None = None) -> HTMLResponse:
+        rates = sell.load_rates(settings.data_dir)
+        title = "Sell your collection" if kind == "collection" else "Sell your bulk"
+        crumbs = [("Home", "/"), (title, SELL_PAGES[kind])]
+        response = page(request, f"sell_{kind}.html", status_code=status_code, title=title, crumbs=crumbs,
+                        description="Sell your Pokémon cards to Poke6s: tell us what you have and we'll "
+                                    "reply with an offer.", noindex=True, sell=sell,
+                        rates=sell.bulk_lines(rates) if rates else None, error=error,
+                        typed=typed or {}, sent=request.query_params.get("sent") == "1")
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
+
+    @app.get("/sell-your-collection", response_class=HTMLResponse)
+    def sell_collection_page(request: Request):
+        return sell_page(request, "collection")
+
+    @app.get("/sell-your-bulk", response_class=HTMLResponse)
+    def sell_bulk_page(request: Request):
+        return sell_page(request, "bulk")
+
+    @app.post("/sell/{kind}")
+    async def sell_send(request: Request, kind: str):
+        """Either sell form: checked, limited, saved with its photos, then a Discord ping with
+        the request number only; the owner answers by email from the admin Overview."""
+        if kind not in SELL_PAGES:
+            raise HTTPException(404)
+        origin = request.headers.get("origin")
+        if origin and origin.rstrip("/") not in (settings.base_url, site_url(request)):
+            return PlainTextResponse("Form came from another site.", status_code=403)
+        # Read by hand to cap the number of files and fields; each photo's size is capped as it's read.
+        form = await request.form(max_files=sell.MAX_PHOTOS + 1, max_fields=40)
+        done = f"{SELL_PAGES[kind]}?sent=1#sell-form"
+        # Bots fill every field; people never see "website" (hidden with CSS).
+        if str(form.get("website") or ""):
+            return RedirectResponse(done, status_code=303)
+        typed = {key: str(value)[:sell.MAX_TEXT] for key, value in form.multi_items() if isinstance(value, str)}
+        typed["what"] = [v for v in form.getlist("what") if isinstance(v, str)]
+        photos: list[bytes] = []
+        if kind == "collection":
+            fields, error = sell.clean_collection(form)
+            if fields is not None:
+                uploads = [item for item in form.getlist("photos") if hasattr(item, "read") and item.filename]
+                photos = [await item.read(sell.MAX_PHOTO_BYTES + 1) for item in uploads]
+                try:
+                    sell.check_photos(photos)
+                except ValueError as exc:
+                    fields, error = None, str(exc)
+        else:
+            rates = sell.load_rates(settings.data_dir)
+            if rates is None:
+                return sell_page(request, kind, 400, "Bulk rates aren't set yet. Please email us instead.", typed)
+            fields, error = sell.clean_bulk(form, rates)
+        if fields is None:
+            return sell_page(request, kind, 400, error, typed)
+        now = time.monotonic()
+        tidy(sell_attempts, lambda v: not v or now - v[-1] > 3600)
+        attempts = sell_attempts[visitor(request)]
+        for queue in (attempts, sell_site):
+            while queue and now - queue[0] > 3600:
+                queue.popleft()
+        if len(attempts) >= SELL_PER_HOUR or len(sell_site) >= SELL_SITE_PER_HOUR:
+            return PlainTextResponse(f"Too many requests from here right now. Please email {settings.contact_email} "
+                                     "instead.", status_code=429)
+        attempts.append(now)
+        sell_site.append(now)
+        def save() -> int:
+            # In a worker thread (photo re-encoding takes a moment); the connection is opened there too.
+            with writer() as conn:
+                return sell.add(conn, settings.data_dir, kind, fields, photos)
+
+        number = await asyncio.to_thread(save)
+        await asyncio.to_thread(notify.discord, settings,
+                                f"New sell request #{number} ({kind}) on poke6s.com. Read it on the admin Overview.")
+        return RedirectResponse(done, status_code=303)
 
     # --- text pages (registered last so they never shadow the routes above) --------------
 

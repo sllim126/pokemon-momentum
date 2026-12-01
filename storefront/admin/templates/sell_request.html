@@ -1,0 +1,65 @@
+{#- One "Sell to Poke6s" request (app/sell.py): what they're selling, their photos (from the private
+    folder, through /sell/<id>/photo/<n>) or bulk counts with the estimate, how they'd like to be
+    paid, and Reply / Mark answered. The owner replies by email. -#}
+{% extends "base.html" %}
+{% block title %}Sell request #{{ r.id }}{% endblock %}
+{% block main %}
+<p class="small"><a href="/#sell">← Overview</a></p>
+<div class="page-head">
+  <h1>Sell request #{{ r.id }}</h1>
+  <span class="badge">{{ r.kind }}</span>
+  <span class="status big s-{{ 'paid' if r.status == 'new' else 'shipped' }}">{{ 'to answer' if r.status == 'new' else 'answered' }}</span>
+</div>
+
+<div class="columns">
+  <div>
+    {% if r.kind == 'collection' %}
+    <section class="panel">
+      <h2>What they're selling</h2>
+      <p><strong>{{ r.what_labels | join(', ') }}</strong> · {{ r.how_many_label }} · {{ r.how_soon_label | lower }}</p>
+      <p class="support-text">{{ r.description }}</p>
+      {% if r.link %}<p class="small">Their link (opens another site): <a href="{{ r.link }}" rel="noopener noreferrer nofollow" target="_blank">{{ r.link }}</a></p>{% endif %}
+    </section>
+    <section class="panel">
+      <h2>Photos ({{ r.photos }})</h2>
+      {% if r.photos %}
+      <ul class="photo-grid">
+        {% for n in range(1, r.photos + 1) %}<li><a href="/sell/{{ r.id }}/photo/{{ n }}" target="_blank"><img src="/sell/{{ r.id }}/photo/{{ n }}" alt="Photo {{ n }}" loading="lazy"></a></li>{% endfor %}
+      </ul>
+      <p class="muted small">Click a photo for full size. Location data was removed when they were saved.</p>
+      {% else %}<p class="muted">No photos.</p>{% endif %}
+    </section>
+    {% else %}
+    <section class="panel">
+      <h2>Bulk counts (their estimate)</h2>
+      <table>
+        <thead><tr><th>Cards</th><th class="num">Count</th></tr></thead>
+        <tbody>{% for c in r.count_lines %}<tr><td>{{ c.label }}</td><td class="num">{{ '{:,}'.format(c.count) }}</td></tr>{% endfor %}</tbody>
+      </table>
+      <p>Estimate at the rates shown that day: <strong>{{ r.estimate_cents | money }}</strong></p>
+      <p class="muted small">They confirmed: English, Near Mint, not only energy or code cards (those may be mixed
+        in, unpaid; unsorted is fine), and that the final amount is set when the cards are counted.</p>
+    </section>
+    {% endif %}
+    {% if r.notes %}<section class="panel"><h2>Their notes</h2><p class="support-text">{{ r.notes }}</p></section>{% endif %}
+  </div>
+  <div>
+    <section class="panel">
+      <h2>Seller</h2>
+      <p><strong>{{ r.name }}</strong><br>{{ r.email }}<br>{{ r.location }}</p>
+      <p>Wants to be paid by: <strong>{{ r.pay_label }}</strong></p>
+      <p class="muted small">Sent {{ r.created_at | when }}{% if r.answered_at %} · answered {{ r.answered_at | when }}{% endif %}</p>
+      <p class="actions">
+        <a class="button secondary" href="mailto:{{ r.email }}?subject={{ ('Your Poke6s sell request #' ~ r.id) | urlencode }}">Reply to {{ r.email }}</a>
+        {% if r.status == 'new' %}
+        <form method="post" action="/sell/{{ r.id }}/answered" class="inline-form">
+          <input type="hidden" name="form_token" value="{{ form_token }}">
+          <button type="submit" class="secondary">Mark answered</button>
+        </form>{% endif %}
+      </p>
+      <p class="muted small">Your reply should give the shipping address (or a meet-up). Pay from the business
+        account once the cards are checked, and record the purchase in QuickBooks.</p>
+    </section>
+  </div>
+</div>
+{% endblock %}

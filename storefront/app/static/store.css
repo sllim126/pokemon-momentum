@@ -422,3 +422,21 @@ ul.notice { list-style: none; }
 .flash { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); }
 .flash.good { border-left: 4px solid var(--good); }
 .flash.bad { border-left: 4px solid var(--bad); }
+
+/* Sell to Poke6s (/sell-your-collection, /sell-your-bulk; app/sell.py). The forms reuse the
+   Contact form's grid (.support-form); these add the choice lists, the rate table and the notes. */
+.sell-page .lead { font-size: 1.05rem; }
+.sell-steps li { margin: 6px 0; }
+.sell-warning { border-left: 4px solid var(--accent); padding: 8px 12px; background: var(--accent-soft); border-radius: 6px; }
+.sell-form-wrap { margin-top: 28px; }
+.sell-choices { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0; display: grid; gap: 6px; }
+.sell-choices legend { font-weight: 600; padding: 0 4px; }
+.support-form label.choice { display: flex; gap: 8px; align-items: baseline; font-weight: 400; }
+.support-form label.choice input { width: auto; }
+.sell-rates { border-collapse: collapse; width: 100%; max-width: 480px; }
+.sell-rates th, .sell-rates td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.sell-rates td:last-child, .sell-rates th:last-child { text-align: right; white-space: nowrap; }
+.sell-estimate strong { font-size: 1.15rem; }
+.sell-form label .small { font-weight: 400; }
+.sell-form .sell-pay { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.sell-form .sell-pay legend, .sell-form .sell-pay p { grid-column: 1 / -1; }

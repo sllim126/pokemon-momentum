@@ -1,0 +1,62 @@
+{#- /sell-your-collection (app/sell.py): what someone has to sell, with photos; the owner replies
+    with an offer. Not linked from the menus yet (owner, 2026-12-01). -#}
+{% extends "base.html" %}
+{% block content %}
+<article class="text-page sell-page">
+  <h1>Sell your collection</h1>
+  <p class="lead">Have Pokémon cards or sealed product you're ready to sell? Tell us what you have and send a few
+    clear photos. We look at every request ourselves and reply by email with an offer, usually within two
+    business days.</p>
+
+  <h2>What we buy</h2>
+  <ul>
+    <li><strong>Sealed product</strong>: booster boxes, Elite Trainer Boxes, bundles and collections, English and Japanese.</li>
+    <li><strong>Singles</strong>: hits, chase cards and vintage.</li>
+    <li><strong>Graded cards</strong>: PSA, CGC, BGS and others.</li>
+    <li><strong>Binders and whole collections.</strong></li>
+  </ul>
+  <p>Got boxes of commons and reverse holos? Our <a href="/sell-your-bulk">bulk page</a> has set rates per 1,000 cards.</p>
+
+  <h2>How it works</h2>
+  <ol class="sell-steps">
+    <li>Fill in the form below with photos of what you're selling.</li>
+    <li>We reply by email with an offer, or questions if we need a closer look.</li>
+    <li>If you accept, we send you shipping instructions, or arrange to meet if you're local to the Salt Lake area.</li>
+    <li>We check the cards when they arrive and pay you by PayPal, Venmo or Zelle within two business days (cash
+      in person at a meet-up).</li>
+  </ol>
+  <p class="sell-warning"><strong>Please don't send anything until we've replied.</strong></p>
+
+  <section class="sell-form-wrap" id="sell-form" aria-labelledby="sell-form-h">
+    <h2 id="sell-form-h">Tell us what you have</h2>
+    {% if sent %}<p class="flash good" role="status">Thanks, we've got it. We'll reply by email, usually within two business days.</p>{% endif %}
+    {% if error %}<p class="flash bad" role="alert">{{ error }}</p>{% endif %}
+    <form class="support-form sell-form" method="post" action="/sell/collection" enctype="multipart/form-data">
+      <fieldset class="sell-choices wide">
+        <legend>What are you selling?</legend>
+        {% for value, label in sell.WHAT %}<label class="choice"><input type="checkbox" name="what" value="{{ value }}" {% if value in (typed.what or []) %}checked{% endif %}> {{ label }}</label>{% endfor %}
+      </fieldset>
+      <label class="wide">Tell us about it<textarea name="description" rows="5" maxlength="4000" required
+        placeholder="e.g. 3 sealed Evolving Skies booster boxes, a binder of Sword &amp; Shield hits, 4 PSA 10s">{{ typed.description }}</textarea></label>
+      <fieldset class="sell-choices">
+        <legend>About how many cards or items?</legend>
+        {% for value, label in sell.HOW_MANY %}<label class="choice"><input type="radio" name="how_many" value="{{ value }}" {% if typed.how_many == value %}checked{% endif %} required> {{ label }}</label>{% endfor %}
+      </fieldset>
+      <fieldset class="sell-choices">
+        <legend>How soon would you like to sell?</legend>
+        {% for value, label in sell.HOW_SOON %}<label class="choice"><input type="radio" name="how_soon" value="{{ value }}" {% if typed.how_soon == value %}checked{% endif %} required> {{ label }}</label>{% endfor %}
+      </fieldset>
+      <label class="wide">Photos
+        <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required>
+        <span class="small muted">Up to {{ sell.MAX_PHOTOS }} photos, 10 MB each: a few wide shots of everything, plus
+          close-ups of anything you think is especially valuable. If you've already picked photos and see an error,
+          please pick them again.</span></label>
+      <label class="wide"><span>Link to your collection <span class="muted small optional">(optional)</span></span>
+        <input type="url" name="link" value="{{ typed.link }}" maxlength="500" placeholder="https://… (Collectr, a spreadsheet, a photo album)"></label>
+      {% include "_sell_contact.html" %}
+      <p class="wide"><button type="submit" class="btn primary">Send to Poke6s</button>
+        <span class="small muted">We keep your request and photos to answer it (<a href="/privacy">privacy</a>).</span></p>
+    </form>
+  </section>
+</article>
+{% endblock %}
