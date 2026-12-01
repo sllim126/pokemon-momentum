@@ -3,6 +3,9 @@
 How any agent (Claude Code, Codex, others) drafts a post for the owner. The mechanics of
 articles (front matter, `[[market]]` boxes, images) are in `storefront/README.md` "Articles";
 this file covers how to write one and get it out. Topics and dates: `docs/todo.txt`, "Blog posts".
+The planned titles and dates also go in `storefront/content/articles_plan.txt` (one
+`YYYY-MM-DD | title` per line), which the store admin's Blog drafts page shows as "Not written
+yet"; keep it in step with the todo list when the schedule changes.
 
 Last reviewed: 2026-12-01.
 
