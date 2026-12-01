@@ -5,7 +5,8 @@ container, once per category. Steps run in order and the run stops at the first
 failure, except the soft steps in METADATA_FALLBACK_STEPS, which only warn:
 
     download today's TCGCSV prices -> load them into DuckDB -> refresh set and
-    product names (Lorcana: plus its card attributes) -> rebuild health, signal, screener, sparkline, series and market mood snapshots ->
+    product names (Lorcana: plus its card attributes) -> find odd sales -> rebuild health, signal,
+    screener, sparkline, series and market mood snapshots ->
     PriceCharting graded prices (English pass only) -> export parquet history ->
     build index snapshots (they read the parquet history, so they go last; only for the
     categories in INDEX_CATEGORY_IDS)
@@ -39,7 +40,9 @@ METADATA_FALLBACK_STEPS = {
 }
 # Same, for steps whose names carry the market's label ("Build Pokemon market mood snapshot").
 # The mood gauge is supplementary, and the website can compute it itself if the table is stale.
-SOFT_STEP_SUFFIXES = ("market mood snapshot",)
+# If finding odd sales fails, the snapshots use yesterday's overrides table (or raw prices
+# without one), which is better than no update.
+SOFT_STEP_SUFFIXES = ("market mood snapshot", "odd sales")
 # Categories that have market indexes (index_keys_for_category in scripts/dashboards/api.py).
 # The index step exits 1 for a category with none, so it is left out for the others, such
 # as Lorcana (71) until its indexes are built (docs/lorcana_market_plan.md, Phase 2).
@@ -201,6 +204,12 @@ def build_steps(args: argparse.Namespace) -> list[tuple[str, list[str]]]:
     if not args.skip_analytics:
         steps.extend(
             [
+                (
+                    # Expected result: <slug>_odd_sale_overrides lists the days whose price is a single
+                    # odd sale (scripts/common/odd_sales.py); the snapshots below use cleaned prices.
+                    f"Find {category.label} odd sales",
+                    ["python", "scripts/indicators/build_odd_sale_overrides.py", "--category-id", str(args.category_id)],
+                ),
                 (
                     # Expected result: category-level health/freshness summary exists for fast /health reads.
                     f"Build {category.label} health snapshot",

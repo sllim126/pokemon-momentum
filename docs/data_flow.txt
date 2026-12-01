@@ -1,7 +1,7 @@
 Pokemon Momentum Data Flow
 ==========================
 
-Last reviewed: 2026-11-20 (missing product pictures: own files and stand-ins; nightly update writes a copy and swaps it in; /store_link reads the store database; Lorcana pass in the nightly update; collect-only job without Lorcana; pipeline steps checked 2026-11-06)
+Last reviewed: 2026-12-01 (odd sales taken out of the signals before the snapshots; missing product pictures: own files and stand-ins; nightly update writes a copy and swaps it in; /store_link reads the store database; Lorcana pass in the nightly update; collect-only job without Lorcana; pipeline steps checked 2026-11-06)
 
 Recent Data/Serving Changes (March 2026)
 ----------------------------------------
@@ -113,10 +113,17 @@ High-level flow
 2. Load category-specific price history into DuckDB
 3. Refresh group and product metadata
 4. Build joined/named exports for inspection
-5. Build product-level and group-level signal snapshots (plus screener, sparkline,
-   series and health snapshots). The signal, sparkline and series builders read prices
-   through `prices_by_current_group` (scripts/common/price_views.py), which files every
-   price under the card's current set, so a card TCGplayer moved keeps one history.
+5. Find single odd sales (`build_odd_sale_overrides.py`, rule in scripts/common/odd_sales.py)
+   and write `<slug>_odd_sale_overrides`: the days whose market price is ignored and the last
+   good price held instead. Raw prices are never changed. Then build product-level and
+   group-level signal snapshots (plus screener, sparkline, series and health snapshots). The
+   signal, sparkline and series builders read prices through `prices_by_current_group`
+   (scripts/common/price_views.py), which files every price under the card's current set, so a
+   card TCGplayer moved keeps one history. The signal, screener and series builders use its
+   cleaned form, `cleaned_prices_by_current_group`: changes, averages, scores and lists use the
+   cleaned price (the signal snapshot's latest_price), while card pages and charts show
+   TCGplayer's own price (market_price in the signal snapshot, prices_json in the series
+   snapshot; clean_prices_json there feeds the 6-Month Hold and price records).
 6. Download PriceCharting graded prices (English pass only; covers both markets)
 7. Export partitioned parquet history
 8. Build market-index snapshots (these read parquet, so they must come after step 7).
@@ -463,7 +470,8 @@ Purpose:
 
 Inputs:
 
-- `pokemon_prices`
+- `pokemon_prices`, through `cleaned_prices_by_current_group` (odd sales taken out using
+  `<slug>_odd_sale_overrides`; latest_price is the cleaned price, market_price TCGplayer's)
 - category-specific groups table
 - category-specific products table
 
@@ -974,7 +982,8 @@ On a normal successful daily run, the expected sequence is:
 3. group metadata is refreshed
 4. product metadata is refreshed for sets whose product file changed
 5. joined named export is rebuilt
-6. product, group, screener, sparkline, series and health snapshots are rebuilt
+6. odd sales are found (`<slug>_odd_sale_overrides`), then product, group, screener, sparkline,
+   series and health snapshots are rebuilt
 7. PriceCharting graded prices are added (English pass)
 8. new parquet partitions are exported
 9. market-index snapshots are rebuilt from the parquet history

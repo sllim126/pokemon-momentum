@@ -5836,22 +5836,27 @@ def sealed_deals(
     }
 
 
-def snapshot_history(category_id: int, productId: int, subTypeName: str) -> list | None:
+def snapshot_history(category_id: int, productId: int, subTypeName: str, cleaned: bool = False) -> list | None:
     """A printing's whole price history from the nightly snapshots, oldest first.
 
     Rows are [date, price, sma7, sma30]: one per week from the long-history snapshot, then
     one per day for the last 730 days from the series snapshot. Returns None when the
     snapshots aren't there (or don't have this printing) so the caller can read the raw
     price history instead.
+
+    cleaned=True uses the prices with single odd sales taken out (clean_prices_json, see
+    scripts/common/odd_sales.py) where the snapshot has them: for the 6-Month Hold and price
+    records. Charts use TCGplayer's prices (cleaned=False). The moving averages are always
+    TCGplayer's.
     """
     long_source = long_series_snapshot_from(category_id)
     if long_source is None:
         return None
     rows_out: list = []
     for source in (long_source, series_snapshot_from(category_id)):
-        _, rows = q(
+        cols, rows = q(
             f"""
-            SELECT dates_json, prices_json, sma7_json, sma30_json
+            SELECT *
             FROM {source}
             WHERE categoryId = ? AND productId = ? AND subTypeName = ?
               AND latest_date = (SELECT MAX(latest_date) FROM {source})
@@ -5860,8 +5865,13 @@ def snapshot_history(category_id: int, productId: int, subTypeName: str) -> list
             [category_id, productId, subTypeName],
         )
         if rows:
-            dates, prices, sma7, sma30 = (json.loads(value or "[]") for value in rows[0])
-            rows_out.extend([list(row) for row in zip(dates, prices, sma7, sma30)])
+            row = dict(zip(cols, rows[0]))
+            prices_json = row.get("clean_prices_json") if cleaned else None
+            dates, prices, sma7, sma30 = (
+                json.loads(value or "[]")
+                for value in (row["dates_json"], prices_json or row["prices_json"], row["sma7_json"], row["sma30_json"])
+            )
+            rows_out.extend([list(item) for item in zip(dates, prices, sma7, sma30)])
     return rows_out or None
 
 
@@ -5999,19 +6009,29 @@ def card_details(productId: int, subTypeName: str, category_id: int = 3):
     if not rows:
         raise HTTPException(status_code=404, detail="No snapshot row for that productId/subTypeName")
     card = dict(zip(cols, rows[0]))
+    # The card page shows TCGplayer's own price (owner, 2026-12-01). The snapshot's latest_price
+    # is the cleaned price the % changes use; it differs only while an odd sale is being ignored
+    # (scripts/common/odd_sales.py), and is kept as cleaned_price. Snapshots built before the
+    # odd-sale step have no market_price column.
+    has_market_price = "market_price" in card
+    if has_market_price and card["market_price"] is not None:
+        card["cleaned_price"] = card["latest_price"]
+        card["latest_price"] = card["market_price"]
     release = set_release_dates(category.category_id).get(int(card["groupId"]), {})
     card["release_date"] = release.get("release_date")
     card["release_precision"] = release.get("release_precision", "unknown")
+    shown_price = "COALESCE(market_price, latest_price)" if has_market_price else "latest_price"
     _, printings = q(
         f"""
-        SELECT subTypeName, latest_price, roc_30d_pct
+        SELECT subTypeName, {shown_price} AS latest_price, roc_30d_pct
         FROM {source}
         WHERE categoryId = ? AND productId = ? AND subTypeName <> ? AND latest_date = {latest}
-        ORDER BY latest_price DESC
+        ORDER BY 2 DESC
         """,
         [category.category_id, productId, subTypeName],
     )
-    history = snapshot_history(category.category_id, productId, subTypeName) or []
+    # Price records (all-time high and low) leave out odd sales: Entei Star's all-time low isn't $0.99.
+    history = snapshot_history(category.category_id, productId, subTypeName, cleaned=True) or []
     return to_jsonable({
         "card": card,
         "records": price_records(history),
@@ -6036,9 +6056,9 @@ def hold_check_route(
         raise HTTPException(status_code=400, detail=f"channel must be one of {sorted(CHANNELS)}")
     horizon_days = max(30, min(horizon_days, 365))
     category = category_config(category_id)
-    # Read the prepared history (weekly before the last 730 days, daily after); the raw
-    # history is only scanned if the snapshots aren't built yet.
-    history = snapshot_history(category.category_id, productId, subTypeName)
+    # Read the prepared history (weekly before the last 730 days, daily after), with single odd
+    # sales taken out; the raw history is only scanned if the snapshots aren't built yet.
+    history = snapshot_history(category.category_id, productId, subTypeName, cleaned=True)
     if history:
         rows = [(date.fromisoformat(str(row[0])[:10]), row[1]) for row in history if row[1] is not None]
         return hold_check(rows, buy_price, selected, horizon_days)

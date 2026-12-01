@@ -3,6 +3,8 @@
 Built from the product signal snapshot (which must exist first). Adds the default
 Pullbacks (good_buys), Early Movers and Under the Radar flags and ranks, recent-lift and
 7-day price-floor fields, so those lists read prepared rows instead of recomputing them.
+The recent readings come from price_views.cleaned_prices_by_current_group, so they use the same
+cleaned prices (single odd sales taken out) as the product signal snapshot.
 """
 
 import argparse
@@ -17,6 +19,7 @@ if str(ROOT) not in sys.path:
 
 from scripts.common.category_config import get_category_config
 from scripts.common.duckdb_settings import connect_capped
+from scripts.common.price_views import cleaned_prices_by_current_group
 from scripts.dashboards.query_support import build_pullback_sql
 
 
@@ -56,6 +59,7 @@ def main() -> int:
         raise RuntimeError(
             f"{product_signal_table} does not exist. Run scripts/indicators/build_product_signal_snapshot.py first."
         )
+    prices = cleaned_prices_by_current_group(con, category.category_id)
 
     con.execute(
         f"""
@@ -81,7 +85,7 @@ def main() -> int:
                     PARTITION BY productId, groupId, subTypeName
                     ORDER BY date DESC
                 ) AS rn
-            FROM pokemon_prices
+            FROM {prices}
             WHERE categoryId = {category.category_id}
               AND marketPrice IS NOT NULL
               AND date >= (
