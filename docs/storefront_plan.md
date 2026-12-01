@@ -1,12 +1,13 @@
 # New storefront for poke6s.com: plan
 
-Last reviewed: 2026-11-26
+Last reviewed: 2026-12-01
 **Status: live on https://poke6s.com/ since 2026-11-11**, self-hosted on the owner's server
 through a Cloudflare Tunnel (runbook "poke6s.com hosting"); Stripe Checkout has been live since
-2026-11-13. Phases 1 to 3 are complete: the LAN-only admin covers orders, shipping, products,
-pricing, refunds, reports and supplier tools. Phase 4's build (articles, social cards, Merchant
-Center feed, market buy button) is done; Phase 5 (binders) waits on the owner's designs. Phase 6
-(video and voice) is planned; its voice-over tool is built. Google Search Console is set up, and its
+2026-11-13. Phases 1 to 4 are complete: the LAN-only admin covers orders, shipping, products,
+pricing, refunds, reports and supplier tools; articles, social cards, the Merchant Center feed
+(set up 2026-12-01) and the market buy button are live. Phase 5 (binders) waits on the owner's
+designs. Phase 6 (video and voice) is planned; its voice-over tool is built. Routine work with
+no end date (blog posts, listings, monthly reports) is under "Ongoing", after the phases. Google Search Console is set up, and its
 numbers are on Grafana's Store dashboard.
 Developer guide for the code: `storefront/README.md`. See "Progress log" at the end.
 
@@ -510,11 +511,14 @@ Original scope:
 **Launch (owner + Claude):** content review (policies, About), live Stripe keys, DNS to the tunnel,
 live test order, Search Console and Merchant Center, then the "After launch" steps above.
 
-**Phase 4: content and reach (Claude; build done 2026-11-26, articles ongoing)**
-- Articles (the pages and the 10 old posts were brought forward and built 2026-10-31),
-  social cards per article, Merchant Center feed checks. Newsletter only if the
-  owner asks for it then (D9).
+**Phase 4: content and reach (Claude, 2026-10-31 to 2026-12-01; complete)**
+- Articles: the pages and the 10 old posts were brought forward and built 2026-10-31.
+- Social cards per article: done 2026-11-26.
+- Google Merchant Center feed: built 2026-11-26. The owner set up Merchant Center on 2026-12-01;
+  the first Diagnostics check is due about 2026-12-08.
 - Market site buy button switched to the new store.
+- Newsletter: not built. Only if the owner asks for it (D9).
+- New posts and the rest of the routine moved to "Ongoing".
 
 **Phase 5: custom binders and accessories (waiting: owner's demo images and design decisions)**
 - Product variants, pre-order and made-to-order flags, design gallery.
@@ -558,6 +562,24 @@ narrated videos be rebuilt when the site changes.
 
 Rules: label videos as YouTube's rules require. Real footage of cards and products comes first;
 the cloned voice narrates, and no AI video is used (WanGP was tried and removed on 2026-11-30).
+
+## Ongoing (no end date)
+
+Routine work for running the store. It isn't a phase and never "finishes"; the current items
+are in `docs/todo.txt`.
+- **Blog posts:** 2–3 a week (owner, 2026-11-20). Drafts are written from current prices, and
+  every number is refreshed before a post goes live (`docs/blog_guide.md`). Old posts' numbers
+  are refreshed when they're promoted again.
+- **Listings:** the owner's notes on each listing, larger photos for the small ones, packed
+  weights as items ship, and UPC/JAN barcodes as products are handled (Google matches products
+  better with them).
+- **Merchant Center:** check Diagnostics after changes to the feed or the products, and fix any
+  disapprovals.
+- **Pricing:** review the admin's Pricing page. Re-type TCGplayer sales numbers on Best buys
+  before each supplier order.
+- **Month end:** download the Reports page's two files into the books.
+- **Watch:** #bug-reports, support messages on the admin Overview, and Search Console.
+- **Later, with Phase 6:** a YouTube upload with each companion post.
 
 ## Owner decisions
 
@@ -636,3 +658,4 @@ Reviewed with the owner on 2026-10-31. D2 decided 2026-11-05.
 | 2026-11-26 | Claude | **Phase 4: Google Merchant Center feed** at https://poke6s.com/feeds/google.xml: all 47 visible products (each needs a photo), price, stock, new/used, brand Pokémon (not on accessories), barcode or `identifier_exists` no (no product has a barcode yet), product type ("Booster box > Japanese"), and one-unit US shipping as checkout charges it ($10, $20 oversize, free from $150). Empty while checkout is off | Owner: add the feed in Merchant Center (scheduled daily fetch), set returns, handling time and tax there; add UPC/JAN barcodes on products over time |
 | 2026-11-26 | Claude | **Phase 4: social cards per article.** Each article's og:image/twitter:image is now a drawn 1200×630 card (`app/social_cards.py`, `/cards/articles/<slug>.png`): category, title, the cover photo faded in on the right (posts without a cover show their description), Poke6s logo and poke6s.com. Cards are drawn once and kept in `data/storefront/cards/`; the URL carries a key, so a new title or cover is re-fetched by Discord and Facebook | Owner: share a post link in Discord to see it |
 | 2026-11-30 | Claude | **Phase 6 added: video and voice** (owner). The voice-over maker is built on the Ollama server (Chatterbox TTS, guided set-up, 15–30 s sample; first 10 s matter most). Planned: click-to-play videos in articles, narrated walkthroughs rebuilt from script files, and an optional 30-minute recording for a fine-tuned voice | Owner: record the voice sample on a good day and try the test line. Claude: video block when the first video is posted |
+| 2026-12-01 | Claude | **Phase 4 complete** (owner): Merchant Center set up by the owner, the feed fetched daily; first Diagnostics check about 2026-12-08. Routine work (blog posts, listings, Merchant Center checks, pricing, month end) moved to a new "Ongoing" section, since it has no end date | Owner: check Merchant Center Diagnostics about Dec 8 and report disapprovals |

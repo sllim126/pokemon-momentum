@@ -45,6 +45,8 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-01 Phase 4 (content and reach) complete: the owner set up Google Merchant Center
+  with the daily feed. The plan gains an "Ongoing" section for routine work with no end date.
 - 2026-11-30 Pullbacks recheck (a full month of feed without gaps): 78 Pullbacks and 133
   Whole-set Dips on Nov 29 data (80 and 141 on Oct 23), none down over the year, median 28% off
   the 90-day high, spread over 34-35 sets (Black Bolt and White Flare hold 47 of the Dips).
@@ -746,16 +748,10 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
   voice from a 10-30 s sample; output carries Resemble's inaudible watermark. Uses ~3.3 GB of the
   GPU, so it can share with Ollama unless a big model is loaded. WanGP (AI video) was removed
   2026-11-30 (owner: a one-off experiment); notes in ISI-Knowledge docs/systems/ollama/media-tools.md.
-- [next] Merchant Center set-up (owner, about 20 minutes; free): merchants.google.com, the same
-  Google account as Search Console. 1) Business info: poke6s.com, claim the site (already verified
-  in Search Console). 2) Products -> Add products -> "Add products from a file" -> "Enter a link
-  to your file": https://poke6s.com/feeds/google.xml, daily fetch, country US, language English.
-  3) Shipping and returns: returns policy (the site's /returns page), handling time 0-1 business
-  days, transit 2-5 days (the feed carries the shipping price). 4) Sales tax: US, Utah only (we
-  collect where Stripe Tax is registered). 5) Turn on free listings ("Growth" -> "Manage
-  programs" -> Free listings). Then check Diagnostics after the first fetch and report any
-  disapprovals. Barcodes: Google matches products better with a GTIN; add the UPC/JAN on each
-  product's Details panel as you handle them (MACHO's shop page lists JAN codes).
+- [waiting] Owner, about 2026-12-08: Merchant Center first check (set up 2026-12-01, closing Phase 4):
+  open Diagnostics, note any disapproved products or warnings, and report them so the feed
+  or the products can be fixed. Barcodes: Google matches products better with a GTIN; add the
+  UPC/JAN on each product's Details panel as you handle them (MACHO's shop page lists JAN codes).
 - [next] Owner's notes on individual store listings (owner has them, 2026-11-14): go through
   them one listing at a time.
 - [planned] "Sell your collection" page on poke6s.com (owner, 2026-11-27): a page inviting people
