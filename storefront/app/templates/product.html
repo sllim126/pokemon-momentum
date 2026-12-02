@@ -24,21 +24,16 @@
 
   <div class="buy">
     <h1>{{ product.title }}</h1>
-    <p class="facts">
-      {% for fact in [product.language_label, product.type_label, product.set_name, product.card_number and '#' ~ product.card_number, product.condition] if fact %}<span>{{ fact }}</span>{% endfor %}
-    </p>
-    <p class="price">{{ product.price_cents | money }}{% if product.compare_at_cents %} <s>{{ product.compare_at_cents | money }}</s>{% endif %}</p>
-
-    {#- Kept short on purpose (owner, 2026-11-18): the market price and how far below it we
-        are. The 30-day trend and the source/date line were dropped; the price itself links to
-        the product's history on market.poke6s.com. #}
+    {#- Buy section, tidied 2026-12-02 (owner, after looking at Amazon's): the set as a quiet
+        link under the title instead of fact chips (the title and Details say language and type),
+        the price with "below market" beside it, and the market price as one small line under it,
+        like Amazon's "List Price". The market link goes to the product's history on
+        market.poke6s.com. -#}
+    {% if product.set_name %}<p class="byline">{% if product.set_slug %}<a href="/sets/{{ product.set_slug }}">{{ product.set_name }}</a>{% else %}{{ product.set_name }}{% endif %}{% if product.card_number %} · #{{ product.card_number }}{% endif %}</p>{% endif %}
+    <p class="price">{{ product.price_cents | money }}{% if product.compare_at_cents %} <s>{{ product.compare_at_cents | money }}</s>{% endif %}
+      {% if market and below_market %}<span class="pill good">{{ below_market }}% below market</span>{% endif %}</p>
     {% if market %}
-    <div class="market">
-      <p><strong>{% if market.url %}<a href="{{ market.url }}">Market price {{ market.price | dollars }}</a>{% else %}Market price {{ market.price | dollars }}{% endif %}</strong>
-        {% if market.averaged_over > 1 %}<span class="small muted">averaged over {{ market.averaged_over }} designs</span>{% endif %}
-        {% if below_market %}<span class="pill good">{{ below_market }}% below market</span>{% endif %}
-      </p>
-    </div>
+    <p class="market-line">{% if market.url %}<a href="{{ market.url }}">Market price {{ market.price | dollars }}</a>{% else %}Market price {{ market.price | dollars }}{% endif %}{% if market.averaged_over > 1 %} · averaged over {{ market.averaged_over }} designs{% endif %}</p>
     {% endif %}
 
     {#- Catalog mode (checkout off): no stock counts, since nothing can be bought here yet. #}
@@ -61,9 +56,6 @@
         <a class="btn" href="/cart" data-view-cart hidden>View cart</a>
       </form>
       <p class="small muted" data-added role="status"></p>
-      {#- The buy box holds only what buying needs (owner, 2026-11-20); the store's promises
-          sit under it in "Shipping and returns". #}
-      <p class="small muted note">Free US shipping on orders over ${{ '{:,}'.format(settings.free_shipping_over_cents // 100) }}.</p>
       {% elif checkout_enabled %}
       <p><strong>Sold out.</strong> Check our TCGplayer store, or email us to ask about a restock.</p>
       <p><a class="btn" href="{{ buy_url }}">TCGplayer store</a>
@@ -77,35 +69,29 @@
       <p class="small muted">TCGplayer links are affiliate links: Poke6s may earn a small commission.
         Questions? <a href="mailto:{{ settings.contact_email }}?subject={{ ('Question about ' ~ product.title) | urlencode }}">Email us</a>.</p>
       {% endif %}
+      {#- The store's promises as short rows, like Amazon's "Ships from / Returns" list (owner's
+          facts, 2026-11-19/20: packed in a box or a padded mailer, whichever suits the order,
+          always tracked and signed for). Keep in step with content/pages/shipping.md,
+          returns.md and about.md if anything changes. -#}
+      <dl class="buy-facts small">
+        <dt>Shipping</dt><dd><a href="/shipping">Ships in 1 business day</a> · free over ${{ '{:,}'.format(settings.free_shipping_over_cents // 100) }} · US only</dd>
+        <dt>Returns</dt><dd><a href="/returns">Unopened, in original wrap, within 14 days</a></dd>
+        <dt>Packing</dt><dd>Bubble wrapped in a box or mailer, tracked and signed for</dd>
+        <dt>Sold by</dt><dd>Poke6s, selling Pokémon since July 2025{% if checkout_enabled %} · also on <a href="{{ buy_url }}" rel="sponsored noopener">TCGplayer</a>{% endif %}</dd>
+      </dl>
       {#- Wishlist (one Poke6s account, stage 2): a plain form, no script. Signed out, the ♡
           goes to sign-in on the market site, which comes back to the account page. -#}
       {% if account %}
       <form class="wish" method="post" action="/wishlist">
         <input type="hidden" name="product_id" value="{{ product.id }}">
         <input type="hidden" name="action" value="{{ 'remove' if saved else 'add' }}">
-        <button type="submit" class="btn wish-btn{% if saved %} saved{% endif %}" aria-pressed="{{ 'true' if saved else 'false' }}">
+        <button type="submit" class="wish-link{% if saved %} saved{% endif %}" aria-pressed="{{ 'true' if saved else 'false' }}">
           {{ '♥ Saved to your wishlist' if saved else '♡ Save to wishlist' }}</button>
       </form>
       {% else %}
-      <p class="wish"><a class="btn wish-btn" href="{{ sign_in_url }}">♡ Save to wishlist</a>
-        <span class="small muted">Sign in with Google to keep a wishlist.</span></p>
+      <p class="wish"><a class="wish-link" href="{{ sign_in_url }}" title="Sign in with Google to keep a wishlist">♡ Save to wishlist</a></p>
       {% endif %}
     </div>
-
-    {#- Shipping and returns (owner's facts, 2026-11-19/20: packed in a box or a padded mailer,
-        whichever suits the order, always tracked and signed for). Keep in step with
-        content/pages/shipping.md, returns.md and about.md if anything changes. #}
-    <section class="assure" aria-labelledby="ship-h">
-      <h2 id="ship-h">Shipping and returns</h2>
-      <ul class="trust small">
-        <li>Ships within 1 business day, US only</li>
-        <li>Tracking and signature on every order</li>
-        <li>Bubble wrapped, in a box or padded mailer</li>
-        <li>Returns: unopened, in original wrap, within 14 days</li>
-      </ul>
-      <p class="small muted"><a href="/shipping">Shipping policy</a> · <a href="/returns">Returns policy</a> ·
-        Selling Pokémon since July 2025{% if checkout_enabled %} · Also on <a href="{{ buy_url }}" rel="sponsored noopener">TCGplayer</a>{% endif %}</p>
-    </section>
 
     {% if product.description_md %}
     <section class="description" aria-labelledby="desc-h">
