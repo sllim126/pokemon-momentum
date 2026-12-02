@@ -3,8 +3,9 @@
 
 Owner's plan (2026-11-02 and 11-17): from November 2026 on, a torrent of each month's TCGCSV
 archive files, built on the 2nd of the next month and posted in the TCGCSV Discord's
-#useful-shares. This script does everything except that post, which the owner makes by hand
-(it's someone else's server). See docs/operator_runbook.txt "TCGCSV archive torrents".
+#useful-shares. December gets no torrent of its own: its run (on 2 January) builds the whole
+year instead, e.g. tcgcsv-archive-2026 (owner, 2026-12-02). This script does everything except
+that post, which the owner makes by hand (it's someone else's server). See docs/operator_runbook.txt "TCGCSV archive torrents".
 
 Steps, each safe to repeat (a rerun skips what's already done):
 
@@ -112,19 +113,39 @@ def previous_month(today: date) -> str:
     return f"{year:04d}-{month:02d}"
 
 
-def missing_days(month: str) -> list[date]:
+def is_year_end(month: str) -> bool:
+    """December's run builds the whole year instead of a December torrent (owner, 2026-12-02):
+    on 2027-01-02 the only new torrent is tcgcsv-archive-2026, and the same each January."""
+    return month.endswith("-12")
+
+
+def torrent_name(month: str) -> str:
+    """tcgcsv-archive-2026-11 for a month; tcgcsv-archive-2026 for a December run (the year)."""
+    return f"tcgcsv-archive-{month[:4]}" if is_year_end(month) else f"tcgcsv-archive-{month}"
+
+
+def period_days(month: str) -> list[date]:
+    """Every day the torrent covers: the month, or the whole year for a December run."""
     year, number = (int(part) for part in month.split("-"))
-    days = [date(year, number, day) for day in range(1, calendar.monthrange(year, number)[1] + 1)]
-    return [day for day in days if not (RAW_DIR / f"prices-{day.isoformat()}.ppmd.7z").exists()]
+    if is_year_end(month):
+        first = date(year, 1, 1)
+        return [date.fromordinal(first.toordinal() + offset)
+                for offset in range(366 if calendar.isleap(year) else 365)]
+    return [date(year, number, day) for day in range(1, calendar.monthrange(year, number)[1] + 1)]
+
+
+def missing_days(month: str) -> list[date]:
+    return [day for day in period_days(month) if not (RAW_DIR / f"prices-{day.isoformat()}.ppmd.7z").exists()]
 
 
 def build(month: str, name: str) -> None:
     """Step 2: run the builder in a throwaway container, then give the files back to uid 1000."""
+    period = f"--year {month[:4]}" if is_year_end(month) else f"--month {month}"
     if (TORRENTS_DIR / f"{name}.torrent").exists():
         log(f"Torrent already built: {name}.torrent")
         return
     script = (f"pip install -q --root-user-action=ignore --disable-pip-version-check {LIBTORRENT} && "
-              f"python /app/scripts/torrents/build_archive_torrent.py --month {month} && "
+              f"python /app/scripts/torrents/build_archive_torrent.py {period} && "
               # Only the torrent's own files: the archive files are the same files as data/raw.
               f"chown 1000:1000 /app/data/torrents/{name} /app/data/torrents/{name}.torrent "
               f"/app/data/torrents/{name}.magnet.txt /app/data/torrents/{name}/README.txt "
@@ -257,7 +278,8 @@ def seed(name: str, info_hash: str) -> None:
 
 def discord_post(name: str, label: str, days: int, size: int, magnet: str) -> str:
     """The message the owner pastes into the #useful-shares thread (plus the .torrent file)."""
-    return (f"New monthly torrent: **TCGCSV archive, {label}** ({days} days, {size / 1e6:,.0f} MB), "
+    kind = "yearly" if label.startswith("all of") else "monthly"
+    return (f"New {kind} torrent: **TCGCSV archive, {label}** ({days} days, {size / 1e6:,.0f} MB), "
             f"with the product list (sets and products, every game). "
             f"Same layout as the others: one prices-YYYY-MM-DD.ppmd.7z per day, a README and SHA256SUMS.\n"
             f"```\n{magnet}\n```\n"
@@ -318,8 +340,8 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
     args = parser.parse_args(argv)
     today = today or datetime.now(UTC).date()
     month = args.month or previous_month(today)
-    name = f"tcgcsv-archive-{month}"
-    label = datetime.strptime(month, "%Y-%m").strftime("%B %Y")
+    name = torrent_name(month)
+    label = f"all of {month[:4]}" if is_year_end(month) else datetime.strptime(month, "%Y-%m").strftime("%B %Y")
     marker = TORRENTS_DIR / f"{name}.published"
     if marker.exists():
         log(f"Already published: {name} ({marker.name}); nothing to do")
@@ -336,7 +358,7 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
         return EXIT_WAITING
 
     try:
-        days = calendar.monthrange(*(int(part) for part in month.split("-")))[1]
+        days = len(period_days(month))
         build(month, name)
         magnet = (TORRENTS_DIR / f"{name}.magnet.txt").read_text().strip()
         info_hash = magnet.split("xt=urn:btih:", 1)[1].split("&", 1)[0].lower()

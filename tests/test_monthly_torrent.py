@@ -25,6 +25,33 @@ class MonthTests(unittest.TestCase):
             self.assertEqual(job.missing_days("2026-11"), [date(2026, 11, 30)])
 
 
+class YearEndTests(unittest.TestCase):
+    """The January run builds the whole year, not a December torrent (owner, 2026-12-02)."""
+
+    def test_december_run_is_the_whole_year(self):
+        self.assertEqual(job.torrent_name("2026-12"), "tcgcsv-archive-2026")
+        self.assertEqual(len(job.period_days("2026-12")), 365)
+        self.assertEqual(len(job.period_days("2028-12")), 366)
+        self.assertEqual(job.period_days("2026-12")[0], date(2026, 1, 1))
+
+    def test_other_months_stay_monthly(self):
+        self.assertEqual(job.torrent_name("2026-11"), "tcgcsv-archive-2026-11")
+        self.assertEqual(len(job.period_days("2026-11")), 30)
+
+    def test_year_build_asks_the_builder_for_the_year(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(job, "TORRENTS_DIR", Path(folder)), \
+                mock.patch.object(job.subprocess, "run") as run, mock.patch.object(job, "log"):
+            run.return_value = mock.Mock(returncode=1, stdout="", stderr="")
+            with self.assertRaises(job.Failed):
+                job.build("2026-12", "tcgcsv-archive-2026")
+        script = run.call_args.args[0][-1]
+        self.assertIn("build_archive_torrent.py --year 2026 ", script)
+
+    def test_year_post_says_yearly(self):
+        post = job.discord_post("tcgcsv-archive-2026", "all of 2026", 365, 1_500_000_000, "magnet:?xt=urn:btih:abc")
+        self.assertIn("New yearly torrent: **TCGCSV archive, all of 2026** (365 days", post)
+
+
 class WaitOrFailTests(unittest.TestCase):
     """A missing day is a wait (exit 3) until the 5th, then a failure; done months stop at once."""
 

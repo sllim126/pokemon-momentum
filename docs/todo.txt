@@ -45,6 +45,8 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-02 Monthly torrent job: the 2 January run builds the whole year (tcgcsv-archive-2026)
+  instead of a December torrent (owner).
 - 2026-12-02 Tiny store photos replaced (owner): 26 products' 200-390 px main photos swapped for
   TCGplayer's large versions of the same picture (up to 1000 px, padded to a white square) with
   the new `python -m storefront.app.photo_upgrade` (dry run and contact sheet first, --apply to swap;
@@ -502,8 +504,8 @@ The few items that matter most right now. Everything else lives in the sections 
   download confirmed after the UniFi port forward (TCP/UDP 2191 to the seeder) was fixed.
   Post new torrents as replies in that thread.
   Schedule (owner, 2026-11-02): monthly torrents start with November 2026 (built 2026-12-02),
-  then December 2026 and the full 2026 year together on 2027-01-02, then each month on the
-  2nd. Jan-Oct 2026 get no monthly torrents. Owner, 2026-11-17: also a 2026-so-far torrent now,
+  then on 2027-01-02 only the full 2026 year (no December torrent; owner, 2026-12-02; the job
+  builds the year on each January run), then each month on the 2nd. Jan-Oct 2026 get no monthly torrents. Owner, 2026-11-17: also a 2026-so-far torrent now,
   so people can take everything from torrents and fetch only the days since the newest one;
   keep our own downloads as they are. Built 2026-11-17: `tcgcsv-archive-2026-01-to-10`
   (304 days plus the product list, 1.21 GB, info hash 9cd6f1b5...; `--months` option added).
