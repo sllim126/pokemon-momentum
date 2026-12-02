@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2026-12-02 (TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2026-12-02 (Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -622,58 +622,18 @@ mounted the job fails after the local backup ("is the NAS share mounted?"): `sud
 Storefront linking (`Poke6s` button)
 ------------------------------------
 
-Out of date: since 2026-11-14 `/store_link` reads poke6s.com's own database
-(`data/storefront/store.db`) and links to the product's `/p/<slug>` page. The Squarespace export
-and mapping described below are no longer used for it.
+Since 2026-11-14 `/store_link` reads poke6s.com's own database (`data/storefront/store.db`)
+and links to the product's `/p/<slug>` page. The site shows the `Poke6s` button beside
+`TCGplayer` only when the product is listed on poke6s.com.
 
-The dashboard can now show a `Poke6s` button beside `TCGplayer`, but only when the
-current item is actually purchasable on the storefront.
+The old Squarespace export (`products_Apr-09_04-31-18PM.csv` in the repo root) and its
+export-based link rules are gone (2026-12-02). Every Squarespace export is kept in
+`data/archive/squarespace_exports/`; the storefront importer
+(`storefront/app/importer.py`) reads the newest one there, together with
+`data/squarespace_tcgplayer_mapping.csv`.
 
-Files involved:
-
-- Squarespace export:
-  - `products_Apr-09_04-31-18PM.csv`
-- Store/TCGplayer mapping:
-  - `data/squarespace_tcgplayer_mapping.csv`
-
-Current link rules:
-
-- the storefront button only appears when the latest Squarespace export says:
-  - `Visible = Yes`
-  - `Stock > 0` or `Stock = Unlimited`
-- Japanese and English singles can resolve directly when:
-  - Squarespace `SKU == TCGplayer product ID`
-- sealed/store products resolve through:
-  - `data/squarespace_tcgplayer_mapping.csv`
-- one store SKU can map to multiple TCGplayer product ids by separating ids with `|`
-  or `,` in `tcgplayer_product_id`
-
-Recommended operator flow when a dashboard item should link to the storefront:
-
-1. Confirm the Squarespace product is visible and in stock in the latest export.
-2. If it is a single, confirm the store SKU matches the TCGplayer product id.
-3. If it is a sealed/store product, add or update its row in `data/squarespace_tcgplayer_mapping.csv`.
-4. Restart the app if the dashboard is still serving an older resolver path.
-
-If the `Poke6s` button appears when it should not:
-
-1. Check the selected `productId` in the dashboard URL or search payload.
-2. Confirm whether that exact `productId` is mapped in `data/squarespace_tcgplayer_mapping.csv`.
-3. Watch out for near-duplicate TCGplayer products:
-  - sleeved pack vs unsleeved pack
-  - art bundle vs standard pack bundle
-  - ETB vs Pokemon Center ETB
-
-If the `Poke6s` button is missing when it should appear:
-
-1. Check the latest Squarespace export row for:
-  - `Visible`
-  - `Stock`
-  - `Product URL`
-2. Confirm the dashboard category matches the actual item market:
-  - English -> category `3`
-  - Japanese -> category `85`
-3. For sealed products, confirm the exact TCGplayer product id is mapped to the store SKU.
+If the `Poke6s` button is missing or wrong, check the product in the store admin: its
+TCGplayer product ID and whether it is listed.
 
 What each page is expected to do
 --------------------------------
