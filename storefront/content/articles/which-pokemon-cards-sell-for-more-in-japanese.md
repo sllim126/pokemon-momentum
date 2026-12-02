@@ -47,7 +47,7 @@ The one newer set that bucks it is Destined Rivals (May 2025): all 11 of its Spe
 
 ## Japanese copies climb, English ones don't
 
-It isn't that Japanese 2023 cards were always expensive. They got there. A year ago, in December 2024, the Japanese and English copies of the same cards were about even: Japanese sold for more on 48% of them. Today, on those same cards, it's 61%, and the typical Japanese copy costs 11% more than the English.
+It isn't that Japanese 2023 cards were always expensive. They grew over time and ended up here. A year ago, in December 2024, the Japanese and English copies of the same cards were about even: Japanese sold for more on 48% of them. Today, on those same cards, it's 61%, and the typical Japanese copy costs 11% more than the English.
 
 Three examples, early 2025 to now:
 
