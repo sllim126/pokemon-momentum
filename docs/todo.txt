@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-01 (Phase 4 complete)
+Last updated: 2026-12-02 (Squarespace leftovers and old buy labels closed)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,15 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-02 Last Squarespace leftovers: the 12 Japanese single rules that only existed on
+  Squarespace were removed from data/store_price_rules.csv (data file, not committed; the rebuild
+  now reports no unmatched rules, still 83 targets). The root products_Apr-09_04-31-18PM.csv is
+  deleted from the repo; an identical copy is in data/archive/squarespace_exports/ (2026-10-09)
+  and nothing read the root one. The runbook's outdated "Storefront linking" section is rewritten.
+- 2026-12-02 Old buy labels (Strong Buy / Good Buy / Fair Price / Wait / High Risk): nothing left
+  to remove. The last of them went with the old phone page (2026-10-31) and /dashboard-lab
+  (2026-11-20). The Deal Checker's "Good buy / Fair price" verdict stays on purpose
+  (docs/mobile_app_plan.md); `good_buys` is only the API name of Pullbacks.
 - 2026-12-02 Monthly torrent job: the 2 January run builds the whole year (tcgcsv-archive-2026)
   instead of a December torrent (owner).
 - 2026-12-02 Tiny store photos replaced (owner): 26 products' 200-390 px main photos swapped for
@@ -78,7 +87,7 @@ Recently Completed
   supplier pages) before the audit; nothing had refreshed it since the Squarespace price sync
   stopped on 2026-11-11. Real data: 83 targets; 12 old Squarespace-only Japanese singles reported
   as not in the store; all 47 visible products covered (41 automated, 6 accessories by hand).
-  Left: see "Last Squarespace leftovers".
+  The leftovers were finished the next day (see above).
 - 2026-12-01 ENG-BORING-PACK retired (owner: it never really sold; just bulk): its rows removed
   from data/store_price_rules.csv and data/store_price_audit_expectations.csv (data files, not
   committed). It wasn't a product in the store, so poke6s.com is unchanged.
@@ -771,12 +780,6 @@ Required before checkout goes live:
 Market Site: Lists, Research and Data
 -------------------------------------
 
-- [planned] Last Squarespace leftovers (2026-12-01): remove the 12 rules in
-  data/store_price_rules.csv for Japanese singles that only existed on Squarespace (the nightly log
-  lists them as "not in the store"), and move products_Apr-09_04-31-18PM.csv to data/archive/
-  once nothing reads it (storefront/app/importer.py and the old mapping file still can). Kept on
-  purpose: the storefront's redirects and article import, and
-  storefront/tools/archive_squarespace_site.py.
 - [planned] Privacy policy and terms pages for the market site (Google sign-in's consent screen
   needs a privacy policy URL). Codex drafted both in March 2026; owner to review the wording,
   then publish and link them in the desktop and phone footers. Confirmed 2026-11-09.
@@ -1241,9 +1244,6 @@ Active Queue
   screeners out of `scripts/dashboards/api.py` into domain modules with unchanged endpoint
   contracts, so `api.py` mainly sets up the app and registers routes. (PSA lookup already
   lives in `psa_service.py`.)
-- [planned] Remove the leftover Strong Buy / Good Buy / Fair Price / Wait / High Risk label
-  code wherever it still shows (decided 2026-10-12: the 6-Month Hold check replaces it).
-  Leave the mobile page's layout alone.
 
 - PSA cert enrichment integration:
   - [planned] Add site-facing uses of the backend PSA cert lookup without making PSA the
