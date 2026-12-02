@@ -45,6 +45,12 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-02 Tiny store photos replaced (owner): 26 products' 200-390 px main photos swapped for
+  TCGplayer's large versions of the same picture (up to 1000 px, padded to a white square) with
+  the new `python -m storefront.app.photo_upgrade` (dry run and contact sheet first, --apply to swap;
+  1 request a second, stops on 403/429). Each swap is in the product's history ("Larger photo from
+  TCGplayer"); old originals kept in images/original. EN-AH-ETB kept its wide banner photo as an
+  extra. Store database backed up before the run.
 - 2026-12-01 Store top menu tidied (owner chose "short menu + shop row"): Shop, Sets, Articles,
   Collector tools (the Collector Hub, which now also has a "Market prices" button) and Sell to us
   on every page; the product categories moved to a quieter second row shown only on the home,
@@ -639,8 +645,9 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
 - [waiting] Custom binder storefront work is preserved on `storefront/binders` but intentionally
   not merged (owner, 2026-11-14): wait for real demo images and final design/name/size/price
   decisions. The branch records the detailed checklist; do not publish its demo products.
-- [planned] Some store photos are tiny (Greninja ex PC 200 px, Perfect Order box 270 px):
-  replace them with larger ones (fits with the owner's listing notes).
+- [idea] Photos still under 600 px: H24 Poke Ball tin (500) and Knock Out Tyranitar/Vivillon (588)
+  are TCGplayer's largest; hidden JP-151-BOX, JP-SHINY-BOX (475) and ENG-MEGA-PACK (646) have no
+  TCGplayer ID. Replace with own photos when handy (admin product page -> Photos).
 - [waiting] Phase 6, video and voice (plan "Phase 6"). YouTube videos as companions to articles
   (owner, 2026-11-30): each video goes near
   the top of its matching post, and the YouTube description links back to the post. Build when the
