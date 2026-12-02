@@ -1,6 +1,6 @@
 ---
 title: What Happens When a Pokémon Set Goes Out of Print?
-date: 2026-12-15
+date: 2026-12-12
 description: Sealed Pokémon bottoms out a month or two after release, then climbs for years. The day printing stops barely shows; a reprint shows straight away.
 author: Adam Mills
 categories: Market Talk
