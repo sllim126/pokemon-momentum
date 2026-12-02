@@ -412,20 +412,25 @@ def _app_url(list_key: str | None = None, **params) -> str:
 
 
 def desktop_app_redirect(request: Request) -> str | None:
-    """Where a desktop request for an older page should go in the desktop app, or None.
+    """Where a request for an older page should go in the app, or None.
+
+    The standalone pages (Sealed Deals, Budget Builder, Set Explorer, the index pages) go to
+    the matching list for everyone: "/" is the desktop app on a computer and the phone app on
+    a phone, and both read the same ?list= keys. Those pages were never laid out for phones
+    (Sealed Deals was 1,644 px wide at 390 px), so phones are forwarded too (2026-12-02).
+    The rest (old dashboard links, /home-preview, /mobile?mode=tracked) is desktop only:
+    phones have their own handling for those (dashboard_response_for_request).
 
     Carries over the market (category_id=85 -> market=JP), Singles/Sealed
     (segment=sealed -> kind=sealed), the selected product and the set.
     """
-    if request.method != "GET" or is_mobile_request(request):
+    if request.method != "GET":
         return None
     path = request.url.path.rstrip("/") or "/"
     params = request.query_params
     market = "JP" if params.get("category_id") == "85" or params.get("market") == "JP" else None
     kind = "sealed" if params.get("segment") == "sealed" or params.get("kind") == "sealed" else None
 
-    if path == "/home-preview":
-        return "/" + (f"?{request.url.query}" if request.url.query else "")
     if path in OLD_PAGE_TO_APP_LIST:
         return _app_url(OLD_PAGE_TO_APP_LIST[path], market=market, kind=kind)
     index_page = OLD_INDEX_PAGE.fullmatch(path)
@@ -434,6 +439,10 @@ def desktop_app_redirect(request: Request) -> str | None:
         # Only page addresses match: /index-overview-data is the app's own data source.
         index_key = index_page.group(1).replace("-", "_")
         return _app_url("index", index=index_key, market="JP" if index_key.startswith("jp_") else market)
+    if is_mobile_request(request):
+        return None
+    if path == "/home-preview":
+        return "/" + (f"?{request.url.query}" if request.url.query else "")
     if path == "/mobile" and params.get("mode") == "tracked":
         tag = params.get("tracked_tag") or "all"
         return _app_url(f"track_{tag}", market=market)
@@ -478,7 +487,8 @@ async def hide_internal_categories(request: Request, call_next):
 
 @app.middleware("http")
 async def forward_desktop_to_app(request: Request, call_next):
-    """Send desktop visitors on an older page to the desktop app (see desktop_app_redirect)."""
+    """Send visitors on an older page to the app (see desktop_app_redirect; the standalone
+    pages forward phones too)."""
     target = desktop_app_redirect(request)
     if target:
         return RedirectResponse(target, status_code=302)

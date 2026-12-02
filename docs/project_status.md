@@ -1,6 +1,6 @@
 # Pokemon Momentum Project Status
 
-Last reviewed: 2026-12-01
+Last reviewed: 2026-12-02
 
 This is the concise map of what exists, what is operational, and what was in progress
 when development paused. Detailed implementation and operating instructions remain in
@@ -97,9 +97,9 @@ PriceCharting download and Squarespace price sync were running.
 | `/mobile-classic`, `/mobile-rebuild` | Forward to `/mobile` | The old phone page and the mobile concept page were deleted on 2026-10-31 |
 | `/m-next` | The mobile app's build-time address (plan in `docs/mobile_app_plan.md`) | Same page as `/mobile`; kept for links and review notes |
 | `/dashboard-lab` | Former desktop prototype | Deleted 2026-11-20 (the desktop app replaced it); tag `backup/before-dashboard-lab-removal-2026-11-20` keeps a copy |
-| `/set-explorer` | Set cost, concentration, and depth | Live; covered by desktop app Market Stats → Set values |
-| `/budget-builder` | Budget-based recommendation builder | Live; covered by desktop app Budget Builder |
-| `/sealed-deals` | Sealed price-per-pack/value screening | Live; covered by desktop app Sealed Deals |
+| `/set-explorer` | Set cost, concentration, and depth | Forwards to the app (desktop and phone) since 2026-12-02; see the app's Market Stats → Set values |
+| `/budget-builder` | Budget-based recommendation builder | Forwards to the app (desktop and phone) since 2026-12-02; see the app's Budget Builder |
+| `/sealed-deals` | Sealed price-per-pack/value screening | Forwards to the app (desktop and phone) since 2026-12-02; see the app's Sealed Deals |
 | `/account-settings` | Google sign-in, synced lists, saved views, account deletion | Live; restyled 2026-10 |
 | `/collector-hub` | Redirects to poke6s.com/collector-hub (moved to the store) | Live; moved 2026-11-20 |
 | `/placeholders` | Redirects to poke6s.com/placeholders (moved to the store), as do the old `/collector-assets/...` and `/placeholder-downloads/...` file addresses | Live; moved 2026-11-20 |

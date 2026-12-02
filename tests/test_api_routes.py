@@ -118,9 +118,27 @@ class ApiRouteTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 302)
                 self.assertEqual(response.headers["location"], target)
 
-    def test_phones_and_data_routes_are_never_forwarded(self):
+    def test_phones_get_the_phone_app_lists_for_old_standalone_pages(self):
+        # The standalone pages were never laid out for phones (Sealed Deals was 1,644 px wide
+        # at 390 px), so phones go to the same ?list= view; "/" is the phone app there.
         phone = {"user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148"}
-        for path in ("/", "/dashboard?tab=breakouts", "/sealed-deals", "/index-overview-sv100", "/research"):
+        cases = {
+            "/sealed-deals": "/?list=sealed_deals",
+            "/budget-builder": "/?list=budget",
+            "/set-explorer": "/?list=set_values",
+            "/index-overview-sv100": "/?list=index&index=sv100",
+            "/research": "/?list=sets",
+        }
+        for path, target in cases.items():
+            with self.subTest(path=path):
+                response = self.client.get(path, headers=phone, follow_redirects=False)
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(response.headers["location"], target)
+
+    def test_phones_and_data_routes_are_never_forwarded(self):
+        # Old dashboard links and the home page keep their own phone handling.
+        phone = {"user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148"}
+        for path in ("/", "/dashboard?tab=breakouts", "/home-preview?list=budget"):
             with self.subTest(path=path):
                 response = self.client.get(path, headers=phone, follow_redirects=False)
                 self.assertNotEqual(response.status_code, 302)
