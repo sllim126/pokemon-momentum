@@ -48,7 +48,7 @@ Recently Completed
 - 2026-12-02 Product page buy section tidied (owner, after comparing Amazon's): set name as a small
   link under the title instead of the fact chips; "x% below market" beside the price and the
   market price as one quiet line under it; the store's promises moved into the buy box as four
-  label rows (Shipping, Returns, Packing, Sold by) instead of the "Shipping and returns" checklist;
+  label rows (Shipping, Returns, Packing; "Sold by" tried and dropped) instead of the "Shipping and returns" checklist;
   wishlist as a small link; "View cart" now really hidden until something is added.
 - 2026-12-02 Monthly torrent job: the 2 January run builds the whole year (tcgcsv-archive-2026)
   instead of a December torrent (owner).

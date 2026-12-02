@@ -69,7 +69,8 @@
       <p class="small muted">TCGplayer links are affiliate links: Poke6s may earn a small commission.
         Questions? <a href="mailto:{{ settings.contact_email }}?subject={{ ('Question about ' ~ product.title) | urlencode }}">Email us</a>.</p>
       {% endif %}
-      {#- The store's promises as short rows, like Amazon's "Ships from / Returns" list (owner's
+      {#- The store's promises as short rows, like Amazon's "Ships from / Returns" list; no "Sold by" row
+          (owner, 2026-12-02: everything here is sold by Poke6s) (owner's
           facts, 2026-11-19/20: packed in a box or a padded mailer, whichever suits the order,
           always tracked and signed for). Keep in step with content/pages/shipping.md,
           returns.md and about.md if anything changes. -#}
@@ -77,7 +78,6 @@
         <dt>Shipping</dt><dd><a href="/shipping">Ships in 1 business day</a> · free over ${{ '{:,}'.format(settings.free_shipping_over_cents // 100) }} · US only</dd>
         <dt>Returns</dt><dd><a href="/returns">Unopened, in original wrap, within 14 days</a></dd>
         <dt>Packing</dt><dd>Bubble wrapped in a box or mailer, tracked and signed for</dd>
-        <dt>Sold by</dt><dd>Poke6s, selling Pokémon since July 2025{% if checkout_enabled %} · also on <a href="{{ buy_url }}" rel="sponsored noopener">TCGplayer</a>{% endif %}</dd>
       </dl>
       {#- Wishlist (one Poke6s account, stage 2): a plain form, no script. Signed out, the ♡
           goes to sign-in on the market site, which comes back to the account page. -#}

@@ -518,15 +518,17 @@ def test_with_a_test_key_products_have_add_to_cart(app_client):
 
 def test_buy_box_holds_buying_and_the_promises(app_client):
     """Owner, 2026-12-02 (after Amazon's page): quantity and Add to cart, then the store's
-    promises as short label rows (Shipping, Returns, Packing, Sold by) inside the same box."""
+    promises as short label rows (Shipping, Returns, Packing) inside the same box. No "Sold by"
+    row and no TCGplayer link: everything here is sold by Poke6s."""
     page = app_client.get("/p/pokemon-booster-pack-japanese").text
     box = page.split('<div class="buy-box">', 1)[1].split('<dl class="buy-facts', 1)
     assert "Add to cart" in box[0]
     facts = box[1].split("</dl>", 1)[0]
     for text in ["<dt>Shipping</dt>", "Ships in 1 business day", "tracked and signed for", "free over $150",
                  "US only", "<dt>Returns</dt>", "within 14 days", 'href="/shipping"', 'href="/returns"',
-                 "box or mailer", "since July 2025", 'rel="sponsored noopener">TCGplayer']:
+                 "box or mailer"]:
         assert text in facts, text
+    assert "Sold by" not in facts and "TCGplayer" not in facts
     assert "Shipping and returns" not in page
 
 
