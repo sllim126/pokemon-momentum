@@ -71,7 +71,7 @@ That box doesn't exist, so nobody's selling it, but it shows how the specialty s
 
 [[market 695112 674449 709110 647500 647501 683774]]
 
-**MSRP in Japan:** ¥180 a pack (¥5,400 a box) for sets released before May 2026, and ¥200 a pack (¥6,000 a box) since then, which covers Abyss Eye and Storm Emeralda. That's about $34 to $38, with Japan's sales tax already included. Here they cost about twice that, because they're imported: shipping, the importer's cut, and Japanese stores often limit how many boxes of a new set one buyer can get.
+**MSRP in Japan:** ¥180 a pack, or ¥5,400 a box (about $1.14 and $34), for sets released before May 2026. Since then it's ¥200 a pack, or ¥6,000 a box (about $1.27 and $38), which covers Abyss Eye and Storm Emeralda. Japan's sales tax is already included. Here they cost about twice that, because they're imported: shipping, the importer's cut, and Japanese stores often limit how many boxes of a new set one buyer can get.
 
 The newest Japanese boxes drop hard after launch. Storm Emeralda sold for $177 in its second week. Four months later it's $75. Abyss Eye went from $132 to $71. [We carry Ninja Spinner boxes and others](/p/pokemon-ninja-spinner-booster-box-japanese) if you're after one. If you want a Japanese box we don't carry, reach out!
 
@@ -81,11 +81,11 @@ Three more Japanese boxes cost more per card:
 - **[Mega Dream ex](tcgplayer:666254)** (a high class set: 10 packs of 10 cards): $76, $7.63 a pack, 76¢ a card. Down a third since its second week and at its lowest price yet.
 - **[30th Celebration](tcgplayer:718620)** (20 packs of 6 cards): $141, $7.03 a pack, $1.17 a card. It's down from $203 in its second week, also its lowest yet, but still the most expensive per card by a long way.
 
-The Japanese MSRP for these three: ¥5,400 for Inferno X, ¥5,500 for Mega Dream ex (¥550 a pack) and ¥7,200 for 30th Celebration (¥360 a pack).
+The Japanese MSRP for these three: ¥5,400 (about $34) for Inferno X, ¥5,500 (about $35) for Mega Dream ex at ¥550 a pack, and ¥7,200 (about $46) for 30th Celebration at ¥360 a pack.
 
 ## So, when is the best time to buy?
 
-**Japanese boxes:** for the 15 sets since December 2024, the typical box was 13% below its second-week price two months after release, and 80% of them were cheaper by then. Most hit their lowest price somewhere between month 2 and month 6. On average the low came about five months after release, around 30% below the second-week price. A few never stopped sliding: Mega Brave, Inferno X and Mega Dream ex are at their lowest right now, a year or more after release. If a new Japanese set just came out, waiting a couple of months has usually paid off.
+**Japanese boxes:** for the 15 sets since December 2024, the typical box was 13% below its second-week price two months after release, and 80% of them were cheaper by then. Most hit their lowest price somewhere between month 2 and month 6. On average the low came about five months after release, around 30% below the second-week price. A few never stopped sliding: Mega Brave, Inferno X and Mega Dream ex are at their lowest right now, a year or more after release. If a new Japanese set just came out, waiting a couple of months has usually paid off. Historically speaking, about five months after release has been the ideal time to buy a Japanese box off the market.
 
 **English boxes:** it depends on the year.
 
@@ -94,7 +94,9 @@ The Japanese MSRP for these three: ¥5,400 for Inferno X, ¥5,500 for Mega Dream
 
 The price data alone can't say why those prices are where they are at. What it does say: buying an English box now and waiting isn't the sure thing it looked like in 2024 if you're buying for investment/future resale.
 
-What the price data isn't able to say, the secondary market and external conversations are able to answer. The bubble/hype/scalper market or whatever you want to call it is keeping any kind of repeatable pattern from being identified confidently. Basically, this whole bubble is making the market weird to predict for past performance, as past performance doesn't guarantee future performance. So why are the prices so low? Because scalpers and those on the secondary market have hyper inflated other sets that bring the whole market up, and when the smaller sets from 2026 can't compete with volume or resalability, then prices drop and stay at a much more manageable level for the average collector. (but that's just my $0.02)
+What the price data isn't able to say, the secondary market and external conversations are able to say. The bubble/hype/scalper market or whatever you want to call what we're in now is keeping any kind of repeatable pattern from being identified confidently. Basically, this whole bubble is making the market weird to predict for past performance, as past performance doesn't guarantee future performance.
+
+So why are the prices so low? Because scalpers and those on the secondary market have hyper inflated other sets that bring the whole market up, and when the smaller sets from 2026 can't compete with volume or resalability, then prices drop and stay at a much more manageable level for the average collector. (but that's just my $0.02)
 
 ## So which is the best deal?
 
@@ -102,6 +104,6 @@ What the price data isn't able to say, the secondary market and external convers
 - **For the cards themselves:** pick the language you collect. The prices don't decide it.
 - **For a gift:** an English box. Ten cards a pack, and the person opening it can read them.
 - **For a binder:** Japanese. Plenty of collectors prefer how they look, and the box costs less than half as much up front.
-- **Waiting for a deal:** the new Japanese sets are the ones that drop. Don't count on an English box dropping much, and don't count on one tripling either.
+- **Waiting for a deal:** the new Japanese sets are the ones that drop, and around five months after release has been the best time to buy. Don't count on an English box dropping much, and don't count on one tripling either.
 
 *About the data: TCGplayer market prices for booster boxes (not cases, half boxes or enhanced boxes), English from February 2024 and Japanese from December 2024. "Second week" is each box's price 14 days after its set came out. Per-card prices are the box price divided by the cards in the box: 360 for English, 150 for regular Japanese sets, 100 for Mega Dream ex and 120 for 30th Celebration. Booster Bundles are 6 English packs of 10 cards. English MSRPs are the Pokémon Center's prices; Japanese MSRPs are the recommended prices set by The Pokémon Company in Japan (the rise to ¥200 a pack was [announced in January 2026](https://gamebiz.jp/news/420166)), converted at about ¥158 to the dollar (early December 2026). "When to buy" covers the 15 Japanese booster boxes released since December 2024 that are at least two months old, not counting the Deluxe boxes.*
