@@ -1,6 +1,6 @@
 ---
 title: The Pokémon Tax: Same Rarity, Different Pokémon
-date: 2026-12-17
+date: 2026-12-15
 description: Cards of the same rarity are equally hard to pull, but the top card in a set typically sells for 13 times the cheapest. The Pokémon on the card decides it.
 author: Adam Mills
 categories: Market Talk

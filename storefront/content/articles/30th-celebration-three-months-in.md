@@ -1,6 +1,6 @@
 ---
 title: 30th Celebration, Three Months In: Where the Prices Landed
-date: 2026-12-10
+date: 2026-12-17
 description: The 30th Celebration ETB is down 30% since its second week and the top cards are down by more than half, faster than any recent special set.
 author: Adam Mills
 categories: Market Talk
@@ -9,7 +9,7 @@ cover:
 old_path: 
 draft: true
 ---
-30th Celebration came out on September 16, the big anniversary set, and for its first couple of weeks it sold for a lot more than it does now. Almost three months later, it's a different picture.
+30th Celebration came out on September 16, the big anniversary set, and for its first couple of weeks it sold for a lot more than it does now. Three months later, it's a different picture.
 
 **Short answer:** nearly everything is cheaper. The Elite Trainer Box is down 30% from its second week, the booster bundle a third, and most of the top cards have lost more than half their value. None of the special sets since Prismatic Evolutions fell this fast.
 
