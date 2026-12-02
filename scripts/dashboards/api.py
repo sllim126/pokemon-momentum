@@ -3704,6 +3704,9 @@ def store_link(product_id: int, category_id: int = 3):
     return {"listed": True, **listing} if listing else {"listed": False}
 
 
+CARD_NUMBER_MATCH_BONUS = 350  # see card_number_score_expr in search()
+
+
 @app.get("/search")
 def search(query: str, limit: int = 12, category_id: int = 3):
     """Search active sets/cards without forcing the client to preload the full universe.
@@ -3853,11 +3856,22 @@ def search(query: str, limit: int = 12, category_id: int = 3):
         ]
         return "(" + " AND ".join(clauses) + ")"
 
-    def _any_token_matches(raw_expr: str, normalized_expr: str) -> str:
+    # Number words in the search ("199", "4/102"): see card_number_score_expr below.
+    card_number_words = {token for token in raw_tokens if re.fullmatch(r"\d{1,4}(?:/\d+)?", token)}
+
+    def _set_token_like(raw_expr: str, normalized_expr: str, raw_token: str, normalized_token: str) -> str:
+        """Token match against a set name or code. A number word must stand alone there
+        ("151" in "SV: Scarlet & Violet 151"), not sit inside a code ("4" in "SWSH04")."""
+        if raw_token in card_number_words:
+            return f"regexp_matches({raw_expr}, '(^|[^0-9a-z]){re.escape(raw_token)}([^0-9]|$)')"
+        return _raw_or_normalized_like(raw_expr, normalized_expr, raw_token, normalized_token)
+
+    def _any_token_matches(raw_expr: str, normalized_expr: str, set_field: bool = False) -> str:
         if not raw_tokens:
             return "FALSE"
+        like = _set_token_like if set_field else _raw_or_normalized_like
         clauses = [
-            _raw_or_normalized_like(raw_expr, normalized_expr, raw_token, normalized_token)
+            like(raw_expr, normalized_expr, raw_token, normalized_token)
             for raw_token, normalized_token in zip(raw_tokens, normalized_tokens)
         ]
         return "(" + " OR ".join(clauses) + ")"
@@ -3877,10 +3891,12 @@ def search(query: str, limit: int = 12, category_id: int = 3):
     product_group_token_expr = _any_token_matches(
         "lower(COALESCE(m.groupName, ''))",
         fold_expr("COALESCE(m.groupName, '')"),
+        set_field=True,
     )
     product_group_abbrev_token_expr = _any_token_matches(
         "lower(COALESCE(m.groupAbbreviation, ''))",
         fold_expr("COALESCE(m.groupAbbreviation, '')"),
+        set_field=True,
     )
     product_number_token_expr = _any_token_matches(
         "lower(COALESCE(m.number, ''))",
@@ -3912,17 +3928,35 @@ def search(query: str, limit: int = 12, category_id: int = 3):
     group_name_normalized_expr = fold_expr("COALESCE(g.name, '')")
     group_abbrev_raw_expr = "lower(COALESCE(g.abbreviation, ''))"
     group_abbrev_normalized_expr = fold_expr("COALESCE(g.abbreviation, '')")
+    # A number in the search ("charizard 199", "charizard 4/102") most likely means the card
+    # number. Folding drops spaces and slashes, so on the name it matched the wrong cards:
+    # "Charizard - 1/99 (Cracked Ice Holo)" folds to "charizard199..." and outranked
+    # Charizard ex 199/165, and promos with the number in their name ("Charizard - 4/102
+    # (CoroCoro Promo)") beat the main printing. So when the search has a number:
+    # - a card whose number starts with exactly it (199/165, 004/102; leading zeros ignored)
+    #   gets CARD_NUMBER_MATCH_BONUS;
+    # - number words don't score as name words, and the folded-name rules (name equals / starts
+    #   with the whole folded search) are off;
+    # - ties go to the non-promo printing (ORDER BY below).
+    card_number_tokens = sorted({int(token.split("/", 1)[0]) for token in card_number_words})
+    card_number_score_expr = " + ".join(
+        f"CASE WHEN TRY_CAST(regexp_extract(COALESCE(m.number, ''), '^0*(\\d+)', 1) AS BIGINT) = {number} "
+        f"THEN {CARD_NUMBER_MATCH_BONUS} ELSE 0 END"
+        for number in card_number_tokens
+    ) or "0"
+    folded_name_rules = "FALSE" if card_number_tokens else "TRUE"
     product_token_score_expr = " + ".join(
         [
             f"CASE WHEN {_raw_or_normalized_like(product_name_raw_expr, product_name_normalized_expr, raw_token, normalized_token)} THEN 70 ELSE 0 END"
             for raw_token, normalized_token in zip(raw_tokens, normalized_tokens)
+            if raw_token not in card_number_words
         ]
         + [
-            f"CASE WHEN {_raw_or_normalized_like(product_group_raw_expr, product_group_normalized_expr, raw_token, normalized_token)} THEN 55 ELSE 0 END"
+            f"CASE WHEN {_set_token_like(product_group_raw_expr, product_group_normalized_expr, raw_token, normalized_token)} THEN 55 ELSE 0 END"
             for raw_token, normalized_token in zip(raw_tokens, normalized_tokens)
         ]
         + [
-            f"CASE WHEN {_raw_or_normalized_like(product_group_abbrev_raw_expr, product_group_abbrev_normalized_expr, raw_token, normalized_token)} THEN 62 ELSE 0 END"
+            f"CASE WHEN {_set_token_like(product_group_abbrev_raw_expr, product_group_abbrev_normalized_expr, raw_token, normalized_token)} THEN 62 ELSE 0 END"
             for raw_token, normalized_token in zip(raw_tokens, normalized_tokens)
         ]
         + [
@@ -3984,11 +4018,11 @@ def search(query: str, limit: int = 12, category_id: int = 3):
         ap.latest_date,
         CASE
           WHEN {product_token_match_expr} AND {product_name_token_expr} AND ({product_group_token_expr} OR {product_group_abbrev_token_expr}) THEN 470
-          WHEN {product_name_normalized_expr} = lower('{safe_normalized_term}') THEN 520
+          WHEN {folded_name_rules} AND {product_name_normalized_expr} = lower('{safe_normalized_term}') THEN 520
           WHEN {product_number_normalized_expr} = lower('{safe_normalized_term}') THEN 500
           WHEN lower(m.productName) = lower('{safe_term}') THEN 400
           WHEN lower(m.number) = lower('{safe_term}') THEN 340
-          WHEN {product_name_normalized_expr} LIKE lower('{safe_normalized_term}') || '%' THEN 330
+          WHEN {folded_name_rules} AND {product_name_normalized_expr} LIKE lower('{safe_normalized_term}') || '%' THEN 330
           WHEN lower(m.productName) LIKE lower('{safe_term}') || '%' THEN 300
           WHEN lower(m.number) LIKE lower('{safe_term}') || '%' THEN 260
           WHEN lower(m.productName) LIKE '%' || lower('{safe_term}') || '%' THEN 220
@@ -3996,7 +4030,7 @@ def search(query: str, limit: int = 12, category_id: int = 3):
           WHEN lower(m.groupName) LIKE '%' || lower('{safe_term}') || '%' THEN 150
           WHEN lower(COALESCE(ap.subTypeName, '')) LIKE '%' || lower('{safe_term}') || '%' THEN 140
           ELSE 0
-        END + ({product_token_score_expr}) AS score
+        END + ({product_token_score_expr}) + ({card_number_score_expr}) AS score
       FROM active_products ap
       LEFT JOIN metadata m
         ON m.productId = ap.productId
@@ -4067,7 +4101,10 @@ def search(query: str, limit: int = 12, category_id: int = 3):
     SELECT *
     FROM scored
     WHERE score > 0
-    ORDER BY set_focus_rank DESC, score DESC, kind ASC, lower(title) ASC
+    -- On a tie, the main printing before a promo (rarity Promo, or a promo/jumbo set).
+    ORDER BY set_focus_rank DESC, score DESC, kind ASC,
+      CASE WHEN rarity = 'Promo' OR regexp_matches(lower(COALESCE(groupName, '')), 'promo|jumbo') THEN 1 ELSE 0 END,
+      lower(title) ASC
     LIMIT {limit}
     """
     cols, rows = q(sql)
