@@ -94,7 +94,9 @@ The Japanese MSRP for these three: ¥5,400 for Inferno X, ¥5,500 for Mega Dream
 
 The price data alone can't say why those prices are where they are at. What it does say: buying an English box now and waiting isn't the sure thing it looked like in 2024 if you're buying for investment/future resale.
 
-What the price data isn't able to say, the secondary market and external conversations are able to answer. The bubble/hype/scalper market or whatever you want to call it is keeping any kind of repeatable pattern from being identified confidently. Basically, this whole bubble is making the market weird to predict for past performance, as past performance doesn't guarantee future performance. So why are the prices so low? Because scalpers and those on the secondary market have hyper inflated other sets that bring the whole market up, and when the smaller sets from 2026 can't compete with volume or resalability, then prices drop and stay at a much more manageable level for the average collector. (but that's just my $0.02)
+What the price data isn't able to say, the secondary market and external conversations are able to say. The bubble/hype/scalper market or whatever you want to call what we're in now is keeping any kind of repeatable pattern from being identified confidently. Basically, this whole bubble is making the market weird to predict for past performance, as past performance doesn't guarantee future performance.
+
+So why are the prices so low? Because scalpers and those on the secondary market have hyper inflated other sets that bring the whole market up, and when the smaller sets from 2026 can't compete with volume or resalability, then prices drop and stay at a much more manageable level for the average collector. (but that's just my $0.02)
 
 ## So which is the best deal?
 
