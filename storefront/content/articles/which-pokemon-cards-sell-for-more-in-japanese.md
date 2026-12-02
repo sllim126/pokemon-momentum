@@ -9,18 +9,19 @@ cover:
 old_path: 
 draft: true
 ---
-Short answer: They don't. Well, most of them don't immediately, but as time progresses, things change. If you buy the Japanese version of a recent chase card and you'll usually pay about half what the English one costs. But go back to the first year of Scarlet & Violet and it flips: nearly every top card from 2023 now sells for more in Japanese, and a few sell for several times as much.
+Short answer: They don't. Well, most of them don't immediately, but as time progresses, things change. If you buy the Japanese version of a recent chase card, you'll usually pay about half what the English one costs. But go back to the first year of Scarlet & Violet and it flips: nearly every top card from 2023 now sells for more in Japanese, and a few sell for several times as much.
 
 > Prices are TCGplayer market prices as of November 29, 2026. Japanese prices are what US buyers pay for imported Japanese cards on TCGplayer, in dollars. Card names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.
 
 ## How I compared them
 
-So, here's what happens (usually) A Japanese sets come out first, usually a few months before English, and an English set typically combines two smaller Japanese sets. The cards are the same though: the same Pokémon, the same artwork, similar/matching rarities, just in a different language.
+So, here's what (usually) happens: Japanese sets come out first, usually a few months before English, and an English set typically combines two smaller Japanese sets. The cards are the same though: the same Pokémon, the same artwork, similar/matching rarities, just in a different language.
 
 I compared every Scarlet & Violet and Mega Evolution set from 2023 to now (December 2026), with the Japanese set or sets it came from, and paired up the art cards by name:
 
 - **Special Illustration Rares** (English) with **Special Art Rares** (Japanese): the full-art chase cards at the back of a set. 226 pairs.
 - **Illustration Rares** with **Art Rares**: the smaller set of full art cards, one per Pokémon. 491 pairs.
+- **Gold cards**: **Hyper Rares** with **Ultra Rares** (and the new Mega Hyper Rares with Mega Ultra Rares). 75 pairs.
 
 ## ...And?
 
@@ -54,7 +55,7 @@ Three examples, early 2025 to now:
 - **[Charizard ex](tcgplayer:509980), Obsidian Flames:** English $74 → $85, Japanese $86 → **$178**
 - **[Iono](tcgplayer:497689), Paldea Evolved:** English $67 → $42, Japanese $213 → **$275** (from May 2025)
 
-The English copies went no where meaningful, it's the Japanese ones that kept going up. Here's their current prices:
+The English copies went nowhere meaningful, it's the Japanese ones that kept going up. Here's their current prices:
 
 [[market 486623 567218 509980 567088 497689 565958]]
 
@@ -88,6 +89,28 @@ Some of the most expensive Pokémon cards carry a Japanese premium too, just a s
 - **[Pikachu ex](tcgplayer:590027), Surging Sparks:** $205 English, $265 Japanese
 - **[Cynthia's Garchomp ex](tcgplayer:633032), Destined Rivals:** $143 English, $212 Japanese
 
+## Gold cards lean Japanese
+
+Gold cards (Hyper Rares in English, Ultra Rares in Japanese) are the rarity most likely to cost more in Japanese. Of the 75 pairs, 63% sell for more in Japanese, typically 1.2 times the English price. That compares with 39% of Special Illustration Rares and 5% of Illustration Rares.
+
+Do they stay higher the whole time? That depends on the era:
+
+- **The new Mega gold cards: yes, every single day.** Since Phantasmal Flames, each set's gold Mega ex has cost more in Japanese on every day both prices existed (Mega Charizard X ex: 351 of 352 days). Today they're two to three times the English price.
+- **The 2023 gold cards: they do now.** All 26 sell for more in Japanese, typically 1.75 times, though most are gold trainers and energy cards worth a few dollars either way.
+- **The 2024 gold cards: no.** Only 5 of 28 cost more in Japanese.
+
+Across all 75, only 29 were higher in Japanese on at least 90% of days. So "gold is always higher in Japanese" is true for the Mega era, not for gold in general.
+
+| Gold card (English set) | English | Japanese | Japanese ÷ English |
+|---|---:|---:|---:|
+| [Mega Charizard X ex](tcgplayer:662185) (Phantasmal Flames) | $168 | $544 | 3.2× |
+| [Mega Greninja ex](tcgplayer:693518) (Chaos Rising) | $105 | $330 | 3.1× |
+| [Mega Darkrai ex](tcgplayer:704877) (Pitch Black) | $120 | $352 | 2.9× |
+| [Mega Zygarde ex](tcgplayer:684339) (Perfect Order) | $81 | $165 | 2.0× |
+| [Mega Rayquaza ex](tcgplayer:728062) (Delta Reign) | $208 | $408 | 2.0× |
+
+[[market 662185 655892 693518 683771 704877 695000]]
+
 ## And the other way round
 
 The biggest gaps in English's favour are the sets American collectors chased hardest. Prismatic Evolutions is the extreme: not one of its 31 Special Illustration Rares costs more in Japanese, and the typical Japanese copy costs less than a quarter of the English one.
@@ -95,20 +118,34 @@ The biggest gaps in English's favour are the sets American collectors chased har
 - **[Umbreon ex](tcgplayer:610516), Prismatic Evolutions:** $1,106 English, $301 Japanese
 - **[Sylveon ex](tcgplayer:610511), Prismatic Evolutions:** $354 English, $98 Japanese
 - **[Mega Gengar ex](tcgplayer:676096), Ascended Heroes:** $516 English, $238 Japanese
-- **[Pikachu ex](tcgplayer:676088), Ascended Heroes:** $509 English, $159 Japanese
 - **[Mega Dragonite ex](tcgplayer:676102), Ascended Heroes:** $363 English, $133 Japanese
 - **[Mew ex](tcgplayer:534919), Paldean Fates:** $779 English, $492 Japanese
 
-[[market 610516 602681 676088 665905 676096 665911]]
+[[market 610516 602681 610511 602676 676096 665911]]
 
-(quick side note and possibel correction/update needed, this pickachu listed here, number 676088, in english is not the same as 665905 in japanese, yes they are the same name, but the 676088 is actually the same artwork as the 670141 from the MC: Start Deck 100 Battle Collection (mC) 
-
-English 676089 = Japanese 665905
-English 676088 = Japanese 670141 )
 
 ## Why?
 
-English prices are set at release, when hype and US demand are at their peak, and then mostly hold on as demand stays high (usually due to scalpers obtaining products and regular collectors not being able to find or open as much as we'd like to). Japanese copies start higherin the US, because a lot get imported while the set is new, and then drop significantly in the first month, then slowly climb as the set goes out of print in Japan and fewer copies come over. 
+English prices are set at release, when hype and US demand are at their peak, and then mostly hold on as demand stays high (usually due to scalpers obtaining products and regular collectors not being able to find or open as much as we'd like to). Japanese copies start higher in the US, because a lot get imported while the set is new, and then drop significantly in the first month, then slowly climb as the set goes out of print in Japan and fewer copies come over. 
+
+## The top 10 right now
+
+The ten modern cards (Scarlet & Violet and Mega Evolution) where the Japanese copy costs the most over the English one, in dollars:
+
+| Card (English set) | English | Japanese | Difference |
+|---|---:|---:|---:|
+| [Mega Charizard X ex](tcgplayer:662185) (Phantasmal Flames, gold) | $168 | $544 | +$376 |
+| [Iono](tcgplayer:497689) (Paldea Evolved) | $42 | $275 | +$234 |
+| [Mega Darkrai ex](tcgplayer:704877) (Pitch Black, gold) | $120 | $352 | +$233 |
+| [Mega Greninja ex](tcgplayer:693518) (Chaos Rising, gold) | $105 | $330 | +$225 |
+| [Mega Rayquaza ex](tcgplayer:728062) (Delta Reign, gold) | $208 | $408 | +$200 |
+| [Gardevoir ex](tcgplayer:486623) (Scarlet & Violet) | $55 | $193 | +$138 |
+| [Mega Charizard X ex](tcgplayer:662184) (Phantasmal Flames) | $521 | $632 | +$111 |
+| [Charizard ex](tcgplayer:509980) (Obsidian Flames) | $85 | $178 | +$93 |
+| [Mega Zygarde ex](tcgplayer:684339) (Perfect Order, gold) | $81 | $165 | +$84 |
+| [Mega Lucario ex](tcgplayer:654527) (Mega Evolution, gold) | $170 | $244 | +$74 |
+
+Half the list is gold Mega cards, and the rest are mostly the 2023 cards from earlier in this post.
 
 ## What that means if you're buying
 
