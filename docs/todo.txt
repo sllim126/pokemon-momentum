@@ -54,6 +54,12 @@ Recently Completed
   /index-overview-* pages, /buy, /research and the other old area pages) now forward phones to
   the phone app's matching list, as desktops already were. The old standalone page was 1,644 px
   wide at 390 px; the phone app's Sealed Deals fits (checked at 390 px).
+- 2026-12-02 Search ranking with a card number: "charizard 199" now puts Charizard ex 199/165
+  first (the Cracked Ice promo "1/99" folded to "199" and won), "charizard 4/102" puts Base Set
+  above the CoroCoro jumbo promo, and "charizard 4" no longer matches set code SWSH04. A number
+  in the search scores on the card number (bonus when it starts with exactly that number), set
+  names need the number as a whole word, and ties go to the non-promo printing. Searches
+  without a number rank as before. Tests: tests/test_search_ranking.py.
 - 2026-12-02 Monthly torrent job: the 2 January run builds the whole year (tcgcsv-archive-2026)
   instead of a December torrent (owner).
 - 2026-12-02 Tiny store photos replaced (owner): 26 products' 200-390 px main photos swapped for
@@ -1212,7 +1218,6 @@ Active Queue
   memory-bound, the code would need a cuDF rewrite, data would cross the network, and it
   would compete with the LLM for VRAM, for a few minutes saved at 2 AM.
 
-- [planned] Search ranking can put a promo above the main printing (example: "charizard 199").
 - [waiting] Confirm the fee and shipping numbers marked ESTIMATE in
   `scripts/common/selling_costs.py` against real invoices (owner has the invoices).
 - [in progress] Ignore single odd sales in changes and lists (agreed 2026-10-17; built 2026-12-01
