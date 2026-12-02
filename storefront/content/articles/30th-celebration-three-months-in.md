@@ -13,7 +13,7 @@ draft: true
 
 **Short answer:** nearly everything is cheaper. The Elite Trainer Box is down 30% from its second week, the booster bundle a third, and most of the top cards have lost more than half their value. None of the special sets since Prismatic Evolutions fell this fast.
 
-*Prices are TCGplayer market prices as of November 25, 2026, compared with each product's price in the set's second week (around September 30), once the release-day chaos had settled. The boxes below show today's prices and update every day. Product names link to TCGplayer; those are affiliate links, so Poke6s may earn a small commission if you buy through them.*
+> Prices are TCGplayer market prices as of November 25, 2026, compared with each product's price in the set's second week (around September 30), once the release-day chaos had settled. The boxes below show today's prices and update every day. Product names link to TCGplayer; those are affiliate links, so Poke6s may earn a small commission if you buy through them.
 
 ## Sealed: down across the board
 
@@ -92,4 +92,4 @@ Put together, that makes this an easy set to complete, and patience is paying of
 - **If you want the cards:** buying singles is cheaper than ever for this set. Mew ex for $58 is a very different decision from Mew ex for $139.
 - **If you're hoping it'll climb back:** maybe. Black Bolt and White Flare show that a special set can sit flat and then take off. But nothing in this set's first three months points that way yet, and that's no reason to buy something you don't want to open or keep.
 
-*About the data: TCGplayer market prices, English and Japanese, from release to November 25, 2026. "Second week" is the average from 12 to 16 days after release (sealed: the price 14 days after). Card prices are the holofoil versions.*
+> About the data: TCGplayer market prices, English and Japanese, from release to November 25, 2026. "Second week" is the average from 12 to 16 days after release (sealed: the price 14 days after). Card prices are the holofoil versions.

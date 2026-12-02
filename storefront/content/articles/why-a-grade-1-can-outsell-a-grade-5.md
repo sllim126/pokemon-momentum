@@ -11,7 +11,7 @@ draft: false
 ---
 You'd expect graded prices to climb with the grade: a 1 is the worst condition a grader will put in a slab, so it should be the cheapest, right? For most Pokémon cards it isn't. A Grade 1 usually sells for more than a Grade 5, and often for more than the same card ungraded.
 
-*Graded prices are from [PriceCharting](https://www.pricecharting.com/category/pokemon-cards) as of November 30, 2026. Their grades cover any grading company, not only PSA.*
+> Graded prices are from [PriceCharting](https://www.pricecharting.com/category/pokemon-cards) as of November 30, 2026. Their grades cover any grading company, not only PSA.
 
 To answer this question, I compared every Pokémon card that has both a Grade 1 and a Grade 5 price: 4,718 cards, English and Japanese.
 

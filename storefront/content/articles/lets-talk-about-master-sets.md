@@ -9,7 +9,7 @@ cover:
 old_path: /resources/lets-talk-about-master-sets
 draft: false
 ---
-*Update, November 2026: there's now a [Part 2](/articles/master-sets-part-2-japanese-vs-english), comparing English and Japanese master sets and asking whether you even need the bulk, with this year's prices. Spoiler: Obsidian Flames isn't the cheapest anymore.*
+> Update, November 2026: there's now a [Part 2](/articles/master-sets-part-2-japanese-vs-english), comparing English and Japanese master sets and asking whether you even need the bulk, with this year's prices. Spoiler: Obsidian Flames isn't the cheapest anymore.
 
 ## The question
 
