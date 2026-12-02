@@ -1,6 +1,6 @@
 # Desktop App: Maintainer Guide
 
-Last reviewed: 2026-11-20
+Last reviewed: 2026-12-02
 
 The desktop app is one page that holds the site's five areas (Buy, Discover, Research,
 Track, Learn) in a single three-column layout built for 1080p screens. Since 2026-10-12 it
@@ -13,8 +13,11 @@ is the desktop home page at `/`. Phones and tablets keep the separate mobile pag
 
 `desktop_app_redirect` and the `forward_desktop_to_app` middleware in `api.py` send desktop
 visitors from each older page to the matching view, so bookmarks, shared links and the
-shared header's menu links (which still name the older pages) keep working. Phones and
-tablets are never forwarded and still get the older pages.
+shared header's menu links (which still name the older pages) keep working. Since
+2026-12-02 phones and tablets are forwarded too for the standalone pages (Sealed Deals,
+Budget Builder, Set Explorer, the index pages and the old area pages): "/" is the phone app
+there and reads the same `?list=` keys, and the old pages didn't fit a phone. Old dashboard
+links, `/home-preview` and `/mobile?mode=tracked` are still forwarded on desktop only.
 
 | Older address | Desktop app view |
 | --- | --- |

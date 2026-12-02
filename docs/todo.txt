@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-02 Sealed Deals on phones: /sealed-deals (and /budget-builder, /set-explorer, the
+  /index-overview-* pages, /buy, /research and the other old area pages) now forward phones to
+  the phone app's matching list, as desktops already were. The old standalone page was 1,644 px
+  wide at 390 px; the phone app's Sealed Deals fits (checked at 390 px).
 - 2026-12-02 Monthly torrent job: the 2 January run builds the whole year (tcgcsv-archive-2026)
   instead of a December torrent (owner).
 - 2026-12-02 Tiny store photos replaced (owner): 26 products' 200-390 px main photos swapped for
@@ -947,9 +951,9 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
     the old page pulled down);
   - Quick Buy Targets: the 95% / 90% / ... / 60% of market ladder next to the Deal Checker's
     "pay up to".
-- [planned] Market Sealed Deals on a phone (/sealed-deals at 390 px) is 1644 px wide, so the whole
-  page scrolls sideways (found 2026-11-25 while checking the footers; the live page does it too).
-  Phones mostly use the phone app, but the old address still opens it.
+- [idea] Delete the old standalone pages sealed_deals.html, budget_builder.html and
+  set_explorer.html (and their routes' FileResponse code): since 2026-12-02 every visitor to
+  their addresses is forwarded to the app, so nothing shows them. Keep the redirects.
 - [parked] Phone charts: the desktop's five date labels and January 1 year lines (desktop
   2026-11-05, `drawChart` in desktop_home.html). Owner: hold off on the phone for now.
 - [planned] Mobile interface testing (owner, 2026-10-21): now part of the new mobile app

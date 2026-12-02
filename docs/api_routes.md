@@ -1,6 +1,6 @@
 # Site routes
 
-Last reviewed: 2026-11-22
+Last reviewed: 2026-12-02
 
 Every route served by `scripts/dashboards/api.py` (FastAPI, port 8001 in the container,
 public at market.poke6s.com). `tests/test_api_routes.py::test_every_route_is_in_the_route_reference`
@@ -30,7 +30,7 @@ The public routes below are public for Pokemon (3 and 85) only until a game is p
 | `/collector-hub` | (redirect) | public | 301 to https://poke6s.com/collector-hub: Collector Hub moved to the store on 2026-11-20 |
 | `/placeholders` | (redirect) | public | 301 to https://poke6s.com/placeholders: the Placeholder Library moved to the store on 2026-11-20 |
 | `/binder-art` | (redirect) | public | 301 to https://poke6s.com/binder-art: the Binder Art Maker moved to the store on 2026-11-20 |
-| `/set-explorer`, `/budget-builder`, `/sealed-deals` | `set_explorer.html`, `budget_builder.html`, `sealed_deals.html` | public | Older standalone pages; desktop visitors are forwarded into the app |
+| `/set-explorer`, `/budget-builder`, `/sealed-deals` | `set_explorer.html`, `budget_builder.html`, `sealed_deals.html` | public | Older standalone pages; every visitor is forwarded into the app's matching list (phones too since 2026-12-02: these pages don't fit a phone), so the HTML files are no longer shown |
 | `/index-overview`, `/index-overview-<index>` | `index_overview_hub.html`, `index_overview_detail.html` | public | Market index pages; desktop visitors are forwarded to Market Stats |
 | `/account-settings` | `account_settings.html` | public (works when signed in) | Sign-in, saved lists, saved views |
 | `/admin` | `admin_hub.html` | admin | Links to the admin tools below |
