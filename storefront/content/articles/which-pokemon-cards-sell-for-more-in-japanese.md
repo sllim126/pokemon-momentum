@@ -9,27 +9,27 @@ cover:
 old_path: 
 draft: true
 ---
-Short answer: most of them don't. Buy the Japanese version of a recent chase card and you'll usually pay about half what the English one costs. But go back to the first year of Scarlet & Violet and it flips: nearly every top card from 2023 now sells for more in Japanese, and a few sell for several times as much.
+Short answer: They don't. Well, most of them don't immediately, but as time progresses, things change. If you buy the Japanese version of a recent chase card and you'll usually pay about half what the English one costs. But go back to the first year of Scarlet & Violet and it flips: nearly every top card from 2023 now sells for more in Japanese, and a few sell for several times as much.
 
 > Prices are TCGplayer market prices as of November 29, 2026. Japanese prices are what US buyers pay for imported Japanese cards on TCGplayer, in dollars. Card names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.
 
 ## How I compared them
 
-Japanese sets come out first, a few months before English, and an English set often combines two Japanese ones. The cards are the same, though: the same Pokémon, the same artwork, in a different language.
+So, here's what happens (usually) A Japanese sets come out first, usually a few months before English, and an English set typically combines two smaller Japanese sets. The cards are the same though: the same Pokémon, the same artwork, similar/matching rarities, just in a different language.
 
-I matched every Scarlet & Violet and Mega Evolution set, 2023 to now, with the Japanese set or sets it came from, and paired up the art cards by name:
+I compared every Scarlet & Violet and Mega Evolution set from 2023 to now (December 2026), with the Japanese set or sets it came from, and paired up the art cards by name:
 
 - **Special Illustration Rares** (English) with **Special Art Rares** (Japanese): the full-art chase cards at the back of a set. 226 pairs.
-- **Illustration Rares** with **Art Rares**: the smaller art cards, one per Pokémon. 491 pairs.
+- **Illustration Rares** with **Art Rares**: the smaller set of full art cards, one per Pokémon. 491 pairs.
 
-## Usually, Japanese is cheaper
+## ...And?
 
 - The typical Japanese Special Art Rare costs **86%** of the English one, and **39%** sell for more.
 - The typical Japanese Art Rare costs **45%** of the English one. Only 5% sell for more.
 
-So for the smaller art cards, Japanese is almost always the cheaper way to get the picture. The rest of this post is about the big cards, where it's much less one-sided.
+So for the Illustration/Art rare cards, Japanese is almost always the cheaper way to get the picture. The rest of this post is about the big hits, where it's much less one-sided.
 
-## Except the first year of Scarlet & Violet
+## Exception: The first year of Scarlet & Violet
 
 Group the Special Illustration Rares by the year their English set came out and the pattern is hard to miss:
 
@@ -40,7 +40,7 @@ Group the Special Illustration Rares by the year their English set came out and 
 | 2025 | 75 | 22 of 75 | −45% |
 | 2026 | 49 | 1 of 49 | −49% |
 
-The 2023 sets are Scarlet & Violet, Paldea Evolved, Obsidian Flames, 151 and Paradox Rift. In the first, Scarlet & Violet, all ten top cards cost more in Japanese, typically 2.5 times as much.
+The 2023 sets are Scarlet & Violet, Paldea Evolved, Obsidian Flames, 151 and Paradox Rift. At the time of writing (December 2026), in the first set, Scarlet & Violet, all ten top cards cost more in Japanese, typically 2.5 times as much.
 
 The one newer set that bucks it is Destined Rivals (May 2025): all 11 of its Special Illustration Rares sell for more in Japanese, typically about 1.3 times.
 
@@ -54,19 +54,19 @@ Three examples, early 2025 to now:
 - **[Charizard ex](tcgplayer:509980), Obsidian Flames:** English $74 → $85, Japanese $86 → **$178**
 - **[Iono](tcgplayer:497689), Paldea Evolved:** English $67 → $42, Japanese $213 → **$275** (from May 2025)
 
-The English copies went sideways. The Japanese ones kept going up.
+The English copies went no where meaningful, it's the Japanese ones that kept going up. Here's their current prices:
 
 [[market 486623 567218 509980 567088 497689 565958]]
 
-## Trainers have the biggest gap
+## "Waifu" Trainers have the biggest gap
 
-The cards with the biggest Japanese premium aren't Pokémon at all. They're trainers: the full-art supporter cards of characters like Iono, Miriam and Carmine.
+The cards with the biggest Japanese premium aren't Pokémon at all. They're trainers (specifically, the girls): the full-art supporter cards of characters like Iono, Miriam and Carmine. That's a whole different blog post that should get written up as well
 
 - **Trainer cards:** Japanese sells for more on 56% of them, typically 1.1 times the English.
 - **Pokémon:** 32%, typically 0.8 times.
 - **Trainers from the 2023 sets:** all 20 sell for more in Japanese, typically 2.3 times.
 
-The biggest gaps of all:
+The biggest gaps of all (see? all girls!):
 
 | Card (English set) | English | Japanese | Japanese ÷ English |
 |---|---:|---:|---:|
@@ -101,13 +101,18 @@ The biggest gaps in English's favour are the sets American collectors chased har
 
 [[market 610516 602681 676088 665905 676096 665911]]
 
+(quick side note and possibel correction/update needed, this pickachu listed here, number 676088, in english is not the same as 665905 in japanese, yes they are the same name, but the 676088 is actually the same artwork as the 670141 from the MC: Start Deck 100 Battle Collection (mC) 
+
+English 676089 = Japanese 665905
+English 676088 = Japanese 670141 )
+
 ## Why?
 
-The price data can't say why, but the numbers suggest a pattern. English prices are set at release, when hype and US demand are at their peak, and then mostly hold. Japanese copies start cheap in the US, because a lot get imported while the set is new, and then climb as the set goes out of print in Japan and fewer copies come over. Trainer cards may be a separate thing: the characters are popular, and plenty of collectors want them in their original language.
+English prices are set at release, when hype and US demand are at their peak, and then mostly hold on as demand stays high (usually due to scalpers obtaining products and regular collectors not being able to find or open as much as we'd like to). Japanese copies start higherin the US, because a lot get imported while the set is new, and then drop significantly in the first month, then slowly climb as the set goes out of print in Japan and fewer copies come over. 
 
 ## What that means if you're buying
 
-- **Want a card from a recent set?** Check the Japanese copy first. For anything from 2025 or 2026 it's usually around half the price, often less.
-- **Want a card from 2023?** The English copy is usually the bargain now, especially for trainers.
+- **Want a card from a recent set for the art?** Check the Japanese copy first. For anything from 2025 or 2026 it's usually around half the price, often less.
+- **Want a card from 2023 for a binder?** The English copy is usually the bargain now, especially for trainers.
 - **Collecting for the art?** Same picture either way. The language is up to you.
 - **Check both before you buy.** It takes ten seconds on TCGplayer, and on some cards it's the difference between $42 and $275.
