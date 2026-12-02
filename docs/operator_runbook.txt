@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2026-12-01 (store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2026-12-02 (TCGCSV archive torrents: torrents added stopped; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -1147,6 +1147,10 @@ though qBittorrent still uploads on connections it opens itself.
     skip the email; the month then isn't marked done).
   - "never listed it: it's stuck" in Discord = the qBittorrent problem above: restart
     qBittorrent on the PC, then rerun the script (or wait for the next day's run).
+  - qBittorrent on the PC has "Do not start the download automatically" on, which adds
+    torrents stopped and unchecked (the first run, 2026-12-02, failed at 0% "stoppedDL"). The
+    job now asks for a started torrent, and if one still sits stopped it asks qBittorrent to
+    check the files, then starts it. By hand: right-click, Force recheck, then Start.
   - Tested 2026-11-25 with a throwaway October build (deleted afterwards): build, share copy and
     checksums, qBittorrent's 100% check, the upload's format and the email all worked.
 - Info hashes: 2024 `b4e6415457ba8f5a841cceb149242d48542f58de`,
