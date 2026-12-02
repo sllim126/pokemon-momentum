@@ -22,7 +22,9 @@ Steps, each safe to repeat (a rerun skips what's already done):
    password) with save path Z:\\TCGCSV, category TCGCSV, tag "public", like the earlier ones.
    qBittorrent then checks every piece against the files: 100% means the copy is exactly what
    the torrent describes. If the torrent never shows up, qBittorrent is stuck (seen
-   2026-11-17): the error says to restart it on the PC.
+   2026-11-17): the error says to restart it on the PC. The owner's qBittorrent adds torrents
+   stopped ("Do not start the download automatically"), so the job asks for a started torrent
+   and, if it still sits stopped, asks for the check and starts it (2026-12-02 fix).
 5. Email the owner the .torrent, its magnet link and a ready-to-paste #useful-shares message,
    through the store's Microsoft 365 sender (Graph; STOREFRONT_GRAPH_* in .env). No new cost.
 6. Write <name>.published, so later runs this month stop at step 0.
@@ -79,6 +81,14 @@ EXIT_WAITING = 3
 
 class Failed(Exception):
     """A step failed; the message says what to do and holds no secrets."""
+
+
+class QbitRefused(Failed):
+    """qBittorrent answered, but with an HTTP error (code in .code)."""
+
+    def __init__(self, path: str, code: int):
+        super().__init__(f"qBittorrent refused {path} (HTTP {code})")
+        self.code = code
 
 
 def log(message: str) -> None:
@@ -169,6 +179,9 @@ def qbit(path: str, data: bytes | None = None, content_type: str = "") -> bytes:
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             return response.read()
+    except urllib.error.HTTPError as exc:
+        # It answered with an error; qbit_action uses the code to fall back to "resume".
+        raise QbitRefused(path.split("?", 1)[0], exc.code) from None
     except (urllib.error.URLError, OSError) as exc:
         raise Failed(f"qBittorrent at {QBIT_URL} didn't answer ({type(exc).__name__}): is the PC on?") from None
 
@@ -178,11 +191,28 @@ def qbit_torrent(info_hash: str) -> dict | None:
     return found[0] if found else None
 
 
+def qbit_action(action: str, info_hash: str) -> None:
+    """Run a torrent action ("recheck" or "start"). qBittorrent 5 calls start "start"; older
+    versions answer 404 to it and call it "resume"."""
+    body = f"hashes={info_hash}".encode()
+    form = "application/x-www-form-urlencoded"
+    try:
+        qbit(f"/api/v2/torrents/{action}", body, form)
+    except QbitRefused as exc:
+        if action != "start" or exc.code != 404:
+            raise
+        qbit("/api/v2/torrents/resume", body, form)
+
+
 def seed(name: str, info_hash: str) -> None:
     """Step 4: add the torrent to qBittorrent (unless it's there) and wait for its check to reach 100%."""
     if qbit_torrent(info_hash) is None:
         boundary = uuid.uuid4().hex
-        fields = {"savepath": QBIT_SAVE_PATH, "category": QBIT_CATEGORY, "tags": QBIT_TAGS}
+        # The owner's qBittorrent has "Do not start the download automatically" on, which adds
+        # torrents stopped and unchecked (the 2026-12-02 run sat at 0% "stoppedDL"). Ask for a
+        # started torrent: "stopped" is qBittorrent 5's name, "paused" the older one.
+        fields = {"savepath": QBIT_SAVE_PATH, "category": QBIT_CATEGORY, "tags": QBIT_TAGS,
+                  "stopped": "false", "paused": "false"}
         parts = [f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'.encode()
                  for key, value in fields.items()]
         parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="torrents"; filename="{name}.torrent"\r\n'
@@ -198,11 +228,25 @@ def seed(name: str, info_hash: str) -> None:
                              "Restart qBittorrent on the PC; the next run adds it again")
             time.sleep(5)
     deadline = time.monotonic() + CHECK_SECONDS
+    rechecked = False
     while True:
         torrent = qbit_torrent(info_hash) or {}
         state, progress = torrent.get("state", "?"), float(torrent.get("progress", 0))
         if state in ("error", "missingFiles"):
             raise Failed(f"qBittorrent reports '{state}' for {name}: it can't read Z:\\TCGCSV\\{name}")
+        if state.startswith(("stopped", "paused")):
+            # Added stopped anyway (or left stopped by an earlier run): a stopped torrent is never
+            # checked, so ask for the check once, then start it. After the check it can land
+            # stopped again at 100% ("stoppedUP"), which the next pass starts.
+            if progress < 1.0 and not rechecked:
+                qbit_action("recheck", info_hash)
+                rechecked = True
+                log("qBittorrent had it stopped and unchecked: asked it to check the files")
+            elif progress >= 1.0:
+                qbit_action("start", info_hash)
+                log("qBittorrent had it stopped: started it")
+            time.sleep(15)
+            continue
         if progress >= 1.0 and not state.startswith("checking"):
             log(f"qBittorrent checked every piece: 100%, {state}")
             return

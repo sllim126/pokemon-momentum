@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-02 Monthly torrent job: qBittorrent adds new torrents stopped ("Do not start the
+  download automatically"), so the first run sat at 0% and failed. The job now asks for a
+  started torrent, and checks and starts one left stopped. November 2026 is seeding and was
+  emailed to admin@poke6s.com.
 - 2026-12-01 Store top menu tidied (owner chose "short menu + shop row"): Shop, Sets, Articles,
   Collector tools (the Collector Hub, which now also has a "Market prices" button) and Sell to us
   on every page; the product categories moved to a quieter second row shown only on the home,
@@ -500,8 +504,9 @@ The few items that matter most right now. Everything else lives in the sections 
   Seeding since 2026-11-17 (files copied to Z:\TCGCSV through the /mnt/media share, then added
   in qBittorrent). Next: owner posts the magnet and .torrent in #useful-shares.
   Monthly job built 2026-11-25 (merged; see Recently Completed):
-  Crontab line installed 2026-11-25; first run 2026-12-02 01:30 UTC. [owner] Paste the emailed
-  post into #useful-shares when November's arrives.
+  Crontab line installed 2026-11-25. First run 2026-12-02 failed at 0%: qBittorrent adds
+  torrents stopped; fixed the same day (the job checks and starts them), and November was
+  published and emailed. [owner] Paste the emailed post into #useful-shares.
 - [planned] Cost-based minimum price for English sealed in the new storefront (owner,
   2026-07-29; confirmed 2026-10-27 and 2026-11-09): list price = max(market target, cost +
   shipping the store pays + fees + profit). Needs a cost per English item; today only Japanese

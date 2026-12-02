@@ -46,6 +46,38 @@ class WaitOrFailTests(unittest.TestCase):
             self.assertEqual(self.run_main(date(2026, 12, 3), [], Path(folder)), 0)
 
 
+class SeedTests(unittest.TestCase):
+    """qBittorrent set to add torrents stopped (the 2026-12-02 run sat at 0% "stoppedDL")."""
+
+    def test_stopped_torrent_is_checked_then_started(self):
+        states = iter([
+            {"state": "stoppedDL", "progress": 0.0},   # the "is it listed?" lookup
+            {"state": "stoppedDL", "progress": 0.0},   # added stopped, never checked
+            {"state": "checkingDL", "progress": 0.3},
+            {"state": "stoppedUP", "progress": 1.0},   # checked, but stopped again
+            {"state": "stalledUP", "progress": 1.0},   # seeding
+        ])
+        actions = []
+        with mock.patch.object(job, "qbit_torrent", side_effect=lambda _hash: next(states)), \
+                mock.patch.object(job, "qbit_action", side_effect=lambda action, _hash: actions.append(action)), \
+                mock.patch.object(job.time, "sleep"), mock.patch.object(job, "log"):
+            job.seed("tcgcsv-archive-2026-11", "abc")   # already listed, so nothing is added
+        self.assertEqual(actions, ["recheck", "start"])
+
+    def test_start_falls_back_to_resume_on_older_qbittorrent(self):
+        calls = []
+
+        def fake_qbit(path, data=None, content_type=""):
+            calls.append(path)
+            if path.endswith("/start"):
+                raise job.QbitRefused(path, 404)
+            return b""
+
+        with mock.patch.object(job, "qbit", side_effect=fake_qbit):
+            job.qbit_action("start", "abc")
+        self.assertEqual(calls, ["/api/v2/torrents/start", "/api/v2/torrents/resume"])
+
+
 class DiscordSummaryTests(unittest.TestCase):
     def summary(self, code: int, lines: list[str]):
         return notify_discord.monthly_torrent_summary(argparse.Namespace(exit_code=code), lines)
