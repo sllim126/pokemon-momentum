@@ -37,6 +37,8 @@ So a Japanese pack costs about half an English pack, but it has half the cards. 
 
 [[market 684444 692939 672394 712094]]
 
+**MSRP:** $161.64 for a 36-pack box at the Pokémon Center ($4.49 a pack, before sales tax). Chaos Rising is only $4 above it; Delta Reign, the newest, is $29 above.
+
 Chaos Rising sold for $240 two weeks after it came out in May. It's down to $166, the lowest it's been. Delta Reign is only three weeks old and still costs the most, but it's barely moved since launch.
 
 The slightly older sets cost a lot more. A [Phantasmal Flames](tcgplayer:654137) box is $363 and a Mega Evolution box $293, about $8 to $10 a pack.
@@ -51,6 +53,8 @@ Specialty sets such as Ascended Heroes, Black Bolt, White Flare or Prismatic Evo
 | [Black Bolt](tcgplayer:630431) | $94 | $15.66 | $1.57 | $564 |
 
 [[market 668541 600518 630696 630431]]
+
+**MSRP:** $26.94 a bundle at the Pokémon Center, the same $4.49 a pack, so 36 packs would be $161.64 like any other box. These sell for 2.4 to 3.5 times that.
 
 That box doesn't exist, so nobody's selling it, but it shows how the specialty sets compare: a pack costs two to three and a half times a Chaos Rising pack.
 
@@ -67,6 +71,8 @@ That box doesn't exist, so nobody's selling it, but it shows how the specialty s
 
 [[market 695112 674449 709110 647500 647501 683774]]
 
+**MSRP in Japan:** ¥180 a pack (¥5,400 a box) for sets released before May 2026, and ¥200 a pack (¥6,000 a box) since then, which covers Abyss Eye and Storm Emeralda. That's about $34 to $38, with Japan's sales tax already included. Here they cost about twice that, because they're imported: shipping, the importer's cut, and Japanese stores often limit how many boxes of a new set one buyer can get.
+
 The newest Japanese boxes drop hard after launch. Storm Emeralda sold for $177 in its second week. Four months later it's $75. Abyss Eye went from $132 to $71. [We carry Ninja Spinner boxes and others](/p/pokemon-ninja-spinner-booster-box-japanese) if you're after one. If you want a Japanese box we don't carry, reach out!
 
 Three more Japanese boxes cost more per card:
@@ -74,6 +80,8 @@ Three more Japanese boxes cost more per card:
 - **[Inferno X](tcgplayer:655968)** (the Mega Charizard X set, 30 packs of 5): $117, $3.90 a pack, 78¢ a card. The same Charizard premium as Phantasmal Flames in English, just smaller.
 - **[Mega Dream ex](tcgplayer:666254)** (a high class set: 10 packs of 10 cards): $76, $7.63 a pack, 76¢ a card. Down a third since its second week and at its lowest price yet.
 - **[30th Celebration](tcgplayer:718620)** (20 packs of 6 cards): $141, $7.03 a pack, $1.17 a card. It's down from $203 in its second week, also its lowest yet, but still the most expensive per card by a long way.
+
+The Japanese MSRP for these three: ¥5,400 for Inferno X, ¥5,500 for Mega Dream ex (¥550 a pack) and ¥7,200 for 30th Celebration (¥360 a pack).
 
 ## So, when is the best time to buy?
 
@@ -96,4 +104,4 @@ What the price data isn't able to say, the secondary market and external convers
 - **For a binder:** Japanese. Plenty of collectors prefer how they look, and the box costs less than half as much up front.
 - **Waiting for a deal:** the new Japanese sets are the ones that drop. Don't count on an English box dropping much, and don't count on one tripling either.
 
-*About the data: TCGplayer market prices for booster boxes (not cases, half boxes or enhanced boxes), English from February 2024 and Japanese from December 2024. "Second week" is each box's price 14 days after its set came out. Per-card prices are the box price divided by the cards in the box: 360 for English, 150 for regular Japanese sets, 100 for Mega Dream ex and 120 for 30th Celebration. Booster Bundles are 6 English packs of 10 cards. "When to buy" covers the 15 Japanese booster boxes released since December 2024 that are at least two months old, not counting the Deluxe boxes.*
+*About the data: TCGplayer market prices for booster boxes (not cases, half boxes or enhanced boxes), English from February 2024 and Japanese from December 2024. "Second week" is each box's price 14 days after its set came out. Per-card prices are the box price divided by the cards in the box: 360 for English, 150 for regular Japanese sets, 100 for Mega Dream ex and 120 for 30th Celebration. Booster Bundles are 6 English packs of 10 cards. English MSRPs are the Pokémon Center's prices; Japanese MSRPs are the recommended prices set by The Pokémon Company in Japan (the rise to ¥200 a pack was [announced in January 2026](https://gamebiz.jp/news/420166)), converted at about ¥158 to the dollar (early December 2026). "When to buy" covers the 15 Japanese booster boxes released since December 2024 that are at least two months old, not counting the Deluxe boxes.*
