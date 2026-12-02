@@ -111,6 +111,17 @@ Across all 75, only 29 were higher in Japanese on at least 90% of days. So "gold
 
 [[market 662185 655892 693518 683771 704877 695000]]
 
+### Why gold holds up in Japan, and not here
+
+In Japan, gold has long stood for luck and money. There's even a word for it, *kin'un* (金運), "money luck", and shrines and shops sell gold charms to bring it. A gold card plays right into that, and I think it's a big part of why Japanese gold cards keep their price.
+
+English gold cards take a one-two punch:
+
+1. **Collectors here don't want them as much.** In English, gold has never been the chase the way Special Illustration Rares are. Most 2024 gold cards sell for less than their Japanese copies, and plenty of gold trainers and energy cards go for a few dollars.
+2. **The English Mega gold cards are falling apart.** The gold foil on the front of English Mega Hyper Rares can deteriorate over time, leaving patches or fading, and it isn't from handling: [PSA says](https://www.psacard.com/articles/articleview/15794/psa-stops-grading-english-mega-hyper-rare-pokemon-cards) it has seen it on raw cards, cards kept in binders and cards already sealed in PSA slabs. On November 25, 2026, PSA stopped grading them: all nine English Mega Hyper Rares so far, and future ones, until further notice. Japanese copies aren't affected, and grades PSA already gave stand.
+
+The Japanese premium on these cards was there every day before PSA's announcement. A week later, it's too soon to see what the announcement does to prices.
+
 ## And the other way round
 
 The biggest gaps in English's favour are the sets American collectors chased hardest. Prismatic Evolutions is the extreme: not one of its 31 Special Illustration Rares costs more in Japanese, and the typical Japanese copy costs less than a quarter of the English one.
@@ -152,4 +163,5 @@ Half the list is gold Mega cards, and the rest are mostly the 2023 cards from ea
 - **Want a card from a recent set for the art?** Check the Japanese copy first. For anything from 2025 or 2026 it's usually around half the price, often less.
 - **Want a card from 2023 for a binder?** The English copy is usually the bargain now, especially for trainers.
 - **Collecting for the art?** Same picture either way. The language is up to you.
+- **Buying an English Mega gold card?** Look closely at the gold for patches or fading, and know that PSA won't grade it for now.
 - **Check both before you buy.** It takes ten seconds on TCGplayer, and on some cards it's the difference between $42 and $275.
