@@ -251,7 +251,11 @@ main section { margin-top: 32px; }
 .article-cats { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
 .article-cats a { color: var(--accent); text-decoration: none; }
 .article-body img { max-width: 100%; height: auto; border-radius: 10px; margin: 8px 0; }
-.article-body blockquote { margin: 16px 0; padding: 4px 16px; border-left: 3px solid var(--accent); color: var(--muted); }
+/* `> text` in an article is a note (data source, method, affiliate links), shown as a small box
+   set apart from the post itself; posts don't use it for quotations. */
+.article-body blockquote { margin: 16px 0 20px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); color: var(--muted); font-size: 0.9rem; }
+.article-body blockquote p { margin: 0; }
+.article-body blockquote p + p { margin-top: 8px; }
 .article-body a { overflow-wrap: anywhere; }
 /* Markdown tables in articles: in a sideways-scrolling box (articles._table_open) so they never
    widen the page on a phone. Columns marked ---: in the Markdown come out right-aligned. */

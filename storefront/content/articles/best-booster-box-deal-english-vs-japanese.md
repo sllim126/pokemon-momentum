@@ -15,7 +15,7 @@ So I decided to compare what each box costs on the per pack level and per card, 
 
 **Short answer:** the cheapest English box right now is **[Chaos Rising](tcgplayer:684444), at $166**. The cheapest Japanese box is **[Abyss Eye](tcgplayer:695112), at $71**. Both are at the lowest price they've ever been, and once you count the cards, they cost almost exactly the same: about **47¢ per card**.
 
-*Prices in the text are TCGplayer market prices as of November 25, 2026. The displayed boxes below show today's prices and update every day. Product names link to TCGplayer; those are affiliate links, so Poke6s may earn a small commission if you buy through them.*
+> Prices in the text are TCGplayer market prices as of November 25, 2026. The displayed boxes below show today's prices and update every day. Product names link to TCGplayer; those are affiliate links, so Poke6s may earn a small commission if you buy through them.
 
 ## What's in each box
 
@@ -37,7 +37,7 @@ So a Japanese pack costs about half an English pack, but it has half the cards. 
 
 [[market 684444 692939 672394 712094]]
 
-**MSRP:** $161.64 for a 36-pack box at the Pokémon Center ($4.49 a pack, before sales tax). Chaos Rising is only $4 above it; Delta Reign, the newest, is $29 above.
+> **MSRP:** $161.64 for a 36-pack box at the Pokémon Center ($4.49 a pack, before sales tax). Chaos Rising is only $4 above it; Delta Reign, the newest, is $29 above.
 
 Chaos Rising sold for $240 two weeks after it came out in May. It's down to $166, the lowest it's been. Delta Reign is only three weeks old and still costs the most, but it's barely moved since launch.
 
@@ -54,7 +54,7 @@ Specialty sets such as Ascended Heroes, Black Bolt, White Flare or Prismatic Evo
 
 [[market 668541 600518 630696 630431]]
 
-**MSRP:** $26.94 a bundle at the Pokémon Center, the same $4.49 a pack, so 36 packs would be $161.64 like any other box. These sell for 2.4 to 3.5 times that.
+> **MSRP:** $26.94 a bundle at the Pokémon Center, the same $4.49 a pack, so 36 packs would be $161.64 like any other box. These sell for 2.4 to 3.5 times that.
 
 That box doesn't exist, so nobody's selling it, but it shows how the specialty sets compare: a pack costs two to three and a half times a Chaos Rising pack.
 
@@ -71,7 +71,7 @@ That box doesn't exist, so nobody's selling it, but it shows how the specialty s
 
 [[market 695112 674449 709110 647500 647501 683774]]
 
-**MSRP in Japan:** ¥180 a pack, or ¥5,400 a box (about $1.14 and $34), for sets released before May 2026. Since then it's ¥200 a pack, or ¥6,000 a box (about $1.27 and $38), which covers Abyss Eye and Storm Emeralda. Japan's sales tax is already included. Here they cost about twice that, because they're imported: shipping, the importer's cut, and Japanese stores often limit how many boxes of a new set one buyer can get.
+> **MSRP in Japan:** ¥180 a pack, or ¥5,400 a box (about $1.14 and $34), for sets released before May 2026. Since then it's ¥200 a pack, or ¥6,000 a box (about $1.27 and $38), which covers Abyss Eye and Storm Emeralda. Japan's sales tax is already included. Here they cost about twice that, because they're imported: shipping, the importer's cut, and Japanese stores often limit how many boxes of a new set one buyer can get.
 
 The newest Japanese boxes drop hard after launch. Storm Emeralda sold for $177 in its second week. Four months later it's $75. Abyss Eye went from $132 to $71. [We carry Ninja Spinner boxes and others](/p/pokemon-ninja-spinner-booster-box-japanese) if you're after one. If you want a Japanese box we don't carry, reach out!
 
@@ -81,7 +81,7 @@ Three more Japanese boxes cost more per card:
 - **[Mega Dream ex](tcgplayer:666254)** (a high class set: 10 packs of 10 cards): $76, $7.63 a pack, 76¢ a card. Down a third since its second week and at its lowest price yet.
 - **[30th Celebration](tcgplayer:718620)** (20 packs of 6 cards): $141, $7.03 a pack, $1.17 a card. It's down from $203 in its second week, also its lowest yet, but still the most expensive per card by a long way.
 
-The Japanese MSRP for these three: ¥5,400 (about $34) for Inferno X, ¥5,500 (about $35) for Mega Dream ex at ¥550 a pack, and ¥7,200 (about $46) for 30th Celebration at ¥360 a pack.
+> The Japanese MSRP for these three: ¥5,400 (about $34) for Inferno X, ¥5,500 (about $35) for Mega Dream ex at ¥550 a pack, and ¥7,200 (about $46) for 30th Celebration at ¥360 a pack.
 
 ## So, when is the best time to buy?
 

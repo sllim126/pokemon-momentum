@@ -227,6 +227,11 @@ sitemap while it can still be previewed at its address. Pictures go in like prod
 **Tables.** GitHub-style pipe tables work (`|---:|` right-aligns a column, for numbers). Each
 table is wrapped in a box that scrolls sideways on a narrow screen, so it never widens the page.
 
+**Notes.** A paragraph starting with `> ` is shown as a small note box (muted text, set apart
+from the post): use it for the data note (where the prices come from, the affiliate-link line)
+and reference figures such as MSRP.
+Posts don't use `>` for quotations.
+
 **Market boxes.** A line holding only `[[market <id> <id> ...]]` (TCGplayer product IDs, as
 in `data/storefront/market_reference.json`) shows those products as a row of boxes: TCGplayer's
 picture, today's market price, the 30-day change and a link to the price history on

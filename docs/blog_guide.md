@@ -7,7 +7,7 @@ The planned titles and dates also go in `storefront/content/articles_plan.txt` (
 `YYYY-MM-DD | title` per line), which the store admin's Blog drafts page shows as "Not written
 yet"; keep it in step with the todo list when the schedule changes.
 
-Last reviewed: 2026-12-01.
+Last reviewed: 2026-12-02.
 
 ## The arrangement
 
@@ -31,8 +31,11 @@ Last reviewed: 2026-12-01.
 - Short lists of numbers beat long paragraphs of them. Round sensibly ($372, −17%, about 1,000).
 - Tables work (pipe tables; right-align number columns with `|---:|`) and suit side-by-side
   comparisons. Keep them to about five short columns: on a phone a wider table scrolls sideways.
-- Say what the data is, once, in a short italic note: the source (TCGplayer market price), the
+- Say what the data is, once, in a short note: the source (TCGplayer market price), the
   date range, what was included. Readers trust the post more when they can see the method.
+  Start the paragraph with `> ` and it shows as a note box, set apart from the post (the
+  owner asked for this, 2026-12-02). Reference figures such as MSRP go in a note too. Don't use
+  `>` for quotations.
 - Link to the site's other posts where they're relevant, with the article address
   (`/articles/<slug>`), and add a link back from the older post if it helps the reader.
 - The description (front matter) is one or two sentences, under about 160 characters: what the
