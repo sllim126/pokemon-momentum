@@ -291,8 +291,9 @@ def check_photo(data: bytes) -> str:
 
 
 def add_photos(conn: sqlite3.Connection, images_dir: Path, product_id: int, uploads: list[bytes],
-               now: datetime | None = None) -> int:
-    """Store uploaded photos after the product's existing ones. All are checked before any is saved."""
+               now: datetime | None = None, *, source: str = "admin upload", reason: str = "Uploaded") -> int:
+    """Store uploaded photos after the product's existing ones. All are checked before any is saved.
+    `source` and `reason` say where they came from (photo_upgrade.py passes its own)."""
     exts = [check_photo(data) for data in uploads]
     at = now_iso(now)
     conn.execute("BEGIN IMMEDIATE")
@@ -309,9 +310,9 @@ def add_photos(conn: sqlite3.Connection, images_dir: Path, product_id: int, uplo
             name, ext = images.store_original(images_dir, row["slug"], data, ext)
             cursor = conn.execute(
                 "INSERT OR IGNORE INTO product_images (product_id, file_name, original_ext, source_url, alt_text, sort_order) "
-                "VALUES (?, ?, ?, 'admin upload', ?, ?)", (product_id, name, ext, row["title"], order))
+                "VALUES (?, ?, ?, ?, ?, ?)", (product_id, name, ext, source, row["title"], order))
             if cursor.rowcount:   # the same photo uploaded twice is stored once
-                _log(conn, product_id, "photo", None, name, "Uploaded", at)
+                _log(conn, product_id, "photo", None, name, reason, at)
                 order, added = order + 1, added + 1
         conn.commit()
         return added

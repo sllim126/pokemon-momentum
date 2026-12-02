@@ -558,6 +558,7 @@ Rules worth knowing:
 | `app/orders.py` | Cart pricing, checkout, reservations, payment, expiry, refunds, disputes, shipping |
 | `app/product_changes.py` | Admin price, visibility and stock changes, each logged (see "Pages so far") |
 | `app/product_details.py` | Admin: add products, edit details, photos (each change logged) |
+| `app/photo_upgrade.py` | Swap tiny main photos for TCGplayer's large version of the same picture, padded to a white square: `python -m storefront.app.photo_upgrade --review-dir DIR` (contact sheet, nothing changed), then `--apply` (`--only SKU...`, `--keep-old`, `--include-hidden`, `--min-size`). One fetch a second, stops on 403/429 |
 | `app/stripe_api.py` | The Stripe calls (Checkout Sessions) over HTTPS; webhook signature check |
 | `app/notify.py` | Discord order alerts; order and shipping emails (Microsoft Graph, SMTP or the outbox folder; retry queue; HTML in `templates/email/order.html`) |
 | `app/orders_cli.py` | `list`, `show`, `ship`, `reconcile`, `resend`, `test-email`, `mailing` from the command line |
