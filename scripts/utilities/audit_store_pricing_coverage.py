@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
 """
-Audit visible store SKUs and classify pricing automation coverage.
+Audit the store's visible products and classify how each one is priced.
+
+Reads poke6s.com's own database (data/storefront/store.db; until 2026-12-01 the April Squarespace
+export). Each visible product is "automated" (it has a row in data/market_prices_latest.csv),
+"manual_expected" (a manual rule, or an accessory such as a play mat, which has no market price),
+"hold_expected" (listed in data/store_price_audit_expectations.csv) or "missing_unexpected". The
+nightly update runs it and logs a warning when anything is missing_unexpected.
 """
 
 from __future__ import annotations
 
 import csv
+import sqlite3
 from collections import Counter
 from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-EXPORT_CSV = REPO_ROOT / "products_Apr-09_04-31-18PM.csv"
+STORE_DB = REPO_ROOT / "data" / "storefront" / "store.db"
 RULES_CSV = REPO_ROOT / "data" / "store_price_rules.csv"
 MARKET_CSV = REPO_ROOT / "data" / "market_prices_latest.csv"
 EXPECTATIONS_CSV = REPO_ROOT / "data" / "store_price_audit_expectations.csv"
@@ -54,21 +61,24 @@ def load_expectations(path: Path) -> dict[str, dict[str, str]]:
     return expectations
 
 
-def iter_visible_export_rows(path: Path):
-    with path.open(newline="") as handle:
-        for row in csv.DictReader(handle):
-            sku = str(row.get("SKU") or "").strip()
-            if not sku:
-                continue
-            if str(row.get("Visible") or "").strip().lower() != "yes":
-                continue
-            yield {
-                "sku": sku,
-                "title": str(row.get("Title") or "").strip(),
-                "price": str(row.get("Price") or "").strip(),
-                "stock": str(row.get("Stock") or "").strip(),
-                "categories": str(row.get("Categories") or "").strip(),
-            }
+def iter_visible_store_rows(store_db: Path):
+    """The store's visible products, read-only from store.db."""
+    con = sqlite3.connect(f"file:{store_db}?mode=ro", uri=True)
+    try:
+        rows = con.execute(
+            "SELECT sku, title, price_cents, stock, kind FROM products "
+            "WHERE visible = 1 AND sku IS NOT NULL AND sku <> '' ORDER BY sku"
+        ).fetchall()
+    finally:
+        con.close()
+    for sku, title, price_cents, stock, kind in rows:
+        yield {
+            "sku": sku.strip(),
+            "title": (title or "").strip(),
+            "price": f"{(price_cents or 0) / 100:.2f}",
+            "stock": str(stock if stock is not None else ""),
+            "kind": (kind or "").strip(),
+        }
 
 
 def classify_sku(
@@ -76,6 +86,7 @@ def classify_sku(
     rule_modes: dict[str, str],
     market_skus: set[str],
     expectations: dict[str, dict[str, str]],
+    kind: str = "",
 ) -> tuple[str, str]:
     rule_mode = rule_modes.get(sku, "")
     expected = expectations.get(sku)
@@ -84,6 +95,8 @@ def classify_sku(
         return "automated", "Included in generated pricing targets"
     if rule_mode == "manual":
         return "manual_expected", "Manual pricing rule"
+    if kind == "accessory" and sku not in rule_modes:
+        return "manual_expected", "Accessory: no market price, priced by hand"
     if expected is not None:
         return expected["classification"], expected["note"]
     if sku in rule_modes:
@@ -97,8 +110,8 @@ def build_audit_rows() -> list[dict[str, str]]:
     expectations = load_expectations(EXPECTATIONS_CSV)
 
     rows: list[dict[str, str]] = []
-    for row in iter_visible_export_rows(EXPORT_CSV):
-        classification, note = classify_sku(row["sku"], rule_modes, market_skus, expectations)
+    for row in iter_visible_store_rows(STORE_DB):
+        classification, note = classify_sku(row["sku"], rule_modes, market_skus, expectations, row["kind"])
         rows.append(
             {
                 **row,
