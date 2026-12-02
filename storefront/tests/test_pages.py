@@ -109,3 +109,15 @@ def test_not_indexed_before_launch(client):
 def test_media_rejects_bad_names(client):
     assert client.get("/media/480/..%2Fstore.db.webp").status_code == 404
     assert client.get("/media/999/x.webp").status_code == 404
+
+
+def test_main_menu_and_shop_row(client):
+    """Main menu on every page; the category row only where people shop (owner, 2026-12-01)."""
+    for path in ("/", "/shop", "/articles", "/collector-hub", "/sell-your-collection"):
+        body = client.get(path).text
+        menu = body.split('aria-label="Main menu"', 1)[1].split("</nav>", 1)[0]
+        for href in ("/shop", "/sets", "/articles", "/collector-hub", "/sell-your-collection"):
+            assert f'href="{href}"' in menu
+        assert ('aria-label="Product categories"' in body) == (path in ("/", "/shop"))
+    hub = client.get("/collector-hub").text.split('aria-label="Main menu"', 1)[1].split("</nav>", 1)[0]
+    assert 'href="/collector-hub" aria-current="page"' in hub and "Collector tools" in hub
