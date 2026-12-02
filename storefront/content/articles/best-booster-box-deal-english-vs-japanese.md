@@ -43,7 +43,7 @@ Chaos Rising sold for $240 two weeks after it came out in May. It's down to $166
 
 The slightly older sets cost a lot more. A [Phantasmal Flames](tcgplayer:654137) box is $363 and a Mega Evolution box $293, about $8 to $10 a pack.
 
-Specialty sets such as Ascended Heroes, Black Bolt, White Flare or Prismatic Evolutions don't come in booster boxes. The closest thing is a Booster Bundle, which contains only 6 packs. Six bundles make 36 packs, the same as a booster box, so if we extrapolate that out, here's what a "box" of each would cost:
+Specialty sets such as Ascended Heroes, Black Bolt, White Flare or Prismatic Evolutions don't come in booster boxes. The closest thing is a Booster Bundle, which contains only 6 packs. Six bundles make 36 packs, the same as a booster box, so if we extrapolate that out, here's what a "booster box" of each would cost:
 
 | Set | Bundle | Per pack | Per card | 36 packs |
 |---|---:|---:|---:|---:|
