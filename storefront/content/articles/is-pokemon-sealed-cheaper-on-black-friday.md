@@ -13,7 +13,7 @@ Every year around now, everyone's wondering if they should wait for Black Friday
 
 So, with the daily TCGplayer prices I have going back to early 2024, I decided to check what actually happened to sealed products around the last two Black Fridays (November 29, 2024 and November 28, 2025).
 
-*TCGplayer's market price is based on what things actually sold for, so if Black Friday made sealed product cheaper across the board, it would show up here. I compared each product's price two weeks before Black Friday with Black Friday itself and the six weeks after. English sealed products worth $20 or more: 879 products in 2024, 1,261 in 2025. Product names link to TCGplayer; those are affiliate links, so Poke6s may earn a small commission if you buy through them.*
+> TCGplayer's market price is based on what things actually sold for, so if Black Friday made sealed product cheaper across the board, it would show up here. I compared each product's price two weeks before Black Friday with Black Friday itself and the six weeks after. English sealed products worth $20 or more: 879 products in 2024, 1,261 in 2025. Product names link to TCGplayer; those are affiliate links, so Poke6s may earn a small commission if you buy through them.
 
 ## Short answer: no
 

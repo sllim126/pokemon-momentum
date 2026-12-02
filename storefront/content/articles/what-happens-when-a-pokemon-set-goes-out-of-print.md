@@ -11,7 +11,7 @@ draft: true
 ---
 Short answer: the price goes up, but not on the day you'd expect. Sealed product hits its lowest price a month or two after release, while stores still have plenty. Then it climbs slowly, for years, as the boxes on shelves run out. The moment Pokémon actually stops printing a set barely shows in the prices. What does show, straight away, is a reprint.
 
-*Prices are TCGplayer market prices for English sealed product, from February 2024 (when my price history starts) to November 30, 2026. Product names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.*
+> Prices are TCGplayer market prices for English sealed product, from February 2024 (when my price history starts) to November 30, 2026. Product names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.
 
 ## First, what "out of print" means
 

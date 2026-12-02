@@ -13,7 +13,7 @@ If someone on your Christmas list is into Pokémon cards (and let's be honest, w
 
 Here's a guide by budget, using what things actually sell for right now. It's also Cyber Weekend, so if you buy on TCGplayer through Monday night you get 10% back in store credit. (More on that in [the Black Friday post](/articles/is-pokemon-sealed-cheaper-on-black-friday).)
 
-*Prices in the text are TCGplayer market prices as of November 26. The boxes with pictures show today's market price and update every day. Product names link to TCGplayer; those are affiliate links, so Poke6s may earn a small commission if you buy through them.*
+> Prices in the text are TCGplayer market prices as of November 26. The boxes with pictures show today's market price and update every day. Product names link to TCGplayer; those are affiliate links, so Poke6s may earn a small commission if you buy through them.
 
 **If you only read one line:** for most Pokémon fans, an Elite Trainer Box from a new set (**$63 to $79**) is the safe bet. It's the classic gift: nine packs, plus sleeves, dice and a box to keep it all in.
 

@@ -11,7 +11,7 @@ draft: true
 ---
 Two cards with the same rarity in the same set are exactly as hard to pull as each other. One sells for $1,082 and the other for $10. The difference is the Pokémon on the front, and collectors pay a tax for the popular ones.
 
-*Prices are TCGplayer market prices as of November 30, 2026, for every Illustration Rare and Special Illustration Rare in 24 English sets, from Scarlet & Violet (2023) to Delta Reign: 763 cards. Card names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.*
+> Prices are TCGplayer market prices as of November 30, 2026, for every Illustration Rare and Special Illustration Rare in 24 English sets, from Scarlet & Violet (2023) to Delta Reign: 763 cards. Card names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.
 
 ## Same pull rate, wildly different prices
 
