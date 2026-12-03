@@ -173,7 +173,6 @@
     tbody tr[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
     td { padding: 7px 12px; vertical-align: middle; }
     .card-cell { display: grid; grid-template-columns: 43px 1fr; gap: 10px; align-items: center; min-width: 0; }
-    .overall-tag { margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-soft); vertical-align: 2px; }
     .thumb { width: 43px; height: 59px; object-fit: contain; border-radius: 4px; background: var(--panel-3); }
     .card-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -825,8 +824,9 @@
     const GROUP_LINKS = {
       Learn: [["Collector Hub ↗", "https://poke6s.com/collector-hub"], ["Placeholder Library ↗", "https://poke6s.com/placeholders"], ["Binder Art Maker ↗", "https://poke6s.com/binder-art"]],
     };
-    // The Top 151 indexes stand for the overall Pokémon market: pinned first in Market Stats.
-    const OVERALL_INDEXES = new Set(["pokemon100", "jp_pokemon100"]);
+    // The Top 151 indexes span every era, so they're listed first in Market Stats → Eras. (Until
+    // 2026-12-03 they were tagged "Overall market"; the Markets group's Whole Market is that now.)
+    const ALL_ERA_INDEXES = new Set(["pokemon100", "jp_pokemon100"]);
     const INDEXES = {
       EN: ["mega100", "sv100", "swsh100", "sm100", "xy100", "bw100", "dp100", "ex100", "ecard100", "neo100", "wotc100", "pokemon100"],
       JP: ["jp_sv100", "jp_pokemon100"],
@@ -1841,10 +1841,10 @@
         level: (r) => -(sum(r).current_level ?? -Infinity),
       }[$("sortSelect").value] || ((r) => r.era);
       // Two groups, Markets then Eras, each sorted by the chosen order. Markets keep their own
-      // order (whole, singles, sealed) for the era sorts. In Eras the Top 151 (OVERALL_INDEXES)
+      // order (whole, singles, sealed) for the era sorts. In Eras the Top 151 (ALL_ERA_INDEXES)
       // stays first whatever the sort.
       const sortRows = (group) => rows.filter((r) => r.group === group).sort((a, b) =>
-        (OVERALL_INDEXES.has(b.key) - OVERALL_INDEXES.has(a.key))
+        (ALL_ERA_INDEXES.has(b.key) - ALL_ERA_INDEXES.has(a.key))
         || (group === "markets" && ["era", "era_old"].includes($("sortSelect").value) ? a.era - b.era : by(a) - by(b)));
       const sections = [["markets", "Markets", "Every product priced $2 or more, each counting equally"],
         ["eras", "Eras", "The most valuable cards of each era, added up"]];
@@ -1866,7 +1866,7 @@
       const levels = (r.payload.series || []).slice(-365).map((p) => p.index_level).filter(Number.isFinite);
       const tr = el("tr", {},
         el("td", {}, el("div", { style: "min-width:0" },
-          el("div", { class: "card-name" }, r.payload.index_name, OVERALL_INDEXES.has(r.key) ? el("span", { class: "overall-tag", text: "Overall market" }) : null),
+          el("div", { class: "card-name" }, r.payload.index_name),
           el("div", { class: "card-meta", text: `${r.payload.description || ""} · as of ${info.as_of ? fmtDate(info.as_of) : "—"}` }))),
         el("td", { class: "right num", text: level(info.current_level) }),
         el("td", { class: "right" }, changePill(info.day30_change?.pct)),

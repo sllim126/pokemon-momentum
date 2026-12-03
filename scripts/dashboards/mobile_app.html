@@ -798,7 +798,8 @@
       EN: ["mega100", "sv100", "swsh100", "sm100", "xy100", "bw100", "dp100", "ex100", "ecard100", "neo100", "wotc100", "pokemon100"],
       JP: ["jp_sv100", "jp_pokemon100"],
     };
-    const OVERALL_INDEXES = new Set(["pokemon100", "jp_pokemon100"]);
+    // Top 151 spans every era: listed first in Eras (no "Overall" tag since 2026-12-03).
+    const ALL_ERA_INDEXES = new Set(["pokemon100", "jp_pokemon100"]);
     // Market indexes (as MARKET_INDEXES in desktop_home.html): every product priced $2+,
     // equal-weighted, listed in their own "Markets" group above the eras.
     const MARKET_INDEXES = {
@@ -1519,14 +1520,14 @@
         return [["markets", "Markets", "every product, each counting equally"], ["eras", "Eras", "the most valuable cards of each era"]]
           .flatMap(([group, title, note]) => {
             const rows = matching.filter((r) => r.group === group)
-              .sort((a, b) => (OVERALL_INDEXES.has(b.key) - OVERALL_INDEXES.has(a.key)) || (group === "markets" && sort === "era" ? a.era - b.era : by(a) - by(b)));
+              .sort((a, b) => (ALL_ERA_INDEXES.has(b.key) - ALL_ERA_INDEXES.has(a.key)) || (group === "markets" && sort === "era" ? a.era - b.era : by(a) - by(b)));
             if (!rows.length) return [];
             return [el("li", { class: "group-head" }, title, el("span", { text: ` · ${note}` })), ...rows.map((r) => {
               const info = sum(r);
               return infoRow(el("span", { class: "logo-ph", text: r.key.startsWith("jp_") ? "JP" : "EN" }), r.payload.index_name,
                 `${r.payload.description || ""}${info.as_of ? ` · as of ${fmtDate(info.as_of)}` : ""}`,
                 [el("span", { class: "price", text: level(info.current_level) }), changePill(info.day30_change?.pct, "30d")],
-                () => openIndex(r.key), OVERALL_INDEXES.has(r.key) ? el("span", { class: "tag", text: "Overall" }) : null);
+                () => openIndex(r.key));
             })];
           });
       }

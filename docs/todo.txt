@@ -55,7 +55,8 @@ Recently Completed
   60% above their average); Japanese 1,459 (+46% since 2024-12-11). Checked against what
   products actually did (2025-01-02 to now: index +180%, products +172-182%). Also fixed: a
   link to an index's Method / Included sets / Reshuffles tab (/?list=index&...&tab=...) was
-  taken for an old dashboard link and forwarded to the home page.
+  taken for an old dashboard link and forwarded to the home page. Top 151 lost its "Overall
+  market" tag (owner); it stays, listed first in Eras since it spans every era.
 - 2026-12-03 Owner's listing notes done (owner: that was all of them). Product page buy section
   calmed (2026-12-02), and every product description's "Notes:" line tidied in the store DB
   (not a code change): the H24 tin reworded for buyers, seven internal notes (TCGplayer title
@@ -878,9 +879,6 @@ Market Site: Lists, Research and Data
   weight the market indexes by price x PriceCharting sales volume once a few months of volume
   exist (earlier years would use today's weights; say so on the chart). Watch the first
   nightly runs: index step time and memory.
-- [waiting] Top 151 still carries the "Overall market" tag in Market Stats (owner said it stays
-  as is). Now that the Markets group has a Whole Market index, keep the tag, drop it, or
-  rename it ("Top cards")?
 - [idea] Neo 100, EX 100 and JP Top 100 still have days moving 10-25% that the unstable-price
   rule doesn't explain (one-off big moves or reshuffle days?). Look when there's time.
 - [idea] Save each list's cards every night (a small table), so the next rule change can be
