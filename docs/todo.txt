@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-03 (odd sales checked after the first nightly run)
+Last updated: 2026-12-03 (market indexes)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,18 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-03 Market indexes (owner, 2026-11-05; per market, chosen 2026-12-03): Market Stats →
+  Indexes now has two groups, Markets and Eras, on desktop and phone. Markets: Whole Market,
+  Singles Market, Sealed Market for English and the same three for Japanese. Every product
+  priced $2+ counts equally (average of each product's day-to-day move, chained from 1,000),
+  from the cleaned prices (odd sales out) with each move clipped to 0.5-2x; breadth line = share
+  of products above their 30-day average (desktop Breadth tab; phone shows today's figure).
+  Real data 2026-12-02: English whole market 3,055 (+205% since 2024-02-08, 19,715 products,
+  60% above their average); Japanese 1,459 (+46% since 2024-12-11). Checked against what
+  products actually did (2025-01-02 to now: index +180%, products +172-182%). Also fixed: a
+  link to an index's Method / Included sets / Reshuffles tab (/?list=index&...&tab=...) was
+  taken for an old dashboard link and forwarded to the home page. Top 151 lost its "Overall
+  market" tag (owner); it stays, listed first in Eras since it spans every era.
 - 2026-12-03 Owner's listing notes done (owner: that was all of them). Product page buy section
   calmed (2026-12-02), and every product description's "Notes:" line tidied in the store DB
   (not a code change): the H24 tin reworded for buyers, seven internal notes (TCGplayer title
@@ -862,13 +874,11 @@ Market Site: Lists, Research and Data
   trend window is under 30 days until mid-November. Next: review the picks once a full month of
   history exists; maybe BGS/CGC/SGC 10s (columns exist); drop "(Beta)" when the owner is happy.
   Rules: every price links to PriceCharting; never assume higher grade = higher price.
-- [planned] Market indexes (owner, 2026-11-05, "soon"): split Market Stats → Indexes into two
-  groups, "Eras" (the current era indexes, Top 151 stays as is) and "Markets": whole market,
-  sealed market, English, Japanese, later graded. Whole market = every actively traded single
-  and sealed product above ~$2, equal-weighted first; weight by price x PriceCharting sales
-  volume once a few months of volume exist (volume starts 2026-10-09; earlier years would use
-  today's weights, say so on the chart). Watch: new-set joins, bad one-off prices, memory in
-  the nightly. Add a breadth line (% of cards above their 30-day average).
+- [planned] Market indexes, next steps (the first part was built 2026-12-03, see Recently
+  Completed): a graded market index (PriceCharting graded prices, history from 2026-10-09);
+  weight the market indexes by price x PriceCharting sales volume once a few months of volume
+  exist (earlier years would use today's weights; say so on the chart). Watch the first
+  nightly runs: index step time and memory.
 - [idea] Neo 100, EX 100 and JP Top 100 still have days moving 10-25% that the unstable-price
   rule doesn't explain (one-off big moves or reshuffle days?). Look when there's time.
 - [idea] Save each list's cards every night (a small table), so the next rule change can be

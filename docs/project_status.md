@@ -1,6 +1,6 @@
 # Pokemon Momentum Project Status
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-03
 
 This is the concise map of what exists, what is operational, and what was in progress
 when development paused. Detailed implementation and operating instructions remain in
@@ -178,6 +178,10 @@ Added 2026-10:
   and Learn (How it works), plus a legal footer
 - Collector Hub, Placeholder Library and Account restyled on a shared desktop stylesheet
 - Index snapshots now build after the parquet export, so indexes are no longer a day behind
+- Market indexes (2026-12-03, desktop and phone): Market Stats → Indexes has two groups,
+  Markets (whole market, singles, sealed: every product priced $2+, equal-weighted, from the
+  cleaned prices, with a breadth line) and Eras (the top-N indexes, Top 151 first). English
+  and Japanese each have their own three. Details: docs/index_overview_maintenance.md
 - Market Stats additions (2026-11-06, desktop and phone): Market mood (0-100 breadth gauge
   with two years of history, nightly `<slug>_market_mood_snapshot`), Track record (each
   Discover list's daily top 25 scored after 7/14/30 days against the whole market) and

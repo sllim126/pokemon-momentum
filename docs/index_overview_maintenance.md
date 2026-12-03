@@ -22,7 +22,9 @@ Every page pulls data from `/index-overview-data`, then renders:
 The desktop app (`/`, Research → Market Stats → Indexes) reads the same
 `/index-overview-data` payload and shows the level chart with set-release markers, the
 top cards, included sets, reshuffles and a method summary. Its list of indexes per market
-is `INDEXES` in `scripts/dashboards/desktop_home.html`; add a new key there too.
+is `INDEXES` (eras) and `MARKET_INDEXES` (markets) in `scripts/dashboards/desktop_home.html`,
+and the same two lists in `scripts/dashboards/mobile_app.html`; add a new key there too.
+Market Stats → Indexes shows two groups: **Markets** first, then **Eras**.
 
 ## Snapshots and the nightly order
 
@@ -71,9 +73,43 @@ Configured in `INDEX_DEFINITIONS` inside `index_config.py`.
 - `jp_pokemon100`: all active Japanese groups, top 151
 - `jp_sv100`: Japanese generation bucket `SV`
 
+Market indexes (`MARKET_INDEX_DEFINITIONS`, `group: "markets"`, `method: "equal_weight"`;
+added 2026-12-03, one set per market as the owner chose):
+
+- `market_all`, `market_singles`, `market_sealed`: English, every single and sealed product,
+  singles only, sealed only
+- `jp_market_all`, `jp_market_singles`, `jp_market_sealed`: the same for Japanese
+
+## Market indexes (equal-weighted)
+
+Built by `_build_market_index_payload` in `api.py`, not the top-N method below:
+
+- Every product of the index's `kinds` (productKind `card` and/or `sealed`) counts equally.
+  Each day the index moves by the average of every product's own price ratio
+  (price / previous price), chained from 1,000. A product counts on a day when its previous
+  price was $2 or more (`MARKET_INDEX_MIN_PRICE`) and at most 14 days old
+  (`MARKET_INDEX_MAX_GAP_DAYS`), so new products join the day after their first price.
+- Prices are the cleaned ones: the nightly odd-sale overrides (`<slug>_odd_sale_overrides`)
+  are joined in, so single odd sales don't move the market. Each ratio is also clipped to
+  0.5-2.0 (`MARKET_INDEX_RATIO_CLIP`).
+- The series starts the day before the first day with 1,000 counted moves (or a quarter of
+  the latest day's count): English 2024-02-08, Japanese 2024-12-11.
+- Each series row has `breadth_pct`: of the products priced $2+ that day and not exactly at
+  their 30-day average, the share above it (as Market mood counts it). The desktop app
+  charts it on the index's Breadth tab; the phone shows today's number.
+- `holdings` are the 100 most valuable products on the latest day (the "Most valuable" tab).
+  There are no included sets, reshuffles or unstable-card exclusions: every product is in.
+- Checked 2026-12-03 on real data: the English whole market rose 180% from 2025-01-02 to
+  2026-12-02, where products priced $2+ on 2025-01-02 rose 172-182% (geometric mean,
+  median, total value). Adding up the daily moves tracks what products really did; no single
+  day moved any market index more than 0.8%. Build time: about 60 s English, 20 s Japanese,
+  peak memory about 4 GB.
+- Later (todo): a graded market, and weighting by price x PriceCharting sales volume once a
+  few months of volume exist (volume starts 2026-10-09).
+
 ## How Membership Is Computed
 
-For each index key:
+For each era index key:
 
 1. Resolve included sets using one of:
 - explicit `group_ids`

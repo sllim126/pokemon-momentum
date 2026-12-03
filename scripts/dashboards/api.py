@@ -446,7 +446,9 @@ def desktop_app_redirect(request: Request) -> str | None:
     if path == "/mobile" and params.get("mode") == "tracked":
         tag = params.get("tracked_tag") or "all"
         return _app_url(f"track_{tag}", market=market)
-    if path in OLD_DASHBOARD_PATHS or (path == "/" and OLD_DASHBOARD_PARAMS & set(params)):
+    # "/" with an old dashboard parameter is an old dashboard link, unless it names a list: the
+    # app's own links always do, and its index pages use ?tab= too (Method, Breadth...).
+    if path in OLD_DASHBOARD_PATHS or (path == "/" and "list" not in params and OLD_DASHBOARD_PARAMS & set(params)):
         tab = params.get("tab", "")
         list_key = OLD_TAB_TO_APP_LIST.get(tab)
         group_id = params.get("group_id")
@@ -1304,6 +1306,198 @@ def _unstable_cards_cte(price_source: str, category_id: int, group_ids_sql: str)
     )"""
 
 
+# Market indexes (index_config.MARKET_INDEX_DEFINITIONS): equal-weighted, every product counts.
+# Each day's move is the average of every product's own day-to-day price change (the day's
+# ratio price / previous price), chained from 1,000 points. A product counts on a day when its
+# previous price was MARKET_INDEX_MIN_PRICE or more and at most MARKET_INDEX_MAX_GAP_DAYS old.
+# Prices are the cleaned ones (single odd sales taken out, scripts/common/odd_sales.py), and
+# each ratio is clipped to MARKET_INDEX_RATIO_CLIP so one bad price can't move the whole market.
+# Checked 2026-12-03 against real data: from 2025-01-02 to 2026-12-02 the English whole-market
+# index rose 180%; the typical product priced $2+ on 2025-01-02 rose 172-182% (geometric mean,
+# median, total value), so averaging daily moves tracks what products actually did.
+MARKET_INDEX_MIN_PRICE = 2.0  # same floor as market mood: bulk moves in cent steps
+MARKET_INDEX_MAX_GAP_DAYS = 14  # a longer gap between two prices isn't a day-to-day move
+MARKET_INDEX_RATIO_CLIP = (0.5, 2.0)
+# The series starts on the first day with this many products counted (or a quarter of the
+# latest day's count, for small markets): the very first days of the history hold a few
+# hundred products and would stand for nothing.
+MARKET_INDEX_START_COUNT = 1000
+MARKET_INDEX_BREADTH_DAYS = 30  # the breadth line: share of products above their 30-day average
+
+
+def _build_market_index_payload(category_id: int, index_key: str, definition: dict) -> dict:
+    """Payload of an equal-weighted market index, in the shape the index pages read.
+
+    series rows add breadth_pct: of the products priced MARKET_INDEX_MIN_PRICE or more that
+    day and not exactly at their 30-day average, the share above it (flat prices are left out,
+    as in market mood, since TCGplayer prices often sit still for days). holdings are the 100
+    most valuable products in the index on the latest day, for the "Most valuable" tab;
+    there are no reshuffles or set lists, since every product is in.
+    """
+    kinds = [str(kind) for kind in definition.get("kinds") or ["card"]]
+    kinds_sql = ", ".join("'" + kind.replace("'", "''") + "'" for kind in kinds)
+    price_source = prices_from(category_id)
+    metadata_cte = build_metadata_cte(category_id, include_classification=True, cte_name="metadata")
+    overrides = category_config(category_id).odd_sale_overrides_table
+    if db_has_table(overrides):
+        clean_join = (
+            f"LEFT JOIN {overrides} o ON o.productId = p.productId "
+            "AND o.subTypeName = p.subTypeName AND o.date = p.date"
+        )
+        clean_price = "COALESCE(o.clean_price, p.marketPrice)"
+    else:
+        clean_join, clean_price = "", "p.marketPrice"
+    low, high = MARKET_INDEX_RATIO_CLIP
+    floor = MARKET_INDEX_MIN_PRICE
+    counted = f"prev >= {floor} AND date - prev_date <= {MARKET_INDEX_MAX_GAP_DAYS}"
+    cols, rows = q(f"""
+    WITH
+    {metadata_cte},
+    kinds AS (
+      SELECT DISTINCT productId FROM metadata WHERE lower(COALESCE(productKind, '')) IN ({kinds_sql})
+    ),
+    p AS (
+      SELECT p.productId, COALESCE(p.subTypeName, '') AS subTypeName, p.date, {clean_price} AS price
+      FROM {price_source} p
+      JOIN kinds k ON k.productId = p.productId
+      {clean_join}
+      WHERE p.categoryId = {int(category_id)} AND p.marketPrice > 0
+    ),
+    w AS (
+      SELECT date, price,
+        LAG(price) OVER s AS prev,
+        LAG(date) OVER s AS prev_date,
+        AVG(price) OVER (
+          PARTITION BY productId, subTypeName ORDER BY date
+          RANGE BETWEEN INTERVAL {MARKET_INDEX_BREADTH_DAYS - 1} DAY PRECEDING AND CURRENT ROW
+        ) AS avg30
+      FROM p
+      WINDOW s AS (PARTITION BY productId, subTypeName ORDER BY date)
+    )
+    SELECT
+      date,
+      COUNT(*) FILTER (WHERE {counted}) AS counted,
+      AVG(LEAST(GREATEST(price / prev, {low}), {high})) FILTER (WHERE {counted}) AS ratio,
+      COUNT(*) FILTER (WHERE price >= {floor}) AS priced,
+      SUM(price) FILTER (WHERE price >= {floor}) AS total_value,
+      COUNT(*) FILTER (WHERE price >= {floor} AND price > avg30) AS above,
+      COUNT(*) FILTER (WHERE price >= {floor} AND price <> avg30) AS off_average
+    FROM w
+    GROUP BY date
+    ORDER BY date
+    """)
+    days = [dict(zip(cols, row)) for row in rows]
+    if not days:
+        raise HTTPException(status_code=404, detail=f"No prices for index {index_key}")
+    start_count = min(MARKET_INDEX_START_COUNT, max(1, int(days[-1]["counted"] or 0) // 4))
+    first_move = next((i for i, day in enumerate(days) if int(day["counted"] or 0) >= start_count), None)
+    if first_move is None:
+        raise HTTPException(status_code=404, detail=f"Not enough products yet for index {index_key}")
+    # The day before the first counted move is the base day (its own move, from the day
+    # before it, isn't part of the index); every later day applies its move.
+    start = max(0, first_move - 1)
+
+    base_level = float(definition.get("base_level") or 1000.0)
+    level_now = base_level
+    series: list[dict] = []
+    for i, day in enumerate(days[start:]):
+        if i and day["ratio"] is not None:  # the base day has no move
+            level_now *= float(day["ratio"])
+        off = int(day["off_average"] or 0)
+        series.append({
+            "date": str(day["date"]),
+            "index_level": level_now,
+            "aggregate_value": float(day["total_value"] or 0.0),
+            "constituent_count": int(day["priced"] or 0),
+            "breadth_pct": (int(day["above"] or 0) / off * 100.0) if off else None,
+            "turnover_pct": 0.0,
+            "reconstitution": False,
+        })
+    latest_date = series[-1]["date"]
+
+    # The 100 most valuable products in the index on the latest day (TCGplayer's own prices,
+    # as on card pages).
+    limit = max(1, int(definition.get("constituent_limit") or 100))
+    holdings_cols, holdings_rows = q(f"""
+    WITH
+    {metadata_cte},
+    ranked AS (
+      SELECT p.productId, COALESCE(p.subTypeName, '') AS subTypeName, p.groupId, p.marketPrice,
+        ROW_NUMBER() OVER (ORDER BY p.marketPrice DESC, p.productId, COALESCE(p.subTypeName, '')) AS rn
+      FROM {price_source} p
+      JOIN metadata m ON m.productId = p.productId AND m.groupId = p.groupId
+      WHERE p.categoryId = {int(category_id)} AND p.date = DATE '{latest_date}'
+        AND p.marketPrice >= {floor}
+        AND lower(COALESCE(m.productKind, '')) IN ({kinds_sql})
+    )
+    SELECT r.rn AS rank, r.productId, r.subTypeName, r.groupId, r.marketPrice,
+      COALESCE(NULLIF(trim(m.groupName), ''), 'Group ' || CAST(r.groupId AS VARCHAR)) AS groupName,
+      COALESCE(NULLIF(trim(m.productName), ''), 'productId ' || CAST(r.productId AS VARCHAR)) AS productName,
+      COALESCE(NULLIF(trim(m.imageUrl), ''), '') AS imageUrl,
+      COALESCE(NULLIF(trim(m.rarity), ''), '') AS rarity,
+      COALESCE(NULLIF(trim(m.number), ''), '') AS number,
+      lower(COALESCE(m.productKind, '')) AS productKind
+    FROM ranked r
+    LEFT JOIN metadata m ON m.productId = r.productId AND m.groupId = r.groupId
+    WHERE r.rn <= {limit}
+    ORDER BY r.rn
+    """)
+    holdings = [dict(zip(holdings_cols, row)) for row in holdings_rows]
+    for item in holdings:
+        item.update(rank=int(item["rank"]), productId=int(item["productId"]), groupId=int(item["groupId"]),
+                    marketPrice=float(item["marketPrice"] or 0.0), subTypeName=str(item.get("subTypeName") or ""))
+
+    latest = series[-1]
+    first_level = float(series[0]["index_level"])
+    day1_abs, day1_pct = _format_days_delta(series, "index_level", 1)
+    day7_abs, day7_pct = _format_days_delta(series, "index_level", 7)
+    day30_abs, day30_pct = _format_days_delta(series, "index_level", 30)
+    product_count = int(latest["constituent_count"])
+    summary = {
+        "as_of": latest_date,
+        "current_level": float(latest["index_level"]),
+        "current_aggregate": float(latest["aggregate_value"]),
+        "holdings_count": len(holdings),
+        "product_count": product_count,
+        "average_card_price": (float(latest["aggregate_value"]) / product_count) if product_count else None,
+        "breadth_pct": latest["breadth_pct"],
+        "day1_change": {"abs": day1_abs, "pct": day1_pct},
+        "day7_change": {"abs": day7_abs, "pct": day7_pct},
+        "day30_change": {"abs": day30_abs, "pct": day30_pct},
+        "all_time_index_change": {
+            "abs": float(latest["index_level"]) - first_level,
+            "pct": (float(latest["index_level"]) / first_level * 100.0 - 100.0) if first_level else None,
+        },
+        "all_time_aggregate_change": {"abs": None, "pct": None},
+        "latest_reconstitution_date": None,
+    }
+    return {
+        "index_key": index_key,
+        "index_name": str(definition.get("index_name") or index_key),
+        "group": "markets",
+        "method": "equal_weight",
+        "kinds": kinds,
+        "market_rule": {
+            "min_price": MARKET_INDEX_MIN_PRICE,
+            "max_gap_days": MARKET_INDEX_MAX_GAP_DAYS,
+            "ratio_clip": list(MARKET_INDEX_RATIO_CLIP),
+            "breadth_days": MARKET_INDEX_BREADTH_DAYS,
+        },
+        "unstable_excluded": [],
+        "description": str(definition.get("description") or ""),
+        "base_level": base_level,
+        "constituent_limit": limit,
+        "release_markers_enabled": False,
+        "latest_date": latest_date,
+        "included_sets": [],
+        "set_releases": [],
+        "summary": summary,
+        "series": series,
+        "reconstitution_events": [],
+        "holdings": holdings,
+    }
+
+
 def _build_index_overview_payload(category_id: int = 3, index_key: str = "sv100") -> dict:
     """Build the full index payload used by all /index-overview-<era> pages.
 
@@ -1312,10 +1506,13 @@ def _build_index_overview_payload(category_id: int = 3, index_key: str = "sv100"
     - holdings: current ranked card constituents with display metadata
     - included_sets/set_releases: set-level cards + marker support for chart overlays
     - summary: headline metrics used by the stat cards
+    Market indexes (method "equal_weight") are built by _build_market_index_payload instead.
     """
     definition = INDEX_DEFINITIONS.get(index_key)
     if definition is None:
         raise HTTPException(status_code=404, detail=f"Unknown index key: {index_key}")
+    if definition.get("method") == "equal_weight":
+        return _build_market_index_payload(category_id, index_key, definition)
     group_ids = _resolve_index_group_ids(index_key=index_key, category_id=category_id)
     if not group_ids:
         raise HTTPException(status_code=404, detail=f"No groups found for index key: {index_key}")

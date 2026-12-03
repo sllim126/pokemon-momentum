@@ -18,7 +18,38 @@ from scripts.dashboards.index_config import INDEX_DEFINITIONS
 DEFAULT_REPORT = REPO_ROOT / "output" / "index_overview_validation.md"
 
 
+def validate_market_snapshot(payload: dict, definition: dict) -> list[str]:
+    """Checks for an equal-weighted market index (index_config.MARKET_INDEX_DEFINITIONS).
+
+    It has no set universe, reshuffles or fixed holdings count: every product is in. The
+    holdings are just the most valuable products, so check those are real, ranked and of the
+    index's kinds, and that the series runs to the payload's latest date.
+    """
+    errors: list[str] = []
+    index_key = str(payload.get("index_key") or "unknown")
+    holdings = payload.get("holdings") or []
+    series = payload.get("series") or []
+    kinds = set(definition.get("kinds") or [])
+    if not holdings:
+        errors.append("no holdings")
+    if [int(item.get("rank") or 0) for item in holdings] != list(range(1, len(holdings) + 1)):
+        errors.append("holding ranks are not contiguous from 1")
+    for item in holdings:
+        if kinds and str(item.get("productKind") or "") not in kinds:
+            errors.append(f"holding {item.get('productId')} is a {item.get('productKind')!r}, not one of {sorted(kinds)}")
+        name = str(item.get("productName") or "")
+        if not name or name.lower().startswith("productid "):
+            errors.append(f"holding {item.get('productId')} has placeholder product metadata")
+    if not series:
+        errors.append("index series is empty")
+    elif str(series[-1].get("date")) != str(payload.get("latest_date")):
+        errors.append("latest series date does not match payload latest_date")
+    return list(dict.fromkeys(f"{index_key}: {message}" for message in errors))
+
+
 def validate_snapshot(payload: dict, definition: dict) -> list[str]:
+    if definition.get("method") == "equal_weight":
+        return validate_market_snapshot(payload, definition)
     errors: list[str] = []
     index_key = str(payload.get("index_key") or "unknown")
     expected_count = int(definition.get("constituent_limit") or 100)

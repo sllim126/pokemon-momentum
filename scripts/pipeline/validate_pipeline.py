@@ -36,27 +36,11 @@ INDEX_OVERVIEW_SNAPSHOT_SUFFIX = "index_overview_snapshot.json"
 
 
 def index_overview_keys_for_category(category_id: int) -> list[str]:
-    """Mirror the API routing contract for persisted index-overview snapshots."""
+    """The index snapshots a market should have: every index in index_config for it (the era
+    indexes and, since 2026-12-03, the market indexes)."""
+    from scripts.dashboards.index_config import index_keys_for_category
 
-    requested_category = int(category_id)
-    if requested_category == 3:
-        return [
-            "pokemon100",
-            "sv100",
-            "mega100",
-            "swsh100",
-            "sm100",
-            "xy100",
-            "bw100",
-            "dp100",
-            "ex100",
-            "wotc100",
-            "neo100",
-            "ecard100",
-        ]
-    if requested_category == 85:
-        return ["jp_pokemon100", "jp_sv100"]
-    return []
+    return index_keys_for_category(category_id)
 
 
 def index_overview_snapshot_files(category_id: int) -> tuple[Path, ...]:

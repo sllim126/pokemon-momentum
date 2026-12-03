@@ -1,6 +1,6 @@
 # Desktop App: Maintainer Guide
 
-Last reviewed: 2026-12-02
+Last reviewed: 2026-12-03
 
 The desktop app is one page that holds the site's five areas (Buy, Discover, Research,
 Track, Learn) in a single three-column layout built for 1080p screens. Since 2026-10-12 it
@@ -68,7 +68,7 @@ Every view is one entry in the `LISTS` array; its fields are documented above th
 | Track | All saved, Buy List, Watchlist, Favorites, Needs Review (`track_*`) | `/tracking/items/resolve`, with tags from browser storage or `/tracking/tags` |
 | Research | Sets (`sets`, with a 90-day trend line per set) → one set (`set`, with the set's value chart since release) | `/group_signals` and `/group_sparklines` → `/group_products` and `/group_series?since_release=true` |
 | Research | Pokémon (`species`) | `/browse_species` |
-| Research | Market Stats → Indexes (`indexes`) → one index (`index`) | `/index-overview-data` |
+| Research | Market Stats → Indexes (`indexes`, two groups: Markets, then Eras) → one index (`index`; tabs Top cards / Included sets / Reshuffles / Method, or for a market index Most valuable / Breadth / Method) | `/index-overview-data` |
 | Research | Market Stats → Set values (`set_values`) → one set with its chart | `/set_baskets`, then `/group_products` and `/group_series` |
 | Research | Market Stats → Market mood (`mood`): 0-100 breadth reading, its three parts, two-year chart | `/market_mood` |
 | Research | Market Stats → Track record (`track_record`): each list's hit rate after 7/14/30 days against the market, the same split by price with after-fees results, latest picks (click one to open it) | `/track_record` |

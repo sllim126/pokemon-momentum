@@ -167,10 +167,12 @@
     th.right, td.right { text-align: right; }
     tbody tr { cursor: pointer; border-bottom: 1px solid rgba(136, 162, 205, 0.07); }
     tbody tr:hover { background: rgba(136, 162, 205, 0.06); }
+    /* Section heads in Market Stats → Indexes (Markets, Eras): not clickable rows. */
+    tbody tr.group-row td { padding-top: 14px; font-size: 12px; border-bottom: 1px solid var(--line); }
+    tbody tr.group-row:hover { background: none; }
     tbody tr[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
     td { padding: 7px 12px; vertical-align: middle; }
     .card-cell { display: grid; grid-template-columns: 43px 1fr; gap: 10px; align-items: center; min-width: 0; }
-    .overall-tag { margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-soft); vertical-align: 2px; }
     .thumb { width: 43px; height: 59px; object-fit: contain; border-radius: 4px; background: var(--panel-3); }
     .card-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-meta { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -515,6 +517,7 @@
         </div>
         <div class="segment" id="indexTabs" role="group" aria-label="Index details" hidden style="margin:0 0 12px">
           <button type="button" data-index-tab="cards">Top cards</button>
+          <button type="button" data-index-tab="breadth">Breadth</button>
           <button type="button" data-index-tab="sets">Included sets</button>
           <button type="button" data-index-tab="reshuffles">Reshuffles</button>
           <button type="button" data-index-tab="method">Method</button>
@@ -758,7 +761,7 @@
       { key: "sets", group: "Research", research: true, label: "Sets", desc: "Every set ranked by how broadly its cards are rising. Pick one to see its cards." },
       { key: "set", group: "Research", research: true, hidden: true, label: "Set", desc: "" },
       { key: "species", group: "Research", research: true, label: "Pokémon", desc: "Every printing of a Pokémon across all sets." },
-      { key: "indexes", group: "Research", research: true, kindless: true, label: "Market Stats", desc: "Each index follows the most valuable cards of an era, like a stock index. Every index started at 1,000." },
+      { key: "indexes", group: "Research", research: true, kindless: true, label: "Market Stats", desc: "Like a stock index, every index started at 1,000. Markets follow every product, each counting equally; Eras follow the most valuable cards of an era." },
       { key: "set_values", group: "Research", research: true, kindless: true, hidden: true, navParent: "indexes", label: "Market Stats", desc: "What it costs to buy every card in a set, and how much of that value sits in its top cards." },
       // Market Stats tabs added 2026-11-06 (render into the guide panel; see loadInsight).
       { key: "mood", group: "Research", research: true, kindless: true, hidden: true, navParent: "indexes", label: "Market Stats", desc: "How broadly card prices are rising: one number from 0 to 100, from every single priced $2 or more." },
@@ -821,12 +824,23 @@
     const GROUP_LINKS = {
       Learn: [["Collector Hub ↗", "https://poke6s.com/collector-hub"], ["Placeholder Library ↗", "https://poke6s.com/placeholders"], ["Binder Art Maker ↗", "https://poke6s.com/binder-art"]],
     };
-    // The Top 151 indexes stand for the overall Pokémon market: pinned first in Market Stats.
-    const OVERALL_INDEXES = new Set(["pokemon100", "jp_pokemon100"]);
+    // The Top 151 indexes span every era, so they're listed first in Market Stats → Eras. (Until
+    // 2026-12-03 they were tagged "Overall market"; the Markets group's Whole Market is that now.)
+    const ALL_ERA_INDEXES = new Set(["pokemon100", "jp_pokemon100"]);
     const INDEXES = {
       EN: ["mega100", "sv100", "swsh100", "sm100", "xy100", "bw100", "dp100", "ex100", "ecard100", "neo100", "wotc100", "pokemon100"],
       JP: ["jp_sv100", "jp_pokemon100"],
     };
+    // Market indexes (index_config.MARKET_INDEX_DEFINITIONS): every product priced $2+, equal-
+    // weighted. Market Stats → Indexes lists them in their own "Markets" group, above the eras.
+    const MARKET_INDEXES = {
+      EN: ["market_all", "market_singles", "market_sealed"],
+      JP: ["jp_market_all", "jp_market_singles", "jp_market_sealed"],
+    };
+    const isMarketIndex = (key) => Object.values(MARKET_INDEXES).some((keys) => keys.includes(key));
+    // Tabs on an index's page. Market indexes have no reshuffles or set list (every product is
+    // in); era indexes have no breadth line.
+    const indexTabsFor = (key) => (isMarketIndex(key) ? ["cards", "breadth", "method"] : ["cards", "sets", "reshuffles", "method"]);
     const SAVE_TAGS = [["favorite", "Favorite"], ["watchlist", "Watchlist"], ["research", "Needs Review"], ["owned", "Buy List"]];
     const TCGPLAYER_AFFILIATE_BASE = "https://partner.tcgplayer.com/jR1OJb";
     // List shown when no list is named in the URL: Consistent Movers, the owner's choice
@@ -866,7 +880,7 @@
       budgetSeen: new Set(),
       budgetMeta: null,
       indexKey: params.get("index") || "",
-      indexTab: ["cards", "sets", "reshuffles", "method"].includes(params.get("tab")) ? params.get("tab") : "cards",
+      indexTab: ["cards", "breadth", "sets", "reshuffles", "method"].includes(params.get("tab")) ? params.get("tab") : "cards",
       setFrom: params.get("from") === "stats" ? "set_values" : "sets",
       valueRows: [],
       indexRows: [],
@@ -1358,9 +1372,11 @@
       return cached(`index:${key}`, () => getJson(`/index-overview-data?index=${encodeURIComponent(key)}&category_id=${category}`));
     }
     // Every index for this market, newest era first; one that fails to load is left out.
+    // Each row says its group ("markets" or "eras") and its place in that group's list.
     function fetchIndexes() {
-      const keys = INDEXES[state.market];
-      return Promise.all(keys.map((key) => fetchIndex(key).then((payload) => ({ key, era: keys.indexOf(key), payload })).catch(() => null)))
+      const groups = [["markets", MARKET_INDEXES[state.market] || []], ["eras", INDEXES[state.market]]];
+      return Promise.all(groups.flatMap(([group, keys]) => keys.map((key) => fetchIndex(key)
+        .then((payload) => ({ key, group, era: keys.indexOf(key), payload })).catch(() => null))))
         .then((rows) => rows.filter(Boolean));
     }
     // Set Explorer numbers for Market Stats → Set values.
@@ -1529,6 +1545,7 @@
       $("changeHeader").textContent = list.changeHeader || (days ? `${days[1]}-day change` : `Change (${list.changeLabel})`);
       $("targetHeader").hidden = !list.track;
       setSortOptions(list);
+      if (list.key === "index" && !indexTabsFor(state.indexKey).includes(state.indexTab)) state.indexTab = "cards";
       const indexInfo = list.key === "index" && state.indexTab !== "cards";
       const insight = INSIGHT_VIEWS.includes(list.key);
       const view = ["sets", "indexes", "guide", "set_values"].includes(list.key) ? list.key : indexInfo || insight ? "guide" : "cards";
@@ -1548,7 +1565,11 @@
       $("statsTabs").hidden = !["indexes", "set_values", ...INSIGHT_VIEWS].includes(list.key);
       document.querySelectorAll("#statsTabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.stats === list.key)));
       $("indexTabs").hidden = list.key !== "index";
-      document.querySelectorAll("#indexTabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.indexTab === state.indexTab)));
+      document.querySelectorAll("#indexTabs button").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.indexTab === state.indexTab));
+        b.hidden = !indexTabsFor(state.indexKey).includes(b.dataset.indexTab);
+        if (b.dataset.indexTab === "cards") b.textContent = isMarketIndex(state.indexKey) ? "Most valuable" : "Top cards";
+      });
       const parentKey = parentOf(list);
       const parent = LISTS.find((l) => l.key === parentKey);
       $("backButton").hidden = !parent;
@@ -1819,27 +1840,41 @@
         start: (r) => -(sum(r).all_time_index_change?.pct ?? -Infinity),
         level: (r) => -(sum(r).current_level ?? -Infinity),
       }[$("sortSelect").value] || ((r) => r.era);
-      // The Top 151 (OVERALL_INDEXES) is the overall Pokémon market and stays first whatever the sort.
-      rows = [...rows].sort((a, b) => (OVERALL_INDEXES.has(b.key) - OVERALL_INDEXES.has(a.key)) || by(a) - by(b));
+      // Two groups, Markets then Eras, each sorted by the chosen order. Markets keep their own
+      // order (whole, singles, sealed) for the era sorts. In Eras the Top 151 (ALL_ERA_INDEXES)
+      // stays first whatever the sort.
+      const sortRows = (group) => rows.filter((r) => r.group === group).sort((a, b) =>
+        (ALL_ERA_INDEXES.has(b.key) - ALL_ERA_INDEXES.has(a.key))
+        || (group === "markets" && ["era", "era_old"].includes($("sortSelect").value) ? a.era - b.era : by(a) - by(b)));
+      const sections = [["markets", "Markets", "Every product priced $2 or more, each counting equally"],
+        ["eras", "Eras", "The most valuable cards of each era, added up"]];
       $("listCount").textContent = state.indexRows.length ? `${rows.length} indexes` : "";
-      $("indexesBody").replaceChildren(...rows.map((r) => {
-        const info = sum(r);
-        const levels = (r.payload.series || []).slice(-365).map((p) => p.index_level).filter(Number.isFinite);
-        const tr = el("tr", {},
-          el("td", {}, el("div", { style: "min-width:0" },
-            el("div", { class: "card-name" }, r.payload.index_name, OVERALL_INDEXES.has(r.key) ? el("span", { class: "overall-tag", text: "Overall market" }) : null),
-            el("div", { class: "card-meta", text: `${r.payload.description || ""} · as of ${info.as_of ? fmtDate(info.as_of) : "—"}` }))),
-          el("td", { class: "right num", text: level(info.current_level) }),
-          el("td", { class: "right" }, changePill(info.day30_change?.pct)),
-          el("td", { class: "right" }, changePill(info.all_time_index_change?.pct)),
-          el("td", { class: "right num", text: money(info.average_card_price) }),
-          el("td", { class: "right col-trend" }, levels.length > 1 ? sparkSvg(levels) : el("span", { class: "muted", text: "—" })));
-        tr.addEventListener("click", () => openIndex(r.key));
-        return tr;
+      $("indexesBody").replaceChildren(...sections.flatMap(([group, title, note]) => {
+        const groupRows = sortRows(group);
+        if (!groupRows.length) return [];
+        const head = el("tr", { class: "group-row" }, el("td", { colspan: "6" }, el("strong", { text: title }), el("span", { class: "muted", text: ` · ${note}` })));
+        return [head, ...groupRows.map(indexRow)];
       }));
       const empty = $("resultsEmpty");
       empty.hidden = rows.length > 0;
       if (!rows.length) empty.replaceChildren(el("h3", { text: state.indexRows.length ? "No indexes match" : "Indexes couldn't load" }), el("div", { text: state.indexRows.length ? "Clear the filter." : "Try again in a moment." }));
+    }
+    // One row of the indexes table; a click opens the index.
+    function indexRow(r) {
+      const sum = (row) => row.payload.summary || {};
+      const info = sum(r);
+      const levels = (r.payload.series || []).slice(-365).map((p) => p.index_level).filter(Number.isFinite);
+      const tr = el("tr", {},
+        el("td", {}, el("div", { style: "min-width:0" },
+          el("div", { class: "card-name" }, r.payload.index_name),
+          el("div", { class: "card-meta", text: `${r.payload.description || ""} · as of ${info.as_of ? fmtDate(info.as_of) : "—"}` }))),
+        el("td", { class: "right num", text: level(info.current_level) }),
+        el("td", { class: "right" }, changePill(info.day30_change?.pct)),
+        el("td", { class: "right" }, changePill(info.all_time_index_change?.pct)),
+        el("td", { class: "right num", text: money(info.average_card_price) }),
+        el("td", { class: "right col-trend" }, levels.length > 1 ? sparkSvg(levels) : el("span", { class: "muted", text: "—" })));
+      tr.addEventListener("click", () => openIndex(r.key));
+      return tr;
     }
     // Header line and chart for one index; set-release dates are drawn as markers.
     function describeIndex(payload) {
@@ -1850,7 +1885,10 @@
       const parts = [`Level ${level(info.current_level)}`];
       if (Number.isFinite(info.day30_change?.pct)) parts.push(`${pct(info.day30_change.pct)} over 30 days`);
       if (series.length && Number.isFinite(info.all_time_index_change?.pct)) parts.push(`${pct(info.all_time_index_change.pct)} since ${fmtDate(series[0].date)}`);
-      parts.push(`average card ${money(info.average_card_price)}`);
+      if (payload.method === "equal_weight") {
+        parts.push(`${Number(info.product_count || 0).toLocaleString()} products, average ${money(info.average_card_price)}`);
+        if (Number.isFinite(info.breadth_pct)) parts.push(`${Math.round(info.breadth_pct)}% above their 30-day average`);
+      } else parts.push(`average card ${money(info.average_card_price)}`);
       $("listDesc").textContent = `${payload.description || ""}. ${parts.join(" · ")}.`;
       const releases = (payload.release_markers_enabled ? payload.set_releases || [] : []).map((r) => ({ date: r.release_date, label: r.abbreviation || r.name }));
       drawChart($("indexChart"), series.map((p) => ({ date: p.date, price: p.index_level, sma30: NaN })), level, releases);
@@ -1956,6 +1994,7 @@
       const table = (head, rows) => el("table", { class: "info-table" },
         el("thead", {}, el("tr", {}, ...head.map(([text, right]) => el("th", { class: right ? "right" : "", text })))),
         el("tbody", {}, ...rows.map((cells) => el("tr", {}, ...cells.map(([text, right]) => el("td", { class: right ? "right num" : "", text }))))));
+      if (payload.method === "equal_weight") return renderMarketIndexInfo(payload, view);
       if (state.indexTab === "sets") {
         const releases = new Map((payload.set_releases || []).map((r) => [r.groupId, r]));
         const sets = [...(payload.included_sets || [])].sort((a, b) => String(releases.get(b.groupId)?.release_date || "").localeCompare(String(releases.get(a.groupId)?.release_date || "")));
@@ -1980,6 +2019,34 @@
             el("p", { text: "2,000 means this group of top cards is worth twice what it was on day one. Compare indexes to see which era is gaining or cooling, not to price any single card." })),
           unstableSection(payload));
       }
+    }
+
+    // A market index's Breadth and Method tabs (payload from api._build_market_index_payload).
+    function renderMarketIndexInfo(payload, view) {
+      const rule = payload.market_rule || {};
+      const kinds = payload.kinds || [];
+      const what = kinds.length > 1 ? "single and sealed product" : kinds[0] === "sealed" ? "sealed product" : "single";
+      const floor = `$${rule.min_price ?? 2}`;
+      if (state.indexTab === "breadth") {
+        const chart = el("div", { class: "index-chart" });
+        const points = (payload.series || []).filter((p) => Number.isFinite(p.breadth_pct))
+          .map((p) => ({ date: p.date, price: p.breadth_pct, sma30: NaN }));
+        view.replaceChildren(
+          el("p", { text: `Breadth: of every ${what} priced ${floor} or more, the share above its own ${rule.breadth_days ?? 30}-day average price. Above 50% means more of the market is rising than falling; the index can climb on a few big movers while breadth stays low.` }),
+          chart,
+          el("p", { class: "muted", text: "Products whose price sat exactly at their average (unchanged for a while) are left out of the share, as in Market mood." }));
+        drawChart(chart, points, (v) => `${Math.round(v)}%`);
+        return;
+      }
+      const up = Math.round((rule.ratio_clip?.[1] ?? 2) * 100 - 100);
+      const down = Math.round(100 - (rule.ratio_clip?.[0] ?? 0.5) * 100);
+      view.replaceChildren(
+        el("section", {}, el("h3", { text: "How this index works" }),
+          el("p", { text: `Every ${what} with a TCGplayer market price of ${floor} or more counts, and each counts equally: a $3 card moves the index as much as a $3,000 one. Each day the index moves by the average of every product's own price change since its previous price. The first day is 1,000 points.` }),
+          el("p", { text: `Single odd sales are taken out first (the same cleaned prices as the 6-Month Hold). As a second guard, one product's move counts as at most ${up}% up or ${down}% down in a day, and a price more than ${rule.max_gap_days ?? 14} days after the previous one isn't counted as a day's move.` }),
+          el("p", { text: "New products count from the day after their first price, so new sets join without making the line jump." })),
+        el("section", {}, el("h3", { text: "Reading it" }),
+          el("p", { text: "2,000 means the typical product has doubled since day one. The era indexes add up the most valuable cards instead, so they follow the high end; this one follows the market as a whole." })));
     }
 
     // ---------- market stats: market mood, track record, releases ----------
