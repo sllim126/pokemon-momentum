@@ -45,6 +45,11 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-03 Owner's listing notes done (owner: that was all of them). Product page buy section
+  calmed (2026-12-02), and every product description's "Notes:" line tidied in the store DB
+  (not a code change): the H24 tin reworded for buyers, seven internal notes (TCGplayer title
+  mappings, workflow notes) removed, the three Pokemon Center ETBs and the hidden G25 tin reworded.
+  No listing has an internal note left. Each edit is in the product's change history.
 - 2026-12-03 Odd sales: first nightly run checked. All three "Find <market> odd sales" steps ran
   (English 131,251 ignored days across 1,716 printings, 202 on the latest day; Japanese 74,334 /
   1,127 / 238; Lorcana ran). Venusaur 1st Ed. Shadowless's records low is now $400 (2024-03-31),
@@ -524,8 +529,6 @@ The few items that matter most right now. Everything else lives in the sections 
   return window, add it to the Returns page first so the two match. Barcodes: Google matches
   products better with a GTIN; add the UPC/JAN on each product's Details panel as you handle
   them (MACHO's shop page lists JAN codes).
-- [next] Owner's notes on individual store listings (owner has them, 2026-11-14): go through
-  them one listing at a time.
 - [owner] Sell to Poke6s pages (live 2026-12-01, see Recently Completed): check whether Utah's
   secondhand-dealer law (buying used goods from the public) covers trading cards and needs seller
   ID or records. Test requests of both kinds sent and answered 2026-12-01 (owner).
