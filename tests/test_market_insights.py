@@ -134,6 +134,20 @@ class TrackRecordTests(unittest.TestCase):
         self.assertEqual(payload["all"]["open"], 1)
         self.assertEqual(payload["all"]["open_median_pct"], 20.0)
         self.assertIsNone(payload["all"]["d7"]["up_share"])
+        # Nothing old enough yet, so the latest picks are the young ones.
+        self.assertEqual(len(payload["recent"]), 1)
+        self.assertEqual(payload["recent_min_age_days"], 0)
+
+    def test_latest_picks_have_a_result(self):
+        """Today's picks read +0% (price now = price then), so the list skips picks under a week old."""
+        days = [date.fromordinal(date(2026, 1, 1).toordinal() + i).isoformat() for i in range(20)]
+        series = {(pid, "Holofoil"): (days, [10.0 + i for i in range(20)]) for pid in (1, 2, 3)}
+        picks = [self.pick("2026-01-05", pid=1), self.pick("2026-01-13", pid=2), self.pick("2026-01-20", pid=3)]
+        payload = pick_tracker.build_track_record(picks, series, date(2026, 1, 20), None, {"breakouts": "Breakouts"})
+        self.assertEqual([r["product_id"] for r in payload["recent"]], [2, 1])  # 7 and 15 days old, newest first; 3 is today's
+        self.assertEqual(payload["recent_min_age_days"], pick_tracker.RECENT_MIN_AGE_DAYS)
+        self.assertTrue(all(r["d7_pct"] is not None for r in payload["recent"]))
+        self.assertEqual(payload["all"]["picks"], 3)  # the young pick still counts, as open
 
 
 class AfterFeesTests(unittest.TestCase):

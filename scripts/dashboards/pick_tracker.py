@@ -14,6 +14,9 @@ How it works:
      on the list on later days is the same pick, not a new one (NEW_PICK_GAP_DAYS). Each pick
      is scored at 7, 14 and 30 days with the TCGplayer market price from the series snapshot.
      Horizons that haven't come round yet count as open.
+     The "Latest picks" list (payload "recent") holds the newest picks that are at least
+     RECENT_MIN_AGE_DAYS old. About 40 new picks a day would otherwise fill it with the
+     latest day's picks, whose price now is their price then (+0% on every row).
   3. Baseline: the market mood snapshot carries, for every day, what all cards priced $5 or
      more did over the next 7/14/30 days (scripts/common/market_mood.py). Each list is shown
      against that baseline, weighted by how many picks it made on each day.
@@ -35,6 +38,7 @@ PICKS_PER_LIST = 25
 HORIZONS = (7, 14, 30)
 NEW_PICK_GAP_DAYS = 30  # a card back on a list after this many days off it is a new pick
 HIT_PCT = 10.0  # "hit" = up at least this much
+RECENT_MIN_AGE_DAYS = HORIZONS[0]  # "Latest picks" starts with picks this old (a first result in)
 # About what a TCGplayer sale costs a seller: commission plus payment processing, before
 # shipping. A rough, round figure on purpose; change it here and every page follows.
 FEE_PCT = 13.0
@@ -185,7 +189,12 @@ def build_track_record(
     for key, label in PRICE_BANDS:
         rows = [r for r in scored if (r["entry_price"] < PRICE_BAND_SPLIT) == (key == "under")]
         bands.append({"key": key, "label": label, **summarize(rows, baseline)})
-    recent = sorted(scored, key=lambda r: (r["price_date"], -r.get("rank", 0)), reverse=True)[:recent_limit]
+    # Newest first, best-ranked first within a day. Only picks with a first result: younger
+    # ones still count as open in the tables above. Before any pick is that old (the first
+    # week of tracking), show the young ones rather than nothing.
+    newest_first = sorted(scored, key=lambda r: (r["price_date"], -r.get("rank", 0)), reverse=True)
+    aged = [r for r in newest_first if r["age_days"] >= RECENT_MIN_AGE_DAYS]
+    recent = (aged or newest_first)[:recent_limit]
     first_day = min((r["price_date"] for r in scored), default=None)
     return {
         "available": bool(scored),
@@ -195,6 +204,7 @@ def build_track_record(
         "hit_pct": HIT_PCT,
         "picks_per_list": PICKS_PER_LIST,
         "fee_pct": FEE_PCT,
+        "recent_min_age_days": RECENT_MIN_AGE_DAYS if aged else 0,
         "bands": bands,
         "all": summarize(scored, baseline),
         "lists": lists,
