@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-02 (Squarespace leftovers and old buy labels closed)
+Last updated: 2026-12-03 (odd sales checked after the first nightly run)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,12 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-03 Odd sales: first nightly run checked. All three "Find <market> odd sales" steps ran
+  (English 131,251 ignored days across 1,716 printings, 202 on the latest day; Japanese 74,334 /
+  1,127 / 238; Lorcana ran). Venusaur 1st Ed. Shadowless's records low is now $400 (2024-03-31),
+  not $71.88. Store price targets rebuilt (83, none unmatched) and the audit ran (47 visible, 0
+  missing). Biggest list moves look sane (Top Movers +177%, Pullbacks -28%). Item closed; the
+  runbook's "Odd sales (cleaned prices)" explains the rule.
 - 2026-12-02 Product page buy section tidied (owner, after comparing Amazon's): set name as a small
   link under the title instead of the fact chips; "x% below market" beside the price and the
   market price as one quiet line under it; the store's promises moved into the buy box as four
@@ -1223,29 +1229,6 @@ Active Queue
 
 - [waiting] Confirm the fee and shipping numbers marked ESTIMATE in
   `scripts/common/selling_costs.py` against real invoices (owner has the invoices).
-- [in progress] Ignore single odd sales in changes and lists (agreed 2026-10-17; built 2026-12-01
-  on branch `feature/odd-sale-cleanup`). Before/after charts shown to the owner 2026-12-01
-  (Venusaur 1st Ed. 90-day change +1,272% -> +26%; Entei Star +107,678% -> +115%).
-  Built: rule in scripts/common/odd_sales.py; nightly step "Find <market> odd sales"
-  (scripts/indicators/build_odd_sale_overrides.py) writes <slug>_odd_sale_overrides before the
-  snapshots; price_views.cleaned_prices_by_current_group feeds the product signal, screener and
-  series snapshots; the signal snapshot's latest_price is the cleaned price (owner chose this
-  2026-12-01 so list rows agree with their % changes) and market_price is TCGplayer's; card
-  pages show market_price; the 6-Month Hold and price records use clean_prices_json; charts
-  and market mood stay on TCGplayer's prices. Runbook "Odd sales (cleaned prices)".
-  Change from the October trial: back-to-back suspicious levels form one episode, checked
-  against listings as a whole (one $78 listing on one day had let Venusaur's ~$72 through).
-  Nov 30 English data: 908 printings with an ignored day in the last year (117 at $100+), 214
-  ignored today (51 at $20+), none of the store-priced SKUs. The October numbers (1,705 / 324)
-  were inflated by the since-backfilled feed gap.
-  Trial on a copy of the live database (2026-12-01): English step 2.5 min (1,714 printings with
-  ignored days over the whole history, 204 today), Japanese 27 s (1,123 / 236 today), Lorcana
-  16 s (16 / 0). The signal and series snapshots take about 1 min longer each for English; the
-  nightly run grows by roughly 5-6 minutes in all. Japanese cases checked looked right (Urshifu
-  VMAX's $4.99 sale with $275+ listings ignored); one borderline (Psyduck, The Town on No Map:
-  a $325 sale with $145 listings is held at $43).
-  Next: merge with the owner's OK; after the first nightly run, check the Discord summary and a
-  few list pages.
 - [planned] Replace the remaining full-catalog browser loads with paged server-side search.
 - [planned] Keep profiling custom-window `breakouts` (the default 90-day request already uses
   the product-signal snapshot: about 2.0 s down to 0.5 s warm).
