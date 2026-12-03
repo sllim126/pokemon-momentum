@@ -1345,12 +1345,15 @@
             el("td", { class: "r", text: sharePct(b[`d${h3}`]?.net_up_share) }),
             el("td", { class: "r", text: pct(b[`d${h3}`]?.net_median_pct) }))))) : null,
         bands.length && p.fee_pct != null ? el("p", { text: `After about ${p.fee_pct}% marketplace fees, before shipping. ${h3}-day results only.` }) : null,
+        // Newest picks at least p.recent_min_age_days old (pick_tracker.py), so each has a result.
         recent.length ? el("h3", { text: "Latest picks" }) : null,
+        recent.length && p.recent_min_age_days ? el("p", { text: `Picks from ${p.recent_min_age_days}+ days ago, newest first.` }) : null,
         recent.length ? el("ul", { class: "ins-list" }, ...recent.map((r) => {
           const li = el("li", { role: "button", tabindex: "0" },
             r.imageUrl ? el("img", { src: r.imageUrl, alt: "", loading: "lazy" }) : null,
             el("div", { class: "grow" }, el("strong", { text: r.productName || `Product ${r.product_id}` }), el("span", { text: `${r.list_label} · ${fmtDate(r.price_date)}` })),
-            el("div", { class: "r" }, el("strong", { text: money(r.now_price) }), el("span", { text: Number.isFinite(r[`d${h3}_pct`]) ? `${h3}d ${pct(r[`d${h3}_pct`])}` : pct(r.now_pct) })));
+            el("div", { class: "r" }, el("strong", { text: money(r.now_price) }),
+              el("span", { text: `from ${money(r.entry_price)} · ${Number.isFinite(r[`d${h3}_pct`]) ? `${h3}d ${pct(r[`d${h3}_pct`])}` : pct(r.now_pct)}` })));
           li.addEventListener("click", () => openProductFromLink(`${r.product_id}||${r.sub_type_name}`));
           return li;
         })) : null);

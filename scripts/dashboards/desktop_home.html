@@ -2171,7 +2171,8 @@
       const recent = (p.recent || []).slice(0, 40);
       const recentTable = recent.length ? el("table", { class: "insight-table" },
         el("thead", {}, el("tr", {}, el("th", { text: "Card" }), el("th", { text: "List" }), el("th", { text: "Picked" }),
-          el("th", { class: "right", text: "Price then" }), el("th", { class: "right", text: "Now" }), el("th", { class: "right", text: `After ${h3}d` }))),
+          el("th", { class: "right", text: "Price then" }), el("th", { class: "right", text: `After ${h1}d` }),
+          el("th", { class: "right", text: "Now" }), el("th", { class: "right", text: `After ${h3}d` }))),
         el("tbody", {}, ...recent.map((r) => {
           const tr = el("tr", { class: "clickable", title: "Show this card" },
             el("td", {}, r.imageUrl ? el("img", { src: r.imageUrl, alt: "", loading: "lazy" }) : null,
@@ -2179,6 +2180,7 @@
             el("td", { text: r.list_label }),
             el("td", { text: fmtDate(r.price_date) }),
             el("td", { class: "right num", text: money(r.entry_price) }),
+            el("td", { class: "right num", text: Number.isFinite(r[`d${h1}_pct`]) ? pct(r[`d${h1}_pct`]) : "open" }),
             el("td", { class: "right num" }, money(r.now_price), el("span", { class: "vs", text: pct(r.now_pct) })),
             el("td", { class: "right num", text: Number.isFinite(r[`d${h3}_pct`]) ? pct(r[`d${h3}_pct`]) : "open" }));
           tr.addEventListener("click", () => loadCardByKey(`${r.product_id}||${r.sub_type_name}`));
@@ -2203,7 +2205,11 @@
         el("p", { class: "muted", text: `What selling at the ${h3}-day price would have made once about ${p.fee_pct}% of marketplace fees comes off the sale. Shipping isn't included. Cheap cards rarely clear fees: a card has to rise about ${Math.round(100 / (1 - p.fee_pct / 100) - 100)}% just to break even.` }),
         bandTable) : null;
       view.replaceChildren(intro, el("section", {}, el("h3", { text: "By list" }), waiting, table), bandSection,
-        recentTable ? el("section", {}, el("h3", { text: "Latest picks" }), recentTable) : null);
+        // Latest picks are the newest at least p.recent_min_age_days old (pick_tracker.py):
+        // the day's own picks would all read +0%, their price now being their price then.
+        recentTable ? el("section", {}, el("h3", { text: "Latest picks" }),
+          p.recent_min_age_days ? el("p", { class: "muted", text: `Picks from ${p.recent_min_age_days}+ days ago, newest first, so each has a result. Newer picks count as open above.` }) : null,
+          recentTable) : null);
     }
     // Releases: what's coming (listed on TCGplayer, or entered by hand) and recent sets.
     function renderReleases(p) {

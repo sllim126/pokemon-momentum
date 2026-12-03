@@ -45,6 +45,11 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-03 Track record, Latest picks (owner: "something doesn't seem correct ... the price
+  then vs now"): the list showed only the newest day's ~40 picks, whose price now was their
+  price then, so every row read +0%. The saved prices were right (all 1,228 match the history).
+  It now shows the newest picks at least 7 days old, with a 7-day column on desktop and the
+  price then on the phone; younger picks still count as open in the tables.
 - 2026-12-03 Graded market indexes, admin-only (owner: "even if it's not public for now"):
   PSA 10 Market and Grade 9 Market for English and Japanese, from PriceCharting's daily graded
   prices since 2026-10-09, every card $10+ counting equally (same chain as the market indexes).
