@@ -40,10 +40,10 @@
       question: "What's moving right now?",
       tools: [
         { label: "Pullbacks", href: "/dashboard?tab=good_buys", text: "Cards going down while the market around them isn't." },
-        { label: "Early Movers", href: "/dashboard?tab=early_uptrends", text: "Cards just starting to trend up." },
-        { label: "Breakouts", href: "/dashboard?tab=breakouts", text: "Cards breaking above their 90-day high with real activity." },
+        { label: "Early Movers", href: "/dashboard?tab=early_uptrends", text: "Flat for a month, now starting to climb." },
+        { label: "Breakouts", href: "/dashboard?tab=breakouts", text: "Sudden jumps to a new 90-day high, right now." },
         { label: "Top Movers", href: "/dashboard?tab=top_movers", text: "The biggest steady gains over the last 30 days." },
-        { label: "Under the Radar", href: "/dashboard?tab=under_the_radar", text: "Quiet risers that haven't been noticed yet." },
+        { label: "Under the Radar", href: "/dashboard?tab=under_the_radar", text: "Less traded cards climbing steadily." },
         { label: "Confirmed Movers", href: "/dashboard?tab=confirmed_uptrends", text: "Uptrends confirmed by moving averages." },
         { label: "Consistent Movers", href: "/dashboard?tab=sma30_holds", text: "Cards holding above their 30-day average." },
       ],

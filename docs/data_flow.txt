@@ -206,6 +206,7 @@ workflow features:
 - stricter breakout screening
   - Breakouts no longer means "flat at the top of a range"
   - the screen now requires a real break above the prior 90-day high plus recent distinct-price activity
+  - (superseded 2026-12-03: see scripts/common/move_lists.py)
 
 - lightweight tracking accounts
   - anonymous tags can still stay browser-local
@@ -588,8 +589,10 @@ Important fields:
 - `floor_variance_to_current_pct_7d`
 - `good_buys_default_flag`
 - `good_buys_default_rank`
-- `early_uptrends_default_flag`
-- `early_uptrends_default_rank`
+- `early_uptrends_default_flag`, `under_the_radar_default_flag`, `breakouts_default_flag` and
+  their `_rank`s, and the `move_*` figures (base price, lift, 90-day change, 3-day jump, earlier
+  90-day high, price changes in 30 days): the Starting to move lists, from
+  `scripts/common/move_lists.py` over 100 days of cleaned prices (since 2026-12-03)
 
 Result of this stage:
 
