@@ -837,10 +837,20 @@
       EN: ["market_all", "market_singles", "market_sealed"],
       JP: ["jp_market_all", "jp_market_singles", "jp_market_sealed"],
     };
-    const isMarketIndex = (key) => Object.values(MARKET_INDEXES).some((keys) => keys.includes(key));
+    // Graded market indexes (PriceCharting graded prices, equal-weighted): admin-only until the
+    // owner publishes them. The server answers 404 to anyone else; the list shows them only once
+    // checkOwner() has confirmed an admin.
+    const GRADED_INDEXES = {
+      EN: ["graded_psa10", "graded_9"],
+      JP: ["jp_graded_psa10", "jp_graded_9"],
+    };
+    const isGradedIndex = (key) => Object.values(GRADED_INDEXES).some((keys) => keys.includes(key));
+    const isMarketIndex = (key) => isGradedIndex(key) || Object.values(MARKET_INDEXES).some((keys) => keys.includes(key));
     // Tabs on an index's page. Market indexes have no reshuffles or set list (every product is
     // in); era indexes have no breadth line.
-    const indexTabsFor = (key) => (isMarketIndex(key) ? ["cards", "breadth", "method"] : ["cards", "sets", "reshuffles", "method"]);
+    // Graded indexes list no cards: their prices are PriceCharting's and would each need a link back.
+    const indexTabsFor = (key) => (isGradedIndex(key) ? ["breadth", "method"]
+      : isMarketIndex(key) ? ["cards", "breadth", "method"] : ["cards", "sets", "reshuffles", "method"]);
     const SAVE_TAGS = [["favorite", "Favorite"], ["watchlist", "Watchlist"], ["research", "Needs Review"], ["owned", "Buy List"]];
     const TCGPLAYER_AFFILIATE_BASE = "https://partner.tcgplayer.com/jR1OJb";
     // List shown when no list is named in the URL: Consistent Movers, the owner's choice
@@ -1374,7 +1384,8 @@
     // Every index for this market, newest era first; one that fails to load is left out.
     // Each row says its group ("markets" or "eras") and its place in that group's list.
     function fetchIndexes() {
-      const groups = [["markets", MARKET_INDEXES[state.market] || []], ["eras", INDEXES[state.market]]];
+      const groups = [["markets", MARKET_INDEXES[state.market] || []], ["eras", INDEXES[state.market]],
+        ["graded", ownerSignedIn ? GRADED_INDEXES[state.market] || [] : []]];
       return Promise.all(groups.flatMap(([group, keys]) => keys.map((key) => fetchIndex(key)
         .then((payload) => ({ key, group, era: keys.indexOf(key), payload })).catch(() => null))))
         .then((rows) => rows.filter(Boolean));
@@ -1545,7 +1556,7 @@
       $("changeHeader").textContent = list.changeHeader || (days ? `${days[1]}-day change` : `Change (${list.changeLabel})`);
       $("targetHeader").hidden = !list.track;
       setSortOptions(list);
-      if (list.key === "index" && !indexTabsFor(state.indexKey).includes(state.indexTab)) state.indexTab = "cards";
+      if (list.key === "index" && !indexTabsFor(state.indexKey).includes(state.indexTab)) state.indexTab = indexTabsFor(state.indexKey)[0];
       const indexInfo = list.key === "index" && state.indexTab !== "cards";
       const insight = INSIGHT_VIEWS.includes(list.key);
       const view = ["sets", "indexes", "guide", "set_values"].includes(list.key) ? list.key : indexInfo || insight ? "guide" : "cards";
@@ -1847,7 +1858,8 @@
         (ALL_ERA_INDEXES.has(b.key) - ALL_ERA_INDEXES.has(a.key))
         || (group === "markets" && ["era", "era_old"].includes($("sortSelect").value) ? a.era - b.era : by(a) - by(b)));
       const sections = [["markets", "Markets", "Every product priced $2 or more, each counting equally"],
-        ["eras", "Eras", "The most valuable cards of each era, added up"]];
+        ["eras", "Eras", "The most valuable cards of each era, added up"],
+        ["graded", "Graded (admin only)", "PriceCharting graded prices, each card counting equally; not public yet"]];
       $("listCount").textContent = state.indexRows.length ? `${rows.length} indexes` : "";
       $("indexesBody").replaceChildren(...sections.flatMap(([group, title, note]) => {
         const groupRows = sortRows(group);
@@ -1871,7 +1883,7 @@
         el("td", { class: "right num", text: level(info.current_level) }),
         el("td", { class: "right" }, changePill(info.day30_change?.pct)),
         el("td", { class: "right" }, changePill(info.all_time_index_change?.pct)),
-        el("td", { class: "right num", text: money(info.average_card_price) }),
+        el("td", { class: "right num", text: r.payload.grade ? "—" : money(info.average_card_price) }),  // no unlinked PriceCharting prices
         el("td", { class: "right col-trend" }, levels.length > 1 ? sparkSvg(levels) : el("span", { class: "muted", text: "—" })));
       tr.addEventListener("click", () => openIndex(r.key));
       return tr;
@@ -1885,7 +1897,10 @@
       const parts = [`Level ${level(info.current_level)}`];
       if (Number.isFinite(info.day30_change?.pct)) parts.push(`${pct(info.day30_change.pct)} over 30 days`);
       if (series.length && Number.isFinite(info.all_time_index_change?.pct)) parts.push(`${pct(info.all_time_index_change.pct)} since ${fmtDate(series[0].date)}`);
-      if (payload.method === "equal_weight") {
+      if (payload.grade) {
+        parts.push(`${Number(info.product_count || 0).toLocaleString()} cards`);
+        if (Number.isFinite(info.breadth_pct)) parts.push(`${Math.round(info.breadth_pct)}% above their 30-day average`);
+      } else if (payload.method === "equal_weight") {
         parts.push(`${Number(info.product_count || 0).toLocaleString()} products, average ${money(info.average_card_price)}`);
         if (Number.isFinite(info.breadth_pct)) parts.push(`${Math.round(info.breadth_pct)}% above their 30-day average`);
       } else parts.push(`average card ${money(info.average_card_price)}`);
@@ -2025,8 +2040,10 @@
     function renderMarketIndexInfo(payload, view) {
       const rule = payload.market_rule || {};
       const kinds = payload.kinds || [];
-      const what = kinds.length > 1 ? "single and sealed product" : kinds[0] === "sealed" ? "sealed product" : "single";
+      const gradeLabel = { psa10: "PSA 10", grade9: "grade 9" }[payload.grade] || payload.grade;
+      const what = payload.grade ? `card (${gradeLabel} price)` : kinds.length > 1 ? "single and sealed product" : kinds[0] === "sealed" ? "sealed product" : "single";
       const floor = `$${rule.min_price ?? 2}`;
+      if (payload.grade && state.indexTab === "method") return renderGradedMethod(payload, view, what, floor, rule);
       if (state.indexTab === "breadth") {
         const chart = el("div", { class: "index-chart" });
         const points = (payload.series || []).filter((p) => Number.isFinite(p.breadth_pct))
@@ -2047,6 +2064,22 @@
           el("p", { text: "New products count from the day after their first price, so new sets join without making the line jump." })),
         el("section", {}, el("h3", { text: "Reading it" }),
           el("p", { text: "2,000 means the typical product has doubled since day one. The era indexes add up the most valuable cards instead, so they follow the high end; this one follows the market as a whole." })));
+    }
+
+    // A graded index's Method tab: PriceCharting credited and linked, the jump rule and the cards
+    // it leaves out (names only: PriceCharting prices on the site must link back).
+    function renderGradedMethod(payload, view, what, floor, rule) {
+      const source = payload.source || {};
+      const examples = payload.jumped_examples || [];
+      view.replaceChildren(
+        el("section", {}, el("h3", { text: "How this index works" }),
+          el("p", {}, "Prices from ", el("a", { href: source.url || "https://www.pricecharting.com/", target: "_blank", rel: "noopener", text: "PriceCharting" }),
+            `, one reading a day since ${fmtDate(payload.series?.[0]?.date)}. Every ${what} of ${floor} or more counts, and each card counts equally. Each day the index moves by the average of every card's own price change; the first day is 1,000 points.`),
+          el("p", { text: `PriceCharting's graded prices are smoothed, so a jump of ${rule.jump_ratio ?? 3}× or more up or down in one step is almost always bad data. A card with such a jump in the last ${rule.jump_window_days ?? 365} days is left out for its whole history: ${Number(payload.jumped_left_out || 0).toLocaleString()} cards right now.` }),
+          el("p", { class: "muted", text: "Admin only for now: the public doesn't see this index." })),
+        el("section", {}, el("h3", { text: "Left out: price jumps (most valuable first)" }),
+          examples.length ? el("ul", {}, ...examples.map((c) => el("li", { text: `${c.product_name || "?"}${c.set_name ? ` · ${c.set_name}` : ""}: ${c.jumps} jump${c.jumps === 1 ? "" : "s"}` })))
+            : el("p", { class: "muted", text: "None right now." })));
     }
 
     // ---------- market stats: market mood, track record, releases ----------
@@ -2749,6 +2782,7 @@
         if (!payload.user?.is_admin) { leaveLorcana(); return; }
         ownerSignedIn = true;
         $("lorcanaMarket").hidden = false;
+        if (state.list === "indexes") loadList({ keepSelection: true });  // add the admin-only graded indexes
         loadLorcanaImageIds();  // ready before the Lorcana button is pressed
         if (state.selected) $("tcgLink").href = tcgplayerUrl(state.selected);  // relink the open card
         showReviewTab();

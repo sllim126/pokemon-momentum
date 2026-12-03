@@ -30,7 +30,8 @@ def validate_market_snapshot(payload: dict, definition: dict) -> list[str]:
     holdings = payload.get("holdings") or []
     series = payload.get("series") or []
     kinds = set(definition.get("kinds") or [])
-    if not holdings:
+    # Graded indexes list no cards (PriceCharting prices must link back), so no holdings.
+    if not holdings and not definition.get("grade"):
         errors.append("no holdings")
     if [int(item.get("rank") or 0) for item in holdings] != list(range(1, len(holdings) + 1)):
         errors.append("holding ranks are not contiguous from 1")

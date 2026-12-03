@@ -667,6 +667,9 @@ Storage:
 
 - raw CSVs (gzipped): `/app/data/pricecharting/raw/` (ignored by git)
 - matched rows: DuckDB `pricecharting_prices`
+- graded market indexes (admin-only since 2026-12-03): the nightly index step builds
+  `<slug>_graded_*_index_overview_snapshot.json` from this table (see
+  docs/index_overview_maintenance.md); they are PriceCharting data too, and go if it goes
 
 Licensing:
 

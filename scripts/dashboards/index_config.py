@@ -12,8 +12,9 @@ SV100_GROUP_IDS = [
 #   expansion-card scope of generation indexes.
 # - all_active_groups: global market index across every group with price data.
 # - constituent_limit: exact latest-day holdings target.
-# - group: "eras" (the top-N-by-price indexes above) or "markets" (equal-weighted indexes of
-#   a whole market; Market Stats shows the two groups separately). Default "eras".
+# - group: "eras" (the top-N-by-price indexes above), "markets" (equal-weighted indexes of
+#   a whole market) or "graded" (equal-weighted over PriceCharting graded prices; admin-only
+#   for now). Market Stats shows the groups separately. Default "eras".
 # - method: "top_n" (default: the top N cards by price, added up) or "equal_weight" (every
 #   product of the given kinds priced MARKET_INDEX_MIN_PRICE or more counts equally; see
 #   api._build_market_index_payload).
@@ -158,6 +159,36 @@ MARKET_INDEX_DEFINITIONS = {
     "jp_market_sealed": _market_index("JP Sealed Market", ["sealed"], "Japanese sealed product", 85),
 }
 INDEX_DEFINITIONS.update(MARKET_INDEX_DEFINITIONS)
+
+
+# Graded market indexes (owner, 2026-12-03: build it, not public yet). Same equal-weighted
+# method over PriceCharting's daily graded prices (api._build_graded_index_payload).
+# - grade: the pricecharting_prices column ("psa10", "grade9" = PriceCharting's graded 9 price).
+# - internal: True keeps it admin-only: /index-overview-data answers 404 to anyone else and
+#   the apps list it only for a signed-in admin. Remove the flag to publish it.
+def _graded_index(name: str, grade: str, what: str, category_id: int | None = None) -> dict:
+    definition = {
+        "index_name": name,
+        "description": f"Every {what} priced $10 or more on PriceCharting, each counting equally",
+        "base_level": 1000.0,
+        "group": "graded",
+        "method": "equal_weight",
+        "grade": grade,
+        "internal": True,
+        "release_markers_enabled": False,
+    }
+    if category_id is not None:
+        definition["category_id"] = category_id
+    return definition
+
+
+GRADED_INDEX_DEFINITIONS = {
+    "graded_psa10": _graded_index("PSA 10 Market", "psa10", "English card's PSA 10 price"),
+    "graded_9": _graded_index("Grade 9 Market", "grade9", "English card's grade 9 price"),
+    "jp_graded_psa10": _graded_index("JP PSA 10 Market", "psa10", "Japanese card's PSA 10 price", 85),
+    "jp_graded_9": _graded_index("JP Grade 9 Market", "grade9", "Japanese card's grade 9 price", 85),
+}
+INDEX_DEFINITIONS.update(GRADED_INDEX_DEFINITIONS)
 
 
 def index_keys_for_category(category_id: int) -> list[str]:

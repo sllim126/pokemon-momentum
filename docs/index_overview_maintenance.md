@@ -22,8 +22,8 @@ Every page pulls data from `/index-overview-data`, then renders:
 The desktop app (`/`, Research → Market Stats → Indexes) reads the same
 `/index-overview-data` payload and shows the level chart with set-release markers, the
 top cards, included sets, reshuffles and a method summary. Its list of indexes per market
-is `INDEXES` (eras) and `MARKET_INDEXES` (markets) in `scripts/dashboards/desktop_home.html`,
-and the same two lists in `scripts/dashboards/mobile_app.html`; add a new key there too.
+is `INDEXES` (eras), `MARKET_INDEXES` (markets) and `GRADED_INDEXES` (admin-only) in `scripts/dashboards/desktop_home.html`,
+and the same three lists in `scripts/dashboards/mobile_app.html`; add a new key there too.
 Market Stats → Indexes shows two groups: **Markets** first, then **Eras**.
 
 ## Snapshots and the nightly order
@@ -104,8 +104,33 @@ Built by `_build_market_index_payload` in `api.py`, not the top-N method below:
   median, total value). Adding up the daily moves tracks what products really did; no single
   day moved any market index more than 0.8%. Build time: about 60 s English, 20 s Japanese,
   peak memory about 4 GB.
-- Later (todo): a graded market, and weighting by price x PriceCharting sales volume once a
-  few months of volume exist (volume starts 2026-10-09).
+- Later (todo): weighting by price x PriceCharting sales volume once a few months of volume
+  exist (volume starts 2026-10-09).
+
+## Graded market indexes (admin-only)
+
+`GRADED_INDEX_DEFINITIONS` (`group: "graded"`, `internal: True`), built by
+`_build_graded_index_payload` in `api.py` with the same equal-weighted chain:
+
+- `graded_psa10`, `graded_9` (English) and `jp_graded_psa10`, `jp_graded_9` (Japanese): every
+  PriceCharting card (`pc_id`) with that grade's price (`psa10`, or `grade9` = PriceCharting's
+  graded 9 price) of $10 or more (`GRADED_INDEX_MIN_PRICE`). Japanese = set name starting
+  "Pokemon Japanese". History from 2026-10-09 (the first PriceCharting download).
+- Bad data guard: a card whose price stepped 3x or more up or down in one go in the last 365
+  days is left out for its whole history (`GRADED_INDEX_JUMP_RATIO`). On 2026-12-03 that was
+  1,840 of 35,017 English PSA 10 cards (Garchomp LV.X: $3,367 to $900,000); without the rule
+  the English PSA 10 index read +17% over 8 weeks, with it +11.6%.
+- Half of PriceCharting's graded prices didn't change at all in those 8 weeks (estimates for
+  cards that rarely sell). They count, so they damp the index but don't push it either way.
+- No holdings and no average price: PriceCharting prices on the site must link back to
+  PriceCharting, and the index level is our own number. The Method tab credits and links
+  PriceCharting and lists the left-out cards by name.
+- Admin-only: `/index-overview-data` answers 404 to anyone but a signed-in admin (and marks
+  the admin's answer `Cache-Control: private, no-store`); both apps list the "Graded (admin
+  only)" group only after confirming an admin. To publish: remove `internal` from the
+  definitions and check the PriceCharting link-back rule still holds for whatever is shown.
+- If the PriceCharting plan ends, delete these snapshots with its other data
+  (docs/operator_runbook.txt, PriceCharting).
 
 ## How Membership Is Computed
 

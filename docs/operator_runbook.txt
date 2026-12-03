@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2026-12-02 (Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2026-12-03 (PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -1312,8 +1312,11 @@ Download/extract layer:
   product page; permission from Brady Haugh, 2026-10-09): `scripts/download/fetch_pricecharting.py`
   runs once a night in the English pass, keeps the raw CSV in `/app/data/pricecharting/raw/` and
   matched rows in the DuckDB table `pricecharting_prices`. PriceCharting has no history API, so
-  this table is the only graded history. If the subscription ends, delete both:
-  `rm -r /app/data/pricecharting` and `DROP TABLE pricecharting_prices`
+  this table is the only graded history. If the subscription ends, delete all three: the
+  folder, the table, and the graded index snapshots built from it (admin-only, 2026-12-03):
+  `rm -r /app/data/pricecharting`, `DROP TABLE pricecharting_prices`,
+  `rm /app/data/extracted/*graded_*_index_overview_snapshot.json`, and take the graded keys
+  out of `GRADED_INDEX_DEFINITIONS` in scripts/dashboards/index_config.py
 - the token is PRICECHARTING_API_TOKEN in `.env`; never log the download URL (it contains it)
 
 DuckDB layer:

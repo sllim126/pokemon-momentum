@@ -182,6 +182,9 @@ Added 2026-10:
   Markets (whole market, singles, sealed: every product priced $2+, equal-weighted, from the
   cleaned prices, with a breadth line) and Eras (the top-N indexes, Top 151 first). English
   and Japanese each have their own three. Details: docs/index_overview_maintenance.md
+- Graded market indexes (2026-12-03, admin-only, not public yet): PSA 10 and grade 9 markets
+  for English and Japanese from PriceCharting's daily graded prices, same equal-weighted
+  method, cards with a 3x price jump left out as bad data
 - Market Stats additions (2026-11-06, desktop and phone): Market mood (0-100 breadth gauge
   with two years of history, nightly `<slug>_market_mood_snapshot`), Track record (each
   Discover list's daily top 25 scored after 7/14/30 days against the whole market) and
