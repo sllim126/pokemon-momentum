@@ -12,6 +12,12 @@ SV100_GROUP_IDS = [
 #   expansion-card scope of generation indexes.
 # - all_active_groups: global market index across every group with price data.
 # - constituent_limit: exact latest-day holdings target.
+# - group: "eras" (the top-N-by-price indexes above) or "markets" (equal-weighted indexes of
+#   a whole market; Market Stats shows the two groups separately). Default "eras".
+# - method: "top_n" (default: the top N cards by price, added up) or "equal_weight" (every
+#   product of the given kinds priced MARKET_INDEX_MIN_PRICE or more counts equally; see
+#   api._build_market_index_payload).
+# - kinds: for equal_weight, the productKind values included ("card" = singles, "sealed").
 INDEX_DEFINITIONS = {
     "pokemon100": {
         "index_name": "Pokemon Top 151",
@@ -124,7 +130,38 @@ INDEX_DEFINITIONS = {
 }
 
 
+# Market indexes (owner, 2026-11-05; per market, decided 2026-12-03): every actively traded
+# product, equal-weighted, so a $3 card moves the index as much as a $3,000 one. One set for
+# English (category 3) and one for Japanese (85), like the era indexes.
+def _market_index(name: str, kinds: list[str], what: str, category_id: int | None = None) -> dict:
+    definition = {
+        "index_name": name,
+        "description": f"Every {what} priced $2 or more, each counting equally",
+        "base_level": 1000.0,
+        "group": "markets",
+        "method": "equal_weight",
+        "kinds": kinds,
+        "constituent_limit": 100,  # holdings shown: the 100 most valuable products in it
+        "release_markers_enabled": False,
+    }
+    if category_id is not None:
+        definition["category_id"] = category_id
+    return definition
+
+
+MARKET_INDEX_DEFINITIONS = {
+    "market_all": _market_index("Whole Market", ["card", "sealed"], "English single and sealed product"),
+    "market_singles": _market_index("Singles Market", ["card"], "English single"),
+    "market_sealed": _market_index("Sealed Market", ["sealed"], "English sealed product"),
+    "jp_market_all": _market_index("JP Whole Market", ["card", "sealed"], "Japanese single and sealed product", 85),
+    "jp_market_singles": _market_index("JP Singles Market", ["card"], "Japanese single", 85),
+    "jp_market_sealed": _market_index("JP Sealed Market", ["sealed"], "Japanese sealed product", 85),
+}
+INDEX_DEFINITIONS.update(MARKET_INDEX_DEFINITIONS)
+
+
 def index_keys_for_category(category_id: int) -> list[str]:
+    """Every index key of one market (category 3 = English, 85 = Japanese), eras then markets."""
     requested = int(category_id)
     return [
         key

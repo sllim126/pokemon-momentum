@@ -234,6 +234,9 @@
     .tools input { flex: 1 1 auto; }
     .tools select { flex: 0 1 auto; max-width: 48%; }
     .rows { list-style: none; margin: 0; padding: 0 0 calc(12px + var(--safe-b)); }
+    /* Section heads in Market Stats (Markets, Eras). */
+    .rows > li.group-head { padding: 14px 14px 4px; font-size: 13px; font-weight: 700; }
+    .rows > li.group-head span { font-weight: 400; color: var(--muted); }
     .row {
       display: grid;
       grid-template-columns: 44px minmax(0, 1fr) auto;
@@ -755,7 +758,7 @@
       { key: "set", group: "Research", research: true, hidden: true, parent: "sets", label: "Set", desc: "", price: "latest_price", change: "", changeLabel: "" },
       { key: "species", group: "Research", research: true, label: "Pokémon", desc: "Every printing of a Pokémon across all sets.", price: "latest_price", change: "", changeLabel: "" },
       { key: "indexes", group: "Research", research: true, kindless: true, view: "indexes", label: "Market Stats",
-        desc: "Each index follows the most valuable cards of an era, like a stock index. Every index started at 1,000." },
+        desc: "Like a stock index, every index started at 1,000. Markets follow every product, each counting equally; Eras follow the most valuable cards of an era." },
       { key: "set_values", group: "Research", research: true, kindless: true, hidden: true, view: "set_values", label: "Market Stats",
         desc: "What it costs to buy every card in a set, and how much of that value sits in its top cards." },
       // Market Stats tabs added 2026-11-06, as on desktop (loadInsight draws them into the guide area).
@@ -796,6 +799,12 @@
       JP: ["jp_sv100", "jp_pokemon100"],
     };
     const OVERALL_INDEXES = new Set(["pokemon100", "jp_pokemon100"]);
+    // Market indexes (as MARKET_INDEXES in desktop_home.html): every product priced $2+,
+    // equal-weighted, listed in their own "Markets" group above the eras.
+    const MARKET_INDEXES = {
+      EN: ["market_all", "market_singles", "market_sealed"],
+      JP: ["jp_market_all", "jp_market_singles", "jp_market_sealed"],
+    };
     // A set's "Which cards" menu (rarity filters /group_products understands).
     const SET_FILTER_LABELS = {
       all: "All cards", hits: "Hits only", ir_plus: "Illustration Rare and up", bulk: "Bulk", common: "Common", uncommon: "Uncommon",
@@ -1452,9 +1461,11 @@
       return cached(`index:${key}`, () => getJson(`/index-overview-data?index=${encodeURIComponent(key)}&category_id=${category}`));
     }
     // Every index for this market, newest era first; one that fails to load is left out.
+    // Each row says its group ("markets" or "eras") and its place in that group's list.
     function fetchIndexes() {
-      const keys = INDEXES[state.market];
-      return Promise.all(keys.map((key) => fetchIndex(key).then((payload) => ({ key, era: keys.indexOf(key), payload })).catch(() => null)))
+      const groups = [["markets", MARKET_INDEXES[state.market] || []], ["eras", INDEXES[state.market]]];
+      return Promise.all(groups.flatMap(([group, keys]) => keys.map((key) => fetchIndex(key)
+        .then((payload) => ({ key, group, era: keys.indexOf(key), payload })).catch(() => null))))
         .then((rows) => rows.filter(Boolean));
     }
     // Set Explorer numbers for Market Stats → Set values.
@@ -1503,14 +1514,20 @@
       if (list.view === "indexes") {
         const sum = (r) => r.payload.summary || {};
         const by = { era: (r) => r.era, change30: (r) => -(sum(r).day30_change?.pct ?? -Infinity), start: (r) => -(sum(r).all_time_index_change?.pct ?? -Infinity) }[sort] || ((r) => r.era);
-        return state.rows.filter((r) => !text || String(r.payload.index_name).toLowerCase().includes(text))
-          .sort((a, b) => (OVERALL_INDEXES.has(b.key) - OVERALL_INDEXES.has(a.key)) || by(a) - by(b))
-          .map((r) => {
-            const info = sum(r);
-            return infoRow(el("span", { class: "logo-ph", text: r.key.startsWith("jp_") ? "JP" : "EN" }), r.payload.index_name,
-              `${r.payload.description || ""}${info.as_of ? ` · as of ${fmtDate(info.as_of)}` : ""}`,
-              [el("span", { class: "price", text: level(info.current_level) }), changePill(info.day30_change?.pct, "30d")],
-              () => openIndex(r.key), OVERALL_INDEXES.has(r.key) ? el("span", { class: "tag", text: "Overall" }) : null);
+        const matching = state.rows.filter((r) => !text || String(r.payload.index_name).toLowerCase().includes(text));
+        // Markets then Eras; markets keep their own order (whole, singles, sealed) for the era sort.
+        return [["markets", "Markets", "every product, each counting equally"], ["eras", "Eras", "the most valuable cards of each era"]]
+          .flatMap(([group, title, note]) => {
+            const rows = matching.filter((r) => r.group === group)
+              .sort((a, b) => (OVERALL_INDEXES.has(b.key) - OVERALL_INDEXES.has(a.key)) || (group === "markets" && sort === "era" ? a.era - b.era : by(a) - by(b)));
+            if (!rows.length) return [];
+            return [el("li", { class: "group-head" }, title, el("span", { text: ` · ${note}` })), ...rows.map((r) => {
+              const info = sum(r);
+              return infoRow(el("span", { class: "logo-ph", text: r.key.startsWith("jp_") ? "JP" : "EN" }), r.payload.index_name,
+                `${r.payload.description || ""}${info.as_of ? ` · as of ${fmtDate(info.as_of)}` : ""}`,
+                [el("span", { class: "price", text: level(info.current_level) }), changePill(info.day30_change?.pct, "30d")],
+                () => openIndex(r.key), OVERALL_INDEXES.has(r.key) ? el("span", { class: "tag", text: "Overall" }) : null);
+            })];
           });
       }
       let rows = state.rows.filter((r) => (!state.era || r.generation === state.era) && (!text || `${r.groupName} ${r.generation || ""}`.toLowerCase().includes(text)));
@@ -1574,7 +1591,12 @@
       const parts = [`Level ${level(info.current_level)}`];
       if (Number.isFinite(info.day30_change?.pct)) parts.push(`${pct(info.day30_change.pct)} over 30 days`);
       if (series.length && Number.isFinite(info.all_time_index_change?.pct)) parts.push(`${pct(info.all_time_index_change.pct)} since ${fmtDate(series[0].date)}`);
-      parts.push(`average card ${money(info.average_card_price)}`);
+      // Market indexes (equal-weighted) also give their product count and breadth: the share of
+      // products above their 30-day average (the desktop app charts it on a Breadth tab).
+      if (payload.method === "equal_weight") {
+        parts.push(`${Number(info.product_count || 0).toLocaleString()} products, average ${money(info.average_card_price)}`);
+        if (Number.isFinite(info.breadth_pct)) parts.push(`${Math.round(info.breadth_pct)}% above their 30-day average`);
+      } else parts.push(`average card ${money(info.average_card_price)}`);
       $("listDesc").textContent = `${payload.description || ""}. ${parts.join(" · ")}.`;
       const points = series.map((p) => ({ date: String(p.date).slice(0, 10), price: Number(p.index_level), sma30: NaN })).filter((p) => p.price > 0);
       if (points.length > 1) {
@@ -2081,7 +2103,8 @@
       if (list.view) {
         const items = researchRows(list);
         const noun = list.view === "indexes" ? "indexes" : "sets";
-        $("listCount").textContent = state.rows.length ? `${items.length}${items.length !== state.rows.length ? ` of ${state.rows.length}` : ""} ${noun}` : "";
+        const shown = items.filter((item) => !item.classList.contains("group-head")).length;  // not the section heads
+        $("listCount").textContent = state.rows.length ? `${shown}${shown !== state.rows.length ? ` of ${state.rows.length}` : ""} ${noun}` : "";
         $("rows").replaceChildren(...(items.length ? items : [el("li", { class: "note", text: state.rows.length ? "Nothing matches. Clear the filter or pick All eras." : "Couldn't load this view. Try again in a moment." })]));
         return;
       }
