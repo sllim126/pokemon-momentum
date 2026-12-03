@@ -1468,7 +1468,8 @@
       const category = key.startsWith("jp_") ? 85 : 3;
       return cached(`index:${key}`, () => getJson(`/index-overview-data?index=${encodeURIComponent(key)}&category_id=${category}`));
     }
-    // Every index for this market, newest era first; one that fails to load is left out.
+    // Every index for this market: markets, eras (newest first) and, for an admin, graded. One that
+    // fails to load is left out (a graded index answers 404 to anyone but an admin).
     // Each row says its group ("markets" or "eras") and its place in that group's list.
     function fetchIndexes() {
       const groups = [["markets", MARKET_INDEXES[state.market] || []], ["eras", INDEXES[state.market]],

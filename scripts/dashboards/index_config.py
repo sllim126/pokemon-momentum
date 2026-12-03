@@ -1,4 +1,8 @@
-"""Auditable market-index definitions shared by builders, validation, and routes."""
+"""Market-index definitions shared by the builders, the validators and the routes.
+
+Three groups (see "group" below): the era indexes (top N cards by price), the market indexes
+(MARKET_INDEX_DEFINITIONS) and the admin-only graded indexes (GRADED_INDEX_DEFINITIONS).
+"""
 
 SV100_GROUP_IDS = [
     24325, 24326, 24269, 24073, 23821, 23651, 23537, 23529,
@@ -16,9 +20,10 @@ SV100_GROUP_IDS = [
 #   a whole market) or "graded" (equal-weighted over PriceCharting graded prices; admin-only
 #   for now). Market Stats shows the groups separately. Default "eras".
 # - method: "top_n" (default: the top N cards by price, added up) or "equal_weight" (every
-#   product of the given kinds priced MARKET_INDEX_MIN_PRICE or more counts equally; see
-#   api._build_market_index_payload).
-# - kinds: for equal_weight, the productKind values included ("card" = singles, "sealed").
+#   product counts equally; see api._build_market_index_payload, or
+#   api._build_graded_index_payload for an index with a "grade").
+# - kinds: for a market index, the productKind values included ("card" = singles, "sealed").
+# - grade, internal: see GRADED_INDEX_DEFINITIONS below.
 INDEX_DEFINITIONS = {
     "pokemon100": {
         "index_name": "Pokemon Top 151",

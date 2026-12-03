@@ -1319,6 +1319,8 @@ def _unstable_cards_cte(price_source: str, category_id: int, group_ids_sql: str)
 # Checked 2026-12-03 against real data: from 2025-01-02 to 2026-12-02 the English whole-market
 # index rose 180%; the typical product priced $2+ on 2025-01-02 rose 172-182% (geometric mean,
 # median, total value), so averaging daily moves tracks what products actually did.
+# The graded indexes (below) share the gap, clip, start and breadth settings, with their own
+# price floor (GRADED_INDEX_MIN_PRICE) and jump rule.
 MARKET_INDEX_MIN_PRICE = 2.0  # same floor as market mood: bulk moves in cent steps
 MARKET_INDEX_MAX_GAP_DAYS = 14  # a longer gap between two prices isn't a day-to-day move
 MARKET_INDEX_RATIO_CLIP = (0.5, 2.0)

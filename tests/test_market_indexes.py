@@ -1,7 +1,9 @@
-"""Market indexes (api._build_market_index_payload): equal-weighted, cleaned prices, clipped moves.
+"""Market and graded indexes: equal-weighted, cleaned prices, clipped moves, bad jumps left out.
 
-A few made-up products in an in-memory DuckDB stand in for the price history, so each rule can
-be checked with numbers worked out by hand.
+api._build_market_index_payload (TCGplayer prices) and api._build_graded_index_payload
+(PriceCharting graded prices) run against a few made-up products in an in-memory DuckDB, so
+each rule can be checked with numbers worked out by hand. Also: graded indexes are admin-only,
+and an index page's own ?tab= link isn't forwarded as an old dashboard link.
 """
 
 import unittest

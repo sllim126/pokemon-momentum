@@ -1381,7 +1381,8 @@
       const category = key.startsWith("jp_") ? 85 : 3;
       return cached(`index:${key}`, () => getJson(`/index-overview-data?index=${encodeURIComponent(key)}&category_id=${category}`));
     }
-    // Every index for this market, newest era first; one that fails to load is left out.
+    // Every index for this market: markets, eras (newest first) and, for an admin, graded. One that
+    // fails to load is left out (a graded index answers 404 to anyone but an admin).
     // Each row says its group ("markets" or "eras") and its place in that group's list.
     function fetchIndexes() {
       const groups = [["markets", MARKET_INDEXES[state.market] || []], ["eras", INDEXES[state.market]],
@@ -1838,7 +1839,8 @@
         if (seq === listRequestSeq) $("listLoading").hidden = true;
       }
     }
-    // Market indexes table (Research > Indexes): each index's level and changes, filtered by name.
+    // Indexes table (Research > Market Stats > Indexes): each index's level and changes, filtered by
+    // name, in groups (Markets, Eras, and Graded for an admin).
     function renderIndexes() {
       const text = $("filterInput").value.trim().toLowerCase();
       let rows = state.indexRows.filter((r) => !text || String(r.payload.index_name).toLowerCase().includes(text));
@@ -1888,7 +1890,8 @@
       tr.addEventListener("click", () => openIndex(r.key));
       return tr;
     }
-    // Header line and chart for one index; set-release dates are drawn as markers.
+    // Header line and chart for one index; set-release dates are drawn as markers. Market and graded
+    // indexes also give their product count and breadth; graded ones no average price (PriceCharting).
     function describeIndex(payload) {
       if (!payload) return;
       const info = payload.summary || {};
@@ -2036,7 +2039,8 @@
       }
     }
 
-    // A market index's Breadth and Method tabs (payload from api._build_market_index_payload).
+    // A market or graded index's Breadth and Method tabs (payload from api._build_market_index_payload
+    // or _build_graded_index_payload); a graded index's Method tab is renderGradedMethod.
     function renderMarketIndexInfo(payload, view) {
       const rule = payload.market_rule || {};
       const kinds = payload.kinds || [];

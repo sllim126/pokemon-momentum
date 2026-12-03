@@ -1,4 +1,8 @@
-"""Validate persisted market-index snapshots and write an operator audit report."""
+"""Validate the saved index snapshots and write an operator audit report.
+
+Era indexes are checked against their set universe and holdings count; market and graded
+indexes (method "equal_weight") by validate_market_snapshot, since every product is in.
+"""
 
 from __future__ import annotations
 
@@ -19,11 +23,13 @@ DEFAULT_REPORT = REPO_ROOT / "output" / "index_overview_validation.md"
 
 
 def validate_market_snapshot(payload: dict, definition: dict) -> list[str]:
-    """Checks for an equal-weighted market index (index_config.MARKET_INDEX_DEFINITIONS).
+    """Checks for an equal-weighted market or graded index (index_config.MARKET_INDEX_DEFINITIONS,
+    GRADED_INDEX_DEFINITIONS).
 
-    It has no set universe, reshuffles or fixed holdings count: every product is in. The
-    holdings are just the most valuable products, so check those are real, ranked and of the
-    index's kinds, and that the series runs to the payload's latest date.
+    It has no set universe, reshuffles or fixed holdings count: every product is in. A market
+    index's holdings are just its most valuable products, so check those are real, ranked and
+    of the index's kinds; a graded index has none (PriceCharting prices must link back). Both
+    must have a series that runs to the payload's latest date.
     """
     errors: list[str] = []
     index_key = str(payload.get("index_key") or "unknown")
