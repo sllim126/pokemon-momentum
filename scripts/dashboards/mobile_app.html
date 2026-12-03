@@ -806,6 +806,12 @@
       EN: ["market_all", "market_singles", "market_sealed"],
       JP: ["jp_market_all", "jp_market_singles", "jp_market_sealed"],
     };
+    // Graded market indexes (as GRADED_INDEXES in desktop_home.html): admin-only for now, listed
+    // once enableOwnerReviewNotes() has confirmed an admin; the server 404s everyone else.
+    const GRADED_INDEXES = {
+      EN: ["graded_psa10", "graded_9"],
+      JP: ["jp_graded_psa10", "jp_graded_9"],
+    };
     // A set's "Which cards" menu (rarity filters /group_products understands).
     const SET_FILTER_LABELS = {
       all: "All cards", hits: "Hits only", ir_plus: "Illustration Rare and up", bulk: "Bulk", common: "Common", uncommon: "Uncommon",
@@ -1004,6 +1010,7 @@
         $("accountBtn").setAttribute("aria-label", "Account");
         if (!payload.user?.is_admin) return;
         ownerSignedIn = true;  // TCGplayer links drawn from now on skip the affiliate wrapper
+        if (currentList()?.view === "indexes") loadList();  // add the admin-only graded indexes
         const draft = readStore(REVIEW_DRAFT_KEY, {});
         $("reviewNoteTitle").value = draft.title || "";
         $("reviewDetails").value = draft.details || "";
@@ -1461,10 +1468,12 @@
       const category = key.startsWith("jp_") ? 85 : 3;
       return cached(`index:${key}`, () => getJson(`/index-overview-data?index=${encodeURIComponent(key)}&category_id=${category}`));
     }
-    // Every index for this market, newest era first; one that fails to load is left out.
+    // Every index for this market: markets, eras (newest first) and, for an admin, graded. One that
+    // fails to load is left out (a graded index answers 404 to anyone but an admin).
     // Each row says its group ("markets" or "eras") and its place in that group's list.
     function fetchIndexes() {
-      const groups = [["markets", MARKET_INDEXES[state.market] || []], ["eras", INDEXES[state.market]]];
+      const groups = [["markets", MARKET_INDEXES[state.market] || []], ["eras", INDEXES[state.market]],
+        ["graded", ownerSignedIn ? GRADED_INDEXES[state.market] || [] : []]];
       return Promise.all(groups.flatMap(([group, keys]) => keys.map((key) => fetchIndex(key)
         .then((payload) => ({ key, group, era: keys.indexOf(key), payload })).catch(() => null))))
         .then((rows) => rows.filter(Boolean));
@@ -1517,7 +1526,8 @@
         const by = { era: (r) => r.era, change30: (r) => -(sum(r).day30_change?.pct ?? -Infinity), start: (r) => -(sum(r).all_time_index_change?.pct ?? -Infinity) }[sort] || ((r) => r.era);
         const matching = state.rows.filter((r) => !text || String(r.payload.index_name).toLowerCase().includes(text));
         // Markets then Eras; markets keep their own order (whole, singles, sealed) for the era sort.
-        return [["markets", "Markets", "every product, each counting equally"], ["eras", "Eras", "the most valuable cards of each era"]]
+        return [["markets", "Markets", "every product, each counting equally"], ["eras", "Eras", "the most valuable cards of each era"],
+          ["graded", "Graded (admin only)", "PriceCharting graded prices; not public yet"]]
           .flatMap(([group, title, note]) => {
             const rows = matching.filter((r) => r.group === group)
               .sort((a, b) => (ALL_ERA_INDEXES.has(b.key) - ALL_ERA_INDEXES.has(a.key)) || (group === "markets" && sort === "era" ? a.era - b.era : by(a) - by(b)));
@@ -1594,7 +1604,11 @@
       if (series.length && Number.isFinite(info.all_time_index_change?.pct)) parts.push(`${pct(info.all_time_index_change.pct)} since ${fmtDate(series[0].date)}`);
       // Market indexes (equal-weighted) also give their product count and breadth: the share of
       // products above their 30-day average (the desktop app charts it on a Breadth tab).
-      if (payload.method === "equal_weight") {
+      if (payload.grade) {
+        // Graded: no average price, since PriceCharting prices on the site must link back.
+        parts.push(`${Number(info.product_count || 0).toLocaleString()} cards, prices from PriceCharting`);
+        if (Number.isFinite(info.breadth_pct)) parts.push(`${Math.round(info.breadth_pct)}% above their 30-day average`);
+      } else if (payload.method === "equal_weight") {
         parts.push(`${Number(info.product_count || 0).toLocaleString()} products, average ${money(info.average_card_price)}`);
         if (Number.isFinite(info.breadth_pct)) parts.push(`${Math.round(info.breadth_pct)}% above their 30-day average`);
       } else parts.push(`average card ${money(info.average_card_price)}`);

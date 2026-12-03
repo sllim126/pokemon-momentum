@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-03 (market indexes)
+Last updated: 2026-12-03 (market indexes; graded indexes admin-only)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,13 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-03 Graded market indexes, admin-only (owner: "even if it's not public for now"):
+  PSA 10 Market and Grade 9 Market for English and Japanese, from PriceCharting's daily graded
+  prices since 2026-10-09, every card $10+ counting equally (same chain as the market indexes).
+  Cards whose price stepped 3x+ in one go are left out as bad data (1,840 English PSA 10 cards,
+  e.g. Garchomp LV.X $3,367 to $900,000). Real data 2026-12-03: English PSA 10 1,116 (+11.6% in
+  8 weeks, 33,067 cards), grade 9 1,148; Japanese PSA 10 1,072, grade 9 1,053. No card prices
+  or averages shown (PriceCharting link-back rule); the server 404s anyone but an admin.
 - 2026-12-03 Market indexes (owner, 2026-11-05; per market, chosen 2026-12-03): Market Stats →
   Indexes now has two groups, Markets and Eras, on desktop and phone. Markets: Whole Market,
   Singles Market, Sealed Market for English and the same three for Japanese. Every product
@@ -874,9 +881,12 @@ Market Site: Lists, Research and Data
   trend window is under 30 days until mid-November. Next: review the picks once a full month of
   history exists; maybe BGS/CGC/SGC 10s (columns exist); drop "(Beta)" when the owner is happy.
   Rules: every price links to PriceCharting; never assume higher grade = higher price.
-- [planned] Market indexes, next steps (the first part was built 2026-12-03, see Recently
-  Completed): a graded market index (PriceCharting graded prices, history from 2026-10-09);
-  weight the market indexes by price x PriceCharting sales volume once a few months of volume
+- [planned] Graded market indexes (admin-only, built 2026-12-03 on branch
+  `feature/graded-index`, see Recently Completed): owner to look them over (Market Stats →
+  Indexes, "Graded (admin only)" at the bottom, signed in), then decide whether to publish
+  (remove `internal` in index_config.GRADED_INDEX_DEFINITIONS) and whether to add BGS/CGC/SGC
+  10s or other grades. Keep the PriceCharting link-back rule for anything shown.
+- [planned] Market indexes, next steps: weight the market indexes by price x PriceCharting sales volume once a few months of volume
   exist (earlier years would use today's weights; say so on the chart). Watch the first
   nightly runs: index step time and memory.
 - [idea] Neo 100, EX 100 and JP Top 100 still have days moving 10-25% that the unstable-price

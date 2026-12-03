@@ -1,8 +1,14 @@
-"""Build the JSON snapshot for every market index in one category.
+"""Build the JSON snapshot for every index of one category (index_config.INDEX_DEFINITIONS).
 
-Each index payload (level series, holdings, included sets, reshuffles) is computed from
-the parquet price history and saved for /index-overview-data. The nightly update runs this
-after the parquet export so the newest day is included.
+Each payload is saved for /index-overview-data. Three kinds (api._build_index_overview_payload):
+- era indexes: level series, holdings, included sets and reshuffles, from the parquet price
+  history;
+- market indexes (whole market, singles, sealed): equal-weighted over every product priced
+  $2+, from the parquet history with the night's odd-sale overrides (cleaned prices);
+- graded indexes (admin-only): equal-weighted over PriceCharting's graded prices
+  (pricecharting_prices).
+The nightly update runs this after the parquet export, and after the odd-sales and
+PriceCharting steps, so the newest day is included.
 """
 
 import argparse
@@ -44,8 +50,9 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     """Build and save the payload of each requested index (api._build_index_overview_payload).
 
-    Reads parquet and writes JSON files only, so it is safe to run while the site is up (about
-    2.5 minutes for both markets). Returns 1 if the category has no indexes.
+    Reads the price history and writes JSON files only, so it is safe to run while the site is
+    up (about 4 minutes for both markets: 2.5 for the era indexes, 1.3 for the market indexes,
+    a few seconds for the graded ones). Returns 1 if the category has no indexes.
     """
     args = parse_args()
     requested_indexes = [str(value or "").strip().lower() for value in args.index if str(value or "").strip()]

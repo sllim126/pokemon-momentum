@@ -96,6 +96,10 @@ from scripts.dashboards.query_support import (
 from scripts.dashboards.index_config import INDEX_DEFINITIONS, index_keys_for_category
 from scripts.common.selling_costs import CHANNELS, DEFAULT_CHANNEL
 from scripts.common.pricecharting import PRODUCT_URL as PRICECHARTING_PRODUCT_URL
+from scripts.common.pricecharting import PRICE_COLUMNS as _PRICECHARTING_PRICE_COLUMNS
+
+# pricecharting_prices columns that hold a graded price (the graded indexes pick one).
+PRICECHARTING_GRADE_COLUMNS = frozenset(_PRICECHARTING_PRICE_COLUMNS.values()) - {"ungraded"}
 from scripts.dashboards.hold_check import hold_check
 from scripts.dashboards.metrics import install_metrics
 from scripts.dashboards.visitors import install_visitor_counting
@@ -1315,6 +1319,8 @@ def _unstable_cards_cte(price_source: str, category_id: int, group_ids_sql: str)
 # Checked 2026-12-03 against real data: from 2025-01-02 to 2026-12-02 the English whole-market
 # index rose 180%; the typical product priced $2+ on 2025-01-02 rose 172-182% (geometric mean,
 # median, total value), so averaging daily moves tracks what products actually did.
+# The graded indexes (below) share the gap, clip, start and breadth settings, with their own
+# price floor (GRADED_INDEX_MIN_PRICE) and jump rule.
 MARKET_INDEX_MIN_PRICE = 2.0  # same floor as market mood: bulk moves in cent steps
 MARKET_INDEX_MAX_GAP_DAYS = 14  # a longer gap between two prices isn't a day-to-day move
 MARKET_INDEX_RATIO_CLIP = (0.5, 2.0)
@@ -1323,6 +1329,198 @@ MARKET_INDEX_RATIO_CLIP = (0.5, 2.0)
 # hundred products and would stand for nothing.
 MARKET_INDEX_START_COUNT = 1000
 MARKET_INDEX_BREADTH_DAYS = 30  # the breadth line: share of products above their 30-day average
+
+
+def _equal_weight_series(index_key: str, definition: dict, days: list[dict]) -> list[dict]:
+    """Chain per-day rows into an index series (market and graded indexes).
+
+    Each row of `days` has date, counted (products with a day-to-day move), ratio (their
+    average price ratio), priced, total_value, above and off_average (for breadth). The series
+    starts the day before the first day with MARKET_INDEX_START_COUNT counted moves (or a
+    quarter of the latest day's count, for small markets) at base_level; that day's own move
+    isn't part of the index, every later day applies its move.
+    """
+    if not days:
+        raise HTTPException(status_code=404, detail=f"No prices for index {index_key}")
+    start_count = min(MARKET_INDEX_START_COUNT, max(1, int(days[-1]["counted"] or 0) // 4))
+    first_move = next((i for i, day in enumerate(days) if int(day["counted"] or 0) >= start_count), None)
+    if first_move is None:
+        raise HTTPException(status_code=404, detail=f"Not enough products yet for index {index_key}")
+    start = max(0, first_move - 1)
+    level_now = float(definition.get("base_level") or 1000.0)
+    series: list[dict] = []
+    for i, day in enumerate(days[start:]):
+        if i and day["ratio"] is not None:  # the base day has no move
+            level_now *= float(day["ratio"])
+        off = int(day["off_average"] or 0)
+        series.append({
+            "date": str(day["date"]),
+            "index_level": level_now,
+            "aggregate_value": float(day["total_value"] or 0.0),
+            "constituent_count": int(day["priced"] or 0),
+            "breadth_pct": (int(day["above"] or 0) / off * 100.0) if off else None,
+            "turnover_pct": 0.0,
+            "reconstitution": False,
+        })
+    return series
+
+
+def _equal_weight_summary(series: list[dict], holdings_count: int) -> dict:
+    """Headline numbers of a market or graded index, in the shape the index pages read."""
+    latest = series[-1]
+    first_level = float(series[0]["index_level"])
+    day1_abs, day1_pct = _format_days_delta(series, "index_level", 1)
+    day7_abs, day7_pct = _format_days_delta(series, "index_level", 7)
+    day30_abs, day30_pct = _format_days_delta(series, "index_level", 30)
+    product_count = int(latest["constituent_count"])
+    return {
+        "as_of": latest["date"],
+        "current_level": float(latest["index_level"]),
+        "current_aggregate": float(latest["aggregate_value"]),
+        "holdings_count": holdings_count,
+        "product_count": product_count,
+        "average_card_price": (float(latest["aggregate_value"]) / product_count) if product_count else None,
+        "breadth_pct": latest["breadth_pct"],
+        "day1_change": {"abs": day1_abs, "pct": day1_pct},
+        "day7_change": {"abs": day7_abs, "pct": day7_pct},
+        "day30_change": {"abs": day30_abs, "pct": day30_pct},
+        "all_time_index_change": {
+            "abs": float(latest["index_level"]) - first_level,
+            "pct": (float(latest["index_level"]) / first_level * 100.0 - 100.0) if first_level else None,
+        },
+        "all_time_aggregate_change": {"abs": None, "pct": None},
+        "latest_reconstitution_date": None,
+    }
+
+
+# Graded market indexes (index_config.GRADED_INDEX_DEFINITIONS; admin-only for now, owner
+# 2026-12-03). Same equal-weighted method as the market indexes, over PriceCharting's daily
+# graded prices (pricecharting_prices, history from 2026-10-09): every card with a price for
+# the index's grade of GRADED_INDEX_MIN_PRICE or more counts equally. A card is PriceCharting's
+# product (pc_id). Japanese cards are the rows whose set name starts "Pokemon Japanese".
+# PriceCharting prices are already smoothed (no single odd sales to take out), but each day's
+# ratio is clipped like the market indexes'. No card prices are shown (holdings stay empty):
+# PriceCharting prices on the site must link back to PriceCharting, and the index level is
+# our own number; the Method tab credits and links PriceCharting. If the PriceCharting plan
+# ends, delete these snapshots with the rest of its data.
+GRADED_INDEX_MIN_PRICE = 10.0  # a graded slab under $10 is mostly the grading fee
+# PriceCharting's graded prices are smoothed, so a step of 3x or more up or down in one go is
+# almost always bad data: Garchomp LV.X's PSA 10 went from $3,367 to $900,000 between
+# 2026-10-09 and 2026-12-03. A card with such a step in the last UNSTABLE_WINDOW_DAYS is left
+# out of the graded index for its whole history (the era indexes' unstable rule, with one
+# step instead of four). Checked 2026-12-03: 1,840 of 35,017 English PSA 10 cards and 285 of
+# 14,406 Japanese; the English PSA 10 index went from +17% to +11.5% over the 8 weeks, which
+# no longer depends on a few repriced cards.
+GRADED_INDEX_JUMP_RATIO = 3.0
+PRICECHARTING_JAPANESE_SET_PREFIX = "Pokemon Japanese"
+
+
+def _build_graded_index_payload(category_id: int, index_key: str, definition: dict) -> dict:
+    """Payload of a graded market index (see GRADED_INDEX_MIN_PRICE above)."""
+    grade = str(definition.get("grade") or "")
+    if grade not in PRICECHARTING_GRADE_COLUMNS:
+        raise HTTPException(status_code=500, detail=f"Index {index_key} has no known grade")
+    if not db_has_table("pricecharting_prices"):
+        raise HTTPException(status_code=404, detail="No PriceCharting prices")
+    japanese = "LIKE" if int(category_id) == 85 else "NOT LIKE"
+    prefix = PRICECHARTING_JAPANESE_SET_PREFIX.replace("'", "''")
+    low, high = MARKET_INDEX_RATIO_CLIP
+    floor = GRADED_INDEX_MIN_PRICE
+    counted = f"prev >= {floor} AND date - prev_date <= {MARKET_INDEX_MAX_GAP_DAYS}"
+    jump = GRADED_INDEX_JUMP_RATIO
+    graded_cte = f"""
+    g_all AS (
+      -- one price per PriceCharting product and day
+      SELECT pc_id, snapshot_date AS date, MAX({grade}) AS price, ANY_VALUE(product_name) AS product_name,
+        ANY_VALUE(set_name) AS set_name
+      FROM pricecharting_prices
+      WHERE {grade} > 0 AND COALESCE(set_name, '') {japanese} '{prefix}%'
+      GROUP BY pc_id, snapshot_date
+    ),
+    steps AS (
+      SELECT pc_id, date, price, LAG(price) OVER (PARTITION BY pc_id ORDER BY date) AS prev
+      FROM g_all
+    ),
+    jumped AS (
+      -- cards left out: a GRADED_INDEX_JUMP_RATIO step up or down within UNSTABLE_WINDOW_DAYS
+      SELECT pc_id, COUNT(*) AS jumps, MAX(GREATEST(price, prev)) AS peak_price
+      FROM steps
+      WHERE prev > 0 AND (price / prev >= {jump} OR prev / price >= {jump})
+        AND date >= (SELECT MAX(date) FROM g_all) - INTERVAL {UNSTABLE_WINDOW_DAYS} DAY
+      GROUP BY pc_id
+    ),
+    g AS (SELECT pc_id, date, price FROM g_all WHERE pc_id NOT IN (SELECT pc_id FROM jumped))"""
+    cols, rows = q(f"""
+    WITH {graded_cte},
+    w AS (
+      SELECT date, price,
+        LAG(price) OVER s AS prev,
+        LAG(date) OVER s AS prev_date,
+        AVG(price) OVER (
+          PARTITION BY pc_id ORDER BY date
+          RANGE BETWEEN INTERVAL {MARKET_INDEX_BREADTH_DAYS - 1} DAY PRECEDING AND CURRENT ROW
+        ) AS avg30
+      FROM g
+      WINDOW s AS (PARTITION BY pc_id ORDER BY date)
+    )
+    SELECT
+      date,
+      COUNT(*) FILTER (WHERE {counted}) AS counted,
+      AVG(LEAST(GREATEST(price / prev, {low}), {high})) FILTER (WHERE {counted}) AS ratio,
+      COUNT(*) FILTER (WHERE price >= {floor}) AS priced,
+      SUM(price) FILTER (WHERE price >= {floor}) AS total_value,
+      COUNT(*) FILTER (WHERE price >= {floor} AND price > avg30) AS above,
+      COUNT(*) FILTER (WHERE price >= {floor} AND price <> avg30) AS off_average
+    FROM w
+    GROUP BY date
+    ORDER BY date
+    """)
+    series = _equal_weight_series(index_key, definition, [dict(zip(cols, row)) for row in rows])
+    # How many cards the jump rule leaves out, and the ten most valuable of them by name only
+    # (no prices: PriceCharting prices on the site must link back), for the Method tab.
+    jumped_count, jumped_names = q(f"""
+    WITH {graded_cte},
+    named AS (
+      SELECT j.pc_id, j.jumps, j.peak_price, ANY_VALUE(a.product_name) AS product_name, ANY_VALUE(a.set_name) AS set_name
+      FROM jumped j JOIN g_all a USING (pc_id)
+      GROUP BY 1, 2, 3
+    )
+    SELECT (SELECT COUNT(*) FROM jumped) AS left_out,
+      list(struct_pack(product_name := product_name, set_name := set_name, jumps := jumps) ORDER BY peak_price DESC)[1:10] AS examples
+    FROM named
+    """)[1][0]
+    return {
+        "index_key": index_key,
+        "index_name": str(definition.get("index_name") or index_key),
+        "group": "graded",
+        "method": "equal_weight",
+        "kinds": ["card"],
+        "grade": grade,
+        "internal": True,
+        "source": {"name": "PriceCharting", "url": "https://www.pricecharting.com/category/pokemon-cards"},
+        "market_rule": {
+            "min_price": GRADED_INDEX_MIN_PRICE,
+            "max_gap_days": MARKET_INDEX_MAX_GAP_DAYS,
+            "ratio_clip": list(MARKET_INDEX_RATIO_CLIP),
+            "breadth_days": MARKET_INDEX_BREADTH_DAYS,
+            "jump_ratio": GRADED_INDEX_JUMP_RATIO,
+            "jump_window_days": UNSTABLE_WINDOW_DAYS,
+        },
+        "jumped_left_out": int(jumped_count or 0),
+        "jumped_examples": [dict(item) for item in (jumped_names or [])],
+        "unstable_excluded": [],
+        "description": str(definition.get("description") or ""),
+        "base_level": float(definition.get("base_level") or 1000.0),
+        "constituent_limit": 0,
+        "release_markers_enabled": False,
+        "latest_date": series[-1]["date"],
+        "included_sets": [],
+        "set_releases": [],
+        "summary": _equal_weight_summary(series, 0),
+        "series": series,
+        "reconstitution_events": [],
+        "holdings": [],
+    }
 
 
 def _build_market_index_payload(category_id: int, index_key: str, definition: dict) -> dict:
@@ -1387,32 +1585,7 @@ def _build_market_index_payload(category_id: int, index_key: str, definition: di
     ORDER BY date
     """)
     days = [dict(zip(cols, row)) for row in rows]
-    if not days:
-        raise HTTPException(status_code=404, detail=f"No prices for index {index_key}")
-    start_count = min(MARKET_INDEX_START_COUNT, max(1, int(days[-1]["counted"] or 0) // 4))
-    first_move = next((i for i, day in enumerate(days) if int(day["counted"] or 0) >= start_count), None)
-    if first_move is None:
-        raise HTTPException(status_code=404, detail=f"Not enough products yet for index {index_key}")
-    # The day before the first counted move is the base day (its own move, from the day
-    # before it, isn't part of the index); every later day applies its move.
-    start = max(0, first_move - 1)
-
-    base_level = float(definition.get("base_level") or 1000.0)
-    level_now = base_level
-    series: list[dict] = []
-    for i, day in enumerate(days[start:]):
-        if i and day["ratio"] is not None:  # the base day has no move
-            level_now *= float(day["ratio"])
-        off = int(day["off_average"] or 0)
-        series.append({
-            "date": str(day["date"]),
-            "index_level": level_now,
-            "aggregate_value": float(day["total_value"] or 0.0),
-            "constituent_count": int(day["priced"] or 0),
-            "breadth_pct": (int(day["above"] or 0) / off * 100.0) if off else None,
-            "turnover_pct": 0.0,
-            "reconstitution": False,
-        })
+    series = _equal_weight_series(index_key, definition, days)
     latest_date = series[-1]["date"]
 
     # The 100 most valuable products in the index on the latest day (TCGplayer's own prices,
@@ -1447,30 +1620,7 @@ def _build_market_index_payload(category_id: int, index_key: str, definition: di
         item.update(rank=int(item["rank"]), productId=int(item["productId"]), groupId=int(item["groupId"]),
                     marketPrice=float(item["marketPrice"] or 0.0), subTypeName=str(item.get("subTypeName") or ""))
 
-    latest = series[-1]
-    first_level = float(series[0]["index_level"])
-    day1_abs, day1_pct = _format_days_delta(series, "index_level", 1)
-    day7_abs, day7_pct = _format_days_delta(series, "index_level", 7)
-    day30_abs, day30_pct = _format_days_delta(series, "index_level", 30)
-    product_count = int(latest["constituent_count"])
-    summary = {
-        "as_of": latest_date,
-        "current_level": float(latest["index_level"]),
-        "current_aggregate": float(latest["aggregate_value"]),
-        "holdings_count": len(holdings),
-        "product_count": product_count,
-        "average_card_price": (float(latest["aggregate_value"]) / product_count) if product_count else None,
-        "breadth_pct": latest["breadth_pct"],
-        "day1_change": {"abs": day1_abs, "pct": day1_pct},
-        "day7_change": {"abs": day7_abs, "pct": day7_pct},
-        "day30_change": {"abs": day30_abs, "pct": day30_pct},
-        "all_time_index_change": {
-            "abs": float(latest["index_level"]) - first_level,
-            "pct": (float(latest["index_level"]) / first_level * 100.0 - 100.0) if first_level else None,
-        },
-        "all_time_aggregate_change": {"abs": None, "pct": None},
-        "latest_reconstitution_date": None,
-    }
+    summary = _equal_weight_summary(series, len(holdings))
     return {
         "index_key": index_key,
         "index_name": str(definition.get("index_name") or index_key),
@@ -1485,7 +1635,7 @@ def _build_market_index_payload(category_id: int, index_key: str, definition: di
         },
         "unstable_excluded": [],
         "description": str(definition.get("description") or ""),
-        "base_level": base_level,
+        "base_level": float(definition.get("base_level") or 1000.0),
         "constituent_limit": limit,
         "release_markers_enabled": False,
         "latest_date": latest_date,
@@ -1506,11 +1656,14 @@ def _build_index_overview_payload(category_id: int = 3, index_key: str = "sv100"
     - holdings: current ranked card constituents with display metadata
     - included_sets/set_releases: set-level cards + marker support for chart overlays
     - summary: headline metrics used by the stat cards
-    Market indexes (method "equal_weight") are built by _build_market_index_payload instead.
+    Market indexes (method "equal_weight") are built by _build_market_index_payload instead,
+    graded ones (with a "grade") by _build_graded_index_payload.
     """
     definition = INDEX_DEFINITIONS.get(index_key)
     if definition is None:
         raise HTTPException(status_code=404, detail=f"Unknown index key: {index_key}")
+    if definition.get("grade"):
+        return _build_graded_index_payload(category_id, index_key, definition)
     if definition.get("method") == "equal_weight":
         return _build_market_index_payload(category_id, index_key, definition)
     group_ids = _resolve_index_group_ids(index_key=index_key, category_id=category_id)
@@ -1900,6 +2053,7 @@ def _build_index_overview_payload(category_id: int = 3, index_key: str = "sv100"
 
 @app.get("/index-overview-data")
 def index_overview_data(
+    request: Request,
     category_id: int = 3,
     index: str = "sv100",
     refresh: bool = False,
@@ -1911,6 +2065,9 @@ def index_overview_data(
     Served from the snapshot the nightly update builds (it runs after the parquet export,
     so it includes the newest day), cached in memory. refresh=true recomputes it live from
     the raw history and overwrites the snapshot, so it is admin-only (401/403 otherwise).
+    An index marked "internal" (the graded indexes, not public yet) answers only a signed-in
+    admin; everyone else gets the same 404 as an unknown index, and the admin's answer is
+    marked private so no shared cache keeps it.
     """
     if refresh:
         require_admin_user(authorization=authorization, tracking_token=tracking_token)
@@ -1920,6 +2077,17 @@ def index_overview_data(
     index_key = str(index or "sv100").strip().lower()
     if index_key not in INDEX_DEFINITIONS:
         raise HTTPException(status_code=404, detail=f"Unknown index key: {index_key}")
+    if INDEX_DEFINITIONS[index_key].get("internal"):
+        if not _is_admin_request(request):
+            raise HTTPException(status_code=404, detail=f"Unknown index key: {index_key}")
+        payload = _index_overview_payload_cached(requested_category, index_key, refresh)
+        return JSONResponse(to_jsonable(payload), headers={"Cache-Control": "private, no-store"})
+    return _index_overview_payload_cached(requested_category, index_key, refresh)
+
+
+def _index_overview_payload_cached(requested_category: int, index_key: str, refresh: bool) -> dict:
+    """An index's payload: memory cache, then the nightly snapshot, then built live (and saved).
+    Refuses (400) an index asked for under the other market's category_id."""
     expected_category = INDEX_DEFINITIONS[index_key].get("category_id")
     if expected_category is not None and int(expected_category) != requested_category:
         raise HTTPException(
