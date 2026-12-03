@@ -589,6 +589,9 @@ Important fields:
 - `floor_variance_to_current_pct_7d`
 - `good_buys_default_flag`
 - `good_buys_default_rank`
+- `confirmed_uptrends_default_flag`/`_rank` (Confirmed Movers, `move_lists.compute_confirmed`, from
+  145 days of prices, about 15 s) with `move_days_since_early`, `move_rise_30d_pct`,
+  `move_from_high_pct`
 - `early_uptrends_default_flag`, `under_the_radar_default_flag`, `breakouts_default_flag` and
   their `_rank`s, and the `move_*` figures (base price, lift, 90-day change, 3-day jump, earlier
   90-day high, price changes in 30 days): the Starting to move lists, from

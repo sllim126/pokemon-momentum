@@ -44,7 +44,8 @@ RECENT_MIN_AGE_DAYS = HORIZONS[0]  # "Latest picks" starts with picks this old (
 FEE_PCT = 13.0
 # Lists whose rules changed after tracking began: picks before the date were made under the
 # old rules. They stay in the scores (the record is kept as it happened); the page notes it.
-RULES_CHANGED = {"early_uptrends": "2026-12-03", "under_the_radar": "2026-12-03", "breakouts": "2026-12-03"}
+RULES_CHANGED = {"early_uptrends": "2026-12-03", "under_the_radar": "2026-12-03", "breakouts": "2026-12-03",
+                 "confirmed_uptrends": "2026-12-03"}
 PRICE_BAND_SPLIT = 40.0  # entry price that splits "Under $40" from "$40 and up"
 PRICE_BANDS = (("under", f"Under ${PRICE_BAND_SPLIT:.0f}"), ("over", f"${PRICE_BAND_SPLIT:.0f} and up"))
 

@@ -6863,6 +6863,9 @@ _MOVE_LIST_COLUMNS = """
     move_lift_pct AS lift_pct,            -- Early Movers: % above that base
     move_roc_90d_pct AS roc_90d_pct,      -- % up over 90 days (Under the Radar: small)
     move_rise_14d_pct AS rise_14d_pct,    -- Under the Radar: % up in the last 14 days
+    move_days_since_early AS days_since_early,  -- Confirmed Movers: days since it was an Early Mover
+    move_rise_30d_pct AS rise_30d_pct,    -- Confirmed Movers: % up in 30 days
+    move_from_high_pct AS from_high_pct,  -- Confirmed Movers: % below its 10-day high
     move_jump_3d_pct AS jump_3d_pct,      -- Breakouts: % up in the last 3 days
     move_prior_high_90d AS prior_high_90d,
     move_breakout_pct AS breakout_pct     -- Breakouts: % above the earlier 90-day high
@@ -6872,7 +6875,8 @@ _MOVE_LIST_COLUMNS = """
 def _move_list(key: str, limit: int, product_kind: str | None, category_id: int) -> dict:
     """One "Starting to move" list from the screener snapshot, in its own rank order.
 
-    key: early_uptrends, under_the_radar or breakouts. Empty when the snapshot isn't built.
+    key: early_uptrends, under_the_radar, breakouts or confirmed_uptrends (Confirmed Movers, the
+    step after Early Movers). Empty when the snapshot isn't built.
     """
     category = category_config(category_id)
     limit = max(1, min(limit, 1000))
@@ -6961,55 +6965,14 @@ def sma30_holds(
 
 
 @app.get("/confirmed_uptrends")
-def confirmed_uptrends(
-    days_required: int = 5,
-    limit: int = 200,
-    min_price: float = 5.0,
-    product_kind: str | None = None,
-    category_id: int = 3,
-):
-    """Confirmed Movers: cards on a bullish streak of at least days_required days. Snapshot only.
+def confirmed_uptrends(limit: int = 200, product_kind: str | None = None, category_id: int = 3):
+    """Confirmed Movers: former Early Movers still holding their move (move_lists.compute_confirmed).
 
-    A bullish day (build_product_signal_snapshot) is price above its 30-day average and the
-    7-day average above the 30-day one. Sorted by streak length, then distance above the
-    30-day average.
+    Reworked 2026-12-03: the old rule (a 5+ day bullish streak, longest first) matched about
+    6,000 cards and showed only those rising for 7+ months. Steadiest first (closest to the
+    10-day high, then the biggest 30-day rise); days_since_early says when it was an Early Mover.
     """
-    days_required = max(1, min(days_required, 30))
-    limit = max(1, min(limit, 1000))
-    category = category_config(category_id)
-    source = product_signal_from(category.category_id)
-    product_kind_filter = ""
-    if product_kind in {"card", "sealed"}:
-        product_kind_filter = f"AND productKind = '{product_kind}'"
-    sql = f"""
-    SELECT
-        productId,
-        groupId,
-        subTypeName,
-        groupName,
-        productName,
-        imageUrl,
-        rarity,
-        number,
-        bullish_streak,
-        latest_price,
-        latest_sma7,
-        latest_sma30,
-        CASE WHEN latest_sma30 IS NULL OR latest_sma30 = 0 THEN NULL
-             ELSE ((latest_price / latest_sma30) - 1) * 100 END AS pct_vs_sma30
-    FROM {source}
-    WHERE categoryId = {category.category_id}
-      AND latest_date = (SELECT MAX(latest_date) FROM {source})
-      AND latest_price >= {min_price}
-      AND bullish_streak >= {days_required}
-      AND latest_sma30 IS NOT NULL
-      {product_kind_filter}
-    ORDER BY bullish_streak DESC, pct_vs_sma30 DESC
-    LIMIT {limit}
-    """
-
-    cols, rows = q(sql)
-    return {"columns": cols, "rows": rows}
+    return _move_list("confirmed_uptrends", limit, product_kind, category_id)
 
 
 @app.get("/under_the_radar")

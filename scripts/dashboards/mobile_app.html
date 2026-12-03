@@ -735,8 +735,9 @@
     const LISTS = [
       { key: "top_movers", group: "Rising", label: "Top Movers", price: "p_now", change: "roc_pct", changeLabel: "30 days",
         desc: "Biggest steady 30-day gains with real trading activity." },
-      { key: "confirmed_uptrends", group: "Rising", label: "Confirmed Movers", price: "latest_price", change: "pct_vs_sma30", changeLabel: "vs 30-day avg",
-        desc: "Uptrends confirmed by moving averages and a bullish streak." },
+      // Confirmed Movers: the step after Early Movers (move_lists.compute_confirmed, reworked 2026-12-03).
+      { key: "confirmed_uptrends", group: "Rising", label: "Confirmed Movers", price: "latest_price", change: "rise_30d_pct", changeLabel: "30 days",
+        desc: "Former Early Movers that kept going: up 10-50% in 30 days, still near their high, 5-45 days after leaving their base. The move is under way: best for a 1-2 month hold. Steadiest first." },
       { key: "sma30_holds", group: "Rising", label: "Consistent Movers", price: "latest_price", change: "pct_vs_sma30", changeLabel: "vs 30-day avg",
         desc: "Held above their 30-day average for 30 straight days." },
       // Starting to move: rules in scripts/common/move_lists.py (rewritten 2026-12-03).
@@ -1844,7 +1845,7 @@
             ". They earn a small commission at no extra cost to you.")),
         section("Market lists (Discover)", "Each list is a different way a card's price can be moving. Tap any card to see its chart and the checks below.", [
           ["Top Movers", "The biggest steady gains over the last 30 days, with real trading activity."],
-          ["Confirmed Movers", "Uptrends backed by moving averages and several up days in a row."],
+          ["Confirmed Movers", "Cards that were Early Movers 5-45 days ago and kept going: up 10-50% in 30 days and still near their recent high. In the backtest these did best over 1-2 months."],
           ["Consistent Movers", "Cards that have stayed above their 30-day average for 30 straight days."],
           ["Early Movers", "Cards that sat flat for a month or more and have started to climb: 10-40% above that flat price, in several steps, on a card that trades often."],
           ["Under the Radar", "Less popular cards, with few price changes, whose price sat nearly flat for 90 days and has just started to rise: up 7% or more in the last two weeks."],

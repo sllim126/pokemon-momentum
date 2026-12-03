@@ -105,6 +105,30 @@ class BreakoutTests(unittest.TestCase):
         self.assertTrue(run(spike)["breakout"][0])
 
 
+class ConfirmedMoversTests(unittest.TestCase):
+    """Former Early Movers still holding the move (move_lists.compute_confirmed)."""
+
+    DAYS = move_lists.CONFIRMED_WINDOW_DAYS
+
+    def kept_going(self) -> np.ndarray:
+        """Flat at ~$10 (trading), lifts off 25 days ago and keeps climbing to $13.50."""
+        prices = wiggle(10.0, self.DAYS)
+        prices[-25:] = np.linspace(10.3, 13.5, 25)
+        return prices
+
+    def test_an_early_mover_that_kept_going_is_confirmed(self):
+        out = move_lists.compute_confirmed(np.vstack([self.kept_going(), wiggle(10.0, self.DAYS)]))
+        self.assertEqual(out["confirmed"].tolist(), [True, False])
+        self.assertTrue(5 <= out["days_since_early"][0] <= 45)
+        self.assertGreater(out["rise_30d_pct"][0], 30)
+        self.assertEqual(out["confirmed_rank"].tolist(), [1, 0])
+
+    def test_one_that_fell_back_from_its_high_is_not(self):
+        faded = self.kept_going()
+        faded[-3:] = 12.0  # 11% under its 10-day high
+        self.assertFalse(move_lists.compute_confirmed(faded[None, :])["confirmed"][0])
+
+
 class MoveListRouteTests(unittest.TestCase):
     """The three routes read the snapshot's flags and keep its rank order."""
 
@@ -119,7 +143,7 @@ class MoveListRouteTests(unittest.TestCase):
         for col in ("groupName", "productName", "imageUrl", "rarity", "number"):
             self.con.execute(f"ALTER TABLE snap ADD COLUMN {col} VARCHAR DEFAULT ''")
         for col in ("roc_7d_pct", "roc_30d_pct", "move_changes_30d", "move_base_price", "move_lift_pct",
-                    "move_roc_90d_pct", "move_rise_14d_pct", "move_jump_3d_pct", "move_prior_high_90d", "move_breakout_pct"):
+                    "move_roc_90d_pct", "move_rise_14d_pct", "move_days_since_early", "move_rise_30d_pct", "move_from_high_pct", "move_jump_3d_pct", "move_prior_high_90d", "move_breakout_pct"):
             self.con.execute(f"ALTER TABLE snap ADD COLUMN {col} DOUBLE")
         self.con.execute("ALTER TABLE snap ADD COLUMN last_change_date DATE")
 
