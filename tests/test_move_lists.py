@@ -47,26 +47,34 @@ class EarlyMoversTests(unittest.TestCase):
 
 
 class UnderTheRadarTests(unittest.TestCase):
-    def climber(self) -> np.ndarray:
-        """+2.6% every 6 days for 90 days, flat in between: about 5 price changes a month."""
+    """Nearly flat for 90 days on a card that rarely trades, then a tick-up (owner, 2026-12-03)."""
+
+    def waking(self) -> np.ndarray:
+        """$10 for months, then three small steps in the last 10 days: +7.5%, 3 price changes."""
+        prices = np.full(DAYS, 10.0)
+        prices[-10:], prices[-6:], prices[-2:] = 10.3, 10.55, 10.75
+        return prices
+
+    def test_a_quiet_flat_card_starting_to_rise_is_under_the_radar(self):
+        out = run(self.waking())
+        self.assertTrue(out["radar"][0])
+        self.assertAlmostEqual(out["rise_14d_pct"][0], 7.5, delta=0.1)
+
+    def test_a_popular_card_is_not_under_the_radar(self):
+        busy = self.waking() + np.array([0.02 if d % 2 else 0.0 for d in range(DAYS)])  # trades daily
+        self.assertFalse(run(busy)["radar"][0])
+
+    def test_a_card_already_climbing_is_not_under_the_radar(self):
+        """A steady +47% over 90 days is a sloped chart, not a flat one (the first version's pick)."""
         prices = np.full(DAYS, 10.0)
         for step_day in range(DAYS - 1, DAYS - 92, -6):
             prices[step_day:] *= 1.026
-        return prices
+        self.assertFalse(run(prices)["radar"][0])
 
-    def test_a_quiet_steady_climber_is_under_the_radar(self):
-        out = run(self.climber())
-        self.assertTrue(out["radar"][0])
-        self.assertGreater(out["roc_90d_pct"][0], 15)
-
-    def test_a_popular_card_is_not_under_the_radar(self):
-        busy = self.climber() + np.array([0.02 if d % 2 else 0.0 for d in range(DAYS)])  # trades daily
-        self.assertFalse(run(busy)["radar"][0])
-
-    def test_one_big_jump_is_not_a_steady_climb(self):
-        jumpy = np.full(DAYS, 10.0)
-        jumpy[-45:] = 13.0  # +30% in one go
-        self.assertFalse(run(jumpy)["radar"][0])
+    def test_flat_without_a_recent_rise_is_not_under_the_radar(self):
+        creeping = np.full(DAYS, 10.0)
+        creeping[-60:], creeping[-30:], creeping[-12:] = 10.2, 10.4, 10.6  # +6%, but +1.9% lately
+        self.assertFalse(run(creeping)["radar"][0])
 
 
 class BreakoutTests(unittest.TestCase):
@@ -111,7 +119,7 @@ class MoveListRouteTests(unittest.TestCase):
         for col in ("groupName", "productName", "imageUrl", "rarity", "number"):
             self.con.execute(f"ALTER TABLE snap ADD COLUMN {col} VARCHAR DEFAULT ''")
         for col in ("roc_7d_pct", "roc_30d_pct", "move_changes_30d", "move_base_price", "move_lift_pct",
-                    "move_roc_90d_pct", "move_jump_3d_pct", "move_prior_high_90d", "move_breakout_pct"):
+                    "move_roc_90d_pct", "move_rise_14d_pct", "move_jump_3d_pct", "move_prior_high_90d", "move_breakout_pct"):
             self.con.execute(f"ALTER TABLE snap ADD COLUMN {col} DOUBLE")
         self.con.execute("ALTER TABLE snap ADD COLUMN last_change_date DATE")
 

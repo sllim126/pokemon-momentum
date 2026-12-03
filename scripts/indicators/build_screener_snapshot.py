@@ -77,7 +77,7 @@ def move_list_frame(con: duckdb.DuckDBPyConnection, prices: str, category_id: in
     frame["under_the_radar_default_rank"] = np.where(out["radar"], out["radar_rank"], np.nan)
     frame["breakouts_default_flag"] = out["breakout"].astype(int)
     frame["breakouts_default_rank"] = np.where(out["breakout"], out["breakout_rank"], np.nan)
-    for name in ("changes_30d", "base_price", "lift_pct", "roc_90d_pct", "jump_3d_pct", "prior_high_90d", "breakout_pct"):
+    for name in ("changes_30d", "base_price", "lift_pct", "roc_90d_pct", "rise_14d_pct", "jump_3d_pct", "prior_high_90d", "breakout_pct"):
         frame[f"move_{name}"] = out[name]
     return frame
 
@@ -224,6 +224,7 @@ def main() -> int:
             mv.move_base_price,
             mv.move_lift_pct,
             mv.move_roc_90d_pct,
+            mv.move_rise_14d_pct,
             mv.move_jump_3d_pct,
             mv.move_prior_high_90d,
             mv.move_breakout_pct

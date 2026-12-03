@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-03 Under the Radar made flatter (owner: "I expected a lot more flat for the 90 day
+  pricing"): rarely traded cards nearly flat for 90 days (up 3-20%, no month down 2%+, no 3-day
+  jump over 10%) that rose 7%+ in the last 14 days, biggest rise first. ~60 cards a day;
+  backtest 30-day median +4.3%, 25% up 10%+ (market 17%). Breakouts kept as is (owner: "looks great").
 - 2026-12-03 Starting to move lists rebuilt from the owner's descriptions ("I'm not looking at
   any of them because they aren't what I want to see"). Early Movers: flat for a month, now
   10-40% above that base, trading often. Under the Radar: rarely traded, climbing steadily for

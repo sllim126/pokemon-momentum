@@ -6861,7 +6861,8 @@ _MOVE_LIST_COLUMNS = """
     move_changes_30d AS changes_30d,      -- price changes in 30 days (how much it trades)
     move_base_price AS base_price,        -- Early Movers: the flat base it lifted off
     move_lift_pct AS lift_pct,            -- Early Movers: % above that base
-    move_roc_90d_pct AS roc_90d_pct,      -- Under the Radar: % up over 90 days
+    move_roc_90d_pct AS roc_90d_pct,      -- % up over 90 days (Under the Radar: small)
+    move_rise_14d_pct AS rise_14d_pct,    -- Under the Radar: % up in the last 14 days
     move_jump_3d_pct AS jump_3d_pct,      -- Breakouts: % up in the last 3 days
     move_prior_high_90d AS prior_high_90d,
     move_breakout_pct AS breakout_pct     -- Breakouts: % above the earlier 90-day high
@@ -7013,9 +7014,9 @@ def confirmed_uptrends(
 
 @app.get("/under_the_radar")
 def under_the_radar(limit: int = 200, product_kind: str | None = None, category_id: int = 3):
-    """Under the Radar: rarely traded cards climbing steadily for 90 days (move_lists.py).
+    """Under the Radar: rarely traded cards, nearly flat for 90 days, now rising (move_lists.py).
 
-    Biggest 90-day climb first (move roc_90d_pct).
+    Biggest 14-day rise first (rise_14d_pct).
     """
     return _move_list("under_the_radar", limit, product_kind, category_id)
 
