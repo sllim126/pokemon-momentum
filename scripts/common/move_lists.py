@@ -15,12 +15,15 @@ The three lists, in the owner's words and as rules (all on cleaned daily prices,
   now EARLY_MIN_LIFT to EARLY_MAX_LIFT above that base, with at least EARLY_MIN_UP_STEPS rises
   in the last 14 days, not falling back (within 3% of its 5-day high), and trading
   (EARLY_MIN_CHANGES price changes in 30 days). Most traded first. Lugia: 16-25 October.
-- Under the Radar: "not the most popular or with lots of price changes, but quietly growing".
-  Up RADAR_MIN_90D to RADAR_MAX_90D over 90 days, and up RADAR_MIN_STEP in each of the three
-  30-day stretches (steady, not one jump); never more than RADAR_MAX_DRAWDOWN below its high on
-  the way; no 3-day jump over RADAR_MAX_JUMP (quiet); up RADAR_MIN_14D in the last 14 days
-  (moving now); and only RADAR_MIN_CHANGES to RADAR_MAX_CHANGES price changes in 30 days (not
-  a popular card). Biggest 90-day climb first. Only about 1 in 8 are also Consistent Movers.
+- Under the Radar: "not the most popular or with lots of price changes, but quietly growing
+  ... starting to make some moves". A 90-day chart that looks nearly flat (owner, 2026-12-03:
+  "I expected a lot more flat for the 90 day pricing"): up only RADAR_MIN_90D to RADAR_MAX_90D
+  over 90 days, no 30-day stretch down more than RADAR_MIN_STEP, never more than
+  RADAR_MAX_DRAWDOWN below its high, no 3-day jump over RADAR_MAX_JUMP; then up RADAR_MIN_14D or
+  more in the last 14 days (starting to move); and only RADAR_MIN_CHANGES to RADAR_MAX_CHANGES
+  price changes in 30 days (not a popular card). Biggest 14-day rise first. (The first version,
+  2026-12-03, wanted a steady +15-80% climb instead: better later results, 31% up 10%+, but
+  sloped charts, so not what the owner meant.)
 - Breakouts: "flat or slowly increasing (or decreasing), then suddenly spikes and starts going
   higher: action RIGHT NOW". Up BREAKOUT_MIN_JUMP in the last 3 days, to BREAKOUT_OVER_HIGH
   above its earlier 90-day high, after rising no more than BREAKOUT_MAX_PRIOR_RISE in the month
@@ -29,7 +32,7 @@ The three lists, in the owner's words and as rules (all on cleaned daily prices,
 
 Backtest (every day 1 Aug - 2 Dec 2026, a card counted once per 30 days; a typical $5+ card
 moved +0.4% over the next 30 days, 52% rose and 17% rose 10%+): Early Movers ~120 cards a day,
-30-day median +5.4%, 79% up, 30% up 10%+; Under the Radar ~200 a day, +5.8%, 82%, 31%;
+30-day median +5.4%, 79% up, 30% up 10%+; Under the Radar ~60 a day, +4.3%, 78%, 25%;
 Breakouts ~18 a day, +6.0%, 68%, 38%. The Track record (pick_tracker.py) keeps score from here.
 
 compute() works on a price matrix so the nightly build (build_screener_snapshot.py) and the
@@ -52,12 +55,12 @@ EARLY_MAX_LIFT = 0.40
 EARLY_MIN_UP_STEPS = 2
 EARLY_MIN_CHANGES = 6
 
-RADAR_MIN_90D = 0.15
-RADAR_MAX_90D = 0.80
-RADAR_MIN_STEP = 0.05
-RADAR_MAX_DRAWDOWN = 0.08
-RADAR_MAX_JUMP = 0.15
-RADAR_MIN_14D = 0.05
+RADAR_MIN_90D = 0.03
+RADAR_MAX_90D = 0.20
+RADAR_MIN_STEP = -0.02  # each 30-day stretch: down no more than 2%
+RADAR_MAX_DRAWDOWN = 0.05
+RADAR_MAX_JUMP = 0.10
+RADAR_MIN_14D = 0.07  # 5% gave ~150 cards a day, 7% about 60 (and better results)
 RADAR_MIN_CHANGES = 3
 RADAR_MAX_CHANGES = 12
 
@@ -75,8 +78,8 @@ def compute(prices: np.ndarray) -> dict[str, np.ndarray]:
     before a printing's first price). Needs at least 94 columns; WINDOW_DAYS is plenty.
 
     Returns arrays (one entry per row): early/radar/breakout flags (bool) and ranks (1 = top of
-    the list, 0 = not on it), plus base_price and lift_pct (Early Movers), roc_90d_pct (Under
-    the Radar), jump_3d_pct, prior_high_90d and breakout_pct (Breakouts), and changes_30d.
+    the list, 0 = not on it), plus base_price and lift_pct (Early Movers), rise_14d_pct and
+    roc_90d_pct (Under the Radar), jump_3d_pct, prior_high_90d and breakout_pct (Breakouts), and changes_30d.
     Percentages are in percent (12.5 = +12.5%).
     """
     P = np.asarray(prices, dtype=float)
@@ -109,8 +112,9 @@ def compute(prices: np.ndarray) -> dict[str, np.ndarray]:
         early = (priced & (base_range <= EARLY_BASE_RANGE) & (lift >= EARLY_MIN_LIFT) & (lift <= EARLY_MAX_LIFT)
                  & (up_steps >= EARLY_MIN_UP_STEPS) & holding & (changes_30d >= EARLY_MIN_CHANGES))
 
-        # Under the Radar: a steady 90-day climb on a card that rarely trades.
+        # Under the Radar: a nearly flat 90 days on a card that rarely trades, then a tick-up.
         roc_90 = now / back(90) - 1
+        rise_14 = now / back(14) - 1
         steps = (back(60) / back(90) - 1, back(30) / back(60) - 1, now / back(30) - 1)
         last_90 = P[:, t - 90:t + 1]
         drawdown = np.nanmax(1 - last_90 / np.fmax.accumulate(last_90, axis=1), axis=1)
@@ -118,7 +122,7 @@ def compute(prices: np.ndarray) -> dict[str, np.ndarray]:
         radar = (priced & (roc_90 >= RADAR_MIN_90D) & (roc_90 <= RADAR_MAX_90D)
                  & np.logical_and.reduce([s >= RADAR_MIN_STEP for s in steps])
                  & (drawdown <= RADAR_MAX_DRAWDOWN) & (biggest_jump <= RADAR_MAX_JUMP)
-                 & (now / back(14) - 1 >= RADAR_MIN_14D)
+                 & (rise_14 >= RADAR_MIN_14D)
                  & (changes_30d >= RADAR_MIN_CHANGES) & (changes_30d <= RADAR_MAX_CHANGES))
 
         # Breakouts: a sudden jump to a new 90-day high after a calm month that still traded.
@@ -141,13 +145,14 @@ def compute(prices: np.ndarray) -> dict[str, np.ndarray]:
         "early": early,
         "early_rank": rank(early, changes_30d.astype(float), lift),
         "radar": radar,
-        "radar_rank": rank(radar, roc_90),
+        "radar_rank": rank(radar, rise_14),
         "breakout": breakout,
         "breakout_rank": rank(breakout, jump),
         "changes_30d": changes_30d,
         "base_price": base,
         "lift_pct": pct(lift),
         "roc_90d_pct": pct(roc_90),
+        "rise_14d_pct": pct(rise_14),
         "jump_3d_pct": pct(jump),
         "prior_high_90d": prior_high,
         "breakout_pct": pct(now / prior_high - 1),

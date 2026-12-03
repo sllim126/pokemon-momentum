@@ -156,7 +156,8 @@ Other endpoints: `/search` (top search box), `/universe` (opening a card from a 
 - **Starting to move: Early Movers, Under the Radar, Breakouts** (rules rewritten 2026-12-03
   from the owner's descriptions; `scripts/common/move_lists.py` has the rules and the backtest).
   Early Movers: flat for a month, now 10-40% above that base, trading often. Under the Radar:
-  rarely traded, up steadily for 90 days (each month up 5%+, no big jump), still rising.
+  rarely traded, nearly flat for 90 days (up 3-20%, no big jump), now up 7%+ in two weeks
+  (made flatter the same day at the owner's request).
   Breakouts: up 15%+ in 3 days to a new 90-day high after a calm month, on a card that trades.
   The nightly screener snapshot applies them (`<list>_default_flag/_rank`, `move_*` figures)
   and the routes only read it; they take no settings but `limit`, `product_kind` and
