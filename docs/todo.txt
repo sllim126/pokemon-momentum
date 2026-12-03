@@ -45,6 +45,12 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-03 Confirmed Movers reworked as the step after Early Movers (owner: lists should find
+  interesting charts, or cards to buy at market and resell at a profit soon). Former Early
+  Movers 5-45 days on, up 10-50% in 30 days, near their 10-day high, steadiest first. Backtest
+  from Feb 2026, top 25 a day, share up 15%+ (clears fees): 38% / 55% / 61% / 64% at 30 / 60 /
+  90 / 180 days vs 12% / 28% / 40% / 63% for any $5+ card. The old list showed only the 200
+  longest streaks (7+ months) of ~6,000 matches. Early Movers: 22% / 46% / 59% / 75%.
 - 2026-12-03 Under the Radar made flatter (owner: "I expected a lot more flat for the 90 day
   pricing"): rarely traded cards nearly flat for 90 days (up 3-20%, no month down 2%+, no 3-day
   jump over 10%) that rose 7%+ in the last 14 days, biggest rise first. ~60 cards a day;
@@ -906,6 +912,9 @@ Market Site: Lists, Research and Data
 - [planned] Starting to move lists (rebuilt 2026-12-03): owner to use them for a week or two and
   say what's still off. Knobs are the constants at the top of scripts/common/move_lists.py
   (re-run the backtest idea before changing them). The Track record scores them from 2026-12-03.
+- [idea] Consistent Movers is now the weakest buy list (16% / 35% at 30 / 60 days, vs 12% / 28%
+  for the market). Owner sees it as the last step of Early -> Confirmed -> Consistent; maybe
+  reframe it as "established trends to watch" or rework it the same way. Ask before changing.
 - [planned] Market indexes, next steps: weight the market indexes by price x PriceCharting sales volume once a few months of volume
   exist (earlier years would use today's weights; say so on the chart). Watch the first
   nightly runs: index step time and memory.

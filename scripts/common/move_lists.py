@@ -1,4 +1,4 @@
-"""The "Starting to move" lists: Early Movers, Under the Radar and Breakouts.
+"""The "Starting to move" lists (Early Movers, Under the Radar, Breakouts) and Confirmed Movers.
 
 Rules rewritten 2026-12-03 from the owner's own descriptions, after the old ones (three daily
 rises in a row, small 7/30/90-day changes, a short hold above the 30-day average) turned out to
@@ -35,6 +35,21 @@ moved +0.4% over the next 30 days, 52% rose and 17% rose 10%+): Early Movers ~12
 30-day median +5.4%, 79% up, 30% up 10%+; Under the Radar ~60 a day, +4.3%, 78%, 25%;
 Breakouts ~18 a day, +6.0%, 68%, 38%. The Track record (pick_tracker.py) keeps score from here.
 
+Confirmed Movers (compute_confirmed, reworked 2026-12-03): the next step after Early Movers, so
+the lists read as a chain, Early Movers -> Confirmed Movers -> Consistent Movers. The owner wants
+the lists to find cards to buy at market and resell at a profit in the nearer future. The old
+rule (5+ days with price over its 30-day average and 7-day over 30-day) held about 6,000 cards,
+and the list showed the 200 with the longest streak (7+ months), so it never showed a move that
+was new. Now: a card that was an Early Mover CONFIRMED_EARLY_MIN to CONFIRMED_EARLY_MAX days ago,
+isn't one today (it has left its base), has stayed above its 30-day average for
+CONFIRMED_MIN_HOLD days, is up CONFIRMED_MIN_30D to CONFIRMED_MAX_30D in 30 days, is within
+CONFIRMED_NEAR_HIGH of its 10-day high (holding the move) and trades (EARLY_MIN_CHANGES). Steadiest
+first (closest to its 10-day high, then biggest 30-day rise).
+Backtest, picks 1 Feb - 2 Dec 2026, the top 25 a day, share up 15%+ (what clears ~13% selling
+fees): 38% after 30 days, 55% after 60, 61% after 90, 64% after 180; any $5+ card that trades:
+12%, 28%, 40%, 63%. The edge is in the first 1-3 months; by 6 months the market (which rose
+through spring 2026) caught up. Early Movers picks, for comparison: 22%, 46%, 59%, 75%.
+
 compute() works on a price matrix so the nightly build (build_screener_snapshot.py) and the
 tests share one copy of the rules.
 """
@@ -63,6 +78,14 @@ RADAR_MAX_JUMP = 0.10
 RADAR_MIN_14D = 0.07  # 5% gave ~150 cards a day, 7% about 60 (and better results)
 RADAR_MIN_CHANGES = 3
 RADAR_MAX_CHANGES = 12
+
+CONFIRMED_EARLY_MIN = 5  # days since it was an Early Mover
+CONFIRMED_EARLY_MAX = 45
+CONFIRMED_MIN_HOLD = 10  # days in a row above its 30-day average
+CONFIRMED_MIN_30D = 0.10
+CONFIRMED_MAX_30D = 0.50
+CONFIRMED_NEAR_HIGH = 0.05  # within 5% of its 10-day high
+CONFIRMED_WINDOW_DAYS = WINDOW_DAYS + CONFIRMED_EARLY_MAX  # compute_confirmed needs this many days
 
 BREAKOUT_MIN_JUMP = 0.15
 BREAKOUT_OVER_HIGH = 0.05
@@ -156,4 +179,49 @@ def compute(prices: np.ndarray) -> dict[str, np.ndarray]:
         "jump_3d_pct": pct(jump),
         "prior_high_90d": prior_high,
         "breakout_pct": pct(now / prior_high - 1),
+    }
+
+
+def compute_confirmed(prices: np.ndarray) -> dict[str, np.ndarray]:
+    """Confirmed Movers for the last day of `prices` (same layout as compute()).
+
+    Needs CONFIRMED_WINDOW_DAYS columns: it re-runs the Early Movers rule for each of the last
+    CONFIRMED_EARLY_MAX days to know which cards were Early Movers then. Returns the flag, the
+    rank (1 = top, 0 = not on the list), days_since_early (days since it was last an Early
+    Mover, NaN if not in the window), rise_30d_pct and from_high_pct (% below its 10-day high).
+    """
+    P = np.asarray(prices, dtype=float)
+    if P.ndim != 2 or P.shape[1] < CONFIRMED_WINDOW_DAYS:
+        raise ValueError(f"need at least {CONFIRMED_WINDOW_DAYS} days, got {P.shape}")
+    t = P.shape[1] - 1
+    now = P[:, t]
+    # Early Movers on each of the last CONFIRMED_EARLY_MAX days (0 = today).
+    early_days_ago = np.full(len(P), np.nan)
+    for ago in range(CONFIRMED_EARLY_MAX, -1, -1):  # oldest first, so the latest day wins
+        end = t - ago + 1
+        flagged = compute(P[:, end - WINDOW_DAYS:end])["early"]
+        early_days_ago[flagged] = ago
+    with warnings.catch_warnings(), np.errstate(invalid="ignore", divide="ignore"):
+        warnings.simplefilter("ignore", RuntimeWarning)
+        # Days in a row above the 30-day average, counted back from today (up to 40 checked).
+        sma30 = np.stack([np.nanmean(P[:, d - 29:d + 1], axis=1) for d in range(t - 40, t + 1)], axis=1)
+        above = P[:, t - 40:t + 1] > sma30
+        hold = np.argmin(np.concatenate([above[:, ::-1], np.zeros((len(P), 1), bool)], axis=1), axis=1)
+        rise_30 = now / P[:, t - 30] - 1
+        high_10 = np.nanmax(P[:, t - 10:t + 1], axis=1)
+        near_high = now / high_10
+        changes_30d = (np.abs(np.diff(P[:, t - 30:t + 1], axis=1)) > CHANGE_CENTS).sum(axis=1)
+        confirmed = ((now >= MIN_PRICE) & (early_days_ago >= CONFIRMED_EARLY_MIN) & (early_days_ago <= CONFIRMED_EARLY_MAX)
+                     & (hold >= CONFIRMED_MIN_HOLD) & (rise_30 >= CONFIRMED_MIN_30D) & (rise_30 <= CONFIRMED_MAX_30D)
+                     & (near_high >= 1 - CONFIRMED_NEAR_HIGH) & (changes_30d >= EARLY_MIN_CHANGES))
+    rank = np.zeros(len(P), dtype=int)
+    ids = np.where(confirmed)[0]
+    order = np.argsort(-np.nan_to_num(near_high[ids] + rise_30[ids] / 100))  # steadiest, then biggest rise
+    rank[ids[order]] = np.arange(1, len(ids) + 1)
+    return {
+        "confirmed": confirmed,
+        "confirmed_rank": rank,
+        "days_since_early": early_days_ago,
+        "rise_30d_pct": np.where(np.isfinite(rise_30), rise_30 * 100, np.nan),
+        "from_high_pct": np.where(np.isfinite(near_high), (1 - near_high) * 100, np.nan),
     }

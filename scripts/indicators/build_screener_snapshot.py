@@ -2,8 +2,8 @@
 
 Built from the product signal snapshot (which must exist first). Adds the default
 Pullbacks (good_buys) flag and rank, the "Starting to move" lists' flags, ranks and figures
-(Early Movers, Under the Radar, Breakouts: rules in scripts/common/move_lists.py, columns
-move_*), recent-lift and 7-day price-floor fields, so those lists read prepared rows instead
+(Early Movers, Under the Radar, Breakouts) and Confirmed Movers' flags, ranks and figures
+(rules in scripts/common/move_lists.py, columns move_*), recent-lift and 7-day price-floor fields, so those lists read prepared rows instead
 of recomputing them.
 The recent readings come from price_views.cleaned_prices_by_current_group, so they use the same
 cleaned prices (single odd sales taken out) as the product signal snapshot.
@@ -47,13 +47,14 @@ def parse_args() -> argparse.Namespace:
 
 
 def move_list_frame(con: duckdb.DuckDBPyConnection, prices: str, category_id: int, latest_date) -> pd.DataFrame:
-    """Early Movers / Under the Radar / Breakouts for latest_date, one row per printing.
+    """Early Movers / Under the Radar / Breakouts / Confirmed Movers for latest_date, one row per printing.
 
-    Reads the last move_lists.WINDOW_DAYS days of cleaned prices (plus 60 more, so a price set
-    before the window still carries forward into it), lays them out one column per calendar
-    day with the last price carried over days without a reading, and runs move_lists.compute.
+    Reads the last move_lists.CONFIRMED_WINDOW_DAYS days of cleaned prices (plus 60 more, so a
+    price set before the window still carries forward into it), lays them out one column per
+    calendar day with the last price carried over days without a reading, and runs
+    move_lists.compute and compute_confirmed (about 15 s for the English market).
     """
-    first_day = pd.Timestamp(latest_date) - pd.Timedelta(days=move_lists.WINDOW_DAYS + 60)
+    first_day = pd.Timestamp(latest_date) - pd.Timedelta(days=move_lists.CONFIRMED_WINDOW_DAYS + 60)
     rows = con.execute(
         f"""
         SELECT productId, groupId, subTypeName, date, marketPrice
@@ -68,8 +69,10 @@ def move_list_frame(con: duckdb.DuckDBPyConnection, prices: str, category_id: in
     rows["date"] = pd.to_datetime(rows["date"])
     wide = rows.pivot_table(index=keys, columns="date", values="marketPrice", aggfunc="last")
     calendar = pd.date_range(first_day + pd.Timedelta(days=1), pd.Timestamp(latest_date), freq="D")
-    wide = wide.reindex(columns=calendar).ffill(axis=1).iloc[:, -move_lists.WINDOW_DAYS:]
-    out = move_lists.compute(wide.to_numpy())
+    wide = wide.reindex(columns=calendar).ffill(axis=1).iloc[:, -move_lists.CONFIRMED_WINDOW_DAYS:]
+    matrix = wide.to_numpy()
+    out = move_lists.compute(matrix[:, -move_lists.WINDOW_DAYS:])
+    confirmed = move_lists.compute_confirmed(matrix)
     frame = wide.index.to_frame(index=False)
     frame["early_uptrends_default_flag"] = out["early"].astype(int)
     frame["early_uptrends_default_rank"] = np.where(out["early"], out["early_rank"], np.nan)
@@ -77,6 +80,10 @@ def move_list_frame(con: duckdb.DuckDBPyConnection, prices: str, category_id: in
     frame["under_the_radar_default_rank"] = np.where(out["radar"], out["radar_rank"], np.nan)
     frame["breakouts_default_flag"] = out["breakout"].astype(int)
     frame["breakouts_default_rank"] = np.where(out["breakout"], out["breakout_rank"], np.nan)
+    frame["confirmed_uptrends_default_flag"] = confirmed["confirmed"].astype(int)
+    frame["confirmed_uptrends_default_rank"] = np.where(confirmed["confirmed"], confirmed["confirmed_rank"], np.nan)
+    for name in ("days_since_early", "rise_30d_pct", "from_high_pct"):
+        frame[f"move_{name}"] = confirmed[name]
     for name in ("changes_30d", "base_price", "lift_pct", "roc_90d_pct", "rise_14d_pct", "jump_3d_pct", "prior_high_90d", "breakout_pct"):
         frame[f"move_{name}"] = out[name]
     return frame
@@ -225,6 +232,11 @@ def main() -> int:
             mv.move_lift_pct,
             mv.move_roc_90d_pct,
             mv.move_rise_14d_pct,
+            COALESCE(mv.confirmed_uptrends_default_flag, 0) AS confirmed_uptrends_default_flag,
+            CAST(mv.confirmed_uptrends_default_rank AS INTEGER) AS confirmed_uptrends_default_rank,
+            mv.move_days_since_early,
+            mv.move_rise_30d_pct,
+            mv.move_from_high_pct,
             mv.move_jump_3d_pct,
             mv.move_prior_high_90d,
             mv.move_breakout_pct
