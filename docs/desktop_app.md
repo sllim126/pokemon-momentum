@@ -153,9 +153,16 @@ Other endpoints: `/search` (top search box), `/universe` (opening a card from a 
   for its whole history (`UNSTABLE_*` and `_unstable_cards_cte` in `api.py`). The Method tab
   lists the left-out cards that could have qualified. Base Set Charizard 1st Edition (27 jumps
   between ~$400 and $10,000) had made WOTC 100 move 25-38% in a day on 56 days.
-- **Breakouts** (2026-11-05) need the price above the previous 90-day high *and* at least 5%
-  above the 30-day average (`min_vs_sma30_pct` on `/breakouts`), so a flat card ticking a cent
-  past its old high doesn't count.
+- **Starting to move: Early Movers, Under the Radar, Breakouts** (rules rewritten 2026-12-03
+  from the owner's descriptions; `scripts/common/move_lists.py` has the rules and the backtest).
+  Early Movers: flat for a month, now 10-40% above that base, trading often. Under the Radar:
+  rarely traded, up steadily for 90 days (each month up 5%+, no big jump), still rising.
+  Breakouts: up 15%+ in 3 days to a new 90-day high after a calm month, on a card that trades.
+  The nightly screener snapshot applies them (`<list>_default_flag/_rank`, `move_*` figures)
+  and the routes only read it; they take no settings but `limit`, `product_kind` and
+  `category_id`. The old rules (three rises in a row, small changes only, a short hold above
+  the 30-day average) showed a handful of $5-20 cards up 1-5% and missed moves like Fates
+  Collide Lugia's (flat at $10.85, $15 by late October, $27 on 13 November).
 - **Cards TCGplayer moved to another set** keep one history: the series, sparkline and signal
   snapshot builders read prices through `prices_by_current_group` (`scripts/common/price_views.py`),
   which files every price under the card's current set. Before 2026-11-05 such cards had two
@@ -163,8 +170,8 @@ Other endpoints: `/search` (top search box), `/universe` (opening a card from a 
 - **Discover lists survive feed gaps.** Each screener's activity bars ("10 different prices
   in 30 days", "4 readings in 7 days") are scaled to the days that actually have prices in
   that window (`gap_scaled_threshold` in `query_support.py`), so a gap in the TCGCSV feed
-  doesn't empty every list. With a complete feed the bars are unchanged. Early Movers and
-  Under the Radar can still be empty: they also need three rises in a row.
+  doesn't empty every list. With a complete feed the bars are unchanged. (The Starting to
+  move lists count price changes on carried-forward daily prices instead, see above.)
 - **Owner Note tab.** Signed in as an admin, a floating "Note" tab on the right saves a review
   note (with files) to `/bug-reports`, with the list, card and screen size, as on the phone
   app. For testing on an iPad, which gets the desktop site. Visitors never see it; the same

@@ -45,6 +45,14 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-03 Starting to move lists rebuilt from the owner's descriptions ("I'm not looking at
+  any of them because they aren't what I want to see"). Early Movers: flat for a month, now
+  10-40% above that base, trading often. Under the Radar: rarely traded, climbing steadily for
+  90 days, still rising. Breakouts: up 15%+ in 3 days to a new 90-day high after a calm month.
+  Backtested Aug-Dec: 30-day median +5-6% vs +0.4% for the market; they catch the owner's
+  example (Fates Collide Lugia) on its October lift and its 13 November spike, which the old
+  rules missed. Rules in scripts/common/move_lists.py, applied by the nightly screener build;
+  the routes lost ~600 lines of unused custom-setting SQL. Track record marks the change date.
 - 2026-12-03 Track record, Latest picks (owner: "something doesn't seem correct ... the price
   then vs now"): the list showed only the newest day's ~40 picks, whose price now was their
   price then, so every row read +0%. The saved prices were right (all 1,228 match the history).
@@ -891,6 +899,9 @@ Market Site: Lists, Research and Data
   Indexes, "Graded (admin only)" at the bottom, signed in), then decide whether to publish
   (remove `internal` in index_config.GRADED_INDEX_DEFINITIONS) and whether to add BGS/CGC/SGC
   10s or other grades. Keep the PriceCharting link-back rule for anything shown.
+- [planned] Starting to move lists (rebuilt 2026-12-03): owner to use them for a week or two and
+  say what's still off. Knobs are the constants at the top of scripts/common/move_lists.py
+  (re-run the backtest idea before changing them). The Track record scores them from 2026-12-03.
 - [planned] Market indexes, next steps: weight the market indexes by price x PriceCharting sales volume once a few months of volume
   exist (earlier years would use today's weights; say so on the chart). Watch the first
   nightly runs: index step time and memory.
@@ -1258,8 +1269,6 @@ Active Queue
 - [waiting] Confirm the fee and shipping numbers marked ESTIMATE in
   `scripts/common/selling_costs.py` against real invoices (owner has the invoices).
 - [planned] Replace the remaining full-catalog browser loads with paged server-side search.
-- [planned] Keep profiling custom-window `breakouts` (the default 90-day request already uses
-  the product-signal snapshot: about 2.0 s down to 0.5 s warm).
 - [planned] Pin runtime dependencies and separate development-only packages.
 - [planned] Pull the shared frontend code (shell, API calls, charts, formatting, tracking)
   out of the individual pages.
@@ -1347,9 +1356,6 @@ Active Queue
 
 - [planned] Expand set rarity / variant filters (now under Research → Sets and Market Stats).
 - [planned] Fix remaining generation grouping mistakes when a set lands in the wrong era.
-- [planned] Watch `Under the Radar` and `Early Movers` as data builds back up after the gap.
-  While the feed is short, Under the Radar skips its precomputed flag and takes about 3-4 s
-  (normally well under 1 s); this ends on its own once a full 30 days of data exist.
 - [planned] Discord: alerts and bug reports are in place; a key-stat lookup command is the
   remaining idea.
 - [planned] Re-check first-load speed after real usage of the desktop app.

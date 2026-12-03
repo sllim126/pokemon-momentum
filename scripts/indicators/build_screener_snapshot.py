@@ -1,8 +1,10 @@
 """Screener snapshot: precomputed flags and ranks for the slower screener lists.
 
 Built from the product signal snapshot (which must exist first). Adds the default
-Pullbacks (good_buys), Early Movers and Under the Radar flags and ranks, recent-lift and
-7-day price-floor fields, so those lists read prepared rows instead of recomputing them.
+Pullbacks (good_buys) flag and rank, the "Starting to move" lists' flags, ranks and figures
+(Early Movers, Under the Radar, Breakouts: rules in scripts/common/move_lists.py, columns
+move_*), recent-lift and 7-day price-floor fields, so those lists read prepared rows instead
+of recomputing them.
 The recent readings come from price_views.cleaned_prices_by_current_group, so they use the same
 cleaned prices (single odd sales taken out) as the product signal snapshot.
 """
@@ -12,11 +14,14 @@ import sys
 from pathlib import Path
 
 import duckdb
+import numpy as np
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.common import move_lists
 from scripts.common.category_config import get_category_config
 from scripts.common.duckdb_settings import connect_capped
 from scripts.common.price_views import cleaned_prices_by_current_group
@@ -41,6 +46,42 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def move_list_frame(con: duckdb.DuckDBPyConnection, prices: str, category_id: int, latest_date) -> pd.DataFrame:
+    """Early Movers / Under the Radar / Breakouts for latest_date, one row per printing.
+
+    Reads the last move_lists.WINDOW_DAYS days of cleaned prices (plus 60 more, so a price set
+    before the window still carries forward into it), lays them out one column per calendar
+    day with the last price carried over days without a reading, and runs move_lists.compute.
+    """
+    first_day = pd.Timestamp(latest_date) - pd.Timedelta(days=move_lists.WINDOW_DAYS + 60)
+    rows = con.execute(
+        f"""
+        SELECT productId, groupId, subTypeName, date, marketPrice
+        FROM {prices}
+        WHERE categoryId = ? AND marketPrice IS NOT NULL AND date > ? AND date <= ?
+        """,
+        [category_id, first_day.date(), latest_date],
+    ).df()
+    keys = ["productId", "groupId", "subTypeName"]
+    if rows.empty:
+        return pd.DataFrame(columns=keys)
+    rows["date"] = pd.to_datetime(rows["date"])
+    wide = rows.pivot_table(index=keys, columns="date", values="marketPrice", aggfunc="last")
+    calendar = pd.date_range(first_day + pd.Timedelta(days=1), pd.Timestamp(latest_date), freq="D")
+    wide = wide.reindex(columns=calendar).ffill(axis=1).iloc[:, -move_lists.WINDOW_DAYS:]
+    out = move_lists.compute(wide.to_numpy())
+    frame = wide.index.to_frame(index=False)
+    frame["early_uptrends_default_flag"] = out["early"].astype(int)
+    frame["early_uptrends_default_rank"] = np.where(out["early"], out["early_rank"], np.nan)
+    frame["under_the_radar_default_flag"] = out["radar"].astype(int)
+    frame["under_the_radar_default_rank"] = np.where(out["radar"], out["radar_rank"], np.nan)
+    frame["breakouts_default_flag"] = out["breakout"].astype(int)
+    frame["breakouts_default_rank"] = np.where(out["breakout"], out["breakout_rank"], np.nan)
+    for name in ("changes_30d", "base_price", "lift_pct", "roc_90d_pct", "jump_3d_pct", "prior_high_90d", "breakout_pct"):
+        frame[f"move_{name}"] = out[name]
+    return frame
+
+
 def main() -> int:
     """Rebuild <slug>_screener_snapshot from the product signal snapshot plus the last few readings of
     each printing, and write its CSV copy. Raises RuntimeError if the product signal snapshot
@@ -60,6 +101,10 @@ def main() -> int:
             f"{product_signal_table} does not exist. Run scripts/indicators/build_product_signal_snapshot.py first."
         )
     prices = cleaned_prices_by_current_group(con, category.category_id)
+    latest_date = con.execute(
+        f"SELECT MAX(latest_date) FROM {product_signal_table} WHERE categoryId = ?", [category.category_id]
+    ).fetchone()[0]
+    con.register("move_lists_today", move_list_frame(con, prices, category.category_id, latest_date))
 
     con.execute(
         f"""
@@ -163,98 +208,34 @@ def main() -> int:
                 ROW_NUMBER() OVER (ORDER BY vs_band_pts ASC, latest_price DESC) AS good_buys_default_rank
             FROM ({pullback_sql}) pb
             WHERE pullback_kind = 'own'
-        ),
-        early_uptrends_ranked AS (
-            SELECT
-                s.productId,
-                s.groupId,
-                s.subTypeName,
-                ROW_NUMBER() OVER (
-                    ORDER BY
-                        s.price_vs_sma30_pct ASC,
-                        s.roc_7d_pct ASC,
-                        s.acceleration_7d_vs_30d DESC,
-                        s.recent_distinct_prices_7d DESC,
-                        s.roc_30d_pct ASC,
-                        s.latest_price DESC
-                ) AS early_uptrends_default_rank
-            FROM enriched s
-            WHERE s.latest_price >= 5.0
-              AND s.early_streak >= 3
-              AND s.latest_sma30 IS NOT NULL
-              AND COALESCE(s.recent_observations_7d, 0) >= 4
-              AND COALESCE(s.recent_distinct_prices_7d, 0) >= 2
-              AND COALESCE(s.recent_distinct_prices_30d, 0) >= 10
-              AND s.last_change_date IS NOT NULL
-              AND s.last_change_date >= s.latest_date - INTERVAL 5 DAY
-              AND COALESCE(s.roc_7d_pct, 0) >= 1.0
-              AND COALESCE(s.roc_7d_pct, 0) <= 7.0
-              AND COALESCE(s.roc_30d_pct, 0) <= 8.0
-              AND COALESCE(s.roc_90d_pct, 0) <= 20.0
-              AND COALESCE(s.acceleration_7d_vs_30d, 0) >= 0.5
-              AND s.recent_price_points >= 3
-              AND s.latest_price_1d > s.latest_price_2d
-              AND s.latest_price_2d > s.latest_price_3d
-              AND COALESCE(s.price_vs_sma30_pct, 0) <= 8.0
-        ),
-        under_the_radar_ranked AS (
-            SELECT
-                s.productId,
-                s.groupId,
-                s.subTypeName,
-                ROW_NUMBER() OVER (
-                    ORDER BY
-                        s.roc_30d_pct ASC,
-                        s.roc_90d_pct ASC,
-                        s.price_vs_sma30_pct ASC,
-                        s.roc_7d_pct ASC,
-                        s.acceleration_7d_vs_30d DESC,
-                        s.recent_distinct_prices_7d DESC,
-                        s.latest_price DESC
-                ) AS under_the_radar_default_rank
-            FROM enriched s
-            WHERE s.latest_price >= 5.0
-              AND s.early_streak >= 3
-              AND s.latest_sma30 IS NOT NULL
-              AND COALESCE(s.hold_days, 0) <= 7
-              AND s.cross_date IS NOT NULL
-              AND s.cross_date >= s.latest_date - INTERVAL 14 DAY
-              AND COALESCE(s.recent_observations_7d, 0) >= 4
-              AND COALESCE(s.recent_distinct_prices_7d, 0) >= 2
-              AND COALESCE(s.recent_distinct_prices_30d, 0) >= 10
-              AND s.last_change_date IS NOT NULL
-              AND s.last_change_date >= s.latest_date - INTERVAL 5 DAY
-              AND COALESCE(s.roc_7d_pct, 0) >= 2.0
-              AND COALESCE(s.roc_7d_pct, 0) <= 8.0
-              AND COALESCE(s.roc_30d_pct, 0) <= 8.0
-              AND COALESCE(s.roc_90d_pct, 0) <= 15.0
-              AND COALESCE(s.acceleration_7d_vs_30d, 0) >= 2.0
-              AND s.recent_price_points >= 3
-              AND s.latest_price_1d > s.latest_price_2d
-              AND s.latest_price_2d > s.latest_price_3d
-              AND COALESCE(s.price_vs_sma30_pct, 0) <= 5.0
         )
         SELECT
             e.*,
             CASE WHEN gb.good_buys_default_rank IS NULL THEN 0 ELSE 1 END AS good_buys_default_flag,
             gb.good_buys_default_rank,
-            CASE WHEN eu.early_uptrends_default_rank IS NULL THEN 0 ELSE 1 END AS early_uptrends_default_flag,
-            eu.early_uptrends_default_rank,
-            CASE WHEN ur.under_the_radar_default_rank IS NULL THEN 0 ELSE 1 END AS under_the_radar_default_flag,
-            ur.under_the_radar_default_rank
+            -- Starting to move (scripts/common/move_lists.py): flags, ranks and figures.
+            COALESCE(mv.early_uptrends_default_flag, 0) AS early_uptrends_default_flag,
+            CAST(mv.early_uptrends_default_rank AS INTEGER) AS early_uptrends_default_rank,
+            COALESCE(mv.under_the_radar_default_flag, 0) AS under_the_radar_default_flag,
+            CAST(mv.under_the_radar_default_rank AS INTEGER) AS under_the_radar_default_rank,
+            COALESCE(mv.breakouts_default_flag, 0) AS breakouts_default_flag,
+            CAST(mv.breakouts_default_rank AS INTEGER) AS breakouts_default_rank,
+            mv.move_changes_30d,
+            mv.move_base_price,
+            mv.move_lift_pct,
+            mv.move_roc_90d_pct,
+            mv.move_jump_3d_pct,
+            mv.move_prior_high_90d,
+            mv.move_breakout_pct
         FROM enriched e
         LEFT JOIN good_buys_ranked gb
           ON gb.productId = e.productId
          AND gb.groupId = e.groupId
          AND gb.subTypeName = e.subTypeName
-        LEFT JOIN early_uptrends_ranked eu
-          ON eu.productId = e.productId
-         AND eu.groupId = e.groupId
-         AND eu.subTypeName = e.subTypeName
-        LEFT JOIN under_the_radar_ranked ur
-          ON ur.productId = e.productId
-         AND ur.groupId = e.groupId
-         AND ur.subTypeName = e.subTypeName
+        LEFT JOIN move_lists_today mv
+          ON mv.productId = e.productId
+         AND mv.groupId = e.groupId
+         AND mv.subTypeName = e.subTypeName
         """
     )
 
