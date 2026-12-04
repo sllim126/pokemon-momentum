@@ -563,8 +563,9 @@ list, not here.
 - **Also on sign-up lists at launch,** with drawn colour art until samples exist:
   - Pokémon sets with no dedicated binder elsewhere: SV3.5 / ORIGINAL, SV4.5 / FATES,
     SV6.5 / SHROUDED, SV8.5 / PRISMATIC;
-  - the KPDH colourways (HUNTR/X, Demon World, Saja Boys, Saja Boys Demon);
-  - one colourway per Lorcana set.
+  - the KPDH colourways (HUNTR/X, Demon World, Saja Boys, Saja Boys Demon).
+  - Lorcana is held back (owner, later on 2026-12-04): its 14 colourways are rough drafts and
+    get refined first. They are not needed to finish Phase 5.
 - **Pictures.** Fry Day and Jack-o'-Lantern use the owner's photos of the real samples. The
   drawn cover stays as the fallback.
 - **Binders only.** Accessories (spine tags, keychains, a deep storage shelf) are ideas in
