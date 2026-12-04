@@ -62,6 +62,8 @@ def test_parse_reads_sizes_pages_prices_and_colours():
     assert b.from_cents == 3699 and b.size(99).pockets == 4 and "<strong>details</strong>" in b.html
     no_prices = binders.parse("x", DESIGN.format(extra="").replace("12x26=36.99, 4", "4, 9, 12"))
     assert no_prices.from_cents is None and [s.pages for s in no_prices.sizes] == [20, 20, 26]
+    assert no_prices.size(None).pockets == 9 and no_prices.size(7).pockets == 9   # opens on 9
+    assert b.size(None).pockets == 4                     # no 9-pocket: the smallest
 
 
 def test_bad_colours_fall_back_and_bad_files_are_refused():
@@ -84,10 +86,12 @@ def test_the_shipped_designs_all_load_with_sign_up_sizes_and_no_prices():
     found = binders.load(BINDERS_DIR)
     assert len(found) == len(list(BINDERS_DIR.glob("*.md"))) >= 2
     for b in found.values():
-        # Owner, 2026-12-04: lists offer 4, 9 and 12; no price until the factory quote; limit 2.
-        # The exception is ME2.5 / ASCENDED, the master-set binder: 12-pocket only, 28 pages.
+        # Owner, 2026-12-04: lists offer 9 and 12 (no 4-pocket), opening on 9; no price until
+        # the factory quote; limit 2. The exception is ME2.5, the master-set binder: 12-pocket
+        # only, 28 pages.
         sizes = [(s.pockets, s.pages) for s in b.sizes]
-        assert sizes == ([(12, 28)] if b.slug == "me2-5" else [(4, 20), (9, 20), (12, 26)]), b.slug
+        assert sizes == ([(12, 28)] if b.slug == "me2-5" else [(9, 20), (12, 26)]), b.slug
+        assert b.default_size.pockets == (12 if b.slug == "me2-5" else 9), b.slug
         assert b.from_cents is None and b.limit == 2, b.slug
     # The selling point: room for the whole 642-card master set, more than a 624-card XL.
     assert found["me2-5"].sizes[0].capacity == 672
