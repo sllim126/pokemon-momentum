@@ -730,9 +730,33 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
   - [idea] The admin is home-network only. Tailscale is already on the server, so reaching it
     away from home later would need only binding it to the Tailscale address too and allowing
     that range in refuse_reason(). Not without the owner asking.
-- [waiting] Custom binder storefront work is preserved on `storefront/binders` but intentionally
-  not merged (owner, 2026-11-14): wait for real demo images and final design/name/size/price
-  decisions. The branch records the detailed checklist; do not publish its demo products.
+- [in progress] Phase 5, Poke6s binders (plan "Phase 5": done-when list and the owner's
+  decisions of 2026-12-04). Branch `storefront/phase5-binders`, worktree
+  /home/adam/worktrees/phase5-binders. Stopped at: decisions recorded, no code yet. Steps:
+  1. [next] Rebuild the `storefront/binders` work on this branch:
+     - renumber its migration (004 is taken on main; use the next free number);
+     - set page count per size;
+     - show "Price announced when pre-orders open" when a size has no price;
+     - add a "sample made" / "in design" status per design;
+     - delete the four demo designs.
+     Never publish the demos.
+  2. [next] Design files:
+     - Fry Day and Jack-o'-Lantern, from the sample colours;
+     - SV3.5 ORIGINAL, SV4.5 FATES, SV6.5 SHROUDED and SV8.5 PRISMATIC;
+     - the four KPDH and one per Lorcana set.
+     Colours are in the git-ignored `docs/private/binder_suppliers.md` and the owner's ChatGPT
+     chat. The FATES colours are open: the owner turned down the first palette and wants one
+     based on the set's Elite Trainer Box sleeve.
+  3. [waiting] Owner: photos of the two samples (front, spine, open with lining and pages,
+     zipper close-up).
+  4. [planned] Variants (size) with per-size price, pages and stock; pre-order and
+     made-to-order states with ship-by date or lead time; cart, checkout, emails, admin.
+  5. [planned] Pre-order wording in Terms, Shipping and Returns: ships together, cancel for a
+     full refund if the date slips.
+  6. [waiting] Owner (business): factory bulk quote for 4/9/12-pocket at 100 per colour. Then
+     check each price against the full cost before pre-orders open.
+- [idea] Binder accessories after Phase 5 (owner, 2026-12-04: not in this phase): era-code spine
+  tags or keychains, custom zipper pulls, a deep storage shelf that fits 12-pocket binders.
 - [idea] Photos still under 600 px: H24 Poke Ball tin (500) and Knock Out Tyranitar/Vivillon (588)
   are TCGplayer's largest; hidden JP-151-BOX, JP-SHINY-BOX (475) and ENG-MEGA-PACK (646) have no
   TCGplayer ID. Replace with own photos when handy (admin product page -> Photos).

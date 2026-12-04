@@ -1,12 +1,12 @@
 # New storefront for poke6s.com: plan
 
-Last reviewed: 2026-12-01
+Last reviewed: 2026-12-04
 **Status: live on https://poke6s.com/ since 2026-11-11**, self-hosted on the owner's server
 through a Cloudflare Tunnel (runbook "poke6s.com hosting"); Stripe Checkout has been live since
 2026-11-13. Phases 1 to 4 are complete: the LAN-only admin covers orders, shipping, products,
 pricing, refunds, reports and supplier tools; articles, social cards, the Merchant Center feed
-(set up 2026-11-30) and the market buy button are live. Phase 5 (binders) waits on the owner's
-designs. Phase 6 (video and voice) is planned; its voice-over tool is built. Routine work with
+(set up 2026-11-30) and the market buy button are live. Phase 5 (binders) is in progress:
+the owner's decisions were made 2026-12-04, and the build is next. Phase 6 (video and voice) is planned; its voice-over tool is built. Routine work with
 no end date (blog posts, listings, monthly reports) is under "Ongoing", after the phases. Google Search Console is set up, and its
 numbers are on Grafana's Store dashboard.
 Developer guide for the code: `storefront/README.md`. See "Progress log" at the end.
@@ -520,8 +520,55 @@ live test order, Search Console and Merchant Center, then the "After launch" ste
 - Newsletter: not built. Only if the owner asks for it (D9).
 - New posts and the rest of the routine moved to "Ongoing".
 
-**Phase 5: custom binders and accessories (waiting: owner's demo images and design decisions)**
-- Product variants, pre-order and made-to-order flags, design gallery.
+**Phase 5: Poke6s binders (in progress since 2026-12-04; decisions below)**
+
+Poke6s's own zip binders, made in limited runs by an overseas binder factory in our colours.
+The factory's custom samples arrived and passed the owner's check (2026-12-04). Supplier names,
+quotes and costs are kept in the git-ignored `docs/private/binder_suppliers.md`. The earlier
+groundwork is on branch `storefront/binders` (2026-11-14, not merged); it gets rebuilt on
+current main.
+
+*Done when* (owner, 2026-12-04). The phase ends when the store is ready to sell binders. The
+factory, samples and production runs are business work, tracked in the owner's business to-do
+list, not here.
+1. The `storefront/binders` work is rebuilt on current main, tested, merged and deployed.
+2. `/binders` shows the real designs with sign-up lists. The demo designs are deleted.
+3. The store can sell one design in several sizes, each with its own price, page count and
+   stock. Each size is in stock, on pre-order (with a ship-by date) or made-to-order (with a
+   lead time), through cart, checkout, emails and the admin.
+4. The pre-order rules are built and written into Terms, Shipping and Returns:
+   - an order holding a pre-order ships when everything in it is ready;
+   - if the ship-by date slips, the buyer may cancel for a full refund (FTC mail-order rule).
+5. At least one real design is open for pre-order, at a price checked against its full cost
+   (never at a loss).
+
+*Decisions* (owner, 2026-12-04)
+- **How binders are sold.** Free sign-up lists first, one per design and size. Paid
+  pre-orders open only once there's a factory quote and a firm ship date. The lists show how
+  many of each design and size to order. The factory minimum is per colour and per size.
+- **Pages show no price** until the quote arrives: "Price announced when pre-orders open."
+- **Limit: 2 per household per design** once pre-orders open.
+- **Sizes on every list: 4, 9 and 12 pockets.** A size is ordered only when its list
+  justifies a run. Page count is set per size, not per design.
+- **Design rules** (store rule: no licensed artwork). Solid colours only on the parts the
+  factory colours: shell, edge binding, zipper tape, zipper pull, lining and pages. No
+  characters, logos, set symbols, patterns or official set names or codes.
+  - Set binders are named with an era code and one word, as on the spine (e.g.
+    `SV4.5 / FATES`).
+  - Other brands' games are described as "for KPDH cards" or "for Lorcana cards", never as
+    official.
+- **First designs.** Two sampled designs: **Fry Day** (red and yellow, for the yearly
+  fast-food promo sets) and **Jack-o'-Lantern** (purple and orange, for the Halloween sets).
+  Their names avoid other companies' trademarks.
+- **Also on sign-up lists at launch,** with drawn colour art until samples exist:
+  - Pokémon sets with no dedicated binder elsewhere: SV3.5 / ORIGINAL, SV4.5 / FATES,
+    SV6.5 / SHROUDED, SV8.5 / PRISMATIC;
+  - the KPDH colourways (HUNTR/X, Demon World, Saja Boys, Saja Boys Demon);
+  - one colourway per Lorcana set.
+- **Pictures.** Fry Day and Jack-o'-Lantern use the owner's photos of the real samples. The
+  drawn cover stays as the fallback.
+- **Binders only.** Accessories (spine tags, keychains, a deep storage shelf) are ideas in
+  `docs/todo.txt`, not part of this phase.
 
 **Phase 6: video and voice (future; owner, 2026-11-30)**
 
@@ -659,3 +706,4 @@ Reviewed with the owner on 2026-10-31. D2 decided 2026-11-05.
 | 2026-11-26 | Claude | **Phase 4: social cards per article.** Each article's og:image/twitter:image is now a drawn 1200×630 card (`app/social_cards.py`, `/cards/articles/<slug>.png`): category, title, the cover photo faded in on the right (posts without a cover show their description), Poke6s logo and poke6s.com. Cards are drawn once and kept in `data/storefront/cards/`; the URL carries a key, so a new title or cover is re-fetched by Discord and Facebook | Owner: share a post link in Discord to see it |
 | 2026-11-30 | Claude | **Phase 6 added: video and voice** (owner). The voice-over maker is built on the Ollama server (Chatterbox TTS, guided set-up, 15–30 s sample; first 10 s matter most). Planned: click-to-play videos in articles, narrated walkthroughs rebuilt from script files, and an optional 30-minute recording for a fine-tuned voice | Owner: record the voice sample on a good day and try the test line. Claude: video block when the first video is posted |
 | 2026-12-01 | Claude | **Phase 4 complete** (owner): Merchant Center set up by the owner 2026-11-30 (first fetch: 47 products, no file issues), the feed fetched daily; first Diagnostics check about 2026-12-08. Routine work (blog posts, listings, Merchant Center checks, pricing, month end) moved to a new "Ongoing" section, since it has no end date | Owner: check Merchant Center Diagnostics about Dec 8 and report disapprovals |
+| 2026-12-04 | Claude | **Phase 5 started** (owner). Caught up on `storefront/binders` and the owner's binder chats. Recorded the done-when list and decisions: sign-up lists first, then paid pre-orders once the factory has quoted; no price shown until then; 4/9/12 pockets; limit 2; Fry Day and Jack-o'-Lantern first (samples approved), plus four Pokémon set binders and the KPDH and Lorcana colourways on sign-up lists; binders only. Supplier details in the git-ignored `docs/private/binder_suppliers.md`. Branch `storefront/phase5-binders`. **Stopped at:** decisions recorded, no code yet | Claude: rebuild the binders branch on main (migration number, pages per size, no-price wording, real design files). Owner: sample photos; the factory's bulk quote |
