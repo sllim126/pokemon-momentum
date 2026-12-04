@@ -4,7 +4,7 @@ Each picture becomes a square WebP at 1200 and 480 px wide in
 storefront/content/binders/photos/<slug>/<name>-<width>.webp. It is padded to a square with its
 own corner colour, so tiles line up whatever shape the mock-up was, and saved without metadata.
 
-    python3 storefront/scripts/binder_photos.py sv6-5-shrouded front=front.png open=open.png ...
+    python3 storefront/scripts/binder_photos.py sv6-5 front=front.png open=open.png ...
 
 Then list the names in the design file (`photos: front, open, ...`) in the order to show them.
 Needs Pillow (in storefront/requirements.txt).
@@ -35,7 +35,7 @@ def square(img: Image.Image) -> Image.Image:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("slug", help="the design's file name without .md, e.g. sv6-5-shrouded")
+    ap.add_argument("slug", help="the design's file name without .md, e.g. sv6-5")
     ap.add_argument("photos", nargs="+", metavar="name=path", help="photo name and source image")
     ap.add_argument("--out", type=Path, default=DEFAULT_DIR, help="photos folder (default: %(default)s)")
     args = ap.parse_args(argv)

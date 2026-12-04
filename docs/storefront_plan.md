@@ -555,8 +555,11 @@ list, not here.
   characters, logos, set symbols, patterns or official set names or codes.
   - The spine carries the era code only, upright and stacked in the middle in gold foil
     (`SV` over `6.5`), owner 2026-12-04. No word from the set's name: those words are part of
-    the official set names. The site's titles still say "SV6.5 / Shrouded" and so on; whether
-    to drop the word there too is open.
+    the official set names.
+  - Naming follows Vault X's convention (owner, 2026-12-04): the product title is the code
+    ("SV6.5 Zip Binder"), with no set name and no "Pokémon"; the description names the set as
+    "Inspired by the *Shrouded Fable* expansion for the Pokémon TCG"; the store's line filter
+    says Pokémon. Page addresses are the code (`/binders/sv6-5`). No set logos or symbols.
   - Branding: a Poke6s mark pressed (debossed) into the back cover, bottom centre, not gold
     (owner, 2026-12-04: gold would be gaudy). Nothing on the front cover.
   - Other brands' games are described as "for KPDH cards" or "for Lorcana cards", never as
@@ -568,10 +571,10 @@ list, not here.
   fast-food promo sets) and **Jack-o'-Lantern** (purple and orange, for the Halloween sets).
   Their names avoid other companies' trademarks.
 - **Also on sign-up lists at launch,** with drawn colour art until samples exist:
-  - Pokémon sets with no dedicated binder elsewhere: SV3.5 / ORIGINAL, SV4.5 / FATES,
-    SV6.5 / SHROUDED, SV8.5 / PRISMATIC;
+  - Pokémon sets with no dedicated binder elsewhere: SV3.5, SV4.5, SV6.5 and SV8.5
+    (151, Paldean Fates, Shrouded Fable, Prismatic Evolutions);
   - the KPDH colourways (HUNTR/X, Demon World, Saja Boys, Saja Boys Demon).
-  - **ME2.5 / ASCENDED** (owner, 2026-12-04): a master-set binder, 12-pocket only, 28 pages
+  - **ME2.5** (Ascended Heroes; owner, 2026-12-04): a master-set binder, 12-pocket only, 28 pages
     (672 cards). That's two pages more than the usual 624-card XL, which buyers say can't fit
     the full set with its promos. Comic-book primary colours from the set's own box (owner's pick, 2026-12-04: blue shell,
     yellow edge, green zipper, yellow pull, red lining, yellow spine lettering): fine for a
@@ -725,4 +728,4 @@ Reviewed with the owner on 2026-10-31. D2 decided 2026-11-05.
 | 2026-12-01 | Claude | **Phase 4 complete** (owner): Merchant Center set up by the owner 2026-11-30 (first fetch: 47 products, no file issues), the feed fetched daily; first Diagnostics check about 2026-12-08. Routine work (blog posts, listings, Merchant Center checks, pricing, month end) moved to a new "Ongoing" section, since it has no end date | Owner: check Merchant Center Diagnostics about Dec 8 and report disapprovals |
 | 2026-12-04 | Claude | **Phase 5 started** (owner). Caught up on `storefront/binders` and the owner's binder chats. Recorded the done-when list and decisions: sign-up lists first, then paid pre-orders once the factory has quoted; no price shown until then; 4/9/12 pockets; limit 2; Fry Day and Jack-o'-Lantern first (samples approved), plus four Pokémon set binders and the KPDH and Lorcana colourways on sign-up lists; binders only. Supplier details in the git-ignored `docs/private/binder_suppliers.md`. Branch `storefront/phase5-binders`. **Stopped at:** decisions recorded, no code yet | Claude: rebuild the binders branch on main (migration number, pages per size, no-price wording, real design files). Owner: sample photos; the factory's bulk quote |
 | 2026-12-04 | Claude | **Phase 5: binders rebuilt on main** (branch `storefront/phase5-binders`, not merged). The 2026-11-14 `/binders` work was ported, with its migration renumbered to `014_binder_waitlist`. New design format: six coloured parts drawn front, spine and open; pages per size; prices optional ("Price announced when pre-orders open"); a sample / in-design stage; spine code and word. Demos deleted. Nine real designs (ten with FATES, added the same day): Fry Day and Jack-o'-Lantern (samples approved), SV3.5 ORIGINAL, SV6.5 SHROUDED, SV8.5 PRISMATIC, and four KPDH colourways. Checked at 1366, 1920 and phone width. **Stopped at:** waiting on the owner | Owner: sample photos, the factory's bulk quote. Claude: photo support, then size variants and pre-order checkout |
-| 2026-12-04 | Claude | **Phase 5: binder photos** (branch `storefront/binder-photos`). A design lists `photos:`; WebP files at 480 and 1200 px in `content/binders/photos/<slug>/`, made by `storefront/scripts/binder_photos.py`, served at `/binder-photos/`. The page shows them with the "reference design" caption, the grid uses the first; drawings stay for designs without. SV6.5 has the owner's five mock-ups. Spine word removed everywhere (code only, stacked); back branding debossed. **Stopped at:** not merged or deployed | Owner: which Fates, titles with or without the set word; mock-ups for the other designs |
+| 2026-12-04 | Claude | **Phase 5: binder photos** (branch `storefront/binder-photos`). A design lists `photos:`; WebP files at 480 and 1200 px in `content/binders/photos/<slug>/`, made by `storefront/scripts/binder_photos.py`, served at `/binder-photos/`. The page shows them with the "reference design" caption, the grid uses the first; drawings stay for designs without. SV6.5 has the owner's five mock-ups. Spine word removed everywhere (code only, stacked); back branding debossed. **Stopped at:** not merged or deployed | Owner: which Fates; mock-ups for the other designs |

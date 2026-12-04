@@ -576,7 +576,7 @@ checking it against the full cost. Copy a file, change it and restart the contai
 design", and the grid uses the first. Make the files with
 
 ```sh
-python3 storefront/scripts/binder_photos.py sv6-5-shrouded front=front.png open=open.png zipper=z.png spine=s.png back=b.png
+python3 storefront/scripts/binder_photos.py sv6-5 front=front.png open=open.png zipper=z.png spine=s.png back=b.png
 ```
 
 which writes square WebP files at 480 and 1200 px to `content/binders/photos/<slug>/` (served at
@@ -585,8 +585,9 @@ without photos shows drawings made from its colours (`templates/_binder_art.html
 must not show set names, logos or artwork.
 
 Store rule: no licensed artwork and no other company's names in product names. Colours only.
-The spine of a set binder carries only an era code (`SV4.5`), never an official set code, a word
-from the set's name, or a symbol. The Poke6s mark is pressed into the back cover. Other games' designs say "for KPDH cards" and "not an official product".
+Set binders follow Vault X's naming: the title and spine carry only the era code
+(`SV4.5 Zip Binder`, spine `SV4.5`), and the description names the set ("Inspired by the
+*Paldean Fates* expansion for the Pokémon TCG"). No set logos or symbols. The Poke6s mark is pressed into the back cover. Other games' designs say "for KPDH cards" and "not an official product".
 
 Taking pre-order payments is not built: it needs binders as products with a size variant and a
 ship-by date, and the "pre-order ships with the order" rule (see the plan, Phase 5).
