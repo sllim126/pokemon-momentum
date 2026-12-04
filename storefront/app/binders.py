@@ -37,6 +37,7 @@ Each design is a Markdown file in storefront/content/binders/<slug>.md. The fron
 - code: the spine text, an era code only (e.g. `SV4.5`), printed upright and stacked
   (`SV` over `4.5`) in the middle of the spine (owner, 2026-12-04). No word from the set's
   name, and never an official set code, set name, symbol or logo.
+- lettering: the spine text's colour, #rrggbb; gold foil when left out.
 - photos: mock-up or sample pictures, by name, in the order shown, e.g.
   `photos: front, open, zipper, spine, back`. Each name needs `photos/<slug>/<name>-1200.webp`
   and `<name>-480.webp` beside the design files (made by storefront/scripts/binder_photos.py);
@@ -85,6 +86,7 @@ DEFAULT_PAGES = 20
 DEFAULT_COLOURS = {"shell": "#2a3550", "border": "#1b1f2a", "zipper": "#d9e2f2", "pull": "#d9e2f2",
                    "lining": "#3a4256", "pages": "#111111"}
 RAINBOW = "rainbow"
+GOLD_FOIL = "#d9b55a"   # the spine lettering unless a design sets `lettering`
 
 
 class BinderError(ValueError):
@@ -118,6 +120,7 @@ class Binder:
     summary: str
     html: str = field(repr=False)
     photos: tuple[str, ...] = ()
+    lettering: str = GOLD_FOIL
 
     @property
     def code_lines(self) -> tuple[str, ...]:
@@ -202,7 +205,13 @@ def parse(slug: str, text: str) -> Binder:
         colours=_colours(meta),
         code=meta.get("code", "").strip()[:8],
         sizes=_sizes(meta.get("sizes", "")), status=status, limit=limit, sort=sort,
-        summary=meta.get("summary", "").strip(), html=render(body), photos=_photo_names(meta.get("photos", "")))
+        summary=meta.get("summary", "").strip(), html=render(body), photos=_photo_names(meta.get("photos", "")),
+        lettering=_lettering(meta.get("lettering", "")))
+
+
+def _lettering(raw: str) -> str:
+    value = raw.strip().lower()
+    return value if _HEX.match(value) else GOLD_FOIL
 
 
 def _photo_names(raw: str) -> tuple[str, ...]:

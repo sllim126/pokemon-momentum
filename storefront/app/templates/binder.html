@@ -79,7 +79,7 @@
       <dt>Size</dt><dd>{{ chosen.pockets }} pockets a page, {{ chosen.pages }} double-sided pages</dd>
       <dt>Holds</dt><dd>Up to {{ chosen.capacity }} standard-size cards, sleeved</dd>
       <dt>Build</dt><dd>Zip-around cover, side-loading pockets, colour-matched lining and zipper</dd>
-      {% if binder.code %}<dt>Spine</dt><dd>{{ binder.code_lines | join(" over ") }}, upright in gold foil</dd>{% endif %}
+      {% if binder.code %}<dt>Spine</dt><dd>{{ binder.code_lines | join(" over ") }}, upright{% if binder.lettering == gold_foil %} in gold foil{% else %}, in a colour to match{% endif %}</dd>{% endif %}
       <dt>Back</dt><dd>Poke6s mark pressed into the cover, bottom centre</dd>
       <dt>Pre-orders</dt><dd>When they open, the page gives the price and the ship-by date. An order with a pre-order ships when everything in it is ready.</dd>
     </dl>

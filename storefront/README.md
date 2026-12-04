@@ -564,7 +564,7 @@ Each design is a Markdown file in `content/binders/<slug>.md`, and `app/binders.
 the front matter:
 - `stage`: `sample` once the factory's sample is approved, otherwise `design`.
 - The six coloured parts: shell, border, zipper, pull, lining and pages.
-- The spine `code` (era code only, printed stacked: `SV` over `6.5`).
+- The spine `code` (era code only, printed stacked: `SV` over `6.5`) and its `lettering` colour (gold foil if left out).
 - `photos`: picture names in the order shown (below).
 - `sizes`: pockets, with optional pages (`12x26`) and price (`=38.99`).
 - `status` and the household `limit`.

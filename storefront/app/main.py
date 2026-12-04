@@ -204,7 +204,7 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
                        type_labels=classify.PRODUCT_TYPE_LABELS, language_labels=classify.LANGUAGE_LABELS,
                        footer_pages=pages,
                        social_links=seo.SOCIAL_LINKS, discord_url=dict(seo.SOCIAL_LINKS).get("Discord", ""),
-                       has_binders=bool(binders))
+                       has_binders=bool(binders), gold_foil=binder_designs.GOLD_FOIL)
     # Cloudflare keeps /static files for 4 hours, so the stylesheet and script links carry a
     # short hash of their contents (?v=...): a deploy that changes them changes the address.
     env.globals["static_v"] = {

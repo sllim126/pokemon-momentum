@@ -183,6 +183,9 @@ def test_photos_replace_the_drawings_when_their_files_exist(imported, tmp_path):
 
 def test_the_spine_code_is_stacked_and_carries_no_set_word():
     b = binders.parse("x", DESIGN.format(extra="").replace("code: SV9.5", "code: ME2.5"))
-    assert b.code_lines == ("ME", "2.5")
+    assert b.code_lines == ("ME", "2.5") and b.lettering == binders.GOLD_FOIL
+    yellow = binders.parse("x", DESIGN.format(extra="lettering: #F5C400"))
+    assert yellow.lettering == "#f5c400"
+    assert binders.parse("x", DESIGN.format(extra="lettering: yellow")).lettering == binders.GOLD_FOIL
     for f in BINDERS_DIR.glob("*.md"):   # owner, 2026-12-04: era code only on the spine
         assert "\nword:" not in f.read_text(encoding="utf-8"), f.name

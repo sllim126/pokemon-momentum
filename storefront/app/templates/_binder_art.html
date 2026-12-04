@@ -1,7 +1,7 @@
 {#- A binder drawn from its six colours (binders.py): shell, border (edge binding), zipper,
     pull, lining and pages. Used until a design has photos of a real sample, and as the
     fallback after. No licensed artwork (store rule): only colours, and the spine's era code
-    in gold foil, stacked (SV over 6.5).
+    in gold foil (or the design's `lettering` colour), stacked (SV over 6.5).
     Colours go in SVG attributes, not style="", because the site's Content-Security-Policy
     blocks inline styles. A rainbow border uses a gradient whose id carries the slug and view,
     so several drawings on one page don't share an id.
@@ -11,7 +11,7 @@
 {%- set c = b.colours -%}
 {%- set gid = "rb-" ~ b.slug ~ "-" ~ view -%}
 {%- set border = "url(#" ~ gid ~ ")" if c.border == "rainbow" else c.border -%}
-{%- set foil = "#d9b55a" -%}
+{%- set foil = b.lettering -%}
 <svg class="binder-art" viewBox="0 0 400 400" role="img" aria-label="{{ label or b.title ~ ' binder' }}">
   {% if c.border == "rainbow" %}
   <defs><linearGradient id="{{ gid }}" x1="0" y1="0" x2="1" y2="1">
