@@ -157,6 +157,9 @@ Other endpoints: `/search` (top search box), `/universe` (opening a card from a 
   LISTS (Early, Confirmed, Consistent Movers, Under the Radar, Breakouts; both apps) show an "In
   plain words" link after the description: hover for the text, click (tap on the phone) to
   open it under the description. Add `plain` to any list to give it one.
+- **Top Movers** (2026-12-04): a leaderboard of the month's biggest % gains, labelled as fun to
+  watch, not a buy list. Gains of 60%+ (the list's `hotAt`) get an orange flame with a hover note that big
+  jumps often fade; only gains of 15%+ are listed (`/top_movers` `min_gain_pct`).
 - **Consistent Movers** (reworked 2026-12-04, in `move_lists.compute`): clean 90-day trends, up
   20-100% over 90 days, never more than 10% below the high, still rising, 30+ days above the
   30-day average, trading; smoothest first. The long-hold list: backtest top 25, share up 15%+

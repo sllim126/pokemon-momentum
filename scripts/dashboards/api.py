@@ -6593,10 +6593,19 @@ def top_movers(
     recent_variation_window_days: int = 14,
     require_recent_change: bool = True,
     recent_change_within_days: int = 3,
+    min_gain_pct: float = 15.0,
     product_kind: str | None = None,
     category_id: int = 3,
 ):
     """Top Movers: the biggest 30-day gains among cards that really trade.
+
+    A leaderboard to look at, not a buy list (owner, 2026-12-04): in a backtest since 2026-02 its
+    top picks beat the market for 1-2 months, then did worse than a random card by 6 months, and
+    the 60%+ gainers faded most. The apps say so and tag 60%+ rows.
+
+    Only gains of min_gain_pct or more are listed (default 15%, about what fees take). This was
+    added 2026-12-04 so the sealed list stops filling with products up 3-5%; pass min_gain_pct=-1000
+    for the old behavior.
 
     A card needs a prior price of at least min_prior, enough days with a signal, enough recent
     readings and distinct prices (so one odd sale can't make a mover), and, by default, a price
@@ -6653,6 +6662,7 @@ def top_movers(
           AND latest_price IS NOT NULL
           AND price_30d IS NOT NULL
           AND price_30d >= {min_prior}
+          AND roc_30d_pct >= {float(min_gain_pct)}
           AND COALESCE(top_mover_signal_days, 0) >= {min_signal_days}
           AND COALESCE(top_mover_recent_observations, 0) >= {min_recent_observations}
           AND COALESCE(top_mover_recent_distinct_prices, 0) >= {min_recent_distinct_prices}
@@ -6825,6 +6835,7 @@ def top_movers(
     WHERE b.p_now IS NOT NULL
       AND b.p_prior IS NOT NULL
       AND b.p_prior >= {min_prior}
+      AND (b.p_now / b.p_prior - 1) * 100 >= {float(min_gain_pct)}
       AND COALESCE(a.signal_days, 0) >= {min_signal_days}
       AND COALESCE(rv.recent_observations, 0) >= {min_recent_observations}
       AND COALESCE(rv.recent_distinct_prices, 0) >= {min_recent_distinct_prices}
