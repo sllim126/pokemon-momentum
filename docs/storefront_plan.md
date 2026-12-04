@@ -557,6 +557,9 @@ list, not here.
     `SV4.5 / FATES`).
   - Other brands' games are described as "for KPDH cards" or "for Lorcana cards", never as
     official.
+  - Other binder makers (owner, 2026-12-04): using the same colours as a competitor is fine
+    (a teal edge, say). What we must not do is copy one of their designs: the whole
+    colourway, the spine layout or the packaging.
 - **First designs.** Two sampled designs: **Fry Day** (red and yellow, for the yearly
   fast-food promo sets) and **Jack-o'-Lantern** (purple and orange, for the Halloween sets).
   Their names avoid other companies' trademarks.
