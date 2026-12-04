@@ -246,7 +246,7 @@ SetZen can also be used to:
 
 - Browse and reference nearly every Pokémon card ever printed
 - Look up cards by specific Pokémon or artist
-- View price estimates pulled directly from TCGPlayer when listings are available
+- View price estimates pulled directly from TCGplayer when listings are available
 - Track your collection in a clean, streamlined way
 
 Even if you never print a single placeholder page, SetZen is an excellent companion for planning, researching, and organizing your collection.
