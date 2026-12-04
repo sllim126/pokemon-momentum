@@ -732,9 +732,51 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
   - [idea] The admin is home-network only. Tailscale is already on the server, so reaching it
     away from home later would need only binding it to the Tailscale address too and allowing
     that range in refuse_reason(). Not without the owner asking.
-- [waiting] Custom binder storefront work is preserved on `storefront/binders` but intentionally
-  not merged (owner, 2026-11-14): wait for real demo images and final design/name/size/price
-  decisions. The branch records the detailed checklist; do not publish its demo products.
+- [in progress] Phase 5, Poke6s binders (plan "Phase 5": done-when list and the owner's
+  decisions of 2026-12-04). Branch `storefront/phase5-binders`, worktree
+  /home/adam/worktrees/phase5-binders. Not merged. Stopped at (2026-12-04): steps 1 and 2 done
+  (Lorcana held back), tests pass, waiting on the owner's photos. Steps:
+  1. Done 2026-12-04: rebuilt the `storefront/binders` work on this branch:
+     - migration renumbered to 014;
+     - six colour parts, with front, spine and open drawings;
+     - page count per size;
+     - "Price announced when pre-orders open" when a size has no price;
+     - sample / in-design stage;
+     - demo designs deleted.
+  2. Done 2026-12-04 except two items: design files for Fry Day, Jack-o'-Lantern, SV3.5
+     ORIGINAL, SV6.5 SHROUDED, SV8.5 PRISMATIC, and four KPDH designs. The KPDH names
+     (Spotlight, Underworld, Bubblegum, Neon Night) are Claude's colour names, because the
+     film's own names are trademarks. The owner may rename them. Still open:
+     - FATES done 2026-12-04 from the Elite Trainer Box sleeve (owner): black shell, shiny
+       silver edge, purple zipper and lining, yellow-green pull. Ask the factory whether it
+       has a metallic silver edge material.
+     - Lorcana held back (owner, 2026-12-04): all 14 colourways are rough drafts and need
+       refining first. They are not part of this launch; see the [later] item below.
+     Colours are in the git-ignored `docs/private/binder_suppliers.md` and the owner's ChatGPT
+     chat. The ORIGINAL colours are a first draft.
+     - ME2.5 / ASCENDED added 2026-12-04 (owner): 12-pocket, 28 pages, 672 cards. It is sold
+       as "fits the complete master set" (about 642 cards with promos and variants). Ask the
+       factory whether it can make a 28-page 12-pocket binder, and recheck the card count
+       before pre-orders open (prize-pack stamps keep adding variants).
+  3. [next] Photos for Fry Day and Jack-o'-Lantern. Owner: photos of the two samples (front,
+     spine, open with lining and pages, zipper close-up). Claude: photo support on the design
+     pages (front matter `photos:`, WebP at 480 and 1200 px like product photos, with the
+     drawing kept as the fallback). Decide whether the files are committed under
+     `storefront/content/binders/` or kept in the data folder like product photos.
+  4. [planned] Variants (size) with per-size price, pages and stock; pre-order and
+     made-to-order states with ship-by date or lead time; cart, checkout, emails, admin.
+  5. [planned] Pre-order wording in Terms, Shipping and Returns: ships together, cancel for a
+     full refund if the date slips.
+  6. [waiting] Owner (business): factory bulk quote for 4/9/12-pocket at 100 per colour. Then
+     check each price against the full cost before pre-orders open.
+- [later] Lorcana binders (owner, 2026-12-04). The 14 colourways in the owner's ChatGPT chat
+  are rough drafts. Steps:
+  - refine each set with the owner, from the draft images and the factory's colour cards;
+  - add each as a sign-up design (line "Lorcana", "for Lorcana cards", not an official
+    product), named without Disney's set names.
+  Not needed to finish Phase 5.
+- [idea] Binder accessories after Phase 5 (owner, 2026-12-04: not in this phase): era-code spine
+  tags or keychains, custom zipper pulls, a deep storage shelf that fits 12-pocket binders.
 - [idea] Photos still under 600 px: H24 Poke Ball tin (500) and Knock Out Tyranitar/Vivillon (588)
   are TCGplayer's largest; hidden JP-151-BOX, JP-SHINY-BOX (475) and ENG-MEGA-PACK (646) have no
   TCGplayer ID. Replace with own photos when handy (admin product page -> Photos).

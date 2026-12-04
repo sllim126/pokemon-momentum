@@ -7,6 +7,7 @@ Checkout (Phase 2) is on only when a Stripe key is set (settings.checkout_enable
 products show "Buy on TCGplayer" as in Phase 1. The cart lives in the browser (localStorage) and
 is priced by the server; orders.py has the checkout and order rules.
 Articles (the blog carried over from Squarespace's /resources) are Markdown files; see articles.py.
+Binders (/binders, pre-order lists only) are Markdown files too; see binders.py.
 Pages open the database read-only per request. Only checkout, the Stripe webhook, the thanks
 page and the reconcile job open a writer (orders.py); the importer and the later LAN-only
 admin are the other writers.
@@ -37,6 +38,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import accounts, catalog, sell, social_cards, support, wishlist, classify, collector_hub, images, notify, notify_list, orders, placeholder_library, redirects, seo, stripe_api
+from . import binders as binder_designs
 from .articles import Articles, cheaper_here, market_boxes, tcgplayer_links, tcgplayer_url
 from .binder_art import SetLogos
 from .placeholder_library import PlaceholderFiles
@@ -51,6 +53,7 @@ from .settings import STOREFRONT_DIR, Settings, load_settings
 APP_DIR = Path(__file__).resolve().parent
 PAGES_DIR = STOREFRONT_DIR / "content" / "pages"
 ARTICLES_DIR = STOREFRONT_DIR / "content" / "articles"
+BINDERS_DIR = STOREFRONT_DIR / "content" / "binders"
 MEDIA_NAME = re.compile(r"^[a-z0-9-]+$")
 RECONCILE_EVERY_SECONDS = 15 * 60
 # Checkout attempts per visitor per hour. Each attempt holds stock for 30 minutes.
@@ -115,7 +118,8 @@ def load_pages() -> dict[str, dict]:
     return pages
 
 
-def create_app(settings: Settings | None = None, articles_dir: Path | None = None, stripe=None) -> FastAPI:
+def create_app(settings: Settings | None = None, articles_dir: Path | None = None, stripe=None,
+               binders_dir: Path | None = None) -> FastAPI:
     """Build the app. `stripe` replaces the real Stripe client (tests pass a fake)."""
     settings = settings or load_settings()
     market = MarketReference(settings.market_reference_path)
@@ -123,6 +127,7 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
     placeholder_files = PlaceholderFiles(settings.placeholder_dir)
     pages = load_pages()
     articles = Articles(articles_dir or ARTICLES_DIR)
+    binders = binder_designs.load(binders_dir or BINDERS_DIR)
     if not settings.checkout_switch:
         log.info("Checkout switched off (STOREFRONT_CHECKOUT=0): catalog only.")
     elif settings.stripe_secret_key and settings.setup_problem:
@@ -190,7 +195,8 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
     env.globals.update(settings=settings, checkout_enabled=settings.checkout_enabled, tax_note=orders.tax_note(settings), year=datetime.now(UTC).year, sort_labels=catalog.SORT_LABELS,
                        type_labels=classify.PRODUCT_TYPE_LABELS, language_labels=classify.LANGUAGE_LABELS,
                        footer_pages=pages,
-                       social_links=seo.SOCIAL_LINKS, discord_url=dict(seo.SOCIAL_LINKS).get("Discord", ""))
+                       social_links=seo.SOCIAL_LINKS, discord_url=dict(seo.SOCIAL_LINKS).get("Discord", ""),
+                       has_binders=bool(binders))
     # Cloudflare keeps /static files for 4 hours, so the stylesheet and script links carry a
     # short hash of their contents (?v=...): a deploy that changes them changes the address.
     env.globals["static_v"] = {
@@ -355,6 +361,10 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
         with db() as conn:
             entries = catalog.sitemap_entries(conn)
         public_pages = [slug for slug, p in pages.items() if not p["draft"]]
+        # Binders: the section and every design (binders.py).
+        public_pages += [f"binders/{b.slug}" for b in binders.values()]
+        if binders:
+            public_pages.append("binders")
         return Response(seo.sitemap_xml(settings, entries, public_pages, articles.published()),
                         media_type="application/xml")
 
@@ -637,6 +647,18 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
 
     # --- "email me when the store opens" list (while checkout is off) ----------------------
 
+    def signup_allowed(request: Request) -> bool:
+        """SIGNUPS_PER_HOUR per visitor, shared by the store list and the binder lists."""
+        now = time.monotonic()
+        tidy(signup_attempts, lambda v: not v or now - v[-1] > 3600)
+        attempts = signup_attempts[visitor(request)]
+        while attempts and now - attempts[0] > 3600:
+            attempts.popleft()
+        if len(attempts) >= SIGNUPS_PER_HOUR:
+            return False
+        attempts.append(now)
+        return True
+
     @app.get("/notify", response_class=HTMLResponse)
     def notify_page(request: Request, joined: str = "", error: str = ""):
         # Before launch: "email me when we open". With checkout on, the same list is "News and
@@ -657,14 +679,8 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
         email = notify_list.clean_email(str(form.get("email") or ""))
         if email is None:
             return RedirectResponse("/notify?error=1", status_code=303)
-        now = time.monotonic()
-        tidy(signup_attempts, lambda v: not v or now - v[-1] > 3600)
-        attempts = signup_attempts[visitor(request)]
-        while attempts and now - attempts[0] > 3600:
-            attempts.popleft()
-        if len(attempts) >= SIGNUPS_PER_HOUR:
+        if not signup_allowed(request):
             return PlainTextResponse("Too many sign-ups from here. Please try again later.", status_code=429)
-        attempts.append(now)
         with writer() as conn:
             notify_list.add(conn, email, str(form.get("source") or ""))
         return RedirectResponse("/notify?joined=1", status_code=303)
@@ -987,6 +1003,70 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
                                 f"New buy request #{number} ({kind}) on poke6s.com: someone wants to sell us cards. "
                                 "Read it on the admin Overview.")
         return RedirectResponse(done, status_code=303)
+    # --- binders: designs and their pre-order lists (binders.py) -------------------------
+
+    @app.get("/binders", response_class=HTMLResponse)
+    def binder_list(request: Request, line: str = "", size: str = ""):
+        # Same filter column as the shop pages (listing.html): Line and Size, plain links.
+        lines = binder_designs.lines(binders)
+        line = line if line in dict(lines) else ""
+        all_sizes = sorted({s.pockets for b in binders.values() for s in b.sizes})
+        size = size if size.isascii() and size.isdigit() and int(size) in all_sizes else ""
+        by_line = [b for b in binders.values() if not line or b.line_slug == line]
+        by_size = [b for b in binders.values() if not size or int(size) in {s.pockets for s in b.sizes}]
+        shown = [b for b in by_line if b in by_size]
+        facets = {
+            "line": [(slug, name, sum(b.line_slug == slug for b in by_size)) for slug, name in lines],
+            "size": [(str(n), f"{n}-pocket", sum(n in {s.pockets for s in b.sizes} for b in by_line))
+                     for n in all_sizes],
+        }
+
+        def binder_query(**changes) -> str:
+            values = {"line": line, "size": size, **changes}
+            values = {k: v for k, v in values.items() if v}
+            return ("?" + urlencode(values)) if values else "/binders"
+
+        crumbs = [("Home", "/"), ("Binders", "/binders")]
+        return page(request, "binders.html", title="Binders", binders=shown, facets=facets,
+                    current={"line": line, "size": size}, binder_query=binder_query,
+                    crumbs=crumbs, canonical=f"{settings.base_url}/binders",
+                    description="Poke6s card binders: our own colourways in 4, 9 and 12 pocket sizes. "
+                                "Join a design's pre-order list.")
+
+    @app.get("/binders/{slug}", response_class=HTMLResponse)
+    def binder_page(request: Request, slug: str, size: str = "", joined: str = "", error: str = ""):
+        found = binders.get(slug)
+        if found is None:
+            raise HTTPException(404)
+        chosen = found.size(int(size) if size.isascii() and size.isdigit() and len(size) <= 3 else None)
+        crumbs = [("Home", "/"), ("Binders", "/binders"), (found.title, f"/binders/{slug}")]
+        return page(request, "binder.html", title=f"{found.title} binder", binder=found, chosen=chosen,
+                    joined=joined == "1", error=error == "1", crumbs=crumbs,
+                    canonical=f"{settings.base_url}/binders/{slug}",
+                    description=found.summary or f"{found.title} card binder by Poke6s. Join the pre-order list.")
+
+    @app.post("/binders/{slug}/list")
+    async def binder_join(request: Request, slug: str):
+        found = binders.get(slug)
+        if found is None:
+            raise HTTPException(404)
+        form = await request.form()
+        pockets = str(form.get("pockets") or "")
+        chosen = found.size(int(pockets) if pockets.isascii() and pockets.isdigit() and len(pockets) <= 3 else None)
+        back = f"/binders/{slug}?size={chosen.pockets}"
+        # Same bot trap as /notify: people never see the "website" field.
+        if str(form.get("website") or ""):
+            return RedirectResponse(back + "&joined=1#list", status_code=303)
+        email = notify_list.clean_email(str(form.get("email") or ""))
+        if email is None:
+            return RedirectResponse(back + "&error=1#list", status_code=303)
+        if found.status != "list":
+            return RedirectResponse(back, status_code=303)
+        if not signup_allowed(request):
+            return PlainTextResponse("Too many sign-ups from here. Please try again later.", status_code=429)
+        with writer() as conn:
+            notify_list.add_binder(conn, email, slug, chosen.pockets)
+        return RedirectResponse(back + "&joined=1#list", status_code=303)
 
     # --- text pages (registered last so they never shadow the routes above) --------------
 

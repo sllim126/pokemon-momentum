@@ -13,6 +13,7 @@ from storefront.app.main import create_app
 # Every write the public app accepts, and why it has to be public.
 PUBLIC_WRITES = {
     "/notify",           # "email me when the store opens" sign-up
+    "/binders/{slug}/list",  # a binder design's pre-order list sign-up (binders.py)
     "/cart/quote",       # prices the shopper's cart (reads only)
     "/checkout",         # starts a Stripe checkout
     "/stripe/webhook",   # Stripe's own calls, signature-checked
