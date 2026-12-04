@@ -42,7 +42,7 @@
         { label: "Pullbacks", href: "/dashboard?tab=good_buys", text: "Cards going down while the market around them isn't." },
         { label: "Early Movers", href: "/dashboard?tab=early_uptrends", text: "Flat for a month, now starting to climb." },
         { label: "Breakouts", href: "/dashboard?tab=breakouts", text: "Sudden jumps to a new 90-day high, right now." },
-        { label: "Top Movers", href: "/dashboard?tab=top_movers", text: "The biggest steady gains over the last 30 days." },
+        { label: "Top Movers", href: "/dashboard?tab=top_movers", text: "This month's biggest % gains: fun to watch, not a buy list." },
         { label: "Under the Radar", href: "/dashboard?tab=under_the_radar", text: "Quiet, flat cards just starting to rise." },
         { label: "Confirmed Movers", href: "/dashboard?tab=confirmed_uptrends", text: "Early Movers that kept going." },
         { label: "Consistent Movers", href: "/dashboard?tab=sma30_holds", text: "Clean, steady 90-day trends." },

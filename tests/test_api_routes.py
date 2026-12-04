@@ -1339,6 +1339,8 @@ class ApiRouteTests(unittest.TestCase):
         self.assertIn("ORDER BY", sql)
         self.assertIn("top_mover_recent_distinct_prices DESC", sql)
         self.assertIn("top_mover_signal_days DESC", sql)
+        # Only gains that clear fees (15%+) are listed (2026-12-04).
+        self.assertIn("roc_30d_pct >= 15.0", sql)
 
     def test_top_movers_live_query_uses_quality_tiebreakers(self):
         with patch.object(api, "q", return_value=(["productId"], [])) as q_mock, patch.object(
@@ -1355,6 +1357,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertIn("ORDER BY", sql)
         self.assertIn("rv.recent_distinct_prices DESC", sql)
         self.assertIn("a.signal_days DESC", sql)
+        self.assertIn("(b.p_now / b.p_prior - 1) * 100 >= 15.0", sql)
 
     def test_time_to_buy_uses_recent_variance_floor_logic(self):
         with patch.object(api, "q", return_value=(["groupName"], [])) as q_mock, patch.object(

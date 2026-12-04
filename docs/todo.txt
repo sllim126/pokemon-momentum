@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-04 (Discover lists reworked: Starting to move, Confirmed, Consistent)
+Last updated: 2026-12-04 (Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,11 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-04 Top Movers kept as a leaderboard to look at, not a buy list (owner). Backtest from
+  Feb 2026, top 25 a day, share up 15%+: 32% / 45% / 49% / 50% at 30 / 60 / 90 / 180 days vs
+  14% / 30% / 42% / 65% for any $5+ card; 22% lost 20%+ by 180 days, worst for 60%+ gainers.
+  Short description, "In plain words", an orange flame on 60%+ gains (list field hotAt), and only
+  gains of 15%+ listed (min_gain_pct; sealed was mostly +3-5%). Undo: revert the merge commit.
 - 2026-12-04 "In plain words" explanations (owner: "explain it like I'm 5") for Early, Confirmed
   and Consistent Movers, Under the Radar and Breakouts, on desktop (hover or click) and phone (tap).
 - 2026-12-04 Consistent Movers reworked as the long-hold list: clean 90-day trends (up 20-100%,

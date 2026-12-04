@@ -183,6 +183,7 @@
     .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .pill.up { background: var(--good-soft); }
     .pill.down { background: var(--bad-soft); }
+    .hot-tag { display: inline-block; margin-left: 4px; color: var(--warn, #f5b94a); cursor: help; vertical-align: -4px; }
     .pill.warn { color: var(--warn); background: var(--warn-soft); }
     .spark { display: block; width: 96px; height: 28px; margin-left: auto; }
     .target-text { font-size: 12px; color: var(--muted); white-space: nowrap; }
@@ -749,11 +750,13 @@
     //   days          field with how many days a card has been in the list (shown in the extra column)
     //   extraField    a percentage field shown as-is in the extra column (Small Dips: below the 90-day high)
     //   track / tag   a saved list, and the tag it shows ("all" = every saved item)
+    //   hotAt         changes at or above this % get a flame tag (Top Movers: big jumps often fade)
     const LISTS = [
       { key: "sealed_deals", group: "Buy", buy: true, kindless: true, label: "Sealed Deals", desc: "Boxes, ETBs, tins and bundles compared with buying the same booster packs loose. Negative means the sealed product is the cheaper way to get those packs.", price: "latest_price", change: "vs_loose_pct", changeLabel: "vs loose packs", changeHeader: "Vs loose packs", lowerIsBetter: true, extra: "Packs bought loose" },
       { key: "budget", group: "Buy", buy: true, kindless: true, label: "Budget Builder", desc: "Don't know what to buy? Pick a budget and get a spread of the strongest actively traded hits that fit it.", price: "latest_price", change: "roc_30d_pct", changeLabel: "30 days" },
       { key: "graded_budget", group: "Buy", buy: true, kindless: true, label: "Graded Budget Builder (Beta)", desc: "New and still being tuned: graded slabs whose PriceCharting prices are climbing, picked to fit a budget. Just for fun, not advice.", price: "latest_price", change: "roc_window_pct", changeLabel: "trend window" },
-      { key: "top_movers", group: "Rising", label: "Top Movers", desc: "Biggest steady 30-day gains with real trading activity.", price: "p_now", change: "roc_pct", changeLabel: "30 days" },
+      // Top Movers: a leaderboard to look at, not a buy list (owner, 2026-12-04; backtest in api.top_movers).
+      { key: "top_movers", group: "Rising", label: "Top Movers", plain: "The cards whose price shot up the most this month, like a leaderboard. Fun to watch, but the jump has mostly happened already, and the biggest ones often fall back.", desc: "This month's biggest % gains. Fun to watch, not a buy list: big jumps often fade. Flame = up 60%+.", price: "p_now", change: "roc_pct", changeLabel: "30 days", hotAt: 60 },
       // Confirmed Movers: the step after Early Movers (move_lists.compute_confirmed, reworked 2026-12-03).
       { key: "confirmed_uptrends", group: "Rising", label: "Confirmed Movers", plain: "These were Early Movers a few weeks ago, and they kept climbing instead of slipping back. The race has started and they're still running. In past prices these did best when sold again within 1-2 months.", desc: "Former Early Movers that kept going: up 10-50% in 30 days, still near their high, 5-45 days after leaving their base. The move is under way: best for a 1-2 month hold. Steadiest first.", price: "latest_price", change: "rise_30d_pct", changeLabel: "30 days", extra: "Since Early Movers", days: "days_since_early" },
       // Consistent Movers: clean 90-day trends (move_lists.compute, reworked 2026-12-04).
@@ -2401,7 +2404,7 @@
         const tr = el("tr", { "data-key": row.key, "aria-selected": String(state.selected?.key === row.key) },
           el("td", {}, el("div", { class: "card-cell" }, image, el("div", { style: "min-width:0" }, el("div", { class: "card-name", text: row.name, title: row.name }), el("div", { class: "card-meta", text: meta, title: meta })))),
           el("td", { class: "right num", text: money(row.price) }),
-          el("td", { class: "right", "data-change": currentList().sparkChange ? row.key : null }, change),
+          el("td", { class: "right", "data-change": currentList().sparkChange ? row.key : null }, change, hotTag(row, list)),
           track ? el("td", { class: "right col-target" }, targetCell(row)) : null,
           list.extra ? el("td", { class: "right col-target" }, extraCell(row, list)) : null,
           el("td", { class: "right col-trend" }, el("span", { class: "spark", "data-spark": row.key })));
@@ -2494,6 +2497,14 @@
       }
       box.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.budget) === state.budget)));
       $("budgetGrades").value = state.budgetGrades;
+    }
+    const FLAME_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" style="display:block" aria-hidden="true"><path fill="currentColor" d="M12.5 2c.9 3.4-1.4 5.2-2.9 7.4C8.4 11.2 7 13 7 15.3a5 5 0 0 0 10 0c0-2.1-1-3.7-2.1-4.8.1 1.7-.6 2.8-1.6 3.2.5-3.8-.4-7.9-.8-11.7z"/></svg>';
+    // A small orange flame after the change when the list sets hotAt and the change reaches it (Top Movers).
+    function hotTag(row, list) {
+      if (!list?.hotAt || !(row.change >= list.hotAt)) return null;
+      const tag = el("span", { class: "hot-tag", title: `Up ${list.hotAt}%+: big jumps like this often fade`, role: "img", "aria-label": "Big jump, often fades" });
+      tag.innerHTML = FLAME_SVG;  // a fixed icon, no data in it
+      return tag;
     }
     // Green/red percentage pill; "—" when there's no figure.
     function changePill(value, lowerIsBetter = false) {
