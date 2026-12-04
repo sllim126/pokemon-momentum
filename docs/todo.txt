@@ -734,8 +734,8 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
     that range in refuse_reason(). Not without the owner asking.
 - [in progress] Phase 5, Poke6s binders (plan "Phase 5": done-when list and the owner's
   decisions of 2026-12-04). Branch `storefront/phase5-binders`, worktree
-  /home/adam/worktrees/phase5-binders. Merged 2026-12-04 (7ce1107), not deployed. Photo support
-  on branch `storefront/binder-photos` (same worktree), not merged. Stopped at (2026-12-04):
+  /home/adam/worktrees/phase5-binders. Merged and deployed to poke6s.com 2026-12-04 (fbcb684), with
+  photo support and code-only names. Stopped at (2026-12-04):
   SV6.5 shows the owner's five mock-ups; the spine shows the era code only, stacked; back
   branding is debossed. ASCENDED is now blue / yellow / green / red with yellow lettering
   (owner's pick; sheet in docs/private/binder_previews/me2.5/). Set binders renamed the Vault X way (owner): "SV6.5 Zip Binder", set
