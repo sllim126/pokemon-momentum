@@ -733,7 +733,7 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
 - [in progress] Phase 5, Poke6s binders (plan "Phase 5": done-when list and the owner's
   decisions of 2026-12-04). Branch `storefront/phase5-binders`, worktree
   /home/adam/worktrees/phase5-binders. Not merged. Stopped at (2026-12-04): steps 1 and 2 done
-  except FATES and Lorcana, tests pass, waiting on the owner's photos. Steps:
+  (Lorcana held back), tests pass, waiting on the owner's photos. Steps:
   1. Done 2026-12-04: rebuilt the `storefront/binders` work on this branch:
      - migration renumbered to 014;
      - six colour parts, with front, spine and open drawings;
@@ -745,8 +745,9 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
      ORIGINAL, SV6.5 SHROUDED, SV8.5 PRISMATIC, and four KPDH designs. The KPDH names
      (Spotlight, Underworld, Bubblegum, Neon Night) are Claude's colour names, because the
      film's own names are trademarks. The owner may rename them. Still open:
-     - [waiting] Owner: FATES colours. The owner turned down the first palette and wants one
-       based on the set's Elite Trainer Box sleeve.
+     - FATES done 2026-12-04 from the Elite Trainer Box sleeve (owner): black shell, shiny
+       silver edge, purple zipper and lining, yellow-green pull. Ask the factory whether it
+       has a metallic silver edge material.
      - Lorcana held back (owner, 2026-12-04): all 14 colourways are rough drafts and need
        refining first. They are not part of this launch; see the [later] item below.
      Colours are in the git-ignored `docs/private/binder_suppliers.md` and the owner's ChatGPT
