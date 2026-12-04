@@ -56,6 +56,7 @@
     <nav class="wrap cat-nav" aria-label="Main menu">
       <a href="/shop" {% if shopping and path != '/' %}aria-current="page"{% endif %}>Shop</a>
       <a href="/sets" {% if path.startswith('/sets') %}aria-current="page"{% endif %}>Sets</a>
+      {% if has_binders %}<a href="/binders" {% if path.startswith('/binders') %}aria-current="page"{% endif %}>Binders</a>{% endif %}
       <a href="/articles" {% if path.startswith('/articles') %}aria-current="page"{% endif %}>Articles</a>
       <a href="/collector-hub" {% if path in ('/collector-hub', '/binder-art') or path.startswith('/placeholders') %}aria-current="page"{% endif %}><span class="nav-long">Collector tools</span><span class="nav-short">Tools</span></a>
       <a href="/sell-your-collection" {% if path.startswith('/sell-your') %}aria-current="page"{% endif %}>Sell to us</a>

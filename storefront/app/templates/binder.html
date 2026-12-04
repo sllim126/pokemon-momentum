@@ -1,0 +1,71 @@
+{#- One binder design: art, size choice, price, specs and its pre-order list sign-up
+    (POST /binders/<slug>/list). `binder` is a binders.Binder, `chosen` the selected Size. -#}
+{% extends "base.html" %}
+{% from "_binder_art.html" import binder_art %}
+{% block content %}
+<article class="product binder">
+  <div class="gallery">
+    <div class="binder-main">{{ binder_art(binder, "front") }}</div>
+    <div class="binder-alt">{{ binder_art(binder, "spine", binder.title ~ " binder, closed") }}</div>
+  </div>
+
+  <div class="buy">
+    <p class="binder-line">{{ binder.line }}</p>
+    <h1>{{ binder.title }}</h1>
+    <p class="binder-size-name">{{ chosen.pockets }}-pocket binder</p>
+
+    {% if binder.sizes | length > 1 %}
+    <nav class="size-picker" aria-label="Size">
+      {% for s in binder.sizes %}<a href="/binders/{{ binder.slug }}?size={{ s.pockets }}" {% if s.pockets == chosen.pockets %}aria-current="true"{% endif %}>{{ s.pockets }}-pocket</a>{% endfor %}
+    </nav>
+    {% endif %}
+
+    <p class="price">{{ chosen.price_cents | money }}</p>
+    <ul class="binder-facts" aria-label="At a glance">
+      <li><strong>{{ chosen.pockets }}</strong><span>pockets a page</span></li>
+      <li><strong>Side</strong><span>loading</span></li>
+      <li><strong>{{ chosen.capacity }}</strong><span>cards</span></li>
+    </ul>
+
+    <div class="buy-box preorder-box" id="list">
+      {% if binder.demo %}<p class="small"><span class="pill good">Preview</span> Design, sizes and prices aren't final yet.</p>{% endif %}
+      {% if binder.status == 'closed' %}
+      <p><strong>The pre-order list for this design is closed.</strong></p>
+      <p><a class="btn" href="/binders">See other designs</a></p>
+      {% elif joined %}
+      <p class="notice good" role="status"><strong>You're on the list</strong> for the {{ chosen.pockets }}-pocket
+        {{ binder.title }}. We'll email you once when pre-orders open.</p>
+      {% else %}
+      <p><strong>Pre-order list.</strong> Join and we'll email you when pre-orders open{% if binder.ships %}
+        (expected to ship {{ binder.ships }}){% endif %}. Nothing is charged now.</p>
+      {% if error %}<p class="notice bad" role="alert">That email address doesn't look right. Please check it and try again.</p>{% endif %}
+      <form class="notify-form" action="/binders/{{ binder.slug }}/list" method="post">
+        <label for="binder-email">Email me when the {{ chosen.pockets }}-pocket opens</label>
+        <div class="notify-row">
+          <input id="binder-email" type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+          <button type="submit" class="btn primary">Join the pre-order list</button>
+        </div>
+        <input type="hidden" name="pockets" value="{{ chosen.pockets }}">
+        <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <p class="small muted">One email when pre-orders open. <a href="/privacy">Privacy</a>.</p>
+      </form>
+      {% endif %}
+      {% if binder.limit %}<p class="small muted">Limit {{ binder.limit }} per household when pre-orders open.</p>{% endif %}
+    </div>
+
+    <dl class="specs">
+      <dt>Size</dt><dd>{{ chosen.pockets }} pockets a page, {{ binder.pages }} double-sided pages</dd>
+      <dt>Holds</dt><dd>Up to {{ chosen.capacity }} standard-size cards, sleeved</dd>
+      {% if binder.ships %}<dt>Ships</dt><dd>Expected {{ binder.ships }}. US only. <a href="/shipping">Shipping</a></dd>{% endif %}
+      <dt>Pre-orders</dt><dd>Paid when you order, once pre-orders open; an order with a pre-order ships when everything in it is ready.</dd>
+    </dl>
+
+    {% if binder.html %}
+    <section class="description" aria-labelledby="desc-h">
+      <h2 id="desc-h">Details</h2>
+      {{ binder.html | safe }}
+    </section>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

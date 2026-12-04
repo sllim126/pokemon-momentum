@@ -56,6 +56,9 @@ the location data phones add to photos is removed when they're saved. Our alert 
 request arrived. We delete answered requests and their photos after a year. If we buy your cards,
 we keep a record of the purchase for our tax records.
 
+The same goes for a binder's pre-order list: we keep your email address, the design and size you
+chose, and the date, and use it only to tell you when that binder's pre-orders open.
+
 ## Cookies and visit counts
 
 This site sets no tracking cookies and runs no tracking scripts. Your cart is kept in your

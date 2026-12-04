@@ -547,6 +547,28 @@ Rules worth knowing:
   numbers in the file isn't guessed (mark it on its page).
 - `orders.labels_exported_at` (migration 007) records when an order last went out in a file, so
   the page warns before a second label is bought.
+## Binders
+
+Poke6s's own binders (owner, 2026-11-14) live at `/binders` (all designs, filtered like the shop pages by line, such as
+Pokémon, KPDH or Lorcana, and by size) and `/binders/<slug>?size=<pockets>`. They are **pre-order list only**:
+each page takes an email for that design and size (`POST /binders/<slug>/list`, table
+`binder_waitlist`), and nothing is sold or charged. When a design's pre-orders open, email its
+list and set `notified_at`:
+
+```sh
+sqlite3 data/storefront/store.db "SELECT binder, pockets, count(*) FROM binder_waitlist GROUP BY 1, 2"
+```
+
+Each design is a Markdown file in `content/binders/<slug>.md`; `app/binders.py` documents the
+front matter (title, line, colours, stamp, sizes with prices, ships, status, limit, demo).
+Copy a file, change it and restart the container. The cover pictures are drawn from the
+colours (`templates/_binder_art.html`), so a design needs no photo; there's no licensed artwork
+(store rule). `demo: true` marks a design as a preview: the page says so, is `noindex`, and is
+left out of the sitemap. The four designs shipped on 2026-11-14 are demos; their names, colours
+and prices are placeholders.
+
+Taking pre-order payments is not built: it needs checkout switched on, then binders as products
+with a ship-by date, and the "pre-order ships with the order" rule (see the plan, Phase 5).
 
 ## Code map
 
@@ -558,6 +580,8 @@ Rules worth knowing:
 | `app/accounts.py` | Who's signed in: the market's shared `poke6s_session` cookie checked against its session table (read-only); "My orders" |
 | `app/notify_list.py` | The email list: sign-up (POST /notify), unsubscribe tokens, who is still subscribed |
 | `app/mailing.py` | Marketing emails to the list, with the legal parts (see "Marketing emails"); HTML in `templates/email/marketing.html` |
+| `app/notify_list.py` | The "email me when the store opens" list (POST /notify) and the binder pre-order lists |
+| `app/binders.py`, `content/binders/*.md` | Binder designs (loaded at start-up) for `/binders`; see "Binders" |
 | `app/main.py` | FastAPI app: routes, 404 + redirect handling, security headers, reconcile loop |
 | `app/head.py` | Answers HEAD like GET without the body (FastAPI's GET routes would say 405); sits inside the metrics and visitor counting, so HEADs aren't page views |
 | `app/orders.py` | Cart pricing, checkout, reservations, payment, expiry, refunds, disputes, shipping |
@@ -626,6 +650,8 @@ The writer for the market prices lives with the market app:
 | `POST /wishlist` | The ♡ on product pages and Remove on `/account` (`product_id`, `action` add/remove, `back=account`); signed out goes to sign-in; other origins refused (`app/wishlist.py`) |
 | `POST /stripe/webhook` | Stripe events (signature checked; each event applied once) |
 | `/unsubscribe/<token>` | Email list opt-out: GET shows a confirm button, POST unsubscribes (also mail apps' one-click unsubscribe) |
+| `/binders`, `/binders/<slug>?size=` | Binder designs (`?line=` and `?size=` filter the list); pre-order list only |
+| `POST /binders/<slug>/list` | Join a design's pre-order list (`email`, `pockets`) |
 | `/<page>` | Markdown pages from `content/pages/` |
 | `/media/<480\|1200>/<name>.webp` | Product photos, cached for a year |
 | `/sitemap.xml`, `/robots.txt`, `/healthz` | Search engines and monitoring |

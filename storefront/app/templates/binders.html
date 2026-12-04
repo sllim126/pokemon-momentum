@@ -1,0 +1,56 @@
+{#- /binders: every design as a tile, laid out like the shop pages (listing.html): heading and
+    count on top, a Line / Size filter column, the tiles beside it. Filters are plain links.
+    Pre-order lists only; see binders.py. -#}
+{% extends "base.html" %}
+{% from "_binder_art.html" import binder_art %}
+{% block content %}
+<div class="list-head">
+  <div>
+    <h1>Binders</h1>
+    <p class="muted">Card binders in our own colourways. Pick a design and size, and join its pre-order
+      list: we'll email you once when pre-orders open. Nothing is charged until then.</p>
+    <p class="muted small">{{ binders | length }} design{{ '' if binders | length == 1 else 's' }}</p>
+  </div>
+</div>
+
+<div class="list-body">
+  <aside class="filters" aria-label="Filters">
+    {% for key, label in [('line', 'Binders'), ('size', 'Size')] if facets[key] | length > 1 %}
+    <section>
+      <h2>{{ label }}</h2>
+      <ul>
+        <li><a href="{{ binder_query(**{key: ''}) }}" {% if not current[key] %}aria-current="true"{% endif %}>All</a></li>
+        {% for value, name, count in facets[key] %}
+        <li><a href="{{ binder_query(**{key: value}) }}" {% if current[key] == value %}aria-current="true"{% endif %}>{{ name }} <span class="muted">{{ count }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </aside>
+
+  <div class="results">
+    {% if binders %}
+    <ul class="binder-grid">
+      {% for b in binders %}
+      <li>
+        <a class="binder-tile" href="/binders/{{ b.slug }}">
+          <div class="binder-tile-img">
+            {{ binder_art(b, "spine" if loop.index is even else "front") }}
+            <span class="badge {{ 'out' if b.status == 'closed' else 'list' }}">{{ 'List closed' if b.status == 'closed' else 'Pre-order list' }}</span>
+          </div>
+          <span class="binder-tile-title">{{ b.title }}</span>
+          <span class="binder-tile-meta">{{ b.line }} · {{ b.sizes | map(attribute='pockets') | join(', ') }} pocket</span>
+          <span class="binder-tile-price">{{ 'From ' if b.sizes | length > 1 }}{{ b.from_cents | money }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="empty">
+      <p>No binders match right now.</p>
+      <p><a class="btn" href="/binders">See all binders</a> <a class="btn" href="/notify">Get an email when we open</a></p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
