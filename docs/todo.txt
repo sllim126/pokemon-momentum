@@ -45,6 +45,8 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-04 "In plain words" explanations (owner: "explain it like I'm 5") for Early, Confirmed
+  and Consistent Movers, Under the Radar and Breakouts, on desktop (hover or click) and phone (tap).
 - 2026-12-04 Consistent Movers reworked as the long-hold list: clean 90-day trends (up 20-100%,
   never 10%+ off the high, still rising, 30+ days above the 30-day average), smoothest first.
   Backtest top 25, share up 15%+: 27% / 54% / 68% / 85% at 30 / 60 / 90 / 180 days, vs 12% /

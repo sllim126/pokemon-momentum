@@ -221,6 +221,9 @@
     .list-head h1 small { font-size: 13px; color: var(--muted); font-weight: 500; }
     .list-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
     .list-head .more { border: 0; background: none; color: var(--accent); padding: 0; font-size: 13px; }
+    /* "In plain words" box under a list's description (LISTS plain). */
+    .list-head .plain-words { display: block; margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: rgba(108, 180, 255, 0.08); color: var(--text); }
+    .list-head .plain-words[hidden] { display: none; }
     .tools { display: flex; gap: 8px; padding: 0 14px 10px; }
     .tools input, .tools select {
       height: 40px;
@@ -736,17 +739,17 @@
       { key: "top_movers", group: "Rising", label: "Top Movers", price: "p_now", change: "roc_pct", changeLabel: "30 days",
         desc: "Biggest steady 30-day gains with real trading activity." },
       // Confirmed Movers: the step after Early Movers (move_lists.compute_confirmed, reworked 2026-12-03).
-      { key: "confirmed_uptrends", group: "Rising", label: "Confirmed Movers", price: "latest_price", change: "rise_30d_pct", changeLabel: "30 days",
+      { key: "confirmed_uptrends", group: "Rising", label: "Confirmed Movers", plain: "These were Early Movers a few weeks ago, and they kept climbing instead of slipping back. The race has started and they're still running. In past prices these did best when sold again within 1-2 months.", price: "latest_price", change: "rise_30d_pct", changeLabel: "30 days",
         desc: "Former Early Movers that kept going: up 10-50% in 30 days, still near their high, 5-45 days after leaving their base. The move is under way: best for a 1-2 month hold. Steadiest first." },
       // Consistent Movers: clean 90-day trends (move_lists.compute, reworked 2026-12-04).
-      { key: "sma30_holds", group: "Rising", label: "Consistent Movers", price: "latest_price", change: "roc_90d_pct", changeLabel: "90 days",
+      { key: "sma30_holds", group: "Rising", label: "Consistent Movers", plain: "These cards have gone up for three months like someone walking up a gentle staircase without tripping: slow, steady, no big falls. In past prices these did best when held for 3-6 months.", price: "latest_price", change: "roc_90d_pct", changeLabel: "90 days",
         desc: "Clean 90-day trends: up 20-100% over 90 days, never more than 10% off their high, still rising, above their 30-day average for 30+ days. The long-hold list (3-6 months). Smoothest first." },
       // Starting to move: rules in scripts/common/move_lists.py (rewritten 2026-12-03).
-      { key: "early_uptrends", group: "Starting to move", label: "Early Movers", price: "latest_price", change: "lift_pct", changeLabel: "above its base",
+      { key: "early_uptrends", group: "Starting to move", label: "Early Movers", plain: "This card's price sat still for a month, like a sleepy cat. Now it's waking up: a bit higher, step by step, and people are buying it. Spotting it here means you can look before most people notice. In past prices these did well held for a few months.", price: "latest_price", change: "lift_pct", changeLabel: "above its base",
         desc: "Flat for a month or more, now lifting off that base: 10-40% above it, rising in steps and trading often. Most traded first." },
-      { key: "under_the_radar", group: "Starting to move", label: "Under the Radar", price: "latest_price", change: "rise_14d_pct", changeLabel: "14 days",
+      { key: "under_the_radar", group: "Starting to move", label: "Under the Radar", plain: "Hardly anyone trades this card, and its price barely moved for three months. In the last two weeks it started creeping up. A quiet card waking up: one to keep an eye on before others see it.", price: "latest_price", change: "rise_14d_pct", changeLabel: "14 days",
         desc: "Cards that don't trade much and sat nearly flat for 90 days (up 3-20%, no big jumps), now up 7%+ in the last two weeks. Biggest recent rise first." },
-      { key: "breakouts", group: "Starting to move", label: "Breakouts", price: "latest_price", change: "jump_3d_pct", changeLabel: "3 days",
+      { key: "breakouts", group: "Starting to move", label: "Breakouts", plain: "Something is happening right now: the price jumped a lot in three days, higher than any time in the last three months. Like a crowd rushing into a shop. Check why before you buy: some jumps keep going, some fall back.", price: "latest_price", change: "jump_3d_pct", changeLabel: "3 days",
         desc: "A sudden jump of 15%+ in 3 days to a new 90-day high, after a calm month, on a card that trades. Action right now: biggest jump first." },
       { key: "good_buys", group: "Dipped", label: "Pullbacks", price: "latest_price", change: "roc_30d_pct", changeLabel: "30 days",
         desc: "Cards falling faster than their own set: something specific to the card, so a possible bargain worth a closer look. Each is 10%+ below its 90-day high for a week, behind cards of a similar price and behind its set, yet still up over the year (cards less than a year old skip that test). Cards falling only as much as their set are in Whole-set Dips." },
@@ -2089,17 +2092,28 @@
       if (event.key === "Enter") { event.preventDefault(); $("homeResults").querySelector(".row")?.click(); }
     });
 
-    // Long descriptions show their first sentence, with "More" for the rest.
+    // Long descriptions show their first sentence, with "More" for the rest. Lists with a
+    // plain-words explanation (LISTS plain, owner 2026-12-04) get "In plain words" too: tap to open.
     function renderDesc(list, expanded) {
       const desc = list.desc;
       const cut = desc.indexOf(". ");
+      const plain = [];
+      if (list.plain) {
+        const box = el("span", { class: "plain-words", text: list.plain, hidden: true });
+        const toggle = el("button", { type: "button", class: "more", "aria-expanded": "false", text: "In plain words" });
+        toggle.addEventListener("click", () => {
+          box.hidden = !box.hidden;
+          toggle.setAttribute("aria-expanded", String(!box.hidden));
+        });
+        plain.push(" ", toggle, box);
+      }
       if (expanded || cut < 0 || cut > desc.length - 3) {
-        $("listDesc").replaceChildren(desc);
+        $("listDesc").replaceChildren(desc, ...plain);
         return;
       }
       const more = el("button", { type: "button", class: "more", text: "More" });
       more.addEventListener("click", () => renderDesc(list, true));
-      $("listDesc").replaceChildren(`${desc.slice(0, cut + 1)} `, more);
+      $("listDesc").replaceChildren(`${desc.slice(0, cut + 1)} `, more, ...plain);
     }
     function visibleRows() {
       const query = $("filterInput").value.trim().toLowerCase();

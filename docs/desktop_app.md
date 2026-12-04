@@ -153,6 +153,10 @@ Other endpoints: `/search` (top search box), `/universe` (opening a card from a 
   for its whole history (`UNSTABLE_*` and `_unstable_cards_cte` in `api.py`). The Method tab
   lists the left-out cards that could have qualified. Base Set Charizard 1st Edition (27 jumps
   between ~$400 and $10,000) had made WOTC 100 move 25-38% in a day on 56 days.
+- **"In plain words"** (2026-12-04, owner: "explain it like I'm 5"): lists with a `plain` field in
+  LISTS (Early, Confirmed, Consistent Movers, Under the Radar, Breakouts; both apps) show an "In
+  plain words" link after the description: hover for the text, click (tap on the phone) to
+  open it under the description. Add `plain` to any list to give it one.
 - **Consistent Movers** (reworked 2026-12-04, in `move_lists.compute`): clean 90-day trends, up
   20-100% over 90 days, never more than 10% below the high, still rising, 30+ days above the
   30-day average, trading; smoothest first. The long-hold list: backtest top 25, share up 15%+
