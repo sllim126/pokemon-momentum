@@ -36,7 +36,8 @@
       <li>
         <a class="binder-tile" href="/binders/{{ b.slug }}">
           <div class="binder-tile-img">
-            {{ binder_art(b, "spine" if b.code else "front") }}
+            {% if b.photos %}<img src="/binder-photos/{{ b.slug }}/{{ b.photos[0] }}-480.webp" alt="{{ b.photo_alt(b.photos[0]) }}" width="480" height="480" loading="lazy">
+            {% else %}{{ binder_art(b, "spine" if b.code else "front") }}{% endif %}
             <span class="badge {{ 'out' if b.status == 'closed' else 'list' }}">{{ 'List closed' if b.status == 'closed' else ('Sample approved' if b.stage == 'sample' else 'In design') }}</span>
           </div>
           <span class="binder-tile-title">{{ b.title }}</span>

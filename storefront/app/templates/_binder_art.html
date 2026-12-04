@@ -1,7 +1,7 @@
 {#- A binder drawn from its six colours (binders.py): shell, border (edge binding), zipper,
     pull, lining and pages. Used until a design has photos of a real sample, and as the
     fallback after. No licensed artwork (store rule): only colours, and the spine's era code
-    and word in gold foil.
+    in gold foil (or the design's `lettering` colour), stacked (SV over 6.5).
     Colours go in SVG attributes, not style="", because the site's Content-Security-Policy
     blocks inline styles. A rainbow border uses a gradient whose id carries the slug and view,
     so several drawings on one page don't share an id.
@@ -11,7 +11,7 @@
 {%- set c = b.colours -%}
 {%- set gid = "rb-" ~ b.slug ~ "-" ~ view -%}
 {%- set border = "url(#" ~ gid ~ ")" if c.border == "rainbow" else c.border -%}
-{%- set foil = "#d9b55a" -%}
+{%- set foil = b.lettering -%}
 <svg class="binder-art" viewBox="0 0 400 400" role="img" aria-label="{{ label or b.title ~ ' binder' }}">
   {% if c.border == "rainbow" %}
   <defs><linearGradient id="{{ gid }}" x1="0" y1="0" x2="1" y2="1">
@@ -30,8 +30,9 @@
   <rect x="88" y="66" width="68" height="282" rx="12" fill="{{ c.shell }}"/>
   <rect x="88" y="66" width="68" height="282" rx="12" fill="#000" fill-opacity="0.2"/>
   <rect x="88" y="66" width="68" height="282" rx="12" fill="none" stroke="{{ border }}" stroke-width="4"/>
-  {% if b.code %}<text x="122" y="104" text-anchor="middle" font-family="Montserrat, Inter, system-ui, sans-serif" font-size="15" font-weight="700" fill="{{ foil }}">{{ b.code }}</text>{% endif %}
-  {% if b.word %}<text x="122" y="128" font-family="Montserrat, Inter, system-ui, sans-serif" font-size="20" font-weight="700" letter-spacing="3" fill="{{ foil }}" transform="rotate(90 122 128)">{{ b.word }}</text>{% endif %}
+  {#- The code, upright and stacked in the middle of the spine (owner, 2026-12-04). -#}
+  {% set cl = b.code_lines %}
+  {% for line in cl %}<text x="122" y="{{ 207 - (cl | length - 1) * 13 + loop.index0 * 28 }}" text-anchor="middle" dominant-baseline="middle" font-family="Montserrat, Inter, system-ui, sans-serif" font-size="{{ 24 if line | length <= 3 else 17 }}" font-weight="700" fill="{{ foil }}">{{ line }}</text>{% endfor %}
   {% elif view == "open" %}
   {# Opened flat: inside front cover (lining) on the left, a page of pockets on the right. #}
   <rect x="18" y="64" width="364" height="272" rx="16" fill="{{ border }}"/>
