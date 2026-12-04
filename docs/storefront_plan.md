@@ -564,6 +564,10 @@ list, not here.
   - Pokémon sets with no dedicated binder elsewhere: SV3.5 / ORIGINAL, SV4.5 / FATES,
     SV6.5 / SHROUDED, SV8.5 / PRISMATIC;
   - the KPDH colourways (HUNTR/X, Demon World, Saja Boys, Saja Boys Demon).
+  - **ME2.5 / ASCENDED** (owner, 2026-12-04): a master-set binder, 12-pocket only, 28 pages
+    (672 cards). That's two pages more than the usual 624-card XL, which buyers say can't fit
+    the full set with its promos. Comic-book colours (ecru shell, teal edge, yellow zipper,
+    red pull, blue lining): a deliberate exception to the three-colour limit.
   - Lorcana is held back (owner, later on 2026-12-04): its 14 colourways are rough drafts and
     get refined first. They are not needed to finish Phase 5.
 - **Pictures.** Fry Day and Jack-o'-Lantern use the owner's photos of the real samples. The

@@ -752,6 +752,10 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
        refining first. They are not part of this launch; see the [later] item below.
      Colours are in the git-ignored `docs/private/binder_suppliers.md` and the owner's ChatGPT
      chat. The ORIGINAL colours are a first draft.
+     - ME2.5 / ASCENDED added 2026-12-04 (owner): 12-pocket, 28 pages, 672 cards. It is sold
+       as "fits the complete master set" (about 642 cards with promos and variants). Ask the
+       factory whether it can make a 28-page 12-pocket binder, and recheck the card count
+       before pre-orders open (prize-pack stamps keep adding variants).
   3. [next] Photos for Fry Day and Jack-o'-Lantern. Owner: photos of the two samples (front,
      spine, open with lining and pages, zipper close-up). Claude: photo support on the design
      pages (front matter `photos:`, WebP at 480 and 1200 px like product photos, with the
