@@ -732,23 +732,31 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
     that range in refuse_reason(). Not without the owner asking.
 - [in progress] Phase 5, Poke6s binders (plan "Phase 5": done-when list and the owner's
   decisions of 2026-12-04). Branch `storefront/phase5-binders`, worktree
-  /home/adam/worktrees/phase5-binders. Stopped at: decisions recorded, no code yet. Steps:
-  1. [next] Rebuild the `storefront/binders` work on this branch:
-     - renumber its migration (004 is taken on main; use the next free number);
-     - set page count per size;
-     - show "Price announced when pre-orders open" when a size has no price;
-     - add a "sample made" / "in design" status per design;
-     - delete the four demo designs.
-     Never publish the demos.
-  2. [next] Design files:
-     - Fry Day and Jack-o'-Lantern, from the sample colours;
-     - SV3.5 ORIGINAL, SV4.5 FATES, SV6.5 SHROUDED and SV8.5 PRISMATIC;
-     - the four KPDH and one per Lorcana set.
+  /home/adam/worktrees/phase5-binders. Not merged. Stopped at (2026-12-04): steps 1 and 2 done
+  except FATES and Lorcana, tests pass, waiting on the owner's photos. Steps:
+  1. Done 2026-12-04: rebuilt the `storefront/binders` work on this branch:
+     - migration renumbered to 014;
+     - six colour parts, with front, spine and open drawings;
+     - page count per size;
+     - "Price announced when pre-orders open" when a size has no price;
+     - sample / in-design stage;
+     - demo designs deleted.
+  2. Done 2026-12-04 except two items: design files for Fry Day, Jack-o'-Lantern, SV3.5
+     ORIGINAL, SV6.5 SHROUDED, SV8.5 PRISMATIC, and four KPDH designs. The KPDH names
+     (Spotlight, Underworld, Bubblegum, Neon Night) are Claude's colour names, because the
+     film's own names are trademarks. The owner may rename them. Still open:
+     - [waiting] Owner: FATES colours. The owner turned down the first palette and wants one
+       based on the set's Elite Trainer Box sleeve.
+     - [waiting] Owner: the Lorcana colourways. The ChatGPT chat has them only as images, so
+       they need the owner's picks (or the images) before the 14 files can be written. Names
+       must avoid Disney's set names.
      Colours are in the git-ignored `docs/private/binder_suppliers.md` and the owner's ChatGPT
-     chat. The FATES colours are open: the owner turned down the first palette and wants one
-     based on the set's Elite Trainer Box sleeve.
-  3. [waiting] Owner: photos of the two samples (front, spine, open with lining and pages,
-     zipper close-up).
+     chat. The ORIGINAL colours are a first draft.
+  3. [next] Photos for Fry Day and Jack-o'-Lantern. Owner: photos of the two samples (front,
+     spine, open with lining and pages, zipper close-up). Claude: photo support on the design
+     pages (front matter `photos:`, WebP at 480 and 1200 px like product photos, with the
+     drawing kept as the fallback). Decide whether the files are committed under
+     `storefront/content/binders/` or kept in the data folder like product photos.
   4. [planned] Variants (size) with per-size price, pages and stock; pre-order and
      made-to-order states with ship-by date or lead time; cart, checkout, emails, admin.
   5. [planned] Pre-order wording in Terms, Shipping and Returns: ships together, cancel for a

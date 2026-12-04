@@ -1,4 +1,4 @@
-"""Binders: the /binders pages and their pre-order lists (owner, 2026-11-14; binders.py)."""
+"""Binders: the /binders pages and their sign-up lists (Phase 5, owner 2026-12-04; binders.py)."""
 
 from __future__ import annotations
 
@@ -14,11 +14,15 @@ from storefront.app.main import BINDERS_DIR, create_app
 DESIGN = """---
 title: Test Navy
 line: Pokémon
-color: #18233f
-accent: #d6b25e
-stamp: T1
-sizes: 12=36.99, 4=24.99
-ships: Spring 2027
+stage: sample
+shell: #18233f
+border: #0b0f1c
+zipper: #d6b25e
+pull: #d6b25e
+lining: #d6b25e
+code: SV9.5
+word: Test
+sizes: 12x26=36.99, 4
 limit: 2
 sort: 1
 {extra}
@@ -36,9 +40,10 @@ def shop(imported, tmp_path):
     folder = tmp_path / "binders"
     folder.mkdir()
     write(folder, "test-navy")
-    write(folder, "test-demo", "demo: true")
     write(folder, "test-closed", "status: closed")
-    write(folder, "broken", text="---\ntitle: Broken\nsizes: twelve\n---\n")
+    write(folder, "test-kpdh", text=DESIGN.format(extra="").replace("line: Pokémon", "line: KPDH")
+          .replace("stage: sample", "stage: design").replace("sizes: 12x26=36.99, 4", "sizes: 9"))
+    write(folder, "broken", text="---\ntitle: Broken\nshell: #000000\nsizes: twelve\n---\n")
     with TestClient(create_app(imported, binders_dir=folder), follow_redirects=False) as client:
         yield client
 
@@ -48,43 +53,63 @@ def waitlist(settings) -> list[tuple]:
         return conn.execute("SELECT email, binder, pockets FROM binder_waitlist ORDER BY id").fetchall()
 
 
-def test_parse_reads_sizes_capacity_and_colours():
+def test_parse_reads_sizes_pages_prices_and_colours():
     b = binders.parse("test-navy", DESIGN.format(extra=""))
-    assert [(s.pockets, s.price_cents, s.capacity) for s in b.sizes] == [(4, 2499, 160), (12, 3699, 480)]
-    assert (b.color, b.accent, b.line_slug, b.status, b.limit, b.demo) == ("#18233f", "#d6b25e", "pokemon", "list", 2, False)
-    assert b.from_cents == 2499 and b.size(99).pockets == 4 and "<strong>details</strong>" in b.html
+    # 4-pocket takes the usual 20 pages and has no price yet; 12-pocket says 26 pages.
+    assert [(s.pockets, s.pages, s.price_cents, s.capacity) for s in b.sizes] == [(4, 20, None, 160), (12, 26, 3699, 624)]
+    assert (b.colours["shell"], b.colours["pages"], b.line_slug, b.stage, b.status, b.limit) == (
+        "#18233f", binders.DEFAULT_COLOURS["pages"], "pokemon", "sample", "list", 2)
+    assert (b.code, b.word) == ("SV9.5", "TEST")
+    assert b.from_cents == 3699 and b.size(99).pockets == 4 and "<strong>details</strong>" in b.html
+    no_prices = binders.parse("x", DESIGN.format(extra="").replace("12x26=36.99, 4", "4, 9, 12"))
+    assert no_prices.from_cents is None and [s.pages for s in no_prices.sizes] == [20, 20, 26]
 
 
 def test_bad_colours_fall_back_and_bad_files_are_refused():
-    b = binders.parse("x", DESIGN.format(extra="").replace("#18233f", "red\" onload=\"x"))
-    assert b.color == binders.DEFAULT_COLOR
-    for bad in ("sizes: 9=0", "status: maybe", "limit: two"):
+    b = binders.parse("x", DESIGN.format(extra="").replace("zipper: #d6b25e", "zipper: red\" onload=\"x"))
+    assert b.colours["zipper"] == binders.DEFAULT_COLOURS["zipper"]
+    assert binders.parse("x", DESIGN.format(extra="").replace("border: #0b0f1c", "border: Rainbow")).colours["border"] == "rainbow"
+    for bad in ("status: maybe", "limit: two", "stage: final"):
         with pytest.raises(binders.BinderError):
-            binders.parse("x", DESIGN.format(extra=bad).replace("sizes: 12=36.99, 4=24.99\n", "") if bad.startswith("sizes") else DESIGN.format(extra=bad))
+            binders.parse("x", DESIGN.format(extra=bad))
+    for sizes in ("sizes: 9=0", "sizes: nine", "sizes:"):
+        with pytest.raises(binders.BinderError):
+            binders.parse("x", DESIGN.format(extra="").replace("sizes: 12x26=36.99, 4", sizes))
+    with pytest.raises(binders.BinderError):   # the shell colour is required
+        binders.parse("x", DESIGN.format(extra="").replace("shell: #18233f", "shell: navy"))
     with pytest.raises(binders.BinderError):
         binders.parse("Bad Name", DESIGN.format(extra=""))
 
 
-def test_the_shipped_demo_designs_all_load():
+def test_the_shipped_designs_all_load_with_sign_up_sizes_and_no_prices():
     found = binders.load(BINDERS_DIR)
-    assert len(found) >= 4 and len(found) == len(list(BINDERS_DIR.glob("*.md")))
+    assert len(found) == len(list(BINDERS_DIR.glob("*.md"))) >= 2
+    for b in found.values():
+        # Owner, 2026-12-04: lists offer 4, 9 and 12; no price until the factory quote; limit 2.
+        assert [s.pockets for s in b.sizes] == [4, 9, 12] and b.from_cents is None and b.limit == 2, b.slug
+    assert {"fry-day", "jack-o-lantern"} <= {b.slug for b in found.values() if b.stage == "sample"}
 
 
-def test_grid_tabs_and_nav(shop):
+def test_grid_filters_and_nav(shop):
     html = shop.get("/binders").text
     assert html.count('class="binder-tile"') == 3          # the broken file is skipped
     assert 'href="/binders"' in shop.get("/").text           # menu link
-    assert "Test Navy" in shop.get("/binders?line=pokemon").text
+    assert "Sample approved" in html and "In design" in html and "Pre-order list open" in html
+    assert "From $36.99" in html
+    assert shop.get("/binders?line=kpdh").text.count('class="binder-tile"') == 1
     assert shop.get("/binders?line=nope").status_code == 200
-    assert shop.get("/binders?size=12").text.count('class="binder-tile"') == 3
+    assert shop.get("/binders?size=12").text.count('class="binder-tile"') == 2
 
 
-def test_design_page_sizes_and_list_form(shop):
+def test_design_page_sizes_prices_and_list_form(shop):
     html = shop.get("/binders/test-navy?size=12").text
-    assert "$36.99" in html and "480" in html and 'value="12"' in html
-    assert "$24.99" in shop.get("/binders/test-navy?size=7").text   # unknown size: smallest
+    assert "$36.99" in html and "624" in html and "26 double-sided pages" in html and 'value="12"' in html
+    assert "SV9.5 / TEST" in html
+    small = shop.get("/binders/test-navy?size=7").text      # unknown size: the smallest
+    assert "Price announced when pre-orders open" in small and "160" in small and "$36.99" not in small
     assert shop.get("/binders/nope").status_code == 404
     assert 'action="/binders/test-closed/list"' not in shop.get("/binders/test-closed").text
+    assert "no sample made yet" in shop.get("/binders/test-kpdh").text
 
 
 def test_join_a_binder_list(shop, imported):
@@ -105,14 +130,23 @@ def test_bad_input_traps_and_closed_lists(shop, imported):
     assert shop.post("/binders/nope/list", data={"email": "a@example.com"}).status_code == 404
 
 
-def test_demo_designs_are_noindex_and_left_out_of_the_sitemap(imported, tmp_path):
+def test_designs_are_indexed_and_in_the_sitemap(imported, tmp_path):
     folder = tmp_path / "b"
     folder.mkdir()
     write(folder, "test-navy")
-    write(folder, "test-demo", "demo: true")
     indexed = imported.__class__(**{**imported.__dict__, "allow_indexing": True})
     with TestClient(create_app(indexed, binders_dir=folder)) as client:
-        assert '<meta name="robots" content="noindex">' in client.get("/binders/test-demo").text
         assert '<meta name="robots"' not in client.get("/binders/test-navy").text
         sitemap = client.get("/sitemap.xml").text
-        assert "/binders/test-navy<" in sitemap and "test-demo" not in sitemap and "/binders<" in sitemap
+        assert "/binders/test-navy<" in sitemap and "/binders<" in sitemap
+
+
+def test_rainbow_borders_get_their_own_gradient_ids(shop, tmp_path, imported):
+    folder = tmp_path / "rb"
+    folder.mkdir()
+    write(folder, "test-rainbow", text=DESIGN.format(extra="").replace("border: #0b0f1c", "border: rainbow"))
+    with TestClient(create_app(imported, binders_dir=folder)) as client:
+        html = client.get("/binders/test-rainbow").text
+    # front, spine and open drawings on one page: three gradients, three different ids.
+    assert all(f'id="rb-test-rainbow-{view}"' in html for view in ("front", "spine", "open"))
+    assert 'fill="url(#rb-test-rainbow-front)"' in html

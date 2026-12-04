@@ -90,7 +90,7 @@ def unsubscribe(conn: sqlite3.Connection, token: str) -> bool:
         conn.execute("UPDATE notify_signups SET unsubscribed_at = ? WHERE id = ?", (_now(), row["id"]))
     return True
 def add_binder(conn: sqlite3.Connection, email: str, binder: str, pockets: int) -> bool:
-    """Put the address on one binder's pre-order list (table binder_waitlist, migration 004).
+    """Put the address on one binder's pre-order list (table binder_waitlist, migration 014).
     Returns False if it was already on the list for that design and size."""
     now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     cur = conn.execute(

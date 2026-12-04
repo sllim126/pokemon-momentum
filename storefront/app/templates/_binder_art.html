@@ -1,27 +1,61 @@
-{#- Cover art for a binder, drawn from its colours (binders.py): no photos needed until samples
-    arrive, and no licensed artwork (owner rule). Colours go in SVG attributes, not style="",
-    because the site's Content-Security-Policy blocks inline styles. `view` is "front" (cover
-    with zip and stamp) or "spine" (closed binder, three-quarter view). -#}
-{% macro binder_art(b, view="front", label="") %}
+{#- A binder drawn from its six colours (binders.py): shell, border (edge binding), zipper,
+    pull, lining and pages. Used until a design has photos of a real sample, and as the
+    fallback after. No licensed artwork (store rule): only colours, and the spine's era code
+    and word in gold foil.
+    Colours go in SVG attributes, not style="", because the site's Content-Security-Policy
+    blocks inline styles. A rainbow border uses a gradient whose id carries the slug and view,
+    so several drawings on one page don't share an id.
+    view: "front" (closed cover), "spine" (closed, three-quarter view with the spine text) or
+    "open" (lining on the inside cover, one page of pockets). `pockets` sets the page grid. -#}
+{% macro binder_art(b, view="front", label="", pockets=9) %}
+{%- set c = b.colours -%}
+{%- set gid = "rb-" ~ b.slug ~ "-" ~ view -%}
+{%- set border = "url(#" ~ gid ~ ")" if c.border == "rainbow" else c.border -%}
+{%- set foil = "#d9b55a" -%}
 <svg class="binder-art" viewBox="0 0 400 400" role="img" aria-label="{{ label or b.title ~ ' binder' }}">
-  {% if view == "spine" %}
-  <rect x="96" y="62" width="34" height="290" rx="10" fill="{{ b.color }}"/>
-  <rect x="96" y="62" width="34" height="290" rx="10" fill="#000" fill-opacity="0.22"/>
-  <polygon points="142,74 312,46 312,368 142,340" fill="{{ b.color }}"/>
-  <polygon points="142,74 312,46 312,368 142,340" fill="#fff" fill-opacity="0.05"/>
-  <rect x="312" y="48" width="8" height="318" rx="4" fill="{{ b.accent }}"/>
-  {% if b.stamp %}<text x="113" y="110" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="700" fill="{{ b.accent }}">{{ b.stamp }}</text>{% endif %}
-  {% else %}
-  <rect x="78" y="34" width="244" height="332" rx="22" fill="{{ b.color }}"/>
-  <rect x="78" y="34" width="26" height="332" rx="12" fill="#000" fill-opacity="0.18"/>
-  <rect x="314" y="44" width="8" height="312" rx="4" fill="{{ b.accent }}"/>
-  <rect x="306" y="62" width="12" height="30" rx="5" fill="{{ b.accent }}"/>
-  <rect x="82" y="38" width="236" height="324" rx="20" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-dasharray="4 5"/>
-  {% if b.stamp %}
-  <circle cx="250" cy="292" r="38" fill="none" stroke="{{ b.accent }}" stroke-width="3"/>
-  <text x="250" y="301" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="800" letter-spacing="1" fill="{{ b.accent }}">{{ b.stamp }}</text>
+  {% if c.border == "rainbow" %}
+  <defs><linearGradient id="{{ gid }}" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f7a8c8"/><stop offset="0.25" stop-color="#c3a6f2"/>
+    <stop offset="0.5" stop-color="#8fd3f4"/><stop offset="0.75" stop-color="#a8ecc0"/>
+    <stop offset="1" stop-color="#f6e39b"/>
+  </linearGradient></defs>
   {% endif %}
-  <text x="128" y="342" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="#fff" fill-opacity="0.35">POKE6S</text>
+  {% if view == "spine" %}
+  {# Closed binder seen from the spine side: spine strip with the text, cover going back. #}
+  <polygon points="150,70 318,44 318,370 150,344" fill="{{ border }}"/>
+  <polygon points="156,76 312,52 312,362 156,338" fill="{{ c.zipper }}"/>
+  <polygon points="160,80 306,58 306,356 160,334" fill="{{ border }}"/>
+  <polygon points="164,84 300,64 300,350 164,330" fill="{{ c.shell }}"/>
+  <rect x="300" y="196" width="14" height="30" rx="5" fill="{{ c.pull }}"/>
+  <rect x="88" y="66" width="68" height="282" rx="12" fill="{{ c.shell }}"/>
+  <rect x="88" y="66" width="68" height="282" rx="12" fill="#000" fill-opacity="0.2"/>
+  <rect x="88" y="66" width="68" height="282" rx="12" fill="none" stroke="{{ border }}" stroke-width="4"/>
+  {% if b.code %}<text x="122" y="104" text-anchor="middle" font-family="Montserrat, Inter, system-ui, sans-serif" font-size="15" font-weight="700" fill="{{ foil }}">{{ b.code }}</text>{% endif %}
+  {% if b.word %}<text x="122" y="128" font-family="Montserrat, Inter, system-ui, sans-serif" font-size="20" font-weight="700" letter-spacing="3" fill="{{ foil }}" transform="rotate(90 122 128)">{{ b.word }}</text>{% endif %}
+  {% elif view == "open" %}
+  {# Opened flat: inside front cover (lining) on the left, a page of pockets on the right. #}
+  <rect x="18" y="64" width="364" height="272" rx="16" fill="{{ border }}"/>
+  <rect x="24" y="70" width="352" height="260" rx="12" fill="{{ c.zipper }}"/>
+  <rect x="30" y="76" width="340" height="248" rx="10" fill="{{ c.shell }}"/>
+  <rect x="38" y="84" width="156" height="232" rx="6" fill="{{ c.lining }}"/>
+  <rect x="198" y="84" width="4" height="232" fill="#000" fill-opacity="0.35"/>
+  <rect x="206" y="84" width="156" height="232" rx="6" fill="{{ c.pages }}"/>
+  {%- set cols = 2 if pockets == 4 else (4 if pockets >= 12 else 3) -%}
+  {%- set rows = 2 if pockets == 4 else (4 if pockets == 16 else 3) -%}
+  {%- set cw = (156 - 8) / cols -%}{%- set rh = (232 - 8) / rows -%}
+  {% for r in range(rows) %}{% for col in range(cols) %}
+  <rect x="{{ 210 + col * cw + 2 }}" y="{{ 88 + r * rh + 2 }}" width="{{ cw - 4 }}" height="{{ rh - 4 }}" rx="3" fill="#fff" fill-opacity="0.08" stroke="#fff" stroke-opacity="0.22"/>
+  {% endfor %}{% endfor %}
+  <rect x="362" y="186" width="16" height="28" rx="5" fill="{{ c.pull }}"/>
+  {% else %}
+  {# Closed, front cover: edge binding, zipper tape around three sides, shell, pull. #}
+  <rect x="70" y="26" width="260" height="348" rx="24" fill="{{ border }}"/>
+  <rect x="76" y="32" width="248" height="336" rx="20" fill="{{ c.zipper }}"/>
+  <rect x="82" y="38" width="236" height="324" rx="18" fill="{{ border }}"/>
+  <rect x="88" y="44" width="224" height="312" rx="16" fill="{{ c.shell }}"/>
+  <rect x="88" y="44" width="24" height="312" rx="12" fill="#000" fill-opacity="0.16"/>
+  <rect x="92" y="48" width="216" height="304" rx="14" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-dasharray="4 5"/>
+  <rect x="318" y="72" width="14" height="34" rx="5" fill="{{ c.pull }}"/>
   {% endif %}
 </svg>
 {% endmacro %}

@@ -1,16 +1,19 @@
-{#- One binder design: art, size choice, price, specs and its pre-order list sign-up
-    (POST /binders/<slug>/list). `binder` is a binders.Binder, `chosen` the selected Size. -#}
+{#- One binder design: art, size choice, price (or "announced when pre-orders open"), specs and
+    its sign-up list (POST /binders/<slug>/list). `binder` is a binders.Binder, `chosen` the
+    selected Size. -#}
 {% extends "base.html" %}
 {% from "_binder_art.html" import binder_art %}
 {% block content %}
 <article class="product binder">
   <div class="gallery">
     <div class="binder-main">{{ binder_art(binder, "front") }}</div>
-    <div class="binder-alt">{{ binder_art(binder, "spine", binder.title ~ " binder, closed") }}</div>
+    <div class="binder-alt">{{ binder_art(binder, "spine", binder.title ~ " binder, spine") }}</div>
+    <div class="binder-alt">{{ binder_art(binder, "open", binder.title ~ " binder, open", chosen.pockets) }}</div>
   </div>
 
   <div class="buy">
-    <p class="binder-line">{{ binder.line }}</p>
+    <p class="binder-line">{{ binder.line }}
+      {% if binder.stage == 'sample' %}<span class="pill good">Sample approved</span>{% else %}<span class="pill plain">In design</span>{% endif %}</p>
     <h1>{{ binder.title }}</h1>
     <p class="binder-size-name">{{ chosen.pockets }}-pocket binder</p>
 
@@ -20,7 +23,8 @@
     </nav>
     {% endif %}
 
-    <p class="price">{{ chosen.price_cents | money }}</p>
+    {% if chosen.price_cents is not none %}<p class="price">{{ chosen.price_cents | money }}</p>
+    {% else %}<p class="price-later">Price announced when pre-orders open</p>{% endif %}
     <ul class="binder-facts" aria-label="At a glance">
       <li><strong>{{ chosen.pockets }}</strong><span>pockets a page</span></li>
       <li><strong>Side</strong><span>loading</span></li>
@@ -28,7 +32,8 @@
     </ul>
 
     <div class="buy-box preorder-box" id="list">
-      {% if binder.demo %}<p class="small"><span class="pill good">Preview</span> Design, sizes and prices aren't final yet.</p>{% endif %}
+      {% if binder.stage == 'design' %}<p class="small muted">Colours chosen; no sample made yet. The sign-up lists
+        show which designs to make next, so the finished binder may differ slightly from this drawing.</p>{% endif %}
       {% if binder.status == 'closed' %}
       <p><strong>The pre-order list for this design is closed.</strong></p>
       <p><a class="btn" href="/binders">See other designs</a></p>
@@ -36,8 +41,9 @@
       <p class="notice good" role="status"><strong>You're on the list</strong> for the {{ chosen.pockets }}-pocket
         {{ binder.title }}. We'll email you once when pre-orders open.</p>
       {% else %}
-      <p><strong>Pre-order list.</strong> Join and we'll email you when pre-orders open{% if binder.ships %}
-        (expected to ship {{ binder.ships }}){% endif %}. Nothing is charged now.</p>
+      <p><strong>Pre-order list.</strong> Join and we'll email you once, when pre-orders open for this
+        size. Nothing is charged now. Binders are made in small runs, and the lists decide which
+        designs and sizes we make.</p>
       {% if error %}<p class="notice bad" role="alert">That email address doesn't look right. Please check it and try again.</p>{% endif %}
       <form class="notify-form" action="/binders/{{ binder.slug }}/list" method="post">
         <label for="binder-email">Email me when the {{ chosen.pockets }}-pocket opens</label>
@@ -54,10 +60,11 @@
     </div>
 
     <dl class="specs">
-      <dt>Size</dt><dd>{{ chosen.pockets }} pockets a page, {{ binder.pages }} double-sided pages</dd>
+      <dt>Size</dt><dd>{{ chosen.pockets }} pockets a page, {{ chosen.pages }} double-sided pages</dd>
       <dt>Holds</dt><dd>Up to {{ chosen.capacity }} standard-size cards, sleeved</dd>
-      {% if binder.ships %}<dt>Ships</dt><dd>Expected {{ binder.ships }}. US only. <a href="/shipping">Shipping</a></dd>{% endif %}
-      <dt>Pre-orders</dt><dd>Paid when you order, once pre-orders open; an order with a pre-order ships when everything in it is ready.</dd>
+      <dt>Build</dt><dd>Zip-around cover, side-loading pockets, colour-matched lining and zipper</dd>
+      {% if binder.code %}<dt>Spine</dt><dd>{{ binder.code }}{% if binder.word %} / {{ binder.word }}{% endif %}, gold foil</dd>{% endif %}
+      <dt>Pre-orders</dt><dd>When they open, the page gives the price and the ship-by date. An order with a pre-order ships when everything in it is ready.</dd>
     </dl>
 
     {% if binder.html %}

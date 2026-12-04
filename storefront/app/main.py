@@ -361,9 +361,9 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
         with db() as conn:
             entries = catalog.sitemap_entries(conn)
         public_pages = [slug for slug, p in pages.items() if not p["draft"]]
-        # Binders: the section and its real designs; demo designs stay out (binders.py).
-        public_pages += [f"binders/{b.slug}" for b in binders.values() if not b.demo]
-        if any(not b.demo for b in binders.values()):
+        # Binders: the section and every design (binders.py).
+        public_pages += [f"binders/{b.slug}" for b in binders.values()]
+        if binders:
             public_pages.append("binders")
         return Response(seo.sitemap_xml(settings, entries, public_pages, articles.published()),
                         media_type="application/xml")
@@ -1030,7 +1030,6 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
         return page(request, "binders.html", title="Binders", binders=shown, facets=facets,
                     current={"line": line, "size": size}, binder_query=binder_query,
                     crumbs=crumbs, canonical=f"{settings.base_url}/binders",
-                    noindex=all(b.demo for b in binders.values()),
                     description="Poke6s card binders: our own colourways in 4, 9 and 12 pocket sizes. "
                                 "Join a design's pre-order list.")
 
@@ -1042,7 +1041,7 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
         chosen = found.size(int(size) if size.isascii() and size.isdigit() and len(size) <= 3 else None)
         crumbs = [("Home", "/"), ("Binders", "/binders"), (found.title, f"/binders/{slug}")]
         return page(request, "binder.html", title=f"{found.title} binder", binder=found, chosen=chosen,
-                    joined=joined == "1", error=error == "1", crumbs=crumbs, noindex=found.demo,
+                    joined=joined == "1", error=error == "1", crumbs=crumbs,
                     canonical=f"{settings.base_url}/binders/{slug}",
                     description=found.summary or f"{found.title} card binder by Poke6s. Join the pre-order list.")
 

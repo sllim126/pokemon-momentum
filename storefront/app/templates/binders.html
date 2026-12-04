@@ -1,14 +1,15 @@
 {#- /binders: every design as a tile, laid out like the shop pages (listing.html): heading and
     count on top, a Line / Size filter column, the tiles beside it. Filters are plain links.
-    Pre-order lists only; see binders.py. -#}
+    Sign-up lists only until pre-orders open; see binders.py. -#}
 {% extends "base.html" %}
 {% from "_binder_art.html" import binder_art %}
 {% block content %}
 <div class="list-head">
   <div>
     <h1>Binders</h1>
-    <p class="muted">Card binders in our own colourways. Pick a design and size, and join its pre-order
-      list: we'll email you once when pre-orders open. Nothing is charged until then.</p>
+    <p class="muted">Zip binders in our own colourways, made in small runs. Pick a design and size and join
+      its pre-order list: we'll email you once when pre-orders open, and the lists decide which
+      designs we make next. Nothing is charged until then.</p>
     <p class="muted small">{{ binders | length }} design{{ '' if binders | length == 1 else 's' }}</p>
   </div>
 </div>
@@ -35,12 +36,13 @@
       <li>
         <a class="binder-tile" href="/binders/{{ b.slug }}">
           <div class="binder-tile-img">
-            {{ binder_art(b, "spine" if loop.index is even else "front") }}
-            <span class="badge {{ 'out' if b.status == 'closed' else 'list' }}">{{ 'List closed' if b.status == 'closed' else 'Pre-order list' }}</span>
+            {{ binder_art(b, "spine" if b.code else "front") }}
+            <span class="badge {{ 'out' if b.status == 'closed' else 'list' }}">{{ 'List closed' if b.status == 'closed' else ('Sample approved' if b.stage == 'sample' else 'In design') }}</span>
           </div>
           <span class="binder-tile-title">{{ b.title }}</span>
           <span class="binder-tile-meta">{{ b.line }} · {{ b.sizes | map(attribute='pockets') | join(', ') }} pocket</span>
-          <span class="binder-tile-price">{{ 'From ' if b.sizes | length > 1 }}{{ b.from_cents | money }}</span>
+          {% if b.from_cents is not none %}<span class="binder-tile-price">{{ 'From ' if b.sizes | length > 1 }}{{ b.from_cents | money }}</span>
+          {% else %}<span class="binder-tile-price later">Pre-order list open</span>{% endif %}
         </a>
       </li>
       {% endfor %}
