@@ -1,4 +1,5 @@
-"""The "Starting to move" lists (Early Movers, Under the Radar, Breakouts) and Confirmed Movers.
+"""The "Starting to move" lists (Early Movers, Under the Radar, Breakouts), Confirmed Movers
+and Consistent Movers.
 
 Rules rewritten 2026-12-03 from the owner's own descriptions, after the old ones (three daily
 rises in a row, small 7/30/90-day changes, a short hold above the 30-day average) turned out to
@@ -50,6 +51,16 @@ fees): 38% after 30 days, 55% after 60, 61% after 90, 64% after 180; any $5+ car
 12%, 28%, 40%, 63%. The edge is in the first 1-3 months; by 6 months the market (which rose
 through spring 2026) caught up. Early Movers picks, for comparison: 22%, 46%, 59%, 75%.
 
+Consistent Movers (in compute(), reworked 2026-12-04): clean 90-day trends, the long-hold list
+at the end of the chain. Up CONSISTENT_MIN_90D to CONSISTENT_MAX_90D over 90 days, up in the last
+30 days and in the 30 before, never more than CONSISTENT_MAX_DIP below its high on the way, above
+its 30-day average every day for CONSISTENT_MIN_HOLD days, trading (EARLY_MIN_CHANGES). Smoothest
+first (smallest dip, then biggest 90-day rise). The old rule (30+ days above the 30-day average,
+longest first) put year-long grinders at the top: good over 6 months (84% up 15%+) but weak
+over 30 days (15%). Backtest, picks 1 Feb - 2 Dec 2026, top 25 a day, share up 15%+: 27% at 30
+days, 54% at 60, 68% at 90, 85% at 180 (median +48%); any $5+ card: 12%, 27%, 39%, 62%. The
+6-month figure leans on spring 2026, when the whole market rose; 90 days is the firmer result.
+
 compute() works on a price matrix so the nightly build (build_screener_snapshot.py) and the
 tests share one copy of the rules.
 """
@@ -87,6 +98,11 @@ CONFIRMED_MAX_30D = 0.50
 CONFIRMED_NEAR_HIGH = 0.05  # within 5% of its 10-day high
 CONFIRMED_WINDOW_DAYS = WINDOW_DAYS + CONFIRMED_EARLY_MAX  # compute_confirmed needs this many days
 
+CONSISTENT_MIN_90D = 0.20
+CONSISTENT_MAX_90D = 1.00
+CONSISTENT_MAX_DIP = 0.10  # never more than 10% below its high over the 90 days
+CONSISTENT_MIN_HOLD = 30  # days in a row above its 30-day average
+
 BREAKOUT_MIN_JUMP = 0.15
 BREAKOUT_OVER_HIGH = 0.05
 BREAKOUT_MAX_PRIOR_RISE = 0.60
@@ -100,8 +116,9 @@ def compute(prices: np.ndarray) -> dict[str, np.ndarray]:
     being the latest price date; days without a reading carry the last price forward (NaN
     before a printing's first price). Needs at least 94 columns; WINDOW_DAYS is plenty.
 
-    Returns arrays (one entry per row): early/radar/breakout flags (bool) and ranks (1 = top of
-    the list, 0 = not on it), plus base_price and lift_pct (Early Movers), rise_14d_pct and
+    Returns arrays (one entry per row): early/radar/consistent/breakout flags (bool) and ranks
+    (1 = top of the list, 0 = not on it), drawdown_90d_pct (Consistent Movers: deepest dip below
+    its high in 90 days), plus base_price and lift_pct (Early Movers), rise_14d_pct and
     roc_90d_pct (Under the Radar), jump_3d_pct, prior_high_90d and breakout_pct (Breakouts), and changes_30d.
     Percentages are in percent (12.5 = +12.5%).
     """
@@ -148,6 +165,13 @@ def compute(prices: np.ndarray) -> dict[str, np.ndarray]:
                  & (rise_14 >= RADAR_MIN_14D)
                  & (changes_30d >= RADAR_MIN_CHANGES) & (changes_30d <= RADAR_MAX_CHANGES))
 
+        # Consistent Movers: a clean 90-day trend (drawdown from the Under the Radar block above).
+        sma30 = np.stack([np.nanmean(P[:, d - 29:d + 1], axis=1) for d in range(t - CONSISTENT_MIN_HOLD + 1, t + 1)], axis=1)
+        held_above = (P[:, t - CONSISTENT_MIN_HOLD + 1:t + 1] > sma30).all(axis=1)
+        consistent = (priced & (roc_90 >= CONSISTENT_MIN_90D) & (roc_90 <= CONSISTENT_MAX_90D)
+                      & (now > back(30)) & (back(30) > back(60)) & (drawdown <= CONSISTENT_MAX_DIP)
+                      & held_above & (changes_30d >= EARLY_MIN_CHANGES))
+
         # Breakouts: a sudden jump to a new 90-day high after a calm month that still traded.
         jump = now / back(3) - 1
         prior_high = np.nanmax(P[:, t - 90:t - 3], axis=1)
@@ -169,6 +193,9 @@ def compute(prices: np.ndarray) -> dict[str, np.ndarray]:
         "early_rank": rank(early, changes_30d.astype(float), lift),
         "radar": radar,
         "radar_rank": rank(radar, rise_14),
+        "consistent": consistent,
+        "consistent_rank": rank(consistent, roc_90 / 100 - drawdown),  # smallest dip, then biggest rise
+        "drawdown_90d_pct": pct(drawdown),
         "breakout": breakout,
         "breakout_rank": rank(breakout, jump),
         "changes_30d": changes_30d,

@@ -45,7 +45,7 @@
         { label: "Top Movers", href: "/dashboard?tab=top_movers", text: "The biggest steady gains over the last 30 days." },
         { label: "Under the Radar", href: "/dashboard?tab=under_the_radar", text: "Quiet, flat cards just starting to rise." },
         { label: "Confirmed Movers", href: "/dashboard?tab=confirmed_uptrends", text: "Early Movers that kept going." },
-        { label: "Consistent Movers", href: "/dashboard?tab=sma30_holds", text: "Cards holding above their 30-day average." },
+        { label: "Consistent Movers", href: "/dashboard?tab=sma30_holds", text: "Clean, steady 90-day trends." },
       ],
     },
     {

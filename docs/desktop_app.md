@@ -153,6 +153,12 @@ Other endpoints: `/search` (top search box), `/universe` (opening a card from a 
   for its whole history (`UNSTABLE_*` and `_unstable_cards_cte` in `api.py`). The Method tab
   lists the left-out cards that could have qualified. Base Set Charizard 1st Edition (27 jumps
   between ~$400 and $10,000) had made WOTC 100 move 25-38% in a day on 56 days.
+- **Consistent Movers** (reworked 2026-12-04, in `move_lists.compute`): clean 90-day trends, up
+  20-100% over 90 days, never more than 10% below the high, still rising, 30+ days above the
+  30-day average, trading; smoothest first. The long-hold list: backtest top 25, share up 15%+
+  at 90 days 68% and at 6 months 85%, against 39% / 62% for any $5+ card. Old rule (30+ days
+  above the average, longest first) put year-long grinders on top: fine over 6 months, weak
+  over 30 days. Route key stays `sma30_holds`.
 - **Confirmed Movers** (reworked 2026-12-03, `move_lists.compute_confirmed`): cards that were
   Early Movers 5-45 days ago and kept going (up 10-50% in 30 days, 10+ days above the 30-day
   average, within 5% of the 10-day high, trading), steadiest first; the extra column is days

@@ -1422,7 +1422,8 @@ class ApiRouteTests(unittest.TestCase):
     def test_starting_to_move_lists_read_their_snapshot_flags(self):
         """Early Movers, Under the Radar and Breakouts read the nightly flags (move_lists.py)."""
         for route, key in ((api.early_uptrends, "early_uptrends"), (api.under_the_radar, "under_the_radar"),
-                           (api.breakouts, "breakouts"), (api.confirmed_uptrends, "confirmed_uptrends")):
+                           (api.breakouts, "breakouts"), (api.confirmed_uptrends, "confirmed_uptrends"),
+                           (api.sma30_holds, "sma30_holds")):
             with patch.object(api, "q", return_value=(["productId"], [])) as q_mock, patch.object(
                 api, "screener_snapshot_from", return_value="screener_snapshot"
             ), patch.object(api, "category_config", return_value=api.category_config(85)):
