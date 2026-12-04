@@ -56,6 +56,10 @@ Last reviewed: 2026-12-02.
   Add one line to the italic data note saying they're affiliate links (Poke6s may earn a small
   commission). Products we have in stock at or below TCGplayer's market price link to our own shop page
   automatically (whichever is cheaper wins), so the tag can be used for any product.
+- Write "TCGplayer" with a lowercase "p", and never put their logo in place of the word. Their
+  logo guidelines (owner's copy in `docs/private/`, not committed) also say: logo only on white or
+  black (one-color or outlined on colors), never stretched, cropped, recolored or on a busy picture.
+  The store uses plain-text TCGplayer links today; ask the owner before adding the logo anywhere.
 - Single cards must be in `data/storefront/market_reference.json` to show. The nightly build
   picks up IDs from article tags; to see them at once, rebuild it:
   `docker-compose exec -T pokemon-momentum python scripts/build_storefront_market_reference.py`.
