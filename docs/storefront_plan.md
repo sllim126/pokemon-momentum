@@ -553,8 +553,12 @@ list, not here.
 - **Design rules** (store rule: no licensed artwork). Solid colours only on the parts the
   factory colours: shell, edge binding, zipper tape, zipper pull, lining and pages. No
   characters, logos, set symbols, patterns or official set names or codes.
-  - Set binders are named with an era code and one word, as on the spine (e.g.
-    `SV4.5 / FATES`).
+  - The spine carries the era code only, upright and stacked in the middle in gold foil
+    (`SV` over `6.5`), owner 2026-12-04. No word from the set's name: those words are part of
+    the official set names. The site's titles still say "SV6.5 / Shrouded" and so on; whether
+    to drop the word there too is open.
+  - Branding: a Poke6s mark pressed (debossed) into the back cover, bottom centre, not gold
+    (owner, 2026-12-04: gold would be gaudy). Nothing on the front cover.
   - Other brands' games are described as "for KPDH cards" or "for Lorcana cards", never as
     official.
   - Other binder makers (owner, 2026-12-04): using the same colours as a competitor is fine
@@ -574,8 +578,11 @@ list, not here.
     because three colours is a guideline, not a rule (owner, 2026-12-04).
   - Lorcana is held back (owner, later on 2026-12-04): its 14 colourways are rough drafts and
     get refined first. They are not needed to finish Phase 5.
-- **Pictures.** Fry Day and Jack-o'-Lantern use the owner's photos of the real samples. The
-  drawn cover stays as the fallback.
+- **Pictures.** Fry Day and Jack-o'-Lantern use the owner's photos of the real samples.
+  Designs without a sample use the owner's AI mock-ups (front, open, zipper, spine, back),
+  captioned "Reference design. The finished binder may look slightly different." The drawn
+  cover stays as the fallback for designs with neither. Mock-ups must show nothing the binder
+  won't have (no set names, logos or artwork).
 - **Binders only.** Accessories (spine tags, keychains, a deep storage shelf) are ideas in
   `docs/todo.txt`, not part of this phase.
 
@@ -717,3 +724,4 @@ Reviewed with the owner on 2026-10-31. D2 decided 2026-11-05.
 | 2026-12-01 | Claude | **Phase 4 complete** (owner): Merchant Center set up by the owner 2026-11-30 (first fetch: 47 products, no file issues), the feed fetched daily; first Diagnostics check about 2026-12-08. Routine work (blog posts, listings, Merchant Center checks, pricing, month end) moved to a new "Ongoing" section, since it has no end date | Owner: check Merchant Center Diagnostics about Dec 8 and report disapprovals |
 | 2026-12-04 | Claude | **Phase 5 started** (owner). Caught up on `storefront/binders` and the owner's binder chats. Recorded the done-when list and decisions: sign-up lists first, then paid pre-orders once the factory has quoted; no price shown until then; 4/9/12 pockets; limit 2; Fry Day and Jack-o'-Lantern first (samples approved), plus four Pokémon set binders and the KPDH and Lorcana colourways on sign-up lists; binders only. Supplier details in the git-ignored `docs/private/binder_suppliers.md`. Branch `storefront/phase5-binders`. **Stopped at:** decisions recorded, no code yet | Claude: rebuild the binders branch on main (migration number, pages per size, no-price wording, real design files). Owner: sample photos; the factory's bulk quote |
 | 2026-12-04 | Claude | **Phase 5: binders rebuilt on main** (branch `storefront/phase5-binders`, not merged). The 2026-11-14 `/binders` work was ported, with its migration renumbered to `014_binder_waitlist`. New design format: six coloured parts drawn front, spine and open; pages per size; prices optional ("Price announced when pre-orders open"); a sample / in-design stage; spine code and word. Demos deleted. Nine real designs (ten with FATES, added the same day): Fry Day and Jack-o'-Lantern (samples approved), SV3.5 ORIGINAL, SV6.5 SHROUDED, SV8.5 PRISMATIC, and four KPDH colourways. Checked at 1366, 1920 and phone width. **Stopped at:** waiting on the owner | Owner: sample photos, the factory's bulk quote. Claude: photo support, then size variants and pre-order checkout |
+| 2026-12-04 | Claude | **Phase 5: binder photos** (branch `storefront/binder-photos`). A design lists `photos:`; WebP files at 480 and 1200 px in `content/binders/photos/<slug>/`, made by `storefront/scripts/binder_photos.py`, served at `/binder-photos/`. The page shows them with the "reference design" caption, the grid uses the first; drawings stay for designs without. SV6.5 has the owner's five mock-ups. Spine word removed everywhere (code only, stacked); back branding debossed. **Stopped at:** not merged or deployed | Owner: ASCENDED colourway (A/B/C), which Fates, titles with or without the set word; mock-ups for the other designs |

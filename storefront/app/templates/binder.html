@@ -1,15 +1,31 @@
-{#- One binder design: art, size choice, price (or "announced when pre-orders open"), specs and
+{#- One binder design: photos (or drawings while it has none), size choice, price (or "announced when pre-orders open"), specs and
     its sign-up list (POST /binders/<slug>/list). `binder` is a binders.Binder, `chosen` the
     selected Size. -#}
 {% extends "base.html" %}
 {% from "_binder_art.html" import binder_art %}
 {% block content %}
 <article class="product binder">
+  {% if binder.photos %}
+  {#- Photos (mock-ups or the sample), largest first; the rest as smaller pictures under it. No
+      script: each smaller picture links to its full-size file. -#}
+  <figure class="gallery binder-photos">
+    {% set first = binder.photos[0] %}
+    <div class="binder-main"><img src="/binder-photos/{{ binder.slug }}/{{ first }}-1200.webp"
+      srcset="/binder-photos/{{ binder.slug }}/{{ first }}-480.webp 480w, /binder-photos/{{ binder.slug }}/{{ first }}-1200.webp 1200w"
+      sizes="(min-width: 900px) 40vw, 100vw" alt="{{ binder.photo_alt(first) }}" width="1200" height="1200"></div>
+    {% for name in binder.photos[1:] %}
+    <a class="binder-alt" href="/binder-photos/{{ binder.slug }}/{{ name }}-1200.webp"><img src="/binder-photos/{{ binder.slug }}/{{ name }}-480.webp"
+      alt="{{ binder.photo_alt(name) }}" width="480" height="480" loading="lazy"></a>
+    {% endfor %}
+    <figcaption class="small muted">Reference design. The finished binder may look slightly different.</figcaption>
+  </figure>
+  {% else %}
   <div class="gallery">
     <div class="binder-main">{{ binder_art(binder, "front") }}</div>
     <div class="binder-alt">{{ binder_art(binder, "spine", binder.title ~ " binder, spine") }}</div>
     <div class="binder-alt">{{ binder_art(binder, "open", binder.title ~ " binder, open", chosen.pockets) }}</div>
   </div>
+  {% endif %}
 
   <div class="buy">
     <p class="binder-line">{{ binder.line }}
@@ -33,7 +49,7 @@
 
     <div class="buy-box preorder-box" id="list">
       {% if binder.stage == 'design' %}<p class="small muted">Colours chosen; no sample made yet. The sign-up lists
-        show which designs to make next, so the finished binder may differ slightly from this drawing.</p>{% endif %}
+        show which designs to make next, so the finished binder may differ slightly from these pictures.</p>{% endif %}
       {% if binder.status == 'closed' %}
       <p><strong>The pre-order list for this design is closed.</strong></p>
       <p><a class="btn" href="/binders">See other designs</a></p>
@@ -63,7 +79,8 @@
       <dt>Size</dt><dd>{{ chosen.pockets }} pockets a page, {{ chosen.pages }} double-sided pages</dd>
       <dt>Holds</dt><dd>Up to {{ chosen.capacity }} standard-size cards, sleeved</dd>
       <dt>Build</dt><dd>Zip-around cover, side-loading pockets, colour-matched lining and zipper</dd>
-      {% if binder.code %}<dt>Spine</dt><dd>{{ binder.code }}{% if binder.word %} / {{ binder.word }}{% endif %}, gold foil</dd>{% endif %}
+      {% if binder.code %}<dt>Spine</dt><dd>{{ binder.code_lines | join(" over ") }}, upright in gold foil</dd>{% endif %}
+      <dt>Back</dt><dd>Poke6s mark pressed into the cover, bottom centre</dd>
       <dt>Pre-orders</dt><dd>When they open, the page gives the price and the ship-by date. An order with a pre-order ships when everything in it is ready.</dd>
     </dl>
 

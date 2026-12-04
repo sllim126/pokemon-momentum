@@ -488,6 +488,11 @@ ul.notice { list-style: none; }
 .binder-main, .binder-alt { background: #f4f6fa; border-radius: var(--radius); aspect-ratio: 1; }
 .binder-art { display: block; width: 100%; height: 100%; }
 .binder-main { grid-row: span 2; }
+/* Photos (mock-ups or the sample): the first one across the top, the rest in a row under it. */
+.binder .gallery.binder-photos { margin: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.binder .binder-photos .binder-main { grid-column: 1 / -1; grid-row: auto; }
+.binder-photos figcaption { grid-column: 1 / -1; margin: 0; }
+.binder-main img, .binder-alt img, .binder-tile-img img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: var(--radius); }
 .binder-line .pill { margin-left: 6px; letter-spacing: 0; text-transform: none; vertical-align: 1px; }
 .pill.plain { background: var(--panel); border: 1px solid var(--line); color: var(--muted); }
 .price-later { margin: 0 0 12px; font-weight: 700; color: var(--muted); }

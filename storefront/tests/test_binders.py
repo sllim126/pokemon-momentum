@@ -21,7 +21,6 @@ zipper: #d6b25e
 pull: #d6b25e
 lining: #d6b25e
 code: SV9.5
-word: Test
 sizes: 12x26=36.99, 4
 limit: 2
 sort: 1
@@ -59,7 +58,7 @@ def test_parse_reads_sizes_pages_prices_and_colours():
     assert [(s.pockets, s.pages, s.price_cents, s.capacity) for s in b.sizes] == [(4, 20, None, 160), (12, 26, 3699, 624)]
     assert (b.colours["shell"], b.colours["pages"], b.line_slug, b.stage, b.status, b.limit) == (
         "#18233f", binders.DEFAULT_COLOURS["pages"], "pokemon", "sample", "list", 2)
-    assert (b.code, b.word) == ("SV9.5", "TEST")
+    assert (b.code, b.code_lines, b.photos) == ("SV9.5", ("SV", "9.5"), ())
     assert b.from_cents == 3699 and b.size(99).pockets == 4 and "<strong>details</strong>" in b.html
     no_prices = binders.parse("x", DESIGN.format(extra="").replace("12x26=36.99, 4", "4, 9, 12"))
     assert no_prices.from_cents is None and [s.pages for s in no_prices.sizes] == [20, 20, 26]
@@ -69,7 +68,7 @@ def test_bad_colours_fall_back_and_bad_files_are_refused():
     b = binders.parse("x", DESIGN.format(extra="").replace("zipper: #d6b25e", "zipper: red\" onload=\"x"))
     assert b.colours["zipper"] == binders.DEFAULT_COLOURS["zipper"]
     assert binders.parse("x", DESIGN.format(extra="").replace("border: #0b0f1c", "border: Rainbow")).colours["border"] == "rainbow"
-    for bad in ("status: maybe", "limit: two", "stage: final"):
+    for bad in ("status: maybe", "limit: two", "stage: final", "photos: Front!"):
         with pytest.raises(binders.BinderError):
             binders.parse("x", DESIGN.format(extra=bad))
     for sizes in ("sizes: 9=0", "sizes: nine", "sizes:"):
@@ -109,7 +108,7 @@ def test_grid_filters_and_nav(shop):
 def test_design_page_sizes_prices_and_list_form(shop):
     html = shop.get("/binders/test-navy?size=12").text
     assert "$36.99" in html and "624" in html and "26 double-sided pages" in html and 'value="12"' in html
-    assert "SV9.5 / TEST" in html
+    assert "SV over 9.5" in html and "Poke6s mark pressed" in html
     small = shop.get("/binders/test-navy?size=7").text      # unknown size: the smallest
     assert "Price announced when pre-orders open" in small and "160" in small and "$36.99" not in small
     assert shop.get("/binders/nope").status_code == 404
@@ -155,3 +154,35 @@ def test_rainbow_borders_get_their_own_gradient_ids(shop, tmp_path, imported):
     # front, spine and open drawings on one page: three gradients, three different ids.
     assert all(f'id="rb-test-rainbow-{view}"' in html for view in ("front", "spine", "open"))
     assert 'fill="url(#rb-test-rainbow-front)"' in html
+
+
+def test_photos_replace_the_drawings_when_their_files_exist(imported, tmp_path):
+    folder = tmp_path / "ph"
+    folder.mkdir()
+    write(folder, "test-navy", "photos: front, open, back, missing")
+    shots = folder / "photos" / "test-navy"
+    shots.mkdir(parents=True)
+    for name in ("front", "open", "back"):
+        for width in binders.PHOTO_WIDTHS:
+            (shots / f"{name}-{width}.webp").write_bytes(b"RIFF0000WEBP")
+    (shots / "missing-1200.webp").write_bytes(b"x")          # no 480 px file: skipped
+    write(folder, "test-plain")
+    found = binders.load(folder)
+    assert found["test-navy"].photos == ("front", "open", "back") and found["test-plain"].photos == ()
+    with TestClient(create_app(imported, binders_dir=folder)) as client:
+        html = client.get("/binders/test-navy").text
+        assert 'src="/binder-photos/test-navy/front-1200.webp"' in html and "missing" not in html
+        assert 'alt="Test Navy binder, back cover with the Poke6s mark"' in html
+        assert "Reference design" in html and 'class="binder-art"' not in html
+        assert 'class="binder-art"' in client.get("/binders/test-plain").text     # drawings without photos
+        assert '/binder-photos/test-navy/front-480.webp' in client.get("/binders").text
+        r = client.get("/binder-photos/test-navy/open-480.webp")
+        assert r.status_code == 200 and r.headers["content-type"] == "image/webp"
+        assert client.get("/binder-photos/../test-navy.md").status_code == 404
+
+
+def test_the_spine_code_is_stacked_and_carries_no_set_word():
+    b = binders.parse("x", DESIGN.format(extra="").replace("code: SV9.5", "code: ME2.5"))
+    assert b.code_lines == ("ME", "2.5")
+    for f in BINDERS_DIR.glob("*.md"):   # owner, 2026-12-04: era code only on the spine
+        assert "\nword:" not in f.read_text(encoding="utf-8"), f.name

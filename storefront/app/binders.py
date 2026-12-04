@@ -34,8 +34,14 @@ Each design is a Markdown file in storefront/content/binders/<slug>.md. The fron
   shell is required. A missing or bad colour falls back to a neutral one so a typo can't hide
   the design. border: rainbow draws a multi-colour border; use it only where the owner allows
   it (Prismatic).
-- code, word: the spine text, an era code and one word (e.g. `SV4.5` and `FATES`). Never an
-  official set code, set name, symbol or logo.
+- code: the spine text, an era code only (e.g. `SV4.5`), printed upright and stacked
+  (`SV` over `4.5`) in the middle of the spine (owner, 2026-12-04). No word from the set's
+  name, and never an official set code, set name, symbol or logo.
+- photos: mock-up or sample pictures, by name, in the order shown, e.g.
+  `photos: front, open, zipper, spine, back`. Each name needs `photos/<slug>/<name>-1200.webp`
+  and `<name>-480.webp` beside the design files (made by storefront/scripts/binder_photos.py);
+  a name without its files is skipped with a log line. A design with photos shows them,
+  captioned as a reference design; without photos it shows the drawings.
 - sizes: pockets per page, comma-separated. Optional parts per size:
   `xPAGES` for double-sided pages, if it differs from the usual count in PAGES_BY_POCKETS,
   and `=PRICE` in dollars once pre-orders open. For example `4, 9x20=34.99, 12x26=38.99`.
@@ -52,7 +58,7 @@ from __future__ import annotations
 
 import logging
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from .markdown import render, split_front_matter
@@ -62,6 +68,11 @@ log = logging.getLogger("storefront")
 _HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 _SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 # One size: pockets, optional xPAGES, optional =PRICE. "12x26=38.99", "9=34.99", "4".
+PHOTO_WIDTHS = (480, 1200)
+# Alt text for the usual photo names; any other name is read as "<name> view".
+PHOTO_LABELS = {"front": "closed, front and spine", "open": "open, lining and pages",
+                "zipper": "zipper and edge close-up", "spine": "spine lettering",
+                "back": "back cover with the Poke6s mark"}
 _SIZE = re.compile(r"^(\d{1,2})(?:\s*x\s*(\d{1,3}))?(?:\s*=\s*(\d+(?:\.\d{1,2})?))?$")
 STATUSES = ("list", "closed")
 STAGES = ("design", "sample")
@@ -100,13 +111,22 @@ class Binder:
     stage: str
     colours: dict[str, str]
     code: str
-    word: str
     sizes: tuple[Size, ...]
     status: str
     limit: int | None
     sort: int
     summary: str
     html: str = field(repr=False)
+    photos: tuple[str, ...] = ()
+
+    @property
+    def code_lines(self) -> tuple[str, ...]:
+        """The spine code as printed, stacked: letters over the number ("SV6.5" -> "SV", "6.5")."""
+        m = re.match(r"^([A-Za-z]+)\s*(\d.*)$", self.code)
+        return (m.group(1), m.group(2)) if m else ((self.code,) if self.code else ())
+
+    def photo_alt(self, name: str) -> str:
+        return f"{self.title} binder, {PHOTO_LABELS.get(name, name.replace('-', ' ') + ' view')}"
 
     @property
     def from_cents(self) -> int | None:
@@ -180,9 +200,29 @@ def parse(slug: str, text: str) -> Binder:
     return Binder(
         slug=slug, title=title, line=line, line_slug=slugify(line), stage=stage,
         colours=_colours(meta),
-        code=meta.get("code", "").strip()[:8], word=meta.get("word", "").strip().upper()[:14],
+        code=meta.get("code", "").strip()[:8],
         sizes=_sizes(meta.get("sizes", "")), status=status, limit=limit, sort=sort,
-        summary=meta.get("summary", "").strip(), html=render(body))
+        summary=meta.get("summary", "").strip(), html=render(body), photos=_photo_names(meta.get("photos", "")))
+
+
+def _photo_names(raw: str) -> tuple[str, ...]:
+    names = tuple(dict.fromkeys(p.strip().lower() for p in raw.split(",") if p.strip()))
+    for name in names:
+        if not _SLUG.match(name):
+            raise BinderError(f"photos: '{name}' must be lower-case words joined by hyphens")
+    return names
+
+
+def photo_files_present(folder: Path, binder: Binder) -> Binder:
+    """The binder with only the photos whose WebP files exist in folder/photos/<slug>/."""
+    kept = []
+    for name in binder.photos:
+        missing = [w for w in PHOTO_WIDTHS if not (folder / "photos" / binder.slug / f"{name}-{w}.webp").is_file()]
+        if missing:
+            log.warning("Binder %s: photo '%s' skipped, no %s px file", binder.slug, name, missing[0])
+        else:
+            kept.append(name)
+    return replace(binder, photos=tuple(kept))
 
 
 def load(folder: Path) -> dict[str, Binder]:
@@ -191,7 +231,7 @@ def load(folder: Path) -> dict[str, Binder]:
     found = []
     for path in sorted(folder.glob("*.md")):
         try:
-            found.append(parse(path.stem, path.read_text(encoding="utf-8")))
+            found.append(photo_files_present(folder, parse(path.stem, path.read_text(encoding="utf-8"))))
         except BinderError as exc:
             log.warning("Binder %s skipped: %s", path.name, exc)
     found.sort(key=lambda b: (b.sort, b.title))

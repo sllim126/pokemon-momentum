@@ -3,7 +3,6 @@ title: ME2.5 / Ascended
 line: Pokémon
 stage: design
 code: ME2.5
-word: ASCENDED
 shell: #e9dfc4
 border: #1f9e9a
 zipper: #f5c400
@@ -21,4 +20,4 @@ double-sided 12-pocket pages (672 pockets), two pages more than the usual 624-ca
 which runs out before the last promos.
 
 Coloured like a comic book: an ecru cover the colour of an old comic page, a teal edge, a
-yellow zipper, a red pull and a blue lining. The spine reads ME2.5 / ASCENDED in gold foil.
+yellow zipper, a red pull and a blue lining. The spine reads ME2.5 in gold foil.

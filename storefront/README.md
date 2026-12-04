@@ -564,18 +564,29 @@ Each design is a Markdown file in `content/binders/<slug>.md`, and `app/binders.
 the front matter:
 - `stage`: `sample` once the factory's sample is approved, otherwise `design`.
 - The six coloured parts: shell, border, zipper, pull, lining and pages.
-- The spine `code` and `word`.
+- The spine `code` (era code only, printed stacked: `SV` over `6.5`).
+- `photos`: picture names in the order shown (below).
 - `sizes`: pockets, with optional pages (`12x26`) and price (`=38.99`).
 - `status` and the household `limit`.
 
 A size without a price shows "Price announced when pre-orders open"; add `=PRICE` only after
-checking it against the full cost. Copy a file, change it and restart the container. The
-pictures (front, spine, open) are drawn from the colours (`templates/_binder_art.html`), so a
-design needs no photo.
+checking it against the full cost. Copy a file, change it and restart the container.
+
+**Pictures.** A design with `photos:` shows them (mock-ups or the sample), captioned "Reference
+design", and the grid uses the first. Make the files with
+
+```sh
+python3 storefront/scripts/binder_photos.py sv6-5-shrouded front=front.png open=open.png zipper=z.png spine=s.png back=b.png
+```
+
+which writes square WebP files at 480 and 1200 px to `content/binders/photos/<slug>/` (served at
+`/binder-photos/`). Cloudflare caches them, so give a changed picture a new name. A design
+without photos shows drawings made from its colours (`templates/_binder_art.html`). Mock-ups
+must not show set names, logos or artwork.
 
 Store rule: no licensed artwork and no other company's names in product names. Colours only.
-Set binders use an era code and one word (`SV4.5 / FATES`), never an official set code, name or
-symbol. Other games' designs say "for KPDH cards" and "not an official product".
+The spine of a set binder carries only an era code (`SV4.5`), never an official set code, a word
+from the set's name, or a symbol. The Poke6s mark is pressed into the back cover. Other games' designs say "for KPDH cards" and "not an official product".
 
 Taking pre-order payments is not built: it needs binders as products with a size variant and a
 ship-by date, and the "pre-order ships with the order" rule (see the plan, Phase 5).

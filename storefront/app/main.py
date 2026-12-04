@@ -20,6 +20,7 @@ import hashlib
 import hmac
 import json
 import logging
+import mimetypes
 import re
 import sqlite3
 import time
@@ -190,6 +191,13 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
     # Visitors and page views per day, no cookies (visitors.py); kept in the store's data folder.
     install_visitor_counting(app, "storefront", settings.data_dir / "visitors.sqlite3")
     app.mount("/static", StaticFiles(directory=APP_DIR / "static"), name="static")
+    # Binder photos (binders.py): WebP files beside the design files, content/binders/photos/<slug>/.
+    # Cloudflare caches them like /static, so a changed photo should get a new name.
+    # The slim container has no /etc/mime.types, so without this .webp is sent as
+    # application/octet-stream.
+    mimetypes.add_type("image/webp", ".webp")
+    app.mount("/binder-photos", StaticFiles(directory=(binders_dir or BINDERS_DIR) / "photos", check_dir=False),
+              name="binder-photos")
     templates = Jinja2Templates(directory=APP_DIR / "templates")
     env = templates.env
     env.globals.update(settings=settings, checkout_enabled=settings.checkout_enabled, tax_note=orders.tax_note(settings), year=datetime.now(UTC).year, sort_labels=catalog.SORT_LABELS,
