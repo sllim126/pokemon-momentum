@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-03 (market indexes; graded indexes admin-only)
+Last updated: 2026-12-04 (Discover lists reworked: Starting to move, Confirmed, Consistent)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,11 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-04 Consistent Movers reworked as the long-hold list: clean 90-day trends (up 20-100%,
+  never 10%+ off the high, still rising, 30+ days above the 30-day average), smoothest first.
+  Backtest top 25, share up 15%+: 27% / 54% / 68% / 85% at 30 / 60 / 90 / 180 days, vs 12% /
+  27% / 39% / 62% for any $5+ card. Chain: Early Movers (earliest), Confirmed (1-2 month flip),
+  Consistent (3-6 month hold).
 - 2026-12-03 Confirmed Movers reworked as the step after Early Movers (owner: lists should find
   interesting charts, or cards to buy at market and resell at a profit soon). Former Early
   Movers 5-45 days on, up 10-50% in 30 days, near their 10-day high, steadiest first. Backtest
@@ -912,9 +917,6 @@ Market Site: Lists, Research and Data
 - [planned] Starting to move lists (rebuilt 2026-12-03): owner to use them for a week or two and
   say what's still off. Knobs are the constants at the top of scripts/common/move_lists.py
   (re-run the backtest idea before changing them). The Track record scores them from 2026-12-03.
-- [idea] Consistent Movers is now the weakest buy list (16% / 35% at 30 / 60 days, vs 12% / 28%
-  for the market). Owner sees it as the last step of Early -> Confirmed -> Consistent; maybe
-  reframe it as "established trends to watch" or rework it the same way. Ask before changing.
 - [planned] Market indexes, next steps: weight the market indexes by price x PriceCharting sales volume once a few months of volume
   exist (earlier years would use today's weights; say so on the chart). Watch the first
   nightly runs: index step time and memory.

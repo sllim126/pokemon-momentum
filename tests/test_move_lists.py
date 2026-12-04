@@ -105,6 +105,31 @@ class BreakoutTests(unittest.TestCase):
         self.assertTrue(run(spike)["breakout"][0])
 
 
+class ConsistentMoversTests(unittest.TestCase):
+    """Clean 90-day trends: steady rise, no deep dip, still rising (owner, 2026-12-04)."""
+
+    def smooth(self) -> np.ndarray:
+        """$10 flat, then a steady climb to $14 over the last 90 days, trading every day."""
+        prices = wiggle(10.0)
+        prices[-90:] = np.linspace(10.1, 14.0, 90) + np.array([0.02 if d % 2 else 0.0 for d in range(90)])
+        return prices
+
+    def test_a_smooth_90_day_climb_is_a_consistent_mover(self):
+        out = run(self.smooth(), wiggle(10.0))
+        self.assertEqual(out["consistent"].tolist(), [True, False])
+        self.assertLess(out["drawdown_90d_pct"][0], 1)
+
+    def test_a_deep_dip_on_the_way_is_not_clean(self):
+        dipped = self.smooth()
+        dipped[-50:-40] *= 0.85  # 15% off its high for ten days
+        self.assertFalse(run(dipped)["consistent"][0])
+
+    def test_a_trend_that_stopped_rising_is_not(self):
+        stalled = self.smooth()
+        stalled[-30:] = stalled[-31] - np.array([0.02 if d % 2 else 0.0 for d in range(30)])  # flat for a month
+        self.assertFalse(run(stalled)["consistent"][0])
+
+
 class ConfirmedMoversTests(unittest.TestCase):
     """Former Early Movers still holding the move (move_lists.compute_confirmed)."""
 
@@ -143,9 +168,11 @@ class MoveListRouteTests(unittest.TestCase):
         for col in ("groupName", "productName", "imageUrl", "rarity", "number"):
             self.con.execute(f"ALTER TABLE snap ADD COLUMN {col} VARCHAR DEFAULT ''")
         for col in ("roc_7d_pct", "roc_30d_pct", "move_changes_30d", "move_base_price", "move_lift_pct",
-                    "move_roc_90d_pct", "move_rise_14d_pct", "move_days_since_early", "move_rise_30d_pct", "move_from_high_pct", "move_jump_3d_pct", "move_prior_high_90d", "move_breakout_pct"):
+                    "move_roc_90d_pct", "move_rise_14d_pct", "move_days_since_early", "move_drawdown_90d_pct", "move_rise_30d_pct", "move_from_high_pct", "move_jump_3d_pct", "move_prior_high_90d", "move_breakout_pct"):
             self.con.execute(f"ALTER TABLE snap ADD COLUMN {col} DOUBLE")
         self.con.execute("ALTER TABLE snap ADD COLUMN last_change_date DATE")
+        self.con.execute("ALTER TABLE snap ADD COLUMN cross_date DATE")
+        self.con.execute("ALTER TABLE snap ADD COLUMN hold_days INTEGER")
 
         def run_sql(sql, params=None):
             cursor = self.con.execute(sql, params or [])

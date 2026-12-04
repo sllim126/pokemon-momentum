@@ -2,7 +2,7 @@
 
 Built from the product signal snapshot (which must exist first). Adds the default
 Pullbacks (good_buys) flag and rank, the "Starting to move" lists' flags, ranks and figures
-(Early Movers, Under the Radar, Breakouts) and Confirmed Movers' flags, ranks and figures
+(Early Movers, Under the Radar, Breakouts), Confirmed and Consistent Movers' flags, ranks and figures
 (rules in scripts/common/move_lists.py, columns move_*), recent-lift and 7-day price-floor fields, so those lists read prepared rows instead
 of recomputing them.
 The recent readings come from price_views.cleaned_prices_by_current_group, so they use the same
@@ -80,11 +80,13 @@ def move_list_frame(con: duckdb.DuckDBPyConnection, prices: str, category_id: in
     frame["under_the_radar_default_rank"] = np.where(out["radar"], out["radar_rank"], np.nan)
     frame["breakouts_default_flag"] = out["breakout"].astype(int)
     frame["breakouts_default_rank"] = np.where(out["breakout"], out["breakout_rank"], np.nan)
+    frame["sma30_holds_default_flag"] = out["consistent"].astype(int)  # Consistent Movers
+    frame["sma30_holds_default_rank"] = np.where(out["consistent"], out["consistent_rank"], np.nan)
     frame["confirmed_uptrends_default_flag"] = confirmed["confirmed"].astype(int)
     frame["confirmed_uptrends_default_rank"] = np.where(confirmed["confirmed"], confirmed["confirmed_rank"], np.nan)
     for name in ("days_since_early", "rise_30d_pct", "from_high_pct"):
         frame[f"move_{name}"] = confirmed[name]
-    for name in ("changes_30d", "base_price", "lift_pct", "roc_90d_pct", "rise_14d_pct", "jump_3d_pct", "prior_high_90d", "breakout_pct"):
+    for name in ("changes_30d", "base_price", "lift_pct", "roc_90d_pct", "rise_14d_pct", "drawdown_90d_pct", "jump_3d_pct", "prior_high_90d", "breakout_pct"):
         frame[f"move_{name}"] = out[name]
     return frame
 
@@ -235,6 +237,9 @@ def main() -> int:
             COALESCE(mv.confirmed_uptrends_default_flag, 0) AS confirmed_uptrends_default_flag,
             CAST(mv.confirmed_uptrends_default_rank AS INTEGER) AS confirmed_uptrends_default_rank,
             mv.move_days_since_early,
+            COALESCE(mv.sma30_holds_default_flag, 0) AS sma30_holds_default_flag,
+            CAST(mv.sma30_holds_default_rank AS INTEGER) AS sma30_holds_default_rank,
+            mv.move_drawdown_90d_pct,
             mv.move_rise_30d_pct,
             mv.move_from_high_pct,
             mv.move_jump_3d_pct,

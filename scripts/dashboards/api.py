@@ -6857,7 +6857,8 @@ def top_movers(
 # nothing used anything but the defaults.
 _MOVE_LIST_COLUMNS = """
     productId, groupId, subTypeName, groupName, productName, imageUrl, rarity, number, productKind,
-    latest_price, roc_7d_pct, roc_30d_pct, last_change_date,
+    latest_price, roc_7d_pct, roc_30d_pct, last_change_date, hold_days, cross_date,
+    move_drawdown_90d_pct AS drawdown_90d_pct,  -- Consistent Movers: deepest dip below its high in 90 days
     move_changes_30d AS changes_30d,      -- price changes in 30 days (how much it trades)
     move_base_price AS base_price,        -- Early Movers: the flat base it lifted off
     move_lift_pct AS lift_pct,            -- Early Movers: % above that base
@@ -6875,8 +6876,9 @@ _MOVE_LIST_COLUMNS = """
 def _move_list(key: str, limit: int, product_kind: str | None, category_id: int) -> dict:
     """One "Starting to move" list from the screener snapshot, in its own rank order.
 
-    key: early_uptrends, under_the_radar, breakouts or confirmed_uptrends (Confirmed Movers, the
-    step after Early Movers). Empty when the snapshot isn't built.
+    key: early_uptrends, under_the_radar, breakouts, confirmed_uptrends (Confirmed Movers, the
+    step after Early Movers) or sma30_holds (Consistent Movers, clean 90-day trends). Empty
+    when the snapshot isn't built.
     """
     category = category_config(category_id)
     limit = max(1, min(limit, 1000))
@@ -6908,60 +6910,14 @@ def breakouts(limit: int = 200, product_kind: str | None = None, category_id: in
     return _move_list("breakouts", limit, product_kind, category_id)
 
 @app.get("/sma30_holds")
-def sma30_holds(
-    days_required: int = 30,
-    limit: int = 200,
-    min_price: float = 5.0,
-    min_recent_distinct_prices_30d: int = 10,
-    product_kind: str | None = None,
-    category_id: int = 3,
-):
-    """Consistent Movers: cards that have stayed above their 30-day average for days_required days in a row.
+def sma30_holds(limit: int = 200, product_kind: str | None = None, category_id: int = 3):
+    """Consistent Movers: clean 90-day trends, the long-hold list (move_lists.compute).
 
-    Reads hold_days / cross_date from the product signal snapshot; needs real trading (distinct
-    prices over 30 days, bar lowered when the feed has gaps).
+    Reworked 2026-12-04: the old rule (30+ days above the 30-day average, longest first) put
+    year-long grinders on top. Smoothest first (smallest 90-day dip, then biggest 90-day rise);
+    hold_days and cross_date still say how long it has stayed above its 30-day average.
     """
-    days_required = max(1, min(days_required, 30))
-    limit = max(1, min(limit, 1000))
-    min_recent_distinct_prices_30d = max(2, min(min_recent_distinct_prices_30d, 30))
-    category = category_config(category_id)
-    # Lower the activity bar when the feed has missing days (see gap_scaled_threshold).
-    min_recent_distinct_prices_30d = gap_scaled_threshold(min_recent_distinct_prices_30d, 30, category.category_id)
-    source = product_signal_from(category.category_id)
-    product_kind_filter = ""
-    if product_kind in {"card", "sealed"}:
-        product_kind_filter = f"AND productKind = '{product_kind}'"
-    sql = f"""
-    SELECT
-        productId,
-        groupId,
-        subTypeName,
-        groupName,
-        productName,
-        imageUrl,
-        rarity,
-        number,
-        cross_date,
-        hold_days,
-        recent_distinct_prices_30d,
-        latest_price,
-        latest_sma30,
-        CASE WHEN latest_sma30 IS NULL OR latest_sma30 = 0 THEN NULL
-             ELSE ((latest_price / latest_sma30) - 1) * 100 END AS pct_vs_sma30
-    FROM {source}
-    WHERE categoryId = {category.category_id}
-      AND latest_date = (SELECT MAX(latest_date) FROM {source})
-      AND latest_price >= {min_price}
-      AND hold_days >= {days_required}
-      AND latest_sma30 IS NOT NULL
-      AND COALESCE(recent_distinct_prices_30d, 0) >= {min_recent_distinct_prices_30d}
-      {product_kind_filter}
-    ORDER BY hold_days DESC, pct_vs_sma30 DESC
-    LIMIT {limit}
-    """
-
-    cols, rows = q(sql)
-    return {"columns": cols, "rows": rows}
+    return _move_list("sma30_holds", limit, product_kind, category_id)
 
 
 @app.get("/confirmed_uptrends")
