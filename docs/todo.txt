@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-05 (Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks)
+Last updated: 2026-12-05 (Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,11 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-05 Small Dips reworked (owner). Backtest from Feb 2026, top 25 a day, share up 15%+
+  after 180 days: old ranking (biggest 90-day gain first) 44% vs 65% for any $5+ card, because
+  cards up 60%+ kept falling (25%, median -11%). Now up 15-60% in 90 days and smoothest climb
+  first (new nightly figure move_climb_drawdown_pct): 12% / 28% / 41% / 67% at 30 / 60 / 90 /
+  180 days, 4% lost 20%+. Text says it's about the market; Consistent Movers did better (85%).
 - 2026-12-05 Pullbacks relabelled a warning list (owner). Backtest from Feb 2026, top 25 a day,
   share up 15%+: 15% / 24% / 28% / 40% at 30 / 60 / 90 / 180 days vs 15% / 32% / 44% / 65% for
   any $5+ card; 31% lost 20%+ by 180 days. No dip rule tried beat the market (stopped falling,
@@ -975,10 +980,10 @@ Market Site: Lists, Research and Data
   Indexes, "Graded (admin only)" at the bottom, signed in), then decide whether to publish
   (remove `internal` in index_config.GRADED_INDEX_DEFINITIONS) and whether to add BGS/CGC/SGC
   10s or other grades. Keep the PriceCharting link-back rule for anything shown.
-- [next] Small Dips and Whole-set Dips: same backtest as Pullbacks (2026-12-05). Share up 15%+
-  after 180 days: Small Dips 57%, Whole-set Dips 37%, vs 65% for any $5+ card (Whole-set Dips
-  median -10% at 90 days). Decide with the owner whether they become warning or look-only lists
-  like Pullbacks and Top Movers. Script: none committed; rules in query_support.build_pullback_sql.
+- [next] Whole-set Dips: same backtest as Pullbacks (2026-12-05). Share up 15%+ after 180 days:
+  37% vs 65% for any $5+ card, median -10% at 90 days, the worst list tested. Decide with the
+  owner whether it becomes a warning or look-only list like Pullbacks and Top Movers. Rules in
+  query_support.build_pullback_sql. (Small Dips was reworked the same day.)
 - [planned] Starting to move lists (rebuilt 2026-12-03): owner to use them for a week or two and
   say what's still off. Knobs are the constants at the top of scripts/common/move_lists.py
   (re-run the backtest idea before changing them). The Track record scores them from 2026-12-03.

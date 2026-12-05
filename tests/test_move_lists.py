@@ -124,6 +124,17 @@ class ConsistentMoversTests(unittest.TestCase):
         dipped[-50:-40] *= 0.85  # 15% off its high for ten days
         self.assertFalse(run(dipped)["consistent"][0])
 
+    def test_climb_drawdown_ignores_the_last_ten_days(self):
+        """Small Dips ranks by the climb's smoothness: a dip in the last 10 days doesn't count."""
+        recent = self.smooth()
+        recent[-5:] *= 0.92  # today's small dip
+        earlier = self.smooth()
+        earlier[-50:-40] *= 0.85  # a 15% dip during the climb
+        out = run(recent, earlier)
+        self.assertLess(out["climb_drawdown_pct"][0], 1)
+        self.assertAlmostEqual(out["climb_drawdown_pct"][1], 15.0, delta=0.5)
+        self.assertGreater(out["drawdown_90d_pct"][0], 7)
+
     def test_a_trend_that_stopped_rising_is_not(self):
         stalled = self.smooth()
         stalled[-30:] = stalled[-31] - np.array([0.02 if d % 2 else 0.0 for d in range(30)])  # flat for a month

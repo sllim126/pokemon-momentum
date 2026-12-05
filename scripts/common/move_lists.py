@@ -118,7 +118,8 @@ def compute(prices: np.ndarray) -> dict[str, np.ndarray]:
 
     Returns arrays (one entry per row): early/radar/consistent/breakout flags (bool) and ranks
     (1 = top of the list, 0 = not on it), drawdown_90d_pct (Consistent Movers: deepest dip below
-    its high in 90 days), plus base_price and lift_pct (Early Movers), rise_14d_pct and
+    its high in 90 days), climb_drawdown_pct (Small Dips: the same for the 90 days before the
+    last 10), plus base_price and lift_pct (Early Movers), rise_14d_pct and
     roc_90d_pct (Under the Radar), jump_3d_pct, prior_high_90d and breakout_pct (Breakouts), and changes_30d.
     Percentages are in percent (12.5 = +12.5%).
     """
@@ -158,6 +159,10 @@ def compute(prices: np.ndarray) -> dict[str, np.ndarray]:
         steps = (back(60) / back(90) - 1, back(30) / back(60) - 1, now / back(30) - 1)
         last_90 = P[:, t - 90:t + 1]
         drawdown = np.nanmax(1 - last_90 / np.fmax.accumulate(last_90, axis=1), axis=1)
+        # Small Dips' ranking (2026-12-05): the deepest dip during the climb, i.e. the 90 days
+        # before the last 10, so the current small dip doesn't count against it.
+        climb = P[:, t - 89:t - 9]
+        climb_drawdown = np.nanmax(1 - climb / np.fmax.accumulate(climb, axis=1), axis=1)
         biggest_jump = np.nanmax(last_90[:, 3:] / last_90[:, :-3] - 1, axis=1)
         radar = (priced & (roc_90 >= RADAR_MIN_90D) & (roc_90 <= RADAR_MAX_90D)
                  & np.logical_and.reduce([s >= RADAR_MIN_STEP for s in steps])
@@ -196,6 +201,7 @@ def compute(prices: np.ndarray) -> dict[str, np.ndarray]:
         "consistent": consistent,
         "consistent_rank": rank(consistent, roc_90 / 100 - drawdown),  # smallest dip, then biggest rise
         "drawdown_90d_pct": pct(drawdown),
+        "climb_drawdown_pct": pct(climb_drawdown),
         "breakout": breakout,
         "breakout_rank": rank(breakout, jump),
         "changes_30d": changes_30d,

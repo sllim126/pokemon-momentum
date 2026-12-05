@@ -86,7 +86,7 @@ def move_list_frame(con: duckdb.DuckDBPyConnection, prices: str, category_id: in
     frame["confirmed_uptrends_default_rank"] = np.where(confirmed["confirmed"], confirmed["confirmed_rank"], np.nan)
     for name in ("days_since_early", "rise_30d_pct", "from_high_pct"):
         frame[f"move_{name}"] = confirmed[name]
-    for name in ("changes_30d", "base_price", "lift_pct", "roc_90d_pct", "rise_14d_pct", "drawdown_90d_pct", "jump_3d_pct", "prior_high_90d", "breakout_pct"):
+    for name in ("changes_30d", "base_price", "lift_pct", "roc_90d_pct", "rise_14d_pct", "drawdown_90d_pct", "climb_drawdown_pct", "jump_3d_pct", "prior_high_90d", "breakout_pct"):
         frame[f"move_{name}"] = out[name]
     return frame
 
@@ -240,6 +240,7 @@ def main() -> int:
             COALESCE(mv.sma30_holds_default_flag, 0) AS sma30_holds_default_flag,
             CAST(mv.sma30_holds_default_rank AS INTEGER) AS sma30_holds_default_rank,
             mv.move_drawdown_90d_pct,
+            mv.move_climb_drawdown_pct,
             mv.move_rise_30d_pct,
             mv.move_from_high_pct,
             mv.move_jump_3d_pct,

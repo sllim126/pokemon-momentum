@@ -157,6 +157,10 @@ Other endpoints: `/search` (top search box), `/universe` (opening a card from a 
   LISTS (Early, Confirmed, Consistent Movers, Under the Radar, Breakouts; both apps) show an "In
   plain words" link after the description: hover for the text, click (tap on the phone) to
   open it under the description. Add `plain` to any list to give it one.
+- **Small Dips** (reworked 2026-12-05): steady climbers pausing, up 15-60% in 90 days, 3-12% off
+  their high; smoothest climb first (`move_climb_drawdown_pct`, nightly). Backtest: about the
+  market (67% vs 65% up 15%+ after six months) with few big losses; the text points to
+  Consistent Movers, which did better.
 - **Top Movers** (2026-12-04): a leaderboard of the month's biggest % gains, labelled as fun to
   watch, not a buy list. Gains of 60%+ (the list's `hotAt`) get an orange flame with a hover note that big
   jumps often fade; only gains of 15%+ are listed (`/top_movers` `min_gain_pct`).
