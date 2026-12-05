@@ -815,6 +815,16 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
   http://pokemon-momentum:8001; check the Caddy/visitor-IP path), then close the router port.
 - [idea] Supplier calculator: show the most you can pay to break even and to hit the target
   margin.
+- [idea] Side-loading rigid holders as a store accessory (owner, 2026-12-04/05). A'class (Japan)
+  "UV Cut Side Loader": rigid PVC, opens on the long side, UV-blocking, 10 per pack. Regular
+  (inside 68 x 93 mm) holds a sleeved Pokemon card; Mini (inside 63.5 x 91 mm) holds small cards
+  such as KPDH. Use: inside toploader binders, the opening faces the pocket's closed side, so the
+  card is fully enclosed. No US brand found (BCW and Ultra Pro make none); US resale is about
+  $20 per 10 Mini and $34 per 10 Regular. Steps: measure the Mini on hand (outside size and
+  thickness) and check it in the toploader binders; ask the Japan supplier for a few packs of
+  both sizes as a test; landed cost before pricing. A logo version from a Chinese factory
+  (about 1,000-piece minimum, maybe a new mould) only if the test sells, and only with the
+  owner's OK on the cost.
 - [idea] Storefront: a shelf / box / binder-page location for each stock item, to find it
   quickly when it sells.
 - [idea] Tighten DMARC from p=none to p=quarantine once a few weeks of mail all pass.
