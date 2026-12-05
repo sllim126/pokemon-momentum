@@ -208,6 +208,8 @@ Added 2026-10:
   whole set is falling are listed as Whole-set Dips (`/set_dips`). Since 2026-10-29 cards under a
   year old skip the "up over the year" test (they had been left out entirely)
   and Japanese cards need 3 price changes in 30 days instead of 6
+- Pullbacks relabelled a warning list (2026-12-05): a backtest found its cards kept falling
+  more often than a random card; Budget Builder no longer gives them a bonus
 - Graded tab (2026-10-29): "Ungraded" is the TCGplayer market price; PriceCharting's ungraded
   price moved to the note
 - Discord #bug-reports messages are copied into the admin bug list every 15 minutes by the

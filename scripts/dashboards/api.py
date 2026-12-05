@@ -1044,8 +1044,8 @@ def _budget_candidate_score(row: dict, budget: float) -> float:
         score += 16.0
     if _truthy_flag(row.get("early_uptrends_default_flag")):
         score += 12.0
-    if _truthy_flag(row.get("good_buys_default_flag")):
-        score += 8.0
+    # No bonus for Pullbacks (good_buys) since 2026-12-05: in a backtest, cards on it kept
+    # falling more often than a random card, so it is now a warning list, not a buy signal.
     if _is_popular_pokemon(row.get("productName")):
         score += POPULAR_POKEMON_BONUS
 
@@ -1114,8 +1114,6 @@ def _budget_candidate_reasons(row: dict) -> list[str]:
         reasons.append("under the radar")
     if _truthy_flag(row.get("early_uptrends_default_flag")):
         reasons.append("early uptrend")
-    if _truthy_flag(row.get("good_buys_default_flag")):
-        reasons.append("good buy setup")
 
     roc_7d = _safe_float(row.get("roc_7d_pct"))
     recent_distinct_30d = _safe_int(row.get("recent_distinct_prices_30d"))
