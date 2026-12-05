@@ -39,7 +39,7 @@
       label: "Discover",
       question: "What's moving right now?",
       tools: [
-        { label: "Pullbacks", href: "/dashboard?tab=good_buys", text: "Cards going down while the market around them isn't." },
+        { label: "Pullbacks", href: "/dashboard?tab=good_buys", text: "Falling faster than similar cards: a warning, not a bargain." },
         { label: "Early Movers", href: "/dashboard?tab=early_uptrends", text: "Flat for a month, now starting to climb." },
         { label: "Breakouts", href: "/dashboard?tab=breakouts", text: "Sudden jumps to a new 90-day high, right now." },
         { label: "Top Movers", href: "/dashboard?tab=top_movers", text: "This month's biggest % gains: fun to watch, not a buy list." },

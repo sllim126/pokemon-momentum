@@ -653,7 +653,10 @@ def build_premium_rarity_filter(column: str = "rarity") -> str:
 # matters: the index is high-end cards, and cheap cards would all look "behind" it.
 # A pullback is "own" when the card is also well behind its own set; otherwise the whole set
 # is falling ("set"), which is shown as a separate list. Used by /good_buys, /set_dips and the
-# screener snapshot's good_buys_default_flag (Budget Builder's "Pullback entry" tag).
+# screener snapshot's good_buys_default_flag.
+# A backtest (2026-12-05, picks since Feb 2026) found these cards kept falling more often than a
+# random card (40% vs 65% up 15%+ after 6 months; 31% lost 20%+), so the apps call Pullbacks a
+# warning list and the Budget Builder no longer rewards the flag.
 PULLBACK_MIN_PRICE = 5.0
 PULLBACK_MIN_OFF_HIGH_PCT = 10.0  # price at least this far below the 90-day high
 PULLBACK_MIN_SMA7_OFF_HIGH_PCT = 8.0  # the 7-day average too, so a one-day dip doesn't count

@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-04 (Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers)
+Last updated: 2026-12-05 (Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,11 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-05 Pullbacks relabelled a warning list (owner). Backtest from Feb 2026, top 25 a day,
+  share up 15%+: 15% / 24% / 28% / 40% at 30 / 60 / 90 / 180 days vs 15% / 32% / 44% / 65% for
+  any $5+ card; 31% lost 20%+ by 180 days. No dip rule tried beat the market (stopped falling,
+  bounced, shallow, deep, long-run winners, Small Dips 57%, Whole-set Dips 37% at 180 days).
+  New description and "In plain words"; Budget Builder's +8 Pullbacks bonus removed.
 - 2026-12-04 Top Movers kept as a leaderboard to look at, not a buy list (owner). Backtest from
   Feb 2026, top 25 a day, share up 15%+: 32% / 45% / 49% / 50% at 30 / 60 / 90 / 180 days vs
   14% / 30% / 42% / 65% for any $5+ card; 22% lost 20%+ by 180 days, worst for 60%+ gainers.
@@ -970,6 +975,10 @@ Market Site: Lists, Research and Data
   Indexes, "Graded (admin only)" at the bottom, signed in), then decide whether to publish
   (remove `internal` in index_config.GRADED_INDEX_DEFINITIONS) and whether to add BGS/CGC/SGC
   10s or other grades. Keep the PriceCharting link-back rule for anything shown.
+- [next] Small Dips and Whole-set Dips: same backtest as Pullbacks (2026-12-05). Share up 15%+
+  after 180 days: Small Dips 57%, Whole-set Dips 37%, vs 65% for any $5+ card (Whole-set Dips
+  median -10% at 90 days). Decide with the owner whether they become warning or look-only lists
+  like Pullbacks and Top Movers. Script: none committed; rules in query_support.build_pullback_sql.
 - [planned] Starting to move lists (rebuilt 2026-12-03): owner to use them for a week or two and
   say what's still off. Knobs are the constants at the top of scripts/common/move_lists.py
   (re-run the backtest idea before changing them). The Track record scores them from 2026-12-03.
