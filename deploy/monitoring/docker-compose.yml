@@ -41,6 +41,10 @@ services:
   pve-exporter:
     image: prompve/prometheus-pve-exporter:3.5.5
     container_name: pve-exporter
+    # pve_cluster_info now carries a "cluster-id" label (hyphen). Prometheus 2.53 can't parse
+    # that and rejects the whole scrape, so turn that one collector off. No dashboard uses it.
+    # Can be removed after a move to Prometheus 3.x (UTF-8 label names).
+    command: ["--no-collector.cluster"]
     env_file: /etc/momentum-monitoring/secrets.env
     environment:
       REQUESTS_CA_BUNDLE: /etc/ssl/pve-root-ca.pem
