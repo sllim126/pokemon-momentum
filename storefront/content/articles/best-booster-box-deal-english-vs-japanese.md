@@ -98,6 +98,8 @@ These new sets (most of 2026's, really) haven't been the big resellers scalpers 
 
 A smaller set with less desirable chase cards keeps these boxes at the low end of the booster box market. When a set does have the rare, high-priced chases, the price shows it: look at the $445 "booster box" of Ascended Heroes above. Mega Zygarde, Mega Greninja, Mega Darkrai and Mega Rayquaza just aren't Eevee, Umbreon, Pikachu, Mewtwo, Mega Charizard X and Y, or Mega Gengar.
 
+It'll be interesting to see what these boxes do over the next year or two. Will they stay around this price, or climb the way the 2024 Scarlet & Violet boxes did? I'll be watching.
+
 I'm not complaining. Most of these sets can be found online for barely over MSRP, if you can find them in stock. So, the best time to buy an English box? There isn't one. If you find one you want, buy it. Or wait until the whole market crashes and buy then.
 
 ## So which is the best deal?
