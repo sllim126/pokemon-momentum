@@ -87,14 +87,18 @@ Three more Japanese boxes cost more per card:
 
 **Japanese boxes:** for the 15 sets since December 2024, the typical box was 13% below its second-week price two months after release, and 80% of them were cheaper by then. Most hit their lowest price somewhere between month 2 and month 6. On average the low came about five months after release, around 30% below the second-week price. A few never stopped sliding: Mega Brave and Ninja Spinner hit their lowest prices this week, nine months and more after release. If a new Japanese set just came out, waiting a couple of months has usually paid off. Historically speaking, about five months after release has been the ideal time to buy a Japanese box off the market.
 
-**English boxes:** it depends on the year, and what you're buying for.
+**English boxes:** it depends on the year.
 
 - **2024: buying early and holding worked.** Temporal Forces, Twilight Masquerade and Stellar Crown sold for about $100 a box in their first months. Today they're $302 to $330, about three times as much.
 - **2025 and 2026: it hasn't, so far.** Journey Together sold for $228 in its second week and is $207 now. Mega Evolution is about where it started. Perfect Order, Chaos Rising and Pitch Black are all below their second-week prices.
 
-If you're buying to open, there's no big dip to wait for. The newer English boxes have drifted down after launch rather than crashed, and Pitch Black, Chaos Rising and Perfect Order now sell within about $11 of MSRP. If you're buying to sell later, it isn't the sure thing it looked like in 2024.
+So if you're buying a box to sell later, it isn't the sure thing it looked like in 2024.
 
-Why haven't the newer sets climbed? The price data can't say, but here's my take: we're in a bubble, or a hype cycle, or a scalper market, whatever you want to call it, and it makes past patterns a poor guide to what happens next. Scalpers and resellers have pushed a few sets way up, and that lifts the whole market. The smaller 2026 sets can't compete with those on volume or resale value, so their prices drop and stay at a level the average collector can actually afford. (But that's just my $0.02.)
+These new sets (most of 2026's, really) haven't been the big resellers scalpers were hoping for. I think The Pokémon Company saw the writing on the wall back in 2025 and changed the 2026 sets to look more like the Japanese ones: smaller sets, fewer chase cards, and printed as much as they could. You can see it in the card counts. Perfect Order, Chaos Rising and Pitch Black each have fewer than 90 cards in the main set; a 2024 set like Temporal Forces had 162.
+
+A smaller set with less desirable chase cards keeps these boxes at the low end of the booster box market. When a set does have the rare, high-priced chases, the price shows it: look at the $445 "booster box" of Ascended Heroes above. Mega Zygarde, Mega Greninja, Mega Darkrai and Mega Rayquaza just aren't Eevee, Umbreon, Pikachu, Mewtwo, Mega Charizard X and Y, or Mega Gengar.
+
+I'm not complaining. Most of these sets can be found online for barely over MSRP, if you can find them in stock. So, the best time to buy an English box? There isn't one. If you find one you want, buy it. Or wait until the whole market crashes and buy then.
 
 ## So which is the best deal?
 
