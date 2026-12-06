@@ -7,7 +7,7 @@ categories: Market Talk
 tags: Pokémon TCG, Sealed, Booster Boxes, Japanese Pokémon Cards, TCG Market Analysis
 cover:
 old_path:
-draft: true
+draft: false
 ---
 A booster box is the cheapest way to buy packs, but which one is the "best" one to purchase? There are currently four English sets in print and stacks of Japanese boxes available (and the Japanese boxes cost less than half as much).
 

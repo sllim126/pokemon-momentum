@@ -45,6 +45,9 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-06 Booster box post ("Which Pokémon Booster Box Is the Best Deal Right Now?") approved
+  and scheduled for Dec 8, prices as of Dec 5: Pitch Black and Mega Brave cheapest, bundles and
+  MSRP lines, five-month Japanese buying window, owner's take on the 2026 English sets.
 - 2026-12-05 Small Dips reworked (owner). Backtest from Feb 2026, top 25 a day, share up 15%+
   after 180 days: old ranking (biggest 90-day gain first) 44% vs 65% for any $5+ card, because
   cards up 60%+ kept falling (25%, median -11%). Now up 15-60% in 90 days and smoothest climb
@@ -553,9 +556,6 @@ The few items that matter most right now. Everything else lives in the sections 
     2026-11-26: Saku (@saku.vault) said yes; their Jirachi cover is in the post with a credit
     line (image cropped from their own Instagram post, not Card Binder Ideas' watermarked copy).
     Two invites still open.
-  - [next] Booster box post (`best-booster-box-deal-english-vs-japanese.md`, Dec 8): drafted
-    2026-11-26; owner's edits, bundles, MSRP lines and note boxes in; prices refreshed to Dec 5
-    (2026-12-06). Waiting for the owner's approval, then set `draft: false` (goes live Dec 8).
   - [next] 30th Celebration post (`30th-celebration-three-months-in.md`, Dec 17,
     moved from Dec 10 on 2026-12-02 so it lands at the full three-month mark): drafted 2026-11-26
     from Nov 25 prices on `blog/30th-celebration-three-months`. Refresh every number before it
