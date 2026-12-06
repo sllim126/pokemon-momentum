@@ -5407,8 +5407,16 @@ def good_buys(
 # for Pullbacks, so this list catches it: clearly rising over 90 days and up over the year,
 # still above its 90-day average, but now a little below its recent high, back near its 30-day
 # average and down this week.
+#
+# Reworked 2026-12-05 (owner) after a backtest (picks since Feb 2026, top 25 a day, share up 15%+
+# after 180 days): ranked by the biggest 90-day gain it did worse than the market (44% vs 65%),
+# because cards up 60%+ kept falling (25%). Leaving those out and ranking by the smoothest climb
+# (smallest dip in the 90 days before the last 10, the screener snapshot's
+# move_climb_drawdown_pct) gave 67%, with 4% losing 20%+: about the market, at low risk.
+# Consistent Movers did better (85%), and the apps say so.
 SMALL_DIP_MIN_PRICE = 5.0
 SMALL_DIP_MIN_90D_PCT = 15.0  # the uptrend: at least +15% over 90 days
+SMALL_DIP_MAX_90D_PCT = 60.0  # bigger run-ups tended to keep falling after the dip
 SMALL_DIP_OFF_HIGH_PCT = (3.0, 12.0)  # a small dip: 3-12% below the 90-day high
 SMALL_DIP_VS_SMA30_PCT = (-6.0, 1.0)  # back near its 30-day average
 SMALL_DIP_MIN_PRICE_CHANGES_30D = 6
@@ -5432,6 +5440,16 @@ def small_dips(
     source = product_signal_from(category.category_id)
     off_lo, off_hi = SMALL_DIP_OFF_HIGH_PCT
     sma_lo, sma_hi = SMALL_DIP_VS_SMA30_PCT
+    # The climb's smoothness comes from the screener snapshot; without it the list still works,
+    # ranked by the 90-day gain alone.
+    try:
+        screener = screener_snapshot_from(category.category_id)
+        climb_join = f"""LEFT JOIN (SELECT productId, groupId, subTypeName, move_climb_drawdown_pct FROM {screener}
+                                    WHERE latest_date = (SELECT MAX(latest_date) FROM {screener})) sc
+                         USING (productId, groupId, subTypeName)"""
+        climb_col = "sc.move_climb_drawdown_pct"
+    except HTTPException:
+        climb_join, climb_col = "", "CAST(NULL AS DOUBLE)"
     sql = f"""
         WITH day AS (
           SELECT *, (1 - latest_price / NULLIF(GREATEST(high_90d, latest_price), 0)) * 100 AS off_high_pct
@@ -5443,9 +5461,12 @@ def small_dips(
         SELECT latest_date, groupId, groupName, productId, productName, imageUrl, rarity, number,
                productClass, productKind, subTypeName, latest_price, high_90d, off_high_pct,
                roc_7d_pct, roc_30d_pct, roc_90d_pct, roc_365d_pct, price_vs_sma30_pct,
-               price_vs_sma90_pct, recent_distinct_prices_30d, trend_score
+               price_vs_sma90_pct, recent_distinct_prices_30d, trend_score,
+               {climb_col} AS climb_drawdown_pct  -- deepest dip during the climb (smaller = smoother)
         FROM day
+        {climb_join}
         WHERE roc_90d_pct >= {SMALL_DIP_MIN_90D_PCT}
+          AND roc_90d_pct <= {SMALL_DIP_MAX_90D_PCT}
           AND roc_365d_pct > 0
           AND price_vs_sma90_pct > 0
           AND off_high_pct BETWEEN {off_lo} AND {off_hi}
@@ -5453,7 +5474,7 @@ def small_dips(
           AND roc_7d_pct <= 0
           AND COALESCE(recent_distinct_prices_30d, 0) >= {SMALL_DIP_MIN_PRICE_CHANGES_30D}
           {price_filter}
-        ORDER BY roc_90d_pct DESC
+        ORDER BY climb_drawdown_pct ASC NULLS LAST, roc_90d_pct DESC
         LIMIT {limit}
     """
     cols, rows = q(sql)

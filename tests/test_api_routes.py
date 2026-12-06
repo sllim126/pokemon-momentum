@@ -1297,15 +1297,31 @@ class ApiRouteTests(unittest.TestCase):
     def test_small_dips_rules(self):
         with patch.object(api, "q", return_value=(["groupName"], [])) as q_mock, patch.object(
             api, "product_signal_from", return_value="signal_snapshot"
-        ):
+        ), patch.object(api, "screener_snapshot_from", return_value="screener_snap"):
             api.small_dips(category_id=3, max_price=80)
         sql = q_mock.call_args[0][0]
         self.assertIn("roc_90d_pct >= 15.0", sql)
+        # Reworked 2026-12-05: no run-ups over 60%, smoothest climb first.
+        self.assertIn("roc_90d_pct <= 60.0", sql)
+        self.assertIn("move_climb_drawdown_pct FROM screener_snap", sql)
+        self.assertIn("ORDER BY climb_drawdown_pct ASC NULLS LAST, roc_90d_pct DESC", sql)
         self.assertIn("off_high_pct BETWEEN 3.0 AND 12.0", sql)
         self.assertIn("price_vs_sma30_pct BETWEEN -6.0 AND 1.0", sql)
         self.assertIn("roc_7d_pct <= 0", sql)
         self.assertIn("productKind = 'card'", sql)
         self.assertIn("AND latest_price <= 80", sql)
+
+    def test_small_dips_works_without_the_screener_snapshot(self):
+        def missing(_cid):
+            raise api.HTTPException(status_code=500, detail="missing")
+
+        with patch.object(api, "q", return_value=(["groupName"], [])) as q_mock, patch.object(
+            api, "product_signal_from", return_value="signal_snapshot"
+        ), patch.object(api, "screener_snapshot_from", side_effect=missing):
+            api.small_dips(category_id=3)
+        sql = q_mock.call_args[0][0]
+        self.assertIn("CAST(NULL AS DOUBLE) AS climb_drawdown_pct", sql)
+        self.assertNotIn("LEFT JOIN", sql)
 
     def test_good_buys_reads_own_dips_and_set_dips_reads_whole_set_dips(self):
         with patch.object(api, "q", return_value=(["groupName"], [])) as q_mock, patch.object(

@@ -590,7 +590,8 @@ Important fields:
 - `good_buys_default_flag`
 - `good_buys_default_rank`
 - `sma30_holds_default_flag`/`_rank` (Consistent Movers, clean 90-day trends, `move_lists.compute`)
-  with `move_drawdown_90d_pct`
+  with `move_drawdown_90d_pct`; also `move_climb_drawdown_pct` (the deepest dip in the 90 days
+  before the last 10), which ranks Small Dips smoothest first (since 2026-12-05)
 - `confirmed_uptrends_default_flag`/`_rank` (Confirmed Movers, `move_lists.compute_confirmed`, from
   145 days of prices, about 15 s) with `move_days_since_early`, `move_rise_30d_pct`,
   `move_from_high_pct`
