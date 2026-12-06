@@ -92,11 +92,9 @@ Three more Japanese boxes cost more per card:
 - **The 2024 sets tripled.** Temporal Forces, Twilight Masquerade and Stellar Crown all sold for about $100 a box in their first months. Today they're $302 to $330.
 - **The 2025 and 2026 sets mostly haven't.** Journey Together sold for $228 in its second week and is $207 now. Mega Evolution is about where it started. Perfect Order, Chaos Rising and Pitch Black are all below their second-week prices.
 
-The price data alone can't say why those prices are where they are at. What it does say: buying an English box now and waiting isn't the sure thing it looked like in 2024 if you're buying for investment/future resale.
+The price data can't say why. What it does say: if you're buying an English box to sell later, waiting isn't the sure thing it looked like in 2024.
 
-What the price data isn't able to say, the secondary market and external conversations are able to say. The bubble/hype/scalper market or whatever you want to call what we're in now is keeping any kind of repeatable pattern from being identified confidently. Basically, this whole bubble is making the market weird to predict for past performance, as past performance doesn't guarantee future performance.
-
-So why are the prices so low? Because scalpers and those on the secondary market have hyper inflated other sets that bring the whole market up, and when the smaller sets from 2026 can't compete with volume or resalability, then prices drop and stay at a much more manageable level for the average collector. (but that's just my $0.02)
+My take on the why: we're in a bubble, or a hype cycle, or a scalper market, whatever you want to call it, and it makes past patterns a poor guide to what happens next. Scalpers and resellers have pushed a few sets way up, and that lifts the whole market. The smaller 2026 sets can't compete with those on volume or resale value, so their prices drop and stay at a level the average collector can actually afford. (But that's just my $0.02.)
 
 ## So which is the best deal?
 
