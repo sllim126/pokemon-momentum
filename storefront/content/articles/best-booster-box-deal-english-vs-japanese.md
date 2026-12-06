@@ -87,14 +87,14 @@ Three more Japanese boxes cost more per card:
 
 **Japanese boxes:** for the 15 sets since December 2024, the typical box was 13% below its second-week price two months after release, and 80% of them were cheaper by then. Most hit their lowest price somewhere between month 2 and month 6. On average the low came about five months after release, around 30% below the second-week price. A few never stopped sliding: Mega Brave and Ninja Spinner hit their lowest prices this week, nine months and more after release. If a new Japanese set just came out, waiting a couple of months has usually paid off. Historically speaking, about five months after release has been the ideal time to buy a Japanese box off the market.
 
-**English boxes:** it depends on the year.
+**English boxes:** it depends on the year, and what you're buying for.
 
-- **The 2024 sets tripled.** Temporal Forces, Twilight Masquerade and Stellar Crown all sold for about $100 a box in their first months. Today they're $302 to $330.
-- **The 2025 and 2026 sets mostly haven't.** Journey Together sold for $228 in its second week and is $207 now. Mega Evolution is about where it started. Perfect Order, Chaos Rising and Pitch Black are all below their second-week prices.
+- **2024: buying early and holding worked.** Temporal Forces, Twilight Masquerade and Stellar Crown sold for about $100 a box in their first months. Today they're $302 to $330, about three times as much.
+- **2025 and 2026: it hasn't, so far.** Journey Together sold for $228 in its second week and is $207 now. Mega Evolution is about where it started. Perfect Order, Chaos Rising and Pitch Black are all below their second-week prices.
 
-The price data can't say why. What it does say: if you're buying an English box to sell later, waiting isn't the sure thing it looked like in 2024.
+If you're buying to open, there's no big dip to wait for. The newer English boxes have drifted down after launch rather than crashed, and Pitch Black, Chaos Rising and Perfect Order now sell within about $11 of MSRP. If you're buying to sell later, it isn't the sure thing it looked like in 2024.
 
-My take on the why: we're in a bubble, or a hype cycle, or a scalper market, whatever you want to call it, and it makes past patterns a poor guide to what happens next. Scalpers and resellers have pushed a few sets way up, and that lifts the whole market. The smaller 2026 sets can't compete with those on volume or resale value, so their prices drop and stay at a level the average collector can actually afford. (But that's just my $0.02.)
+Why haven't the newer sets climbed? The price data can't say, but here's my take: we're in a bubble, or a hype cycle, or a scalper market, whatever you want to call it, and it makes past patterns a poor guide to what happens next. Scalpers and resellers have pushed a few sets way up, and that lifts the whole market. The smaller 2026 sets can't compete with those on volume or resale value, so their prices drop and stay at a level the average collector can actually afford. (But that's just my $0.02.)
 
 ## So which is the best deal?
 
