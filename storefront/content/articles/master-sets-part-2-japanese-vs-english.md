@@ -125,3 +125,5 @@ Same answer as last time, with a little more data behind it:
 Collect what makes you happy and set a budget before you start. The best master set is still the one you actually enjoy finishing.
 
 Or Perfect Order. It's not *the* cheapest, but it's the cheapest one you can actually find on shelves right now, and scalpers aren't touching it, so you can get it at MSRP!!
+
+If you're building one, [Master Sets Have Become an Art Form](/articles/master-sets-have-become-an-art-form) shows what collectors are doing with their binders, from hand-painted covers to placeholders.
