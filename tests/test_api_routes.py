@@ -1338,6 +1338,9 @@ class ApiRouteTests(unittest.TestCase):
         self.assertIn("ultra rare", own_sql.lower())
         self.assertIn("pullback_kind = 'set'", set_sql)
         self.assertIn("productKind = 'sealed'", set_sql)
+        # Whole-set Dips is grouped by set, biggest set first (2026-12-07); Pullbacks keeps its order.
+        self.assertIn("ORDER BY COUNT(*) OVER (PARTITION BY groupId) DESC, groupName", set_sql)
+        self.assertIn("ORDER BY vs_band_pts ASC", own_sql)
         self.assertNotIn("ultra rare", set_sql.lower())
 
 

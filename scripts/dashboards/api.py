@@ -5359,8 +5359,16 @@ def pullback_rows(
     product_kind: str | None,
     category_id: int,
 ) -> dict:
-    """Pullbacks of one kind (dip='own' or 'set'), worst first; rules in
-    query_support.build_pullback_sql. Reads the day's product signal snapshot."""
+    """Pullbacks of one kind (dip='own' or 'set'); rules in query_support.build_pullback_sql.
+    Reads the day's product signal snapshot.
+
+    'own' (Pullbacks): furthest behind similar cards first.
+    'set' (Whole-set Dips): grouped by set, the set with the most cards on the list first, then
+    each set's cards by how far they are off their 90-day high. Since 2026-12-07 this list is a
+    market picture ("which sets are cooling off"), not a shopping list: in past prices its picks
+    kept falling (37% up 15%+ after 180 days, against 65% for any card), so grouping by set
+    shows the sliding sets at a glance. The old order was `vs_band_pts ASC, latest_price DESC`.
+    """
     limit = max(1, min(limit, 5000))
     min_price = max(0.0, min_price)
     price_filter = f"AND latest_price >= {min_price}"
@@ -5374,12 +5382,17 @@ def pullback_rows(
              WHERE categoryId = {category.category_id}
                AND latest_date = (SELECT MAX(latest_date) FROM {source} WHERE categoryId = {category.category_id}))"""
     pullbacks = build_pullback_sql(day, "sealed" if product_kind == "sealed" else "card", category.category_id)
+    if dip == "set":
+        # Count each set's cards after the price filters, so the order matches what is shown.
+        order = "COUNT(*) OVER (PARTITION BY groupId) DESC, groupName, off_high_pct DESC, latest_price DESC"
+    else:
+        order = "vs_band_pts ASC, latest_price DESC"
     sql = f"""
         SELECT {PULLBACK_COLUMNS}
         FROM ({pullbacks}) pb
         WHERE pullback_kind = '{'set' if dip == 'set' else 'own'}'
           {price_filter}
-        ORDER BY vs_band_pts ASC, latest_price DESC
+        ORDER BY {order}
         LIMIT {limit}
     """
     cols, rows = q(sql)
