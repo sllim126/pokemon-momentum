@@ -19,7 +19,7 @@ Each design is a Markdown file in storefront/content/binders/<slug>.md. The fron
     pull: #f5c400
     lining: #f5c400
     pages: #111111
-    sizes: 4, 9, 12
+    sizes: 9, 12
     limit: 2
     sort: 1
     summary: One line for the grid and the page description.
@@ -82,6 +82,7 @@ STAGES = ("design", "sample")
 # with `xPAGES` once the factory confirms its own counts.
 PAGES_BY_POCKETS = {4: 20, 9: 20, 12: 26, 16: 34}
 DEFAULT_PAGES = 20
+DEFAULT_POCKETS = 9   # the size a design's page opens on when it offers it
 # Neutral fallbacks for each coloured part.
 DEFAULT_COLOURS = {"shell": "#2a3550", "border": "#1b1f2a", "zipper": "#d9e2f2", "pull": "#d9e2f2",
                    "lining": "#3a4256", "pages": "#111111"}
@@ -137,12 +138,17 @@ class Binder:
         prices = [s.price_cents for s in self.sizes if s.price_cents is not None]
         return min(prices) if prices else None
 
+    @property
+    def default_size(self) -> Size:
+        """The size a page opens on: 9-pocket when offered (owner, 2026-12-04), else the smallest."""
+        return next((s for s in self.sizes if s.pockets == DEFAULT_POCKETS), self.sizes[0])
+
     def size(self, pockets: int | None) -> Size:
-        """The size asked for, or the smallest one when it isn't offered."""
+        """The size asked for, or the default size when it isn't offered."""
         for s in self.sizes:
             if s.pockets == pockets:
                 return s
-        return self.sizes[0]
+        return self.default_size
 
 
 def slugify(text: str) -> str:

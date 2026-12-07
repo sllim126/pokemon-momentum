@@ -8,7 +8,7 @@ zipper: #f07c1b
 pull: #f07c1b
 lining: #e8741c
 pages: #111111
-sizes: 4, 9, 12
+sizes: 9, 12
 limit: 2
 sort: 2
 summary: Deep purple with black edging and an orange zipper and lining, coloured for the Halloween sets.

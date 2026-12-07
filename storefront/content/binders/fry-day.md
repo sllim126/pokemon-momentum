@@ -8,7 +8,7 @@ zipper: #f5c400
 pull: #f5c400
 lining: #f5c400
 pages: #111111
-sizes: 4, 9, 12
+sizes: 9, 12
 limit: 2
 sort: 1
 summary: Bright red with a yellow zipper and lining, coloured for the yearly fast-food promo sets.

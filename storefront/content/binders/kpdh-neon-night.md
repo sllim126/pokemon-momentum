@@ -8,7 +8,7 @@ zipper: #ff3d9a
 pull: #ff3d9a
 lining: #d6247f
 pages: #111111
-sizes: 4, 9, 12
+sizes: 9, 12
 limit: 2
 sort: 33
 summary: Black with teal edging and a hot-pink zipper and lining, for KPDH cards.

@@ -8,7 +8,7 @@ zipper: #d9b8f0
 pull: #ff2e93
 lining: #d6247f
 pages: #111111
-sizes: 4, 9, 12
+sizes: 9, 12
 limit: 2
 sort: 30
 summary: Deep purple with a shimmering edge and a magenta lining, for KPDH cards.

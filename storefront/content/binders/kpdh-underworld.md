@@ -8,7 +8,7 @@ zipper: #cc5500
 pull: #141414
 lining: #9b111e
 pages: #111111
-sizes: 4, 9, 12
+sizes: 9, 12
 limit: 2
 sort: 31
 summary: Oxblood with black edging, a burnt-orange zipper and a crimson lining, for KPDH cards.
