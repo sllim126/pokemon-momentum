@@ -87,3 +87,11 @@ Sets that are still easy to find sit still. The [Prismatic Evolutions ETB](tcgpl
 - **Don't panic-buy a set because it's hard to find.** Destined Rivals was hard to find for a year, then a reprint took 62% off its ETB in a few months.
 - **Look at the chase cards.** Out of print doesn't lift every set equally. The ones with cards people want climb the most.
 - **2025 and 2026 sets haven't done this yet.** Most of them are still near their release prices, and Pokémon has said it's printing as much as it can, so don't assume they'll follow the 2024 sets on the same timeline.
+
+## Sources
+
+- Prices: [TCGplayer](https://www.tcgplayer.com/) market prices, February 2024 to December 5, 2026.
+- The 2026 rotation (G regulation mark sets left Standard on April 10, 2026): [Bulbapedia, 2026–27 Standard format](https://bulbapedia.bulbagarden.net/wiki/2026-27_Standard_format_(TCG)).
+- The 2023 sets going out of print: [PlayVault](https://playvault.ae/blogs/guides/pokemon-sets-going-out-of-print-2026-uae).
+- The Destined Rivals reprint: [Card Groove](https://cardgroove.com/blog/destined-rivals-reprints-august-2026).
+- Pokémon printing as much as it can: [Pokémon's statement on product availability](https://www.pokemon.com/uk/pokemon-news/update-on-pokemon-trading-card-game-product-availability).
