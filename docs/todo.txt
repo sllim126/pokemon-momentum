@@ -580,6 +580,14 @@ The few items that matter most right now. Everything else lives in the sections 
     Lisia, Dendra) that sell for several times the English price in Japanese. The Dec 15 Pokémon
     tax post says it's coming. Start from the Dec 10 post's English-Japanese matching. Not dated yet;
     add it to storefront/content/articles_plan.txt once it has a date.
+  - [idea] 2027 post: the shake-out after the 2026 bull run (owner, 2026-12-08). Sellers and stores
+    that did well on the way up find their model doesn't pay when prices dip: buy at 85% of market,
+    the market drops 15% in a week or two, and the stock is underwater. Expect more people selling
+    off, leaving the hobby or closing shops. Also: a busy Black Friday read as "the market's going
+    back up", when prices dipped over the sale and were flat after (see the Dec 26 note above).
+    Background: a Boise store's YouTube update and its comments
+    (https://www.youtube.com/watch?v=hmCKkbRtK2M, Dec 2, 2026); no commenter names in the post.
+    Back it with our price data (how far sealed and singles fell from the summer peak, how fast).
   - Posts can show live product boxes with `[[market <ids>]]` (storefront/README.md "Articles").
   - Topics: Nov 24 Delta Reign, two weeks in (see above) · Nov 26
     Is sealed cheaper on Black Friday? (Nov–Dec 2024/2025) · Nov 28 Gift guide by budget
