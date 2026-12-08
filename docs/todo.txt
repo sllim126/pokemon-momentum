@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-07 (Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-08 (Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-08 Sealed pack checklist finished by the owner and loaded: 143 more products in
+  scripts/dashboards/sealed_pack_overrides.csv (137 with a pack mix), so about 100 more
+  collection boxes on Sealed Deals are compared with loose packs. Open questions in Desktop
+  App Follow-up.
 - 2026-12-07 Whole-set Dips is a look-only list, "which sets are cooling off": a backtest found
   its cards kept falling (37% up 15%+ after 180 days vs 65% for any card). New wording on desktop
   and phone, rows grouped by set with the biggest group first (api.pullback_rows). Undo: revert
@@ -1283,8 +1287,13 @@ Desktop App Follow-up
     wins over the hand entries there). Loading means turning each answer's notes into a pack
     mix ("4x Lost Origin; 1x Vivid Voltage", set names as the loose booster packs are listed;
     "Unknown" when the set isn't known) and checking each mix adds up to the count.
-    First load 2026-10-19: 148 products (68 with a pack mix), about half the checklist; the
-    owner is working through the rest. Collections
+    First load 2026-10-19: 148 products (68 with a pack mix). Second load 2026-12-08: the
+    other 143 (137 with a pack mix); the checklist is finished. Open questions from it:
+    Klara Premium Tournament Collection Box answered 6, but its packs add up to 7 (the
+    Cyrus/Klara display answer says 7 a box), loaded as 7; Eevee Evolutions Premium
+    Collection answered 7 but its listed packs add up to 8 (count only for now); Heavy
+    Hitters Premium Collection (original, 279598) has BRS/FS packs instead of the reprint's
+    mix (count only); the four Pokemon GO collections have counts but no pack sets. Collections
     answered with a count only (pin and poster collections, binders, ...) get no loose-pack
     comparison until their pack sets are added. Paldean Fates Booster Bundle Display Case
     (360) has no market price on TCGplayer right now, so it isn't listed.
