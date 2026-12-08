@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-05 (Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips)
+Last updated: 2026-12-07 (Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-07 Whole-set Dips is a look-only list, "which sets are cooling off": a backtest found
+  its cards kept falling (37% up 15%+ after 180 days vs 65% for any card). New wording on desktop
+  and phone, rows grouped by set with the biggest group first (api.pullback_rows). Undo: revert
+  the merge commit.
 - 2026-12-06 Booster box post ("Which Pokémon Booster Box Is the Best Deal Right Now?") approved
   and scheduled for Dec 8, prices as of Dec 5: Pitch Black and Mega Brave cheapest, bundles and
   MSRP lines, five-month Japanese buying window, owner's take on the 2026 English sets.
@@ -997,10 +1001,6 @@ Market Site: Lists, Research and Data
   Indexes, "Graded (admin only)" at the bottom, signed in), then decide whether to publish
   (remove `internal` in index_config.GRADED_INDEX_DEFINITIONS) and whether to add BGS/CGC/SGC
   10s or other grades. Keep the PriceCharting link-back rule for anything shown.
-- [next] Whole-set Dips: same backtest as Pullbacks (2026-12-05). Share up 15%+ after 180 days:
-  37% vs 65% for any $5+ card, median -10% at 90 days, the worst list tested. Decide with the
-  owner whether it becomes a warning or look-only list like Pullbacks and Top Movers. Rules in
-  query_support.build_pullback_sql. (Small Dips was reworked the same day.)
 - [planned] Starting to move lists (rebuilt 2026-12-03): owner to use them for a week or two and
   say what's still off. Knobs are the constants at the top of scripts/common/move_lists.py
   (re-run the backtest idea before changing them). The Track record scores them from 2026-12-03.

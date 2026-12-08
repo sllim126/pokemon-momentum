@@ -1,6 +1,6 @@
 # Pokemon Momentum Project Status
 
-Last reviewed: 2026-12-03
+Last reviewed: 2026-12-07
 
 This is the concise map of what exists, what is operational, and what was in progress
 when development paused. Detailed implementation and operating instructions remain in
@@ -210,6 +210,8 @@ Added 2026-10:
   and Japanese cards need 3 price changes in 30 days instead of 6
 - Pullbacks relabelled a warning list (2026-12-05): a backtest found its cards kept falling
   more often than a random card; Budget Builder no longer gives them a bonus
+- Whole-set Dips relabelled a look-only list (2026-12-07), "which sets are cooling off":
+  its cards kept falling in a backtest; the list is grouped by set, biggest group first
 - Graded tab (2026-10-29): "Ungraded" is the TCGplayer market price; PriceCharting's ungraded
   price moved to the note
 - Discord #bug-reports messages are copied into the admin bug list every 15 minutes by the
