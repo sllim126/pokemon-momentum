@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-07 (Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-08 (Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,9 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-08 Sealed pack checklist finished by the owner and loaded: 143 more products in
+  scripts/dashboards/sealed_pack_overrides.csv, all with a pack mix, so about 100 more
+  collection boxes on Sealed Deals are compared with loose packs.
 - 2026-12-07 Whole-set Dips is a look-only list, "which sets are cooling off": a backtest found
   its cards kept falling (37% up 15%+ after 180 days vs 65% for any card). New wording on desktop
   and phone, rows grouped by set with the biggest group first (api.pullback_rows). Undo: revert
@@ -1283,9 +1286,14 @@ Desktop App Follow-up
     wins over the hand entries there). Loading means turning each answer's notes into a pack
     mix ("4x Lost Origin; 1x Vivid Voltage", set names as the loose booster packs are listed;
     "Unknown" when the set isn't known) and checking each mix adds up to the count.
-    First load 2026-10-19: 148 products (68 with a pack mix), about half the checklist; the
-    owner is working through the rest. Collections
-    answered with a count only (pin and poster collections, binders, ...) get no loose-pack
+    First load 2026-10-19: 148 products (68 with a pack mix). Second load 2026-12-08: the
+    other 143, all with a pack mix; the checklist is finished. Owner's follow-up answers
+    (2026-12-08): Klara box is 7 packs (same as the Cyrus/Klara display); Eevee Evolutions
+    Premium Collection is 8; Heavy Hitters original (279598) keeps only the packs known for
+    sure (7 marked Unknown, so no loose comparison); Pokemon GO collections hold Pokemon GO
+    packs. Collections often cost more than their packs because of pins, figures, playmats
+    and dice; Sealed Deals says so. Collections answered with a count only (pin and poster
+    collections, binders, ...) get no loose-pack
     comparison until their pack sets are added. Paldean Fates Booster Bundle Display Case
     (360) has no market price on TCGplayer right now, so it isn't listed.
     Build & Battle displays: 10 boxes x 4 packs = 40 (owner, 2026-10-13: Destined Rivals; applied to all).
