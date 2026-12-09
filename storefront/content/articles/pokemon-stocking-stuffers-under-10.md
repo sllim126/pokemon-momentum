@@ -1,13 +1,13 @@
 ---
 title: Pokémon Card Stocking Stuffers Under $10
-date: 2026-12-19
+date: 2026-12-10
 description: Under $10 buys one new English pack, three Japanese packs, or the card itself: over half of the illustration rares since 2023 cost less than that.
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, Gift Guide, Holiday, Booster Packs, Japanese Pokémon Cards, Single Cards
 cover:
 old_path:
-draft: true
+draft: false
 ---
 One booster pack is the obvious pick. It isn't the only one, and for some people on your list it isn't the best one.
 
@@ -45,7 +45,7 @@ Packs from sets that are getting harder to find cost a little more, but several 
 
 [[market 565604 512822 543843 624683]]
 
-These are a good pick for someone who already opens the new sets, or who has a favorite set they missed. Older packs tend to keep climbing as a set runs out (more on that in [what happens when a set goes out of print](/articles/what-happens-when-a-pokemon-set-goes-out-of-print)), so a $9 pack today may not be a $9 pack next Christmas.
+These are a good pick for someone who already opens the new sets, or who has a favorite set they missed. Older packs tend to keep climbing as a set runs out, so a $9 pack today may not be a $9 pack next Christmas.
 
 The English [30th Celebration pack](tcgplayer:696613) is $8.45, if they're into the anniversary set.
 

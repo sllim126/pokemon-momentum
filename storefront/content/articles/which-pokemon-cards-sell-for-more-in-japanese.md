@@ -1,6 +1,6 @@
 ---
 title: Which Pokémon Cards Sell for More in Japanese?
-date: 2026-12-10
+date: 2026-12-12
 description: Most Japanese chase cards cost less than the English ones, but nearly every one from 2023's sets now costs more in Japanese, some over six times as much.
 author: Adam Mills
 categories: Market Talk
