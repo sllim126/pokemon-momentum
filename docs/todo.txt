@@ -591,6 +591,16 @@ The few items that matter most right now. Everything else lives in the sections 
     Background: a Boise store's YouTube update and its comments
     (https://www.youtube.com/watch?v=hmCKkbRtK2M, Dec 2, 2026); no commenter names in the post.
     Back it with our price data (how far sealed and singles fell from the summer peak, how fast).
+  - [idea] "Is the box cheaper than the packs inside?" post (owner, 2026-12-09). Sealed Deals now
+    compares about 600 products with their packs bought loose (the owner's sealed pack checklist,
+    finished 2026-12-08). On Dec 7 prices: booster boxes were the only type usually cheaper sealed
+    (median 10% under loose); collection boxes +16%, bundles +23%, ETBs +47%, pack blisters +53%,
+    Pokemon Center ETBs +91%; single-pack checklane blisters 3-7x their pack (the promo is what
+    sells). Cheapest vs loose: Juniper Premium Tournament Collection case -27%, Battle Styles box
+    -26%, Celebrations ETB -25%, Cyrus/Klara display -22%. Make the point that collections cost
+    more because of pins, figures, playmats and dice. Don't build on Flowing Fists until its
+    loose pack price settles ($17.49 a pack against $4.85 in the box). Overlaps the Dec 8 booster
+    box post: link to it and keep this one about everything else. Refresh every number first.
   - Posts can show live product boxes with `[[market <ids>]]` (storefront/README.md "Articles").
   - Topics: Nov 24 Delta Reign, two weeks in (see above) · Nov 26
     Is sealed cheaper on Black Friday? (Nov–Dec 2024/2025) · Nov 28 Gift guide by budget
