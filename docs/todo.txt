@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-09 Stocking stuffers post (`pokemon-stocking-stuffers-under-10.md`) written from Dec 8
+  prices and scheduled for Dec 10 (owner: people are shopping now). The Japanese post moved to
+  Dec 12 and the out-of-print post to Dec 19; Dec 15 and Dec 17 unchanged. The stocking post's
+  link to the out-of-print post was dropped; add it back once that post is live (Dec 19).
 - 2026-12-08 Sealed pack checklist finished by the owner and loaded: 143 more products in
   scripts/dashboards/sealed_pack_overrides.csv, all with a pack mix, so about 100 more
   collection boxes on Sealed Deals are compared with loose packs.
@@ -568,7 +572,8 @@ The few items that matter most right now. Everything else lives in the sections 
     from Nov 25 prices on `blog/30th-celebration-three-months`. Refresh every number before it
     goes live. Owner's "why it fell" reasons and the RGB Mew description are in (2026-11-27);
     owner is reviewing the text.
-  - [next] Japanese premium post (`which-pokemon-cards-sell-for-more-in-japanese.md`, Dec 10):
+  - [next] Japanese premium post (`which-pokemon-cards-sell-for-more-in-japanese.md`, Dec 12,
+    moved from Dec 10 on 2026-12-09):
     drafted 2026-11-30 from Nov 29 prices, on main as a draft. English SV/Mega sets matched to
     their Japanese source sets (SIR↔SAR, IR↔AR by name; the set map is in the chat only, so
     rebuild it from group release dates when refreshing). Refresh every number before it goes
@@ -595,10 +600,10 @@ The few items that matter most right now. Everything else lives in the sections 
   - Topics: Nov 24 Delta Reign, two weeks in (see above) · Nov 26
     Is sealed cheaper on Black Friday? (Nov–Dec 2024/2025) · Nov 28 Gift guide by budget
     ($25/$50/$100, price per pack; scheduled) · Dec 1 Why a Grade 1 can outsell a Grade 5 (scheduled) · Dec 4 Art-form post
-    (scheduled) · Dec 8 Best booster box deal, English and Japanese · Dec 10 Cards that sell for more
-    in Japanese · Dec 12 What happens when a set goes out of print · Dec 15 The Pokémon tax (same
-    rarity, different Pokémon; links to the Dec 10 post) · Dec 17 30th Celebration, three months in · Dec 19
-    Stocking stuffers under $10 · Dec 22 Biggest single-card movers of 2026 · Dec 26 Do prices
+    (scheduled) · Dec 8 Best booster box deal, English and Japanese · Dec 10 Stocking stuffers under $10
+    (scheduled) · Dec 12 Cards that sell for more in Japanese · Dec 15 The Pokémon tax (same
+    rarity, different Pokémon; links to the Dec 12 post) · Dec 17 30th Celebration, three months in · Dec 19
+    What happens when a set goes out of print · Dec 22 Biggest single-card movers of 2026 · Dec 26 Do prices
     dip after Christmas? · Dec 29 Sealed in 2026 · Dec 31 2026 in Pokémon cards.
 - [waiting] Owner, about 2026-12-08: Merchant Center check (set up by the owner 2026-11-30, under the poke6s.com Google
   account; free listings only, no Google Ads). Settings entered, all matching the site's pages:
