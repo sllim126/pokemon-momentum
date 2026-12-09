@@ -850,6 +850,14 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
   pinned 2026-11-11; Cloudflare supports a connector version for one year).
 - [planned] Move market.poke6s.com onto the Cloudflare Tunnel too (route to
   http://pokemon-momentum:8001; check the Caddy/visitor-IP path), then close the router port.
+- [idea] Track supply prices (owner asked 2026-12-09, for accessory links in posts). TCGCSV has
+  Card Sleeves (category 31: 61 groups, about 4,500 prices; archived once on 2026-12-08 with
+  `collect_tcgcsv_categories.py --category-ids 31 --products`) and Supplies (14: toploaders,
+  holders, binders; 24 groups but no prices at all, so the run refused to archive it and its
+  product list wasn't kept). Adding 31 to COLLECT_CATEGORIES archives sleeves nightly; showing
+  them in [[market]] boxes would also need them loaded into DuckDB and the market reference.
+  Toploaders and magnetic holders can't be tracked from TCGCSV; posts link to a TCGplayer
+  search through the affiliate link instead.
 - [idea] Supplier calculator: show the most you can pay to break even and to hit the target
   margin.
 - [idea] Side-loading rigid holders as a store accessory (owner, 2026-12-04/05). A'class (Japan)
