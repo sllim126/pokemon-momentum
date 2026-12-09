@@ -30,11 +30,11 @@ The four newest regular English sets all sell for about the same per pack:
 
 Each pack has 10 random cards. You'll also see the same packs as **sleeved boosters** (the pack in a cardboard sleeve, made to hang on a store peg) and **single pack blisters** (the pack in a plastic blister with a picture of a Pokémon on the front). Same cards inside, usually $1 to $2 more. If appearance matters for you when stuffing a stocking, I'd recommend the sleeved booster pack, as it looks the most like a present. Anything in a blister pack (the clear plastic/cardboard backing) would also look great.
 
-If you see these packs in a store at their normal shelf price, that price is going to be below what you can get them for online. I strongly encourage you to buy them there. Sometimes the blister packs will contain additional promo cards and coins, and should still be under the $10.00 limit, assuming you can find them.
+If you see these packs in a store at their normal shelf price, that price is going to be below what you can get them for online. I strongly encourage you to buy them there. Sometimes the blister packs will contain additional promo cards and coins, and should still be under the $10.00 limit.
 
 ## A pack from an older set: $8 to $10
 
-Packs from sets that are getting harder to find cost a little more, but several still fit under $10. You may have better luck looking for these at a [local game/card store](https://www.google.com/maps/search/local+game+store) instead of your local big box retailer:
+Packs from sets that are getting harder to find cost a little more, but several still fit under $10. You may have better luck looking for these at a [local game/card store](https://www.google.com/maps/search/local+game+store) (link to Google Maps) instead of your local big box retailer:
 
 - **[Mega Evolution](tcgplayer:644352)** (2025): $8.42
 - **[Surging Sparks](tcgplayer:565604)** (2024): $8.62
@@ -70,7 +70,7 @@ Specialty sets such as [Mega Dream ex](tcgplayer:666255) ($7.40, 10 cards a pack
 
 This is my favorite stocking stuffer, and the one most people don't think of. An illustration rare is a full-art card where the picture runs right across the card, and it's what most people opening a modern pack are hoping for. Most packs don't have one.
 
-You don't have to get lucky. Of the 525 English illustration rares released since 2023, **294 sell for under $10**, and 150 for under $5. If you know their favorite Pokémon, there's a good chance you can buy a beautiful card of it for less than two packs:
+You don't have to get lucky. I ran the numbers and of the 525 English illustration rares released since 2023, **294 sell for under $10**, and 150 for under $5. If you know their favorite Pokémon, there's a good chance you can buy a beautiful card of it for less than two packs:
 
 - **[Blaziken](tcgplayer:632992)**, Destined Rivals: $7.67
 - **[Feebas](tcgplayer:589944)**, Surging Sparks: $7.00
@@ -85,13 +85,13 @@ You don't have to get lucky. Of the 525 English illustration rares released sinc
 
 The big names (Pikachu, Charizard, the Eeveelutions) usually cost more than $10 for an illustration rare. The less famous Pokémon are where the bargains are.
 
-Put it in a sleeve and a toploader (a stiff plastic holder) so it survives the stocking. What are those?
+Put it in a [sleeve](tcgplayer:630330) and a [toploader](https://partner.tcgplayer.com/jR1OJb?u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fall%2Fproduct%3Fq%3Dtoploader) (a stiff plastic holder) so it survives the stocking. So...what are those things??
 
 ## Accessories
 
-Are they looking to up their game play? You can go to your local marketplace and search for specific sleeves (the plastic pocket that the cards can slip into to keep them cleaner while handling), playmats, dice, coins, etc. Lots of people will get sealed product, take the packs out, and sell off everything else, which means you can pick it up at a great discount. 
+Are they looking to up their game play? You can go to your local marketplace and search for specific sleeves (the plastic pocket that the cards can slip into to keep them cleaner while handling), playmats, dice, coins, etc. Lots of people will get sealed product, take the packs out, and sell off everything else, which means you can pick up these extras at a great discount. 
 
-Toploaders, a new binder, magnetic cases and display cases for their favorite cards can also all be considered as they will all be in the ~$10 range, maybe a tad bit higher
+[Toploaders](https://partner.tcgplayer.com/jR1OJb?u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fall%2Fproduct%3Fq%3Dtoploader), a new [binder](https://partner.tcgplayer.com/jR1OJb?u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fall%2Fproduct%3Fq%3Dpokemon%2Bbinder), [magnetic cases](https://partner.tcgplayer.com/jR1OJb?u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fall%2Fproduct%3Fq%3Dmagnetic%2Bcard%2Bholder) and display cases for their favorite cards can also all be considered as they will all be in the ~$10 range, maybe a tad bit higher
 
 ## A few more tips
 
