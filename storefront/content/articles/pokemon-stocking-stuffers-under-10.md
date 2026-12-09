@@ -85,13 +85,13 @@ You don't have to get lucky. I ran the numbers and of the 525 English illustrati
 
 The big names (Pikachu, Charizard, the Eeveelutions) usually cost more than $10 for an illustration rare. The less famous Pokémon are where the bargains are.
 
-Put it in a [sleeve](tcgplayer:630330) and a [toploader](https://partner.tcgplayer.com/jR1OJb?u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fall%2Fproduct%3Fq%3Dtoploader) (a stiff plastic holder) so it survives the stocking. So...what are those things??
+Put it in a [sleeve](tcgplayer:630330) and a toploader (a stiff plastic holder) so it survives the stocking. So...what are those things??
 
 ## Accessories
 
 Are they looking to up their game play? You can go to your local marketplace and search for specific sleeves (the plastic pocket that the cards can slip into to keep them cleaner while handling), playmats, dice, coins, etc. Lots of people will get sealed product, take the packs out, and sell off everything else, which means you can pick up these extras at a great discount. 
 
-[Toploaders](https://partner.tcgplayer.com/jR1OJb?u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fall%2Fproduct%3Fq%3Dtoploader), a new [binder](https://partner.tcgplayer.com/jR1OJb?u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fall%2Fproduct%3Fq%3Dpokemon%2Bbinder), [magnetic cases](https://partner.tcgplayer.com/jR1OJb?u=https%3A%2F%2Fwww.tcgplayer.com%2Fsearch%2Fall%2Fproduct%3Fq%3Dmagnetic%2Bcard%2Bholder) and display cases for their favorite cards can also all be considered as they will all be in the ~$10 range, maybe a tad bit higher
+Toploaders, a new binder, magnetic cases and display cases for their favorite cards can also all be considered as they will all be in the ~$10 range, maybe a tad bit higher
 
 ## A few more tips
 
