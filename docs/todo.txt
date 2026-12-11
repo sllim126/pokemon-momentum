@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-11 (Shared app code, step 1; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-11 (Advisor page in the store admin; Shared app code, step 1; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -44,6 +44,13 @@ Current Focus (2026-11-22)
 
 Recently Completed
 ------------------
+
+- 2026-12-11 Store admin: Advisor page (`/advisor`), a chat with the owner's business advisor.
+  The answers come from Claude Code running the private `poke6s-advisor` skill on the host, through
+  a small read-only bridge (`deploy/advisor_bridge/`, systemd user unit, token in `.env`).
+  Conversations are kept by the bridge in the owner's private books folder, not in this repo or the
+  store database. On branch `storefront/advisor`; live once merged and the admin is redeployed
+  (`deploy/update_storefront.sh`).
 
 - 2026-12-11 Shared frontend code, first step (code review): the desktop and phone apps now load
   `scripts/dashboards/app_common.js` (`/app-common.js`) for every list's name, wording and row

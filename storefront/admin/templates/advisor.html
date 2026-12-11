@@ -1,0 +1,75 @@
+{#- Advisor (2026-12-11): a chat with the owner's business advisor (admin/advisor.py). Past
+    conversations on the left, the open one on the right. static/advisor.js sends the question and
+    streams the answer in; when it's done the page reloads to show the saved, formatted answer. -#}
+{% extends "base.html" %}
+{% block title %}Advisor{% endblock %}
+{% block main %}
+<div class="advisor">
+  <aside class="advisor-list panel" aria-label="Conversations">
+    <a class="button" href="/advisor">New conversation</a>
+    {% if conversations %}
+    <ul>
+      {% for c in conversations %}
+      <li {% if current and current.id == c.id %}class="current"{% endif %}>
+        <a href="/advisor?c={{ c.id }}" title="{{ c.title }}">{{ c.title }}</a>
+        <span class="small muted">{{ c.updated | when }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="small muted">No conversations yet.</p>
+    {% endif %}
+  </aside>
+
+  <section class="advisor-chat panel" aria-label="Conversation">
+    {% if not ready %}
+    <p class="muted">The advisor is switched off: set <code>STOREFRONT_ADVISOR_TOKEN</code> in <code>.env</code>
+      and start the bridge (<code>deploy/advisor_bridge/README.md</code>).</p>
+    {% else %}
+    <div class="advisor-head">
+      <h1>{{ current.title if current else "Ask the advisor" }}</h1>
+      {% if current %}
+      <form method="post" action="/advisor/{{ current.id }}/delete" class="advisor-delete">
+        <input type="hidden" name="form_token" value="{{ form_token }}">
+        <button class="link" type="submit">Delete</button>
+      </form>
+      {% endif %}
+    </div>
+    {% if error %}<p class="advisor-error">{{ error }}</p>{% endif %}
+
+    <div class="advisor-messages" id="advisor-messages">
+      {% if not messages %}
+      <div class="advisor-intro muted">
+        <p>Ask about buying, selling, pricing, grading, hiring or growing Poke6s. The advisor checks your goals,
+          books and rules against what PokeNE, PokePastor and Danny Phantump say, with links to their videos.</p>
+        <p class="small">For example: “Should I buy a $600 collection right now?” · “How do I cut refunds?” ·
+          “Run my monthly check-in.” Answers take 15–60 seconds.</p>
+      </div>
+      {% endif %}
+      {% for m in messages %}
+      {% if m.role == "user" %}
+      <div class="msg user">{{ m.text }}</div>
+      {% elif m.role == "assistant" %}
+      <div class="msg assistant">{{ m.html | safe }}</div>
+      {% else %}
+      <div class="msg error">{{ m.text }}</div>
+      {% endif %}
+      {% endfor %}
+    </div>
+
+    <form class="advisor-ask" id="advisor-ask" method="post" action="/advisor/ask">
+      <input type="hidden" name="form_token" value="{{ form_token }}">
+      <input type="hidden" name="conversation_id" value="{{ current.id if current else '' }}">
+      <label class="sr-only" for="advisor-message">Your question</label>
+      <textarea id="advisor-message" name="message" rows="3" maxlength="8000" required
+        placeholder="{{ 'Ask a follow-up…' if current else 'Ask a business question…' }}"></textarea>
+      <div class="advisor-actions">
+        <span class="small muted" id="advisor-status" role="status">Enter to send · Shift+Enter for a new line</span>
+        <button type="submit">Ask</button>
+      </div>
+    </form>
+    {% endif %}
+  </section>
+</div>
+<script src="/static/advisor.js" defer></script>
+{% endblock %}

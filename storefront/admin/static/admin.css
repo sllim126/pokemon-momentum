@@ -295,3 +295,37 @@ ul.posts .when { color: var(--muted); font-variant-numeric: tabular-nums; }
 ul.posts .title { font-weight: 600; }
 ul.posts p { margin: 4px 0 0; }
 @media (max-width: 600px) { ul.posts li { grid-template-columns: minmax(0, 1fr); } }
+
+/* Advisor (templates/advisor.html): conversation list on the left, the chat on the right. The
+   chat fills the window below the header and scrolls inside itself. */
+.advisor { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; height: calc(100vh - 140px); min-height: 420px; }
+.advisor > .panel { margin: 0; min-height: 0; }
+.advisor-list { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+.advisor-list .button { text-align: center; }
+.advisor-list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.advisor-list li { padding: 6px 8px; border-radius: 8px; display: grid; }
+.advisor-list li.current, .advisor-list li:hover { background: var(--panel-2); }
+.advisor-list li a { color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.advisor-chat { display: flex; flex-direction: column; gap: 10px; }
+.advisor-head { display: flex; align-items: baseline; gap: 12px; }
+.advisor-head h1 { margin: 0; font-size: 1.1rem; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.advisor-messages { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; }
+.advisor-intro { max-width: 60ch; }
+.msg { max-width: 78ch; padding: 10px 14px; border-radius: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.msg.user { align-self: flex-end; background: var(--panel-2); border: 1px solid var(--line-strong); white-space: pre-wrap; }
+.msg.assistant { align-self: flex-start; background: transparent; border: 1px solid var(--line); }
+.msg.assistant.streaming { white-space: pre-wrap; color: var(--muted); }
+.msg.assistant > :first-child { margin-top: 0; }
+.msg.assistant > :last-child { margin-bottom: 0; }
+.msg.assistant table { border-collapse: collapse; margin: 8px 0; }
+.msg.assistant th, .msg.assistant td { border: 1px solid var(--line-strong); padding: 4px 8px; text-align: left; }
+.msg.error, .advisor-error { align-self: stretch; color: var(--bad); border: 1px solid var(--bad); border-radius: 12px; padding: 8px 12px; }
+.advisor-ask { display: grid; gap: 8px; }
+.advisor-ask textarea { width: 100%; resize: vertical; min-height: 64px; font: inherit; color: var(--text); background: var(--panel-2);
+  border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px; box-sizing: border-box; }
+.advisor-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+@media (max-width: 760px) {
+  .advisor { grid-template-columns: 1fr; height: auto; }
+  .advisor-list { max-height: 180px; }
+  .advisor-messages { max-height: 60vh; }
+}
