@@ -45,6 +45,7 @@ The public routes below are public for Pokemon (3 and 85) only until a game is p
 | Route | Access | What it is |
 | --- | --- | --- |
 | `/site-shell.js` | public | Shared header and menu for every page (`site_shell.js`) |
+| `/app-common.js` | public | List definitions, shared help text and helpers for the desktop and phone apps (`app_common.js`) |
 | `/desktop-theme.css` | public | Shared look for desktop pages outside the app |
 | `/dashboard-common.js` | public | Helpers shared by the older pages (`dashboard_common.js`) |
 | `/images/{filename}` (GET and HEAD) | public | Files under `images/` (logos, set logos in `images/logos/<groupId>.png`) |

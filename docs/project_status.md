@@ -1,6 +1,6 @@
 # Pokemon Momentum Project Status
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-11
 
 This is the concise map of what exists, what is operational, and what was in progress
 when development paused. Detailed implementation and operating instructions remain in
@@ -59,7 +59,9 @@ schedule opens `docs/operator_runbook.txt`. Start with `AGENTS.md` and `docs/tod
   Lorcana pass, history from 2024-02-08, card attributes and 3,369 Lorcast images)
 - Storage: DuckDB working database, partitioned Parquet history, and generated snapshots
 - Frontend: static HTML/CSS/JavaScript pages served by FastAPI; a new single-page desktop
-  app (`/` on desktop, `docs/desktop_app.md`) covers Buy, Discover, Research, Track and Learn
+  app (`/` on desktop, `docs/desktop_app.md`) covers Buy, Discover, Research, Track and Learn;
+  it and the phone app take their list definitions, shared help text and helpers from one
+  file, `scripts/dashboards/app_common.js`
 - Accounts: Google-backed lightweight tracking accounts with saved tags and views
 - Commerce: the live store admin owns product intake/editing, pricing, supplier quotes and
   profitability; retired market-side Squarespace tools redirect to the appropriate admin page

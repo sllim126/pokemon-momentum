@@ -270,33 +270,46 @@ class ApiRouteTests(unittest.TestCase):
             self.assertIn("mobile_app_plan.md", response.text)
             self.assertIn("not financial advice", response.text)
 
-    def test_new_mobile_app_lists_match_desktop_lists(self):
-        # The phone lists reuse the desktop app's list keys (and so their API routes).
+    def test_both_apps_load_the_shared_list_definitions(self):
+        # Lists, storage keys and shared help text live once in app_common.js (2026-12-11), so the
+        # desktop and phone apps can't drift apart. Both pages load it before their own script,
+        # and every list key the phone orders must be defined there.
         import re
         dashboards = Path(__file__).resolve().parents[1] / "scripts" / "dashboards"
+        common = (dashboards / "app_common.js").read_text(encoding="utf-8")
+        defined = re.findall(r'^  \{ key: "([a-z_0-9]+)", group:', common, re.M)
+        self.assertGreaterEqual(len(defined), 20)
+        self.assertEqual(len(defined), len(set(defined)))
+        for page in ("desktop_home.html", "mobile_app.html"):
+            html = (dashboards / page).read_text(encoding="utf-8")
+            tag = html.index('<script src="/app-common.js?v=')
+            self.assertLess(tag, html.index("const LISTS = appLists("), page)
+            for name in ("LIST_DEFS", "SAVE_TAGS", "TOKEN_KEY", "LOCAL_TAGS_KEY", "TARGETS_KEY", "function hotTag"):
+                self.assertNotRegex(html, rf"\n    (const |let )?{name}\b", f"{page} redeclares {name}")
         mobile = (dashboards / "mobile_app.html").read_text(encoding="utf-8")
-        desktop = (dashboards / "desktop_home.html").read_text(encoding="utf-8")
-        mobile_keys = re.findall(r'\{ key: "([a-z_0-9]+)", group:', mobile)
-        desktop_keys = set(re.findall(r'\{ key: "([a-z_0-9]+)", group:', desktop))
-        self.assertGreaterEqual(len(mobile_keys), 9)
-        self.assertEqual([k for k in mobile_keys if k not in desktop_keys], [])
+        order = mobile[mobile.index("const LISTS = appLists(["):mobile.index("], {", mobile.index("const LISTS = appLists(["))]
+        self.assertEqual(sorted(re.findall(r'"([a-z_0-9]+)"', order)), sorted(defined))
+
+    def test_app_common_script_is_served(self):
+        response = self.client.get("/app-common.js")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("javascript", response.headers["content-type"])
+        self.assertIn("const LIST_DEFS", response.text)
 
     def test_mobile_app_shares_saved_lists_and_targets_with_desktop(self):
-        # Step 1.2: a card saved or given a target on one app must show on the other, so both
-        # use the same browser storage keys and list tags.
+        # Step 1.2: a card saved or given a target on one app must show on the other: both take
+        # their storage keys and list tags from app_common.js and call the same routes.
         import re
         dashboards = Path(__file__).resolve().parents[1] / "scripts" / "dashboards"
+        common = (dashboards / "app_common.js").read_text(encoding="utf-8")
         mobile = (dashboards / "mobile_app.html").read_text(encoding="utf-8")
-        desktop = (dashboards / "desktop_home.html").read_text(encoding="utf-8")
         for name in ("SAVE_TAGS", "TOKEN_KEY", "LOCAL_TAGS_KEY", "TARGETS_KEY"):
-            pattern = rf"const {name} = (.+);"
-            self.assertEqual(re.search(pattern, mobile).group(1), re.search(pattern, desktop).group(1), name)
+            self.assertRegex(common, rf"\nconst {name} = ")
         for route in ("/graded_prices", "/store_link", "/tracking/tags", "/tracking/items/resolve"):
             self.assertIn(route, mobile)
-        # Step 1.3: the phone has the same five saved lists as desktop's My lists.
+        # Step 1.3: five saved lists under My lists, shown on both apps.
         track = r'\{ key: "(track_[a-z]+)", group: "My lists", track: true, tag: "([a-z]+)"'
-        self.assertEqual(re.findall(track, mobile), re.findall(track, desktop))
-        self.assertEqual(len(re.findall(track, mobile)), 5)
+        self.assertEqual(len(re.findall(track, common)), 5)
 
     def test_sealed_deals_page_serves_html(self):
         response = self.client.get("/sealed-deals")
