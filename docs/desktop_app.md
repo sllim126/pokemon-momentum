@@ -1,6 +1,6 @@
 # Desktop App: Maintainer Guide
 
-Last reviewed: 2026-12-03
+Last reviewed: 2026-12-11
 
 The desktop app is one page that holds the site's five areas (Buy, Discover, Research,
 Track, Learn) in a single three-column layout built for 1080p screens. Since 2026-10-12 it
@@ -32,6 +32,12 @@ The older research dashboard was retired on desktop on 2026-10-16: `/dashboard-c
 `/dashboard-dev` forward to the app like `/dashboard`. `dashboard.html` was deleted on
 2026-10-31, once the mobile app had its own Sets, Pokémon and Market Stats views.
 - Shared header: `scripts/dashboards/site_shell.js`
+- Shared with the phone app: `scripts/dashboards/app_common.js` (served at `/app-common.js`).
+  Every list's name, menu group, row fields and wording (`LIST_DEFS`), the "How it works"
+  entries for Buy and Market lists, storage keys, budget and index settings, and the money,
+  date and Sealed Deals pack-price helpers. Change list wording there, once; each app adds
+  only its layout fields and menu order with `appLists()`. After editing it, bump the `?v=`
+  date on its `<script>` tag in both pages so browsers fetch the new copy.
 
 The top of the page's `<script>` has an overview comment with the same essentials as this
 guide; keep the two in step.

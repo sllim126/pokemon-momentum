@@ -1,6 +1,6 @@
 # New mobile app: plan
 
-Last reviewed: 2026-11-09
+Last reviewed: 2026-12-11
 
 The owner asked on 2026-10-21 for a full rebuild of the phone site: same features as today,
 in the desktop app's look, and a layout that fills any screen from a phone in portrait to a
@@ -31,6 +31,10 @@ phone the site is a quick "is this a good deal?" tool at a card table, not a res
   same endpoints (`/top_movers`, `/search`, `/series`, `/hold_check`, ...). Saved lists and
   price targets use the same browser storage keys as desktop and the old mobile page, so
   nothing is lost at the switch.
+- **Shared code with desktop (since 2026-12-11).** List names, wording and row fields, the
+  shared "How it works" entries, storage keys and the formatting and pack-price helpers live
+  once in `scripts/dashboards/app_common.js`, loaded by both apps (see `docs/desktop_app.md`).
+  The phone keeps its own menu order and screens.
 - **Fluid from the start (stages 1 and 2 together).** Nothing has a fixed width. The layout
   follows the screen size, not the device type:
 

@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-08 (Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-11 (Shared app code, step 1; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,14 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-11 Shared frontend code, first step (code review): the desktop and phone apps now load
+  `scripts/dashboards/app_common.js` (`/app-common.js`) for every list's name, wording and row
+  fields (`LIST_DEFS`, built per app with `appLists()`), the Buy and Market lists "How it works"
+  entries, storage keys, budget and index settings, and the formatting and pack-price helpers
+  (about 230 duplicated lines). List wording is now edited once. Each app's lists checked
+  field by field against the old copies: unchanged, except two phone descriptions (Market
+  mood, Track record) now use the desktop wording and the phone guide's Sealed Deals entry
+  matches desktop's.
 - 2026-12-09 Stocking stuffers post (`pokemon-stocking-stuffers-under-10.md`) written from Dec 8
   prices and scheduled for Dec 10 (owner: people are shopping now). The Japanese post moved to
   Dec 12 and the out-of-print post to Dec 19; Dec 15 and Dec 17 unchanged. The stocking post's
@@ -1403,7 +1411,10 @@ Active Queue
 - [planned] Replace the remaining full-catalog browser loads with paged server-side search.
 - [planned] Pin runtime dependencies and separate development-only packages.
 - [planned] Pull the shared frontend code (shell, API calls, charts, formatting, tracking)
-  out of the individual pages.
+  out of the individual pages. Step 1 done 2026-12-11 (`app_common.js`: lists, help entries,
+  constants, formatting and pack-price helpers). Next: the near-identical API and tracking code
+  (getJson, cached, the fetch* helpers, saved tags and targets sync, tcgplayerUrl), which read
+  each app's state and need small signature changes first; then the chart drawing.
 - [planned] Product classification: verify the product-kind rebuild now that broad `other`
   classifications default to sealed instead of cards.
 - [planned] Backend cleanup: split tracking/auth, supplier/store, collector assets and market
