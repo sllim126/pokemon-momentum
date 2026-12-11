@@ -7,7 +7,7 @@ categories: Market Talk
 tags: Pokémon TCG, Japanese Pokémon Cards, Singles, TCG Market Analysis
 cover: 
 old_path: 
-draft: true
+draft: false
 ---
 Short answer: They don't. Well, most of them don't immediately, but as time progresses, things change. If you buy the Japanese version of a recent chase card, you'll usually pay about half what the English one costs. But go back to the first year of Scarlet & Violet and it flips: nearly every top card from 2023 now sells for more in Japanese, and a few sell for several times as much.
 
