@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-11 (Shared app code, step 1; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-11 (Shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-11 Market image fully pinned (code review): exact versions in `requirements.txt`,
+  every package underneath in `constraints.txt`, base image `python:3.12.13-slim-trixie` and pip
+  pinned in `Dockerfile`, all matching the running image. A test build installed the identical
+  121 packages and passed the tests. Upgrade steps: runbook, "Upgrading Python packages".
 - 2026-12-11 Shared frontend code, first step (code review): the desktop and phone apps now load
   `scripts/dashboards/app_common.js` (`/app-common.js`) for every list's name, wording and row
   fields (`LIST_DEFS`, built per app with `appLists()`), the Buy and Market lists "How it works"
@@ -1419,7 +1423,6 @@ Active Queue
 - [waiting] Confirm the fee and shipping numbers marked ESTIMATE in
   `scripts/common/selling_costs.py` against real invoices (owner has the invoices).
 - [planned] Replace the remaining full-catalog browser loads with paged server-side search.
-- [planned] Pin runtime dependencies and separate development-only packages.
 - [planned] Pull the shared frontend code (shell, API calls, charts, formatting, tracking)
   out of the individual pages. Step 1 done 2026-12-11 (`app_common.js`: lists, help entries,
   constants, formatting and pack-price helpers). Next: the near-identical API and tracking code
