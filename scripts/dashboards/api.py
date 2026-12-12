@@ -61,6 +61,7 @@ import pandas as pd
 import requests
 from fastapi import Cookie, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from scripts.dashboards.query_support import (
     DB_PATH,
@@ -295,6 +296,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+# Compress answers for browsers that accept gzip (all of them). Nothing in front of uvicorn
+# compressed before 2026-12-12, so the desktop app's first load moved about 4.6 MB of JSON;
+# JSON shrinks about 10x (Sealed Deals: 1,010 KB -> about 100 KB). Small answers are left alone.
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 ensure_tracking_schema()
 
