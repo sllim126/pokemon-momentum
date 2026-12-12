@@ -916,7 +916,7 @@ Expected result:
 
 - files in `/opt/pokemon-momentum/images/set logos`
 - copied into `/opt/pokemon-momentum/images/logos/<groupId>.<ext>`
-- Set Strength and Set Explorer can show local set logos when those files exist
+- the apps' Sets and Market Stats → Set values views can show local set logos when those files exist
 - shared-logo sets such as galleries or subset companions can intentionally reuse the same source logo
 
 Recover from DuckDB lock fallback:
@@ -1265,10 +1265,12 @@ No website pages yet (Phase 1).
 Admin access
 ------------
 Admin pages (`/admin` and the tools it links to) require a Google sign-in whose email
-exactly matches `POKEMON_MOMENTUM_ADMIN_USERS` (comma-separated; default
-`sllim126@gmail.com`). There is no partial or domain matching. The website only receives
-the variables listed under `environment:` in `docker-compose.yml`, and this one is not
-listed yet, so today the default applies; to change the admins, add it there and restart.
+exactly matches `POKEMON_MOMENTUM_ADMIN_USERS` (comma-separated). There is no partial or
+domain matching. The setting lives in `.env` and `docker-compose.yml` passes it in. There is
+no default since 2026-12-12 (the owner's address used to be written in `api.py`): if it's
+missing, no one is an admin and the server logs "POKEMON_MOMENTUM_ADMIN_USERS is not set" at
+startup. To change the admins, edit `.env` and recreate the container
+(`docker-compose up -d pokemon-momentum`); a plain restart keeps the old value.
 The website container can't read `.env` or `secrets/` (they're hidden from it, 2026-11-12):
 a new setting a container job needs must be added under `environment:` too. The old PIN sign-in is
 retired and answers 410. Admin links on the site only appear for admins, and every admin
@@ -1342,7 +1344,7 @@ Dashboard layer:
 - main chart loads
 - switching market updates content
 - set browser loads products
-- Set Strength and Set Explorer show uploaded set logos for mapped sets
+- Sets and Market Stats → Set values show uploaded set logos for mapped sets
 
 
 Fast verification commands
@@ -1423,9 +1425,6 @@ Healthy UI result:
 - open `Tracked Items` from the account menu and see the saved list
 - refresh the page
 - the tags remain
-- public companion pages are reachable from the same menu:
-  - `Set Explorer`
-  - `Sealed Deals`
 
 Affiliate outbound links:
 
@@ -1537,9 +1536,10 @@ with PriceCharting graded prices linked back and the 6-Month Hold).
 - one post failing to build doesn't stop the others; the log says which
 
 
-Set explorer checks
--------------------
-Use these when verifying the lighter set-comparison page.
+Set values checks
+-----------------
+Use these when verifying Market Stats → Set values in the apps (the `/set_baskets` route; the
+standalone Set Explorer page it once fed was deleted on 2026-12-12).
 
 API checks:
 

@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-12 (Advisor page in the store admin; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-12 (Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,18 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-12 Admin list only from the environment: `POKEMON_MOMENTUM_ADMIN_USERS` is set in `.env`
+  and passed in by docker-compose.yml; api.py no longer carries the owner's address as a default
+  (unset = no admins, with a startup warning). Tests use owner@example.com (tests/conftest.py).
+  Also lets coding agents' privacy checks work on api.py, which the api.py split needs.
+- 2026-12-12 Old standalone pages deleted (code review, item 5): set_explorer.html,
+  budget_builder.html, sealed_deals.html, index_overview_hub.html, index_overview_detail.html,
+  area_hub.html and dashboard_common.js (4,900 lines), plus the April dashboard backup (8,800), with
+  their 23 routes and the area hub's tool lists in site_shell.js. Nothing could reach them:
+  since 2026-12-02 every visit to their addresses is forwarded to the apps, which still happens
+  (a test checks each address on desktop and phone). Last copies: git tag
+  `backup/before-old-pages-cleanup-2026-12-12`. index_overview_maintenance.md rewritten for
+  the apps.
 - 2026-12-11 Store admin: Advisor page (`/advisor`), a chat with the owner's business advisor.
   The answers come from Claude Code running the private `poke6s-advisor` skill on the host, through
   a small read-only bridge (`deploy/advisor_bridge/`, systemd user unit, token in `.env`).
@@ -1185,9 +1197,6 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
     the old page pulled down);
   - Quick Buy Targets: the 95% / 90% / ... / 60% of market ladder next to the Deal Checker's
     "pay up to".
-- [idea] Delete the old standalone pages sealed_deals.html, budget_builder.html and
-  set_explorer.html (and their routes' FileResponse code): since 2026-12-02 every visitor to
-  their addresses is forwarded to the app, so nothing shows them. Keep the redirects.
 - [parked] Phone charts: the desktop's five date labels and January 1 year lines (desktop
   2026-11-05, `drawChart` in desktop_home.html). Owner: hold off on the phone for now.
 - [planned] Mobile interface testing (owner, 2026-10-21): now part of the new mobile app

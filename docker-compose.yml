@@ -5,6 +5,8 @@ services:
     working_dir: /app
     command: python -m uvicorn scripts.dashboards.api:app --host 0.0.0.0 --port 8001
     environment:
+      # Who may open the admin pages: comma-separated Google emails, from .env (2026-12-12).
+      POKEMON_MOMENTUM_ADMIN_USERS: ${POKEMON_MOMENTUM_ADMIN_USERS:-}
       POKEMON_MOMENTUM_GOOGLE_CLIENT_ID: ${POKEMON_MOMENTUM_GOOGLE_CLIENT_ID:-}
       POKEMON_MOMENTUM_PSA_ACCESS_TOKEN: ${POKEMON_MOMENTUM_PSA_ACCESS_TOKEN:-}
       POKEMON_MOMENTUM_PSA_CACHE_TTL_DAYS: ${POKEMON_MOMENTUM_PSA_CACHE_TTL_DAYS:-30}

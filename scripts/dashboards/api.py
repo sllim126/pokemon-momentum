@@ -151,9 +151,6 @@ REPO_ROOT = SCRIPT_DIR.parent.parent
 SHOP_BINDER_ART_URL = "https://poke6s.com/binder-art"
 SHOP_COLLECTOR_HUB_URL = "https://poke6s.com/collector-hub"
 SHOP_PLACEHOLDERS_URL = "https://poke6s.com/placeholders"
-SET_EXPLORER_HTML = SCRIPT_DIR / "set_explorer.html"
-BUDGET_BUILDER_HTML = SCRIPT_DIR / "budget_builder.html"
-SEALED_DEALS_HTML = SCRIPT_DIR / "sealed_deals.html"
 ACCOUNT_SETTINGS_HTML = SCRIPT_DIR / "account_settings.html"
 BUG_REPORTS_HTML = SCRIPT_DIR / "bug_reports.html"
 REVIEW_NOTE_ATTACHMENTS_DIR = REPO_ROOT / "data" / "review_note_attachments"
@@ -163,13 +160,9 @@ STORE_ADMIN_URL = os.getenv("POKEMON_MOMENTUM_STORE_ADMIN_URL", "http://192.168.
 # The mobile app (plan: docs/mobile_app_plan.md). Phones get it at /, /mobile and /dashboard
 # since the owner switched it on early, 2026-10-31; /m-next stays as an address for it.
 MOBILE_APP_HTML = SCRIPT_DIR / "mobile_app.html"
-INDEX_OVERVIEW_HUB_HTML = SCRIPT_DIR / "index_overview_hub.html"
-INDEX_OVERVIEW_DETAIL_HTML = SCRIPT_DIR / "index_overview_detail.html"
-DASHBOARD_COMMON_JS = SCRIPT_DIR / "dashboard_common.js"
 SITE_SHELL_JS = SCRIPT_DIR / "site_shell.js"
 APP_COMMON_JS = SCRIPT_DIR / "app_common.js"
 DESKTOP_THEME_CSS = SCRIPT_DIR / "desktop_theme.css"
-AREA_HUB_HTML = SCRIPT_DIR / "area_hub.html"
 ADMIN_HUB_HTML = SCRIPT_DIR / "admin_hub.html"
 DESKTOP_HOME_HTML = SCRIPT_DIR / "desktop_home.html"
 IMAGE_DIR_CANDIDATES = [
@@ -179,12 +172,19 @@ IMAGE_DIR_CANDIDATES = [
     Path.cwd() / "images",
 ]
 # Admins are matched by exact, Google-verified email. Usernames that merely start
-# with an admin's name (e.g. "sllim126@anything") are not admins.
+# with an admin's name (e.g. "owner@anything") are not admins.
+# The list comes only from POKEMON_MOMENTUM_ADMIN_USERS (comma-separated; set in .env and
+# passed in by docker-compose.yml). Until 2026-12-12 the owner's address was the fallback
+# here; now a missing setting means no admins, so admin pages lock instead of opening.
 ADMIN_USERNAMES = {
     username.strip().lower()
-    for username in os.getenv("POKEMON_MOMENTUM_ADMIN_USERS", "sllim126@gmail.com").split(",")
+    for username in os.getenv("POKEMON_MOMENTUM_ADMIN_USERS", "").split(",")
     if username.strip()
 }
+if not ADMIN_USERNAMES:
+    logging.getLogger(__name__).warning(
+        "POKEMON_MOMENTUM_ADMIN_USERS is not set: no one can open the admin pages."
+    )
 GOOGLE_CLIENT_ID = os.getenv("POKEMON_MOMENTUM_GOOGLE_CLIENT_ID", "").strip()
 # One Poke6s account (storefront plan, step 9b, owner 2026-11-23): signing in here also sets
 # SHARED_SESSION_COOKIE for the whole SHARED_COOKIE_DOMAIN, so poke6s.com (the store) knows who's
@@ -634,24 +634,6 @@ def collector_asset(bucket: str, asset_path: str):
     return RedirectResponse(target, status_code=301)
 
 
-@app.get("/set-explorer")
-def set_explorer():
-    """Serve the lighter-weight set explorer page used for basket and concentration browsing."""
-    return FileResponse(SET_EXPLORER_HTML)
-
-
-@app.get("/budget-builder")
-def budget_builder_page():
-    """Serve a standalone budget-based card recommendation page."""
-    return FileResponse(BUDGET_BUILDER_HTML)
-
-
-@app.get("/sealed-deals")
-def sealed_deals_page():
-    """Serve the standalone sealed-product value tracker linked from site navigation."""
-    return FileResponse(SEALED_DEALS_HTML)
-
-
 @app.get("/account-settings")
 def account_settings():
     return FileResponse(ACCOUNT_SETTINGS_HTML)
@@ -705,87 +687,11 @@ def mobile_app_preview():
     return mobile_app_response()
 
 
-@app.get("/index-overview")
-def index_overview_page():
-    """Serve the index-overview hub page listing all era-specific index pages."""
-    return FileResponse(INDEX_OVERVIEW_HUB_HTML)
-
-
-@app.get("/index-overview-sv100")
-def index_overview_sv100_page():
-    """Serve the desktop index-overview detail page for Scarlet & Violet 100."""
-    return FileResponse(INDEX_OVERVIEW_DETAIL_HTML)
-
-
-@app.get("/index-overview-mega100")
-def index_overview_mega100_page():
-    """Serve the desktop index-overview detail page for Mega Evolution 100."""
-    return FileResponse(INDEX_OVERVIEW_DETAIL_HTML)
-
-
-@app.get("/index-overview-wotc100")
-def index_overview_wotc100_page():
-    return FileResponse(INDEX_OVERVIEW_DETAIL_HTML)
-
-
-@app.get("/index-overview-neo100")
-def index_overview_neo100_page():
-    return FileResponse(INDEX_OVERVIEW_DETAIL_HTML)
-
-
-@app.get("/index-overview-ecard100")
-def index_overview_ecard100_page():
-    return FileResponse(INDEX_OVERVIEW_DETAIL_HTML)
-
-
-@app.get("/index-overview-ex100")
-def index_overview_ex100_page():
-    return FileResponse(INDEX_OVERVIEW_DETAIL_HTML)
-
-
-@app.get("/index-overview-dp100")
-def index_overview_dp100_page():
-    return FileResponse(INDEX_OVERVIEW_DETAIL_HTML)
-
-
-@app.get("/index-overview-bw100")
-def index_overview_bw100_page():
-    return FileResponse(INDEX_OVERVIEW_DETAIL_HTML)
-
-
-@app.get("/index-overview-xy100")
-def index_overview_xy100_page():
-    return FileResponse(INDEX_OVERVIEW_DETAIL_HTML)
-
-
-@app.get("/index-overview-sm100")
-def index_overview_sm100_page():
-    return FileResponse(INDEX_OVERVIEW_DETAIL_HTML)
-
-
-@app.get("/index-overview-swsh100")
-def index_overview_swsh100_page():
-    return FileResponse(INDEX_OVERVIEW_DETAIL_HTML)
-
-
-@app.get("/index-overview-pokemon100")
-def index_overview_pokemon100_page():
-    return FileResponse(INDEX_OVERVIEW_DETAIL_HTML)
-
-
-@app.get("/index-overview-jp-pokemon100")
-def index_overview_jp_pokemon100_page():
-    return FileResponse(INDEX_OVERVIEW_DETAIL_HTML)
-
-
-@app.get("/index-overview-jp-sv100")
-def index_overview_jp_sv100_page():
-    return FileResponse(INDEX_OVERVIEW_DETAIL_HTML)
-
-
-@app.get("/dashboard-common.js")
-def dashboard_common_js():
-    return FileResponse(DASHBOARD_COMMON_JS, media_type="application/javascript")
+# The old standalone pages (Set Explorer, Budget Builder, Sealed Deals, the index pages and
+# the five area landing pages /buy ... /learn) were deleted on 2026-12-12: since 2026-12-02
+# forward_desktop_to_app sends every visitor to their addresses to the matching app view
+# (OLD_PAGE_TO_APP_LIST, OLD_INDEX_PAGE), so no route of their own is needed. The last copies
+# are in git tag backup/before-old-pages-cleanup-2026-12-12.
 
 
 @app.get("/site-shell.js")
@@ -804,15 +710,6 @@ def app_common_js():
 def desktop_theme_css():
     """Shared colors, panels and buttons for desktop pages outside the main desktop app."""
     return FileResponse(DESKTOP_THEME_CSS, media_type="text/css")
-
-
-def area_hub_page():
-    """Landing page for one of the five task areas; the page reads the area from its path."""
-    return FileResponse(AREA_HUB_HTML)
-
-
-for _area in ("buy", "discover", "research", "track", "learn"):
-    app.get(f"/{_area}", name=f"area_{_area}")(area_hub_page)
 
 
 @app.get("/home-preview")

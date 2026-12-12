@@ -33,7 +33,8 @@ The goal is simple: make it easier to spot what is moving, what may be starting 
 - `/mobile`
   - the mobile app on any device (`/mobile-classic` and `/mobile-rebuild` forward here)
 - `/buy`, `/discover`, `/research`, `/track`, `/learn`
-  - area landing pages built from the shared header's menu (`site_shell.js`)
+  - the header's area links; the server forwards each to its app view (their landing pages
+    were deleted on 2026-12-12)
 - `/collector-hub`, `/placeholders`
   - moved to poke6s.com on 2026-11-20 (the store); these addresses redirect there
 - `/dashboard-dev`
@@ -142,7 +143,7 @@ Settings live in `.env` (never commit it). How each one reaches the code matters
 | Setting | Used for | Read by |
 | --- | --- | --- |
 | `POKEMON_MOMENTUM_GOOGLE_CLIENT_ID` | Google sign-in button | Website, via the `environment:` list in `docker-compose.yml` |
-| `POKEMON_MOMENTUM_ADMIN_USERS` | Comma-separated admin emails (exact match; default `sllim126@gmail.com`) | Website environment only. It is **not** in `docker-compose.yml`, so a value in `.env` is ignored until it is added there |
+| `POKEMON_MOMENTUM_ADMIN_USERS` | Comma-separated admin emails (exact match). No default since 2026-12-12: unset means no admins | Website environment; set in `.env`, passed in by `docker-compose.yml`. Recreate the container (`docker-compose up -d pokemon-momentum`) after changing it |
 | `PRICECHARTING_API_TOKEN` | Nightly PriceCharting graded-price CSV | `fetch_pricecharting.py`, which reads `.env` itself |
 | `POKE6S_DISCORD_WEBHOOK_URL`, `POKE6S_DISCORD_MENTION` | Pipeline alerts (mention defaults to `@everyone`; `none` disables) | `notify_discord.py` on the host, which reads `.env` itself |
 | `POKE6S_DISCORD_BOT_TOKEN` | "Poke6s Control" bot that copies #bug-reports messages into the admin bug list | `import_discord_bug_reports.py` (runs in the container, reads `.env` itself) |

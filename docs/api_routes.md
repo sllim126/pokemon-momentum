@@ -1,6 +1,6 @@
 # Site routes
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-12
 
 Every route served by `scripts/dashboards/api.py` (FastAPI, port 8001 in the container,
 public at market.poke6s.com). `tests/test_api_routes.py::test_every_route_is_in_the_route_reference`
@@ -21,7 +21,7 @@ The public routes below are public for Pokemon (3 and 85) only until a game is p
 | --- | --- | --- | --- |
 | `/` | `desktop_home.html` (desktop), `mobile_app.html` (phones/tablets) | public | Home. Desktop app guide: `docs/desktop_app.md` |
 | `/dashboard`, `/dashboard-classic`, `/dashboard-dev` | `mobile_app.html` (phones) | public | Older research dashboard; desktop visitors are forwarded to `/` (see `docs/desktop_app.md`); phones get the mobile app (old Browse Set, Browse Pokémon and Set Strength links open its Sets and Pokémon views since 2026-10-31); nobody is served `dashboard.html` any more, and it is deleted in the mobile clean-up (1.6) |
-| `/buy`, `/discover`, `/research`, `/track`, `/learn` | `area_hub.html` | public | Landing page for each area (registered in a loop in `api.py`); desktop visitors are forwarded to the matching app view |
+| `/buy`, `/discover`, `/research`, `/track`, `/learn` | 302 to the app | public | Former area landing pages (deleted 2026-12-12): forwarded to Sealed Deals, Consistent Movers, Sets, All saved and How it works, phones too |
 | `/home-preview` | | public | Former preview address of the desktop app; forwards to `/` |
 | `/mobile` | `mobile_app.html` | public | The mobile app (switched on early by the owner, 2026-10-31; `docs/mobile_app_plan.md`) |
 | `/mobile-classic`, `/mobile-rebuild` | 301 to `/mobile` | public | The old phone page and the old mobile concept page, deleted 2026-10-31 |
@@ -30,8 +30,8 @@ The public routes below are public for Pokemon (3 and 85) only until a game is p
 | `/collector-hub` | (redirect) | public | 301 to https://poke6s.com/collector-hub: Collector Hub moved to the store on 2026-11-20 |
 | `/placeholders` | (redirect) | public | 301 to https://poke6s.com/placeholders: the Placeholder Library moved to the store on 2026-11-20 |
 | `/binder-art` | (redirect) | public | 301 to https://poke6s.com/binder-art: the Binder Art Maker moved to the store on 2026-11-20 |
-| `/set-explorer`, `/budget-builder`, `/sealed-deals` | `set_explorer.html`, `budget_builder.html`, `sealed_deals.html` | public | Older standalone pages; every visitor is forwarded into the app's matching list (phones too since 2026-12-02: these pages don't fit a phone), so the HTML files are no longer shown |
-| `/index-overview`, `/index-overview-<index>` | `index_overview_hub.html`, `index_overview_detail.html` | public | Market index pages; desktop visitors are forwarded to Market Stats |
+| `/set-explorer`, `/budget-builder`, `/sealed-deals` | 302 to the app | public | Former standalone pages (deleted 2026-12-12): forwarded to Set values, Budget Builder and Sealed Deals, phones too (`desktop_app_redirect`) |
+| `/index-overview`, `/index-overview-<index>` | 302 to the app | public | Former market index pages (deleted 2026-12-12): forwarded to Market Stats or that index, phones too |
 | `/account-settings` | `account_settings.html` | public (works when signed in) | Sign-in, saved lists, saved views |
 | `/admin` | `admin_hub.html` | admin | Links to the admin tools below |
 | `/bug-reports` | `bug_reports.html` | admin | Review queue: Discord bug reports, old mobile Feedback form entries and owner review notes from the phone and desktop apps |
@@ -47,7 +47,6 @@ The public routes below are public for Pokemon (3 and 85) only until a game is p
 | `/site-shell.js` | public | Shared header and menu for every page (`site_shell.js`) |
 | `/app-common.js` | public | List definitions, shared help text and helpers for the desktop and phone apps (`app_common.js`) |
 | `/desktop-theme.css` | public | Shared look for desktop pages outside the app |
-| `/dashboard-common.js` | public | Helpers shared by the older pages (`dashboard_common.js`) |
 | `/images/{filename}` (GET and HEAD) | public | Files under `images/` (logos, set logos in `images/logos/<groupId>.png`) |
 | `/set-logos.json` | public | Group IDs that have a set logo |
 | `/collector-assets/{bucket}/{path}` | public | 301 to the same file at poke6s.com/placeholders/files/{bucket}/{path} (moved 2026-11-20; the manifests were removed) |

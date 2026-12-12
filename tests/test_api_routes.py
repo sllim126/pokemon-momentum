@@ -349,20 +349,25 @@ class ApiRouteTests(unittest.TestCase):
         track = r'\{ key: "(track_[a-z]+)", group: "My lists", track: true, tag: "([a-z]+)"'
         self.assertEqual(len(re.findall(track, common)), 5)
 
-    def test_sealed_deals_page_serves_html(self):
-        response = self.client.get("/sealed-deals")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("text/html", response.headers["content-type"])
-        self.assertIn("Sealed Deals", response.text)
-
-    def test_area_hub_pages_serve_shared_template(self):
-        for area in ("buy", "discover", "research", "track", "learn"):
-            response = self.client.get(f"/{area}")
-
-            self.assertEqual(response.status_code, 200, area)
-            self.assertIn("text/html", response.headers["content-type"])
-            self.assertIn("/site-shell.js", response.text)
+    def test_deleted_old_pages_still_forward_to_the_app(self):
+        # The standalone pages, index pages and area landing pages were deleted 2026-12-12; old
+        # links and bookmarks must keep landing in the matching app view, on phones too.
+        phone = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148"}
+        expected = {
+            "/sealed-deals": "/?list=sealed_deals", "/budget-builder": "/?list=budget",
+            "/set-explorer": "/?list=set_values", "/index-overview": "/?list=indexes",
+            "/index-overview-sv100": "/?list=index&index=sv100",
+            "/index-overview-jp-pokemon100": "/?list=index&index=jp_pokemon100&market=JP",
+            "/buy": "/?list=sealed_deals", "/discover": "/?list=sma30_holds", "/research": "/?list=sets",
+            "/track": "/?list=track_all", "/learn": "/?list=guide",
+        }
+        for path, target in expected.items():
+            for headers in ({}, phone):
+                response = self.client.get(path, headers=headers, follow_redirects=False)
+                self.assertEqual(response.status_code, 302, path)
+                self.assertEqual(response.headers["location"], target, path)
+        for gone in ("/dashboard-common.js",):
+            self.assertEqual(self.client.get(gone).status_code, 404, gone)
 
     def test_site_shell_script_serves_area_config(self):
         response = self.client.get("/site-shell.js")
@@ -377,26 +382,12 @@ class ApiRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 401)
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "sllim126@gmail.com", "user_id": 1})())
+    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_admin_hub_serves_html_for_admin(self, _get_session_user_mock):
         response = self.client.get("/admin", cookies={"pm_tracking_token": "token"})
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("Store operations", response.text)
-
-    def test_set_explorer_page_serves_html(self):
-        response = self.client.get("/set-explorer")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("text/html", response.headers["content-type"])
-        self.assertIn("Set Explorer", response.text)
-
-    def test_budget_builder_page_serves_html(self):
-        response = self.client.get("/budget-builder")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("text/html", response.headers["content-type"])
-        self.assertIn("Budget Builder", response.text)
 
     def test_collector_hub_moved_to_the_shop(self):
         # Moved to poke6s.com on 2026-11-20 (storefront/tests/test_free_tools.py tests it there).
@@ -448,7 +439,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 301)
         self.assertEqual(response.headers["location"], "https://poke6s.com/binder-art")
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "sllim126@gmail.com", "user_id": 1})())
+    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_retired_squarespace_tools_send_old_bookmarks_to_admin(self, _get_session_user_mock):
         # Retired 2026-11-20 (storefront plan D11); their upload and download routes are gone.
         for path in ("/pricing-upload", "/single-listings-upload"):
@@ -472,7 +463,7 @@ class ApiRouteTests(unittest.TestCase):
                      "/eod/series?code=1"):
             self.assertEqual(self.client.get(path).status_code, 404)
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "sllim126@gmail.com", "user_id": 1})())
+    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_bug_reports_page_serves_html(self, _get_session_user_mock):
         response = self.client.get("/bug-reports", cookies={"pm_tracking_token": "token"})
 
@@ -486,11 +477,6 @@ class ApiRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 403)
 
-    def test_dashboard_common_js_serves_javascript(self):
-        response = self.client.get("/dashboard-common.js")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("application/javascript", response.headers["content-type"])
 
     def test_images_route_serves_logo_asset(self):
         response = self.client.get("/images/Logo.png")
@@ -1112,7 +1098,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 401)
 
     @patch.object(api, "create_bug_report", return_value=42)
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "sllim126@gmail.com", "user_id": 1})())
+    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_mobile_review_note_saves_context_and_multiple_files(self, _get_session_user_mock, create_mock):
         with TemporaryDirectory() as tmpdir, patch.object(api, "REVIEW_NOTE_ATTACHMENTS_DIR", Path(tmpdir)):
             response = self.client.post(
@@ -1133,14 +1119,14 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(response.json(), {"ok": True, "id": 42, "attachments": 2})
         self.assertEqual(len(saved_files), 2)
         payload = create_mock.call_args[0][0]
-        self.assertEqual(payload["reporter_username"], "sllim126@gmail.com")
+        self.assertEqual(payload["reporter_username"], "owner@example.com")
         self.assertEqual(payload["tab"], "top_movers")
         self.assertEqual(payload["product_key"], "123||Normal")
         context = __import__("json").loads(payload["context_json"])
         self.assertTrue(context["review_note"])
         self.assertEqual([item["filename"] for item in context["attachments"]], ["screen.png", "notes.txt"])
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "sllim126@gmail.com", "user_id": 1})())
+    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_mobile_review_attachment_download_is_admin_only(self, _get_session_user_mock):
         stored_name = "a" * 32
         with TemporaryDirectory() as tmpdir, patch.object(api, "REVIEW_NOTE_ATTACHMENTS_DIR", Path(tmpdir)):
@@ -1153,7 +1139,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(response.content, b"private file")
         self.assertEqual(response.headers["x-content-type-options"], "nosniff")
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "sllim126@gmail.com", "user_id": 1})())
+    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_supplier_pages_moved_to_the_store_admin(self, _get_session_user_mock):
         """Supplier Profitability moved 2026-11-21, Supplier Pricing 2026-11-22; the code and its
         tests are in storefront/admin/ (supplier_profit.py, supplier_quotes.py) and
@@ -1167,7 +1153,7 @@ class ApiRouteTests(unittest.TestCase):
             self.assertEqual(self.client.post(gone, json={}, cookies={"pm_tracking_token": "token"}).status_code, 404, gone)
 
     @patch.object(api, "create_bug_report", return_value=43)
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "sllim126@gmail.com", "user_id": 1})())
+    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_review_note_records_the_desktop_app_page_and_ignores_unknown_pages(self, _get_session_user_mock, create_mock):
         for page_path, expected in (("/", "/"), ("/admin", "/m-next")):
             response = self.client.post(
@@ -1186,7 +1172,7 @@ class ApiRouteTests(unittest.TestCase):
 
     @patch.object(api, "list_bug_reports", return_value=[{"id": 1, "title": "Example"}])
     def test_bug_report_list_route_returns_items(self, list_bug_reports_mock):
-        with patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "sllim126@gmail.com", "user_id": 1})()):
+        with patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})()):
             response = self.client.get("/bug_reports?limit=50", cookies={"pm_tracking_token": "token"})
 
         self.assertEqual(response.status_code, 200)
@@ -1199,20 +1185,21 @@ class ApiRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 403)
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "sllim126@gmail.com", "user_id": 1})())
+    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_tracking_session_status_returns_admin_flag(self, _get_session_user_mock):
         response = self.client.get("/tracking/session", headers={"Authorization": "Bearer token"})
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["user"]["username"], "sllim126@gmail.com")
+        self.assertEqual(response.json()["user"]["username"], "owner@example.com")
         self.assertTrue(response.json()["user"]["is_admin"])
 
     def test_admin_requires_exact_admin_email(self):
-        self.assertTrue(api.is_admin_username("SLLIM126@gmail.com "))
-        for lookalike in ("sllim126", "sllim126@evil.example", "sllim126@gmail.com.evil.example", ""):
+        # The admin list is set for tests in tests/conftest.py (owner@example.com).
+        self.assertTrue(api.is_admin_username("OWNER@example.com "))
+        for lookalike in ("owner", "owner@evil.example", "owner@example.com.evil.example", ""):
             self.assertFalse(api.is_admin_username(lookalike), lookalike)
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "sllim126@evil.example", "user_id": 3})())
+    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@evil.example", "user_id": 3})())
     def test_admin_pages_reject_lookalike_usernames(self, _get_session_user_mock):
         response = self.client.get("/supplier-pricing", cookies={"pm_tracking_token": "token"})
 
@@ -1221,7 +1208,7 @@ class ApiRouteTests(unittest.TestCase):
     def test_pin_sign_in_is_retired(self):
         response = self.client.post(
             "/tracking/session",
-            json={"username": "sllim126@evil.example", "pin": "1234", "action": "create"},
+            json={"username": "owner@evil.example", "pin": "1234", "action": "create"},
         )
 
         self.assertEqual(response.status_code, 410)

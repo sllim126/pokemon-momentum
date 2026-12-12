@@ -94,7 +94,7 @@ PriceCharting download and Squarespace price sync were running.
 | `/dashboard` | Phones: the mobile page. Desktop: forwards to the desktop app | Live |
 | `/dashboard-classic`, `/dashboard-dev` | The older research dashboard's desktop addresses | Retired 2026-10-16; forward like `/dashboard` |
 | `/home-preview` | The desktop app's former preview address | Forwards to `/` on desktop |
-| `/buy`, `/discover`, `/research`, `/track`, `/learn` | Area landing pages from the shared header menu | Live on phones; desktop forwards to the app |
+| `/buy`, `/discover`, `/research`, `/track`, `/learn` | The header's area links | Forward to the matching app view (landing pages deleted 2026-12-12) |
 | `/mobile` | The mobile app (`mobile_app.html`), also what phones get at `/` | Live since 2026-10-31 (steps 1.1-1.5 done) |
 | `/mobile-classic`, `/mobile-rebuild` | Forward to `/mobile` | The old phone page and the mobile concept page were deleted on 2026-10-31 |
 | `/m-next` | The mobile app's build-time address (plan in `docs/mobile_app_plan.md`) | Same page as `/mobile`; kept for links and review notes |
