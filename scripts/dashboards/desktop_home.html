@@ -1216,17 +1216,29 @@
     // Item counts beside each nav entry. Also: if the home page opened on an empty default
     // list, switch to the first market list that has cards and say so.
     const lastCounts = {};
+    // The market lists, Sets, Set values and Sealed Deals are counted in one small answer
+    // from /list_counts (until 2026-12-12 every list was downloaded in full just to count it,
+    // about 2 MB a visit). Market Stats is counted from INDEXES / MARKET_INDEXES (app_common.js), My lists from
+    // the visitor's own saved items. A list missing from the answer shows no count.
     async function loadCounts() {
       const scope = `${state.market}:${state.kind}`;
-      await Promise.all(LISTS.filter((l) => !l.learn && listAvailable(l.key) && !["set", "species", ...BUDGET_LISTS, ...INSIGHT_VIEWS].includes(l.key)).map(async (list) => {
-        try {
-          const rows = await fetchList(list);
-          if (`${state.market}:${state.kind}` === scope) lastCounts[list.key] = rows.length;
-        } catch (_err) {
-          delete lastCounts[list.key];
-        }
-      }));
+      const counted = LISTS.filter((l) => !l.learn && listAvailable(l.key) && !["set", "species", "index", ...BUDGET_LISTS, ...INSIGHT_VIEWS].includes(l.key));
+      const counts = {};
+      const fromServer = getJson(`/list_counts?${new URLSearchParams({ product_kind: productKind(), category_id: String(categoryId()) })}`)
+        .then((data) => Object.assign(counts, data.counts || {}))
+        .catch(() => {});
+      const saved = Promise.all(counted.filter((l) => l.track).map((list) => fetchList(list)
+        .then((rows) => { counts[list.key] = rows.length; })
+        .catch(() => {})));
+      // Every index the Market Stats list shows (graded ones only for an admin; see fetchIndexes).
+      counts.indexes = (MARKET_INDEXES[state.market] || []).length + (INDEXES[state.market] || []).length
+        + (ownerSignedIn ? (GRADED_INDEXES[state.market] || []).length : 0);
+      await Promise.all([fromServer, saved]);
       if (`${state.market}:${state.kind}` !== scope) return;
+      for (const list of counted) {
+        if (Number.isFinite(counts[list.key])) lastCounts[list.key] = counts[list.key];
+        else delete lastCounts[list.key];
+      }
       renderTools(lastCounts);
       const firstWithCards = MARKET_LISTS.find((l) => lastCounts[l.key] > 0);
       if (!listPinned && lastCounts[state.list] === 0 && firstWithCards) {

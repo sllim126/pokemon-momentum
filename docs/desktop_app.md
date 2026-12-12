@@ -1,6 +1,6 @@
 # Desktop App: Maintainer Guide
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-12
 
 The desktop app is one page that holds the site's five areas (Buy, Discover, Research,
 Track, Learn) in a single three-column layout built for 1080p screens. Since 2026-10-12 it
@@ -96,9 +96,11 @@ Other endpoints: `/search` (top search box), `/universe` (opening a card from a 
 ### Adding a view
 
 - **A new market screener** whose API route is `/<key>` and returns `{columns, rows}`: add
-  one `LISTS` entry with `price`, `change` and `changeLabel`. Nav, counts, sorting, filters
-  and the right column work without further code.
-- **Anything else**: add a `LISTS` entry, a branch in `fetchList()` that returns rows
+  one `LIST_DEFS` entry in `app_common.js` with `price`, `change` and `changeLabel` (and its key
+  to the phone's `appLists()` order in `mobile_app.html`), and add the key to
+  `LIST_COUNT_ROUTES` in `api.py` so `/list_counts` counts it for the menu. Nav, sorting,
+  filters and the right column work without further code.
+- **Anything else**: add a `LIST_DEFS` entry, a branch in `fetchList()` that returns rows
   through `normalizeRow()`, and, if it needs its own table or controls, the show/hide lines
   in `loadList()` plus a renderer called from `rerender()`.
 
