@@ -125,7 +125,7 @@ Other endpoints: `/search` (top search box), `/universe` (opening a card from a 
   its PriceCharting product page. The Graded tab hides the link only when no price is shown. Its "Ungraded" box is our
   TCGplayer market price (the card's main price); PriceCharting's ungraded price is in the note
   below it (owner, 2026-10-29).
-- **Sealed pack counts** come from the product name (`_infer_pack_count` in `api.py`) unless
+- **Sealed pack counts** come from the product name (`_infer_pack_count` in `sealed_packs.py`) unless
   entered by hand (`_SEALED_PACK_COUNT_OVERRIDES_BY_PRODUCT_ID`,
   `_SEALED_PACK_COMPOSITION_OVERRIDES`); cases multiply their contents (ETB cases via
   `_etb_case_override`). A product type must be in the confidence sets in `sealed_deals`

@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from scripts.dashboards import api
+from scripts.dashboards import sealed_packs
 
 
 class SealedPackOverridesCsvTests(unittest.TestCase):
@@ -18,7 +19,7 @@ class SealedPackOverridesCsvTests(unittest.TestCase):
                 "x,Bad id,5,,owner\n",
                 encoding="utf-8",
             )
-            overrides = api._load_sealed_pack_overrides_csv(path)
+            overrides = sealed_packs._load_sealed_pack_overrides_csv(path)
         self.assertEqual(set(overrides), {1, 2})
         self.assertEqual(overrides[1]["pack_count"], 6)
         self.assertEqual(overrides[1]["packs"], [
@@ -29,13 +30,13 @@ class SealedPackOverridesCsvTests(unittest.TestCase):
         self.assertEqual(overrides[2], {"pack_count": 8})
 
     def test_checked_file_is_loaded_and_each_mix_adds_up(self):
-        overrides = api._load_sealed_pack_overrides_csv()
+        overrides = sealed_packs._load_sealed_pack_overrides_csv()
         self.assertGreater(len(overrides), 100)
         for product_id, override in overrides.items():
             if "packs" in override:
                 self.assertEqual(sum(p["count"] for p in override["packs"]), override["pack_count"], product_id)
         # The checked counts win over the older hand entries in api.py.
-        self.assertEqual(api._find_pack_count_override(635609)["pack_count"], 360)
+        self.assertEqual(sealed_packs._find_pack_count_override(635609)["pack_count"], 360)
 
 
 class JapaneseBoxSizeTests(unittest.TestCase):
@@ -56,7 +57,7 @@ class JapaneseBoxSizeTests(unittest.TestCase):
             ("Inferno X Booster Box", "M2: Inferno X"): 30,
         }
         for (name, group), packs in cases.items():
-            self.assertEqual(api._jp_pricing_profile(name, group)[0], packs, name)
+            self.assertEqual(sealed_packs._jp_pricing_profile(name, group)[0], packs, name)
 
 
 if __name__ == "__main__":
