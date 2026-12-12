@@ -1,6 +1,6 @@
 """Who's signed in on the store: the one Poke6s account (storefront plan, Phase 3 step 9b).
 
-Accounts live on the market site (market.poke6s.com, Google sign-in; scripts/dashboards/api.py
+Accounts live on the market site (market.poke6s.com, Google sign-in; scripts/dashboards/tracking_routes.py
 and tracking_store.py). When someone signs in there, the market's server also sets the
 `poke6s_session` cookie for all of .poke6s.com (HttpOnly, Secure, SameSite=Lax). This module
 reads that cookie and checks it against the market's session table, read-only:

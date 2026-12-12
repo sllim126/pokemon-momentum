@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-12 (api.py split stage 1: sealed_packs.py; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-12 (api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,15 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-12 api.py split, stage 2: sign-in, accounts and saved tags/views moved unchanged to
+  `scripts/dashboards/tracking_routes.py` (435 lines, a FastAPI router api.py registers;
+  api.py 6,501 -> 6,121), with the sign-in and admin checks and the sign-in settings
+  (admin list, Google client ID, shared poke6s.com cookie). api.py imports require_admin_user
+  for its admin pages. Checked: moved code identical statement by statement; route table the
+  same; live and branch give the same answers signed out; on a throwaway database, sign-in,
+  tags, merge, saved views, store hand-off, admin 403/200, sign-out and account deletion all
+  work. Tests patch `tracking_routes.<name>`; the route-reference test now also walks included
+  routers (FastAPI 0.139 keeps them as one entry, which the old test would have skipped).
 - 2026-12-12 api.py split, stage 1 (code review, item 2): the sealed-product pack logic (pack
   counts, mixes, hand overrides, the overrides CSV, Japanese pack pricing, product types) moved
   unchanged to `scripts/dashboards/sealed_packs.py` (850 lines; api.py 7,311 -> 6,501). The
@@ -1463,12 +1472,16 @@ Active Queue
   stage, and tests that patch `api.<name>` follow the code to its new module. Goal: api.py
   mainly sets up the app, its middleware and the route files. Stages:
   1. [done 2026-12-12] Sealed-product pack logic -> `sealed_packs.py`.
-  2. [next] Sign-in and saved lists (/tracking/*, account) -> their own route file.
-  3. Bug reports and review notes.
+  2. [done 2026-12-12] Sign-in, accounts and saved lists -> `tracking_routes.py` (an APIRouter).
+     /tracking/items/resolve stays in api.py until stage 6 (it calls universe()).
+  3. [next] Bug reports and review notes.
   4. Index building (~900 lines).
   5. Budget builders.
   6. Search, catalog and screeners.
   (PSA lookup already lives in `psa_service.py`.)
+- [idea] `POST /tracking/tags/merge` answers 500 when an item lacks `category_id`, `product_id`,
+  `sub_type_name` or `tag` (tracking_store.merge_tags reads them with item[...]); the apps always
+  send all four, so only hand-made requests hit it. Should answer 400. Found 2026-12-12.
 
 - PSA cert enrichment integration:
   - [planned] Add site-facing uses of the backend PSA cert lookup without making PSA the
