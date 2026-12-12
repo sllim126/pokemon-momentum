@@ -519,7 +519,7 @@ PUBLIC_DATA_PATHS = frozenset({
     "/health", "/categories", "/universe", "/groups", "/search", "/store_link",
     "/series", "/hold_check", "/graded_prices", "/card_details", "/index-overview-data",
     "/browse_species", "/group_products", "/group_signals", "/group_series", "/group_sparklines", "/set_baskets",
-    "/product_signals", "/sealed_deals", "/budget_builder",
+    "/product_signals", "/sealed_deals", "/budget_builder", "/list_counts",
     "/top_movers", "/confirmed_uptrends", "/sma30_holds", "/early_uptrends",
     "/under_the_radar", "/breakouts", "/good_buys", "/set_dips", "/small_dips", "/time_to_buy",
 })
@@ -6623,6 +6623,53 @@ def sparkline_batch(payload: dict, category_id: int = 3):
             values = []
         key_map[f"{product_id}||{sub_type_name}"] = values[-days:]
     return {"days": days, "items": key_map}
+
+
+# ---- Menu counts for the desktop app ------------------------------------------------------
+#
+# The desktop app shows how many items each list holds beside its menu entry. Until 2026-12-12
+# it downloaded every list in full just to count them (Sealed Deals alone is 1 MB). Each count
+# here is the length of the same route's answer with the parameters the app uses, so it matches
+# what opening the list shows. Computing them all takes a few seconds (Top Movers, Sets and
+# Sealed Deals are the slow ones), so the answer is kept for 10 minutes per market and kind.
+LIST_COUNT_ROUTES = (
+    "top_movers", "confirmed_uptrends", "sma30_holds", "early_uptrends", "under_the_radar",
+    "breakouts", "good_buys", "small_dips", "set_dips",
+)
+LIST_COUNTS_CACHE_SECONDS = 600
+_list_counts_cache: dict[tuple[int, str], tuple[float, dict]] = {}
+
+
+@app.get("/list_counts")
+def list_counts(product_kind: str = "card", category_id: int = 3):
+    """How many rows each desktop list has: {"counts": {list key: n}}.
+
+    Covers the market lists (for Singles or Sealed, as `product_kind`), Sets, Set values and
+    Sealed Deals. Market Stats and My lists are counted in the browser (from its index list and
+    the visitor's own saved items). A list whose route fails, such as a Pokémon-only list asked
+    for another game, is left out, and the app shows no count for it.
+    """
+    kind = "sealed" if product_kind == "sealed" else "card"
+    key = (int(category_id), kind)
+    cached_entry = _list_counts_cache.get(key)
+    if cached_entry and time.monotonic() - cached_entry[0] < LIST_COUNTS_CACHE_SECONDS:
+        return cached_entry[1]
+    # The route functions are called directly with the same values the desktop app sends
+    # (desktop_home.html: fetchList, fetchSets, fetchSetValues, fetchSealedDeals).
+    calls = {name: (lambda name=name: globals()[name](product_kind=kind, category_id=key[0])["rows"])
+             for name in LIST_COUNT_ROUTES}
+    calls["sets"] = lambda: group_signals(limit=1000, category_id=key[0])["rows"]
+    calls["set_values"] = lambda: set_baskets(limit=2000, category_id=key[0])["rows"]
+    calls["sealed_deals"] = lambda: sealed_deals(category_id=key[0], limit=2000, min_price=0.0, max_price=100000.0)["items"]
+    counts = {}
+    for name, call in calls.items():
+        try:
+            counts[name] = len(call())
+        except Exception as exc:  # one broken list must not hide every other count
+            logging.getLogger(__name__).info("list_counts: %s failed for %s: %s", name, key, exc)
+    payload = {"counts": counts}
+    _list_counts_cache[key] = (time.monotonic(), payload)
+    return payload
 
 
 @app.get("/top_movers")

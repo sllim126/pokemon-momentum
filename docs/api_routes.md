@@ -80,6 +80,7 @@ The public routes below are public for Pokemon (3 and 85) only until a game is p
 | `/hold_check` | 6-Month Hold | Whether buying today could sell at a profit after a horizon |
 | `/sparkline_batch` (POST) | lists | Small price series for many products at once |
 | `/store_link` | card page | The Poke6s store listing for a product, when in stock |
+| `/list_counts` | desktop menu | How many rows each list has (market lists for `product_kind`, Sets, Set values, Sealed Deals); computed once per 10 minutes |
 | `/sealed_deals` | Sealed Deals | Sealed products with pack counts and price per pack |
 | `/budget_builder` | Budget Builder | Cards that fit a budget, spread across sets; `exclude_keys` skips cards (owned or already shown), `keep_keys` keeps cards and fills the rest around them. Picks rotate daily: cards shown by default on the last 3 price dates lose points (`BUDGET_ROTATION_PENALTIES`; history in the tracking database's `budget_pick_history`); `rotated_out` counts them |
 | `/graded_budget_builder` | Graded Budget Builder (beta) | Graded slabs (PriceCharting PSA 10 / grade 9 / grade 8) that fit a budget; `grades` = `10`, `9-10` or `8-10`; keys are `productId||subType||grade`; every item carries its PriceCharting link (`pc_url`); rotates daily like `/budget_builder`, per card across grades |

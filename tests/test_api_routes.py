@@ -290,6 +290,36 @@ class ApiRouteTests(unittest.TestCase):
         order = mobile[mobile.index("const LISTS = appLists(["):mobile.index("], {", mobile.index("const LISTS = appLists(["))]
         self.assertEqual(sorted(re.findall(r'"([a-z_0-9]+)"', order)), sorted(defined))
 
+    def test_list_counts_counts_each_list_and_skips_failures(self):
+        # /list_counts (2026-12-12): one small answer for the desktop menu counts instead of
+        # downloading every list. Counts are row counts of the same routes; a failing list is
+        # left out; the answer is reused for 10 minutes.
+        rows = lambda n: {"columns": ["a"], "rows": [[i] for i in range(n)]}
+        api._list_counts_cache.clear()
+        patches = [patch.object(api, name, return_value=rows(i + 1)) for i, name in enumerate(api.LIST_COUNT_ROUTES)]
+        patches += [
+            patch.object(api, "group_signals", return_value=rows(216)),
+            patch.object(api, "set_baskets", side_effect=RuntimeError("no snapshot")),
+            patch.object(api, "sealed_deals", return_value={"items": [{}] * 1491}),
+        ]
+        for p in patches:
+            p.start()
+        try:
+            first = self.client.get("/list_counts?product_kind=sealed&category_id=3")
+            counts = first.json()["counts"]
+            self.assertEqual(counts["top_movers"], 1)
+            self.assertEqual(counts["set_dips"], len(api.LIST_COUNT_ROUTES))
+            self.assertEqual(counts["sets"], 216)
+            self.assertEqual(counts["sealed_deals"], 1491)
+            self.assertNotIn("set_values", counts)
+            self.assertEqual(api.top_movers.call_args.kwargs, {"product_kind": "sealed", "category_id": 3})
+            self.client.get("/list_counts?product_kind=sealed&category_id=3")
+            self.assertEqual(api.group_signals.call_count, 1)  # second call served from memory
+        finally:
+            for p in patches:
+                p.stop()
+            api._list_counts_cache.clear()
+
     def test_app_common_script_is_served(self):
         response = self.client.get("/app-common.js")
         self.assertEqual(response.status_code, 200)

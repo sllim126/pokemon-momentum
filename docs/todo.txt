@@ -45,6 +45,12 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-12 Desktop menu counts from one small route, `/list_counts` (code review, item 4): the
+  app no longer downloads every list (all 16 index histories, the whole Sealed Deals list) just
+  to count them. Data on first visit: 4.7 MB -> 42 KB (English), 1.5 MB -> 11 KB (Japanese);
+  all 21 menu counts identical to before for English, English Sealed and Japanese. The server
+  keeps the counts 10 minutes (about 4 s to work out). Sealed Deals, Market Stats and Set values
+  now load when opened.
 - 2026-12-12 Server answers gzip-compressed (code review, item 4): nothing compressed the site's
   JSON before. First load over the wire: desktop app 6.25 MB -> 2.05 MB, phone app 0.65 MB ->
   0.26 MB (Sealed Deals 1,010 KB -> 93 KB). One middleware line in `api.py`, with a test.
@@ -1425,11 +1431,6 @@ Active Queue
 
 - [waiting] Confirm the fee and shipping numbers marked ESTIMATE in
   `scripts/common/selling_costs.py` against real invoices (owner has the invoices).
-- [planned] Desktop app: stop loading every list in full just to show the menu counts
-  (loadCounts in desktop_home.html fetches all 16 index histories and the whole Sealed Deals
-  list on every visit; 2.05 MB on first load with gzip, vs 0.26 MB for the phone app). Option: one
-  small /list_counts route, or count only the market lists and fill the others in when opened.
-  (Search was already server-side, so the old "full-catalog browser loads" item is closed.)
 - [planned] Pull the shared frontend code (shell, API calls, charts, formatting, tracking)
   out of the individual pages. Step 1 done 2026-12-11 (`app_common.js`: lists, help entries,
   constants, formatting and pack-price helpers). Next: the near-identical API and tracking code
