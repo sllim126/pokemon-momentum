@@ -5,7 +5,7 @@ description: Ninja Spinner has launched in Japan! Mega Greninja ex dominates ear
 author: Adam Mills
 categories: Pokemon TCG News, Card Prices & Values, Japanese Sets, Spotlights, English Sets
 tags: Ninja Spinner, Chaos Rising, Pokémon TCG, Pokemon TCG Japan, Card Prices, Cards
-cover: 
+cover: ninja-spinner-mega-greninja-41f97edbe2
 old_path: /resources/most-valuable-cards-from-ninja-spinner-mega-greninja-ex-dominates-early-prices
 draft: false
 ---
