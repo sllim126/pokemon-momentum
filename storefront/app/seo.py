@@ -177,6 +177,44 @@ def plain_text(markdown_text: str, limit: int = 5000) -> str:
     return " ".join(text.split())[:limit]
 
 
+# Pokémon TCG series (era) by set-code prefix, longest prefix first. Google's "Trading Cards"
+# category asks for the series in the description; the codes are TCGplayer group codes for single
+# sets ("me03", "sv10", "m4") or a bare era code ("sv", "me") for products that span sets.
+SERIES_BY_CODE_PREFIX = (
+    ("swsh", "Sword & Shield"),
+    ("sv", "Scarlet & Violet"),
+    ("sm", "Sun & Moon"),
+    ("xy", "XY"),
+    ("me", "Mega Evolution"),
+    ("m", "Mega Evolution"),      # Japanese MEGA sets: m1L, m2a, m4 ...
+)
+
+
+def series_for(set_code: str | None) -> str:
+    """The series (era) name for a set code, or '' when the code is missing or unknown."""
+    code = (set_code or "").strip().lower()
+    for prefix, name in SERIES_BY_CODE_PREFIX:
+        if code.startswith(prefix):
+            return name
+    return ""
+
+
+def feed_description(product: dict) -> str:
+    """The feed's description: the product's own text plus a details line Google reads for
+    trading cards ("Game: ... Series: ... Set: ..."). Only the feed gets the line; the product
+    page shows the description as written. Accessories get no details line."""
+    details = ""
+    series = series_for(product.get("set_code"))
+    if product.get("kind") != "accessory" and series:
+        details = f"Game: Pokémon Trading Card Game. Series: {series}."
+        if product.get("set_name"):
+            details += f" Set: {product['set_name']}."
+    body = plain_text(product.get("description_md") or "") or product["title"]
+    if not details:
+        return body
+    return f"{body[:5000 - len(details) - 1]} {details}"   # stay within Google's 5,000
+
+
 def feed_shipping_cents(settings: Settings, price_cents: int, ship_class: str) -> int:
     """Shipping for one unit, as checkout charges it (orders.py): the class's flat rate, or
     nothing at or over the free-shipping line."""
@@ -205,7 +243,7 @@ def google_feed_xml(settings: Settings, products: list[dict]) -> str:
         lines.append("  <item>")
         tag("id", p["sku"])
         tag("title", p["title"][:150])
-        tag("description", plain_text(p["description_md"]) or p["title"])
+        tag("description", feed_description(p))
         tag("link", f"{settings.base_url}/p/{p['slug']}")
         tag("image_link", image_url(settings, p["images"][0]))
         for name in p["images"][1:1 + MAX_ADDITIONAL_IMAGES]:
