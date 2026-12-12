@@ -822,8 +822,8 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
   named only in the text, addresses /binders/sv6-5. SV4.5 is charcoal / silver / purple with the owner's
   mock-ups (2026-12-04). SV3.5 is white / teal / red pull with white pages and teal lettering
   (owner, 2026-12-07; mock-ups on its page, the open shot cropped from the colourway sheet). SV8.5 is mauve with an
-  iridescent rainbow edge, pink zipper, gold pull and sky-blue lining (owner, 2026-12-12; drawings
-  until the mock-ups arrive). Binder sizes, SV4.5 and SV3.5 deployed 2026-12-07 (17941dd). Waiting on the owner: mock-ups for the other designs, and
+  iridescent rainbow edge, pink zipper, gold pull and sky-blue lining (owner, 2026-12-12;
+  mock-ups on its page). Binder sizes, SV4.5 and SV3.5 deployed 2026-12-07 (17941dd). Waiting on the owner: mock-ups for the other designs, and
   Fry Day / Jack-o'-Lantern sample photos. Mock-ups are in docs/private/binder_previews/.
   Steps:
   1. Done 2026-12-04: rebuilt the `storefront/binders` work on this branch:
