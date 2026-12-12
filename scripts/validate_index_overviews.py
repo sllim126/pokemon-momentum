@@ -15,7 +15,8 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from scripts.dashboards.api import category_config, index_overview_snapshot_path
+from scripts.dashboards.market_indexes import index_overview_snapshot_path
+from scripts.dashboards.query_support import category_config
 from scripts.dashboards.index_config import INDEX_DEFINITIONS
 
 

@@ -20,8 +20,8 @@ SV100_GROUP_IDS = [
 #   a whole market) or "graded" (equal-weighted over PriceCharting graded prices; admin-only
 #   for now). Market Stats shows the groups separately. Default "eras".
 # - method: "top_n" (default: the top N cards by price, added up) or "equal_weight" (every
-#   product counts equally; see api._build_market_index_payload, or
-#   api._build_graded_index_payload for an index with a "grade").
+#   product counts equally; see market_indexes._build_market_index_payload, or
+#   market_indexes._build_graded_index_payload for an index with a "grade").
 # - kinds: for a market index, the productKind values included ("card" = singles, "sealed").
 # - grade, internal: see GRADED_INDEX_DEFINITIONS below.
 INDEX_DEFINITIONS = {
@@ -167,7 +167,7 @@ INDEX_DEFINITIONS.update(MARKET_INDEX_DEFINITIONS)
 
 
 # Graded market indexes (owner, 2026-12-03: build it, not public yet). Same equal-weighted
-# method over PriceCharting's daily graded prices (api._build_graded_index_payload).
+# method over PriceCharting's daily graded prices (market_indexes._build_graded_index_payload).
 # - grade: the pricecharting_prices column ("psa10", "grade9" = PriceCharting's graded 9 price).
 # - internal: True keeps it admin-only: /index-overview-data answers 404 to anyone else and
 #   the apps list it only for a signed-in admin. Remove the flag to publish it.

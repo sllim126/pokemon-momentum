@@ -128,6 +128,20 @@ def require_admin_user(
     return session_user
 
 
+# Moved from api.py 2026-12-12 (api.py split, stage 4): the unpublished-games gate in api.py and
+# the admin-only indexes in market_indexes.py both use it.
+def _is_admin_request(request: Request) -> bool:
+    """Whether the request carries a signed-in admin's token (header or cookie)."""
+    try:
+        require_admin_user(
+            authorization=request.headers.get("authorization"),
+            tracking_token=request.cookies.get("pm_tracking_token"),
+        )
+    except HTTPException:
+        return False
+    return True
+
+
 def verify_google_identity_token(credential: str) -> dict:
     """Check a Google sign-in credential with Google's tokeninfo endpoint and return its claims.
 

@@ -160,7 +160,7 @@ Other endpoints: `/search` (top search box), `/universe` (opening a card from a 
   address names. Picking cards inside a view still replaces the address (no entry per card).
 - **Indexes leave out cards with flip-flopping prices** (2026-11-05). A card whose market price
   jumped 3x or more day to day at least 4 times in the last 365 days is left out of the index
-  for its whole history (`UNSTABLE_*` and `_unstable_cards_cte` in `api.py`). The Method tab
+  for its whole history (`UNSTABLE_*` and `_unstable_cards_cte` in `market_indexes.py`). The Method tab
   lists the left-out cards that could have qualified. Base Set Charizard 1st Edition (27 jumps
   between ~$400 and $10,000) had made WOTC 100 move 25-38% in a day on 56 days.
 - **"In plain words"** (2026-12-04, owner: "explain it like I'm 5"): lists with a `plain` field in

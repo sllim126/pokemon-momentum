@@ -920,3 +920,14 @@ CASE
   ELSE 'Legacy'
 END
 """.strip()
+
+
+# Moved from api.py 2026-12-12 (api.py split, stage 4): api.py and market_indexes.py both use it.
+def _safe_float(value, default: float = 0.0) -> float:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return default
+    if pd.isna(number):
+        return default
+    return number

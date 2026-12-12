@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-12 (api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-12 (api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,16 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-12 api.py split, stage 4: the Market Stats indexes (era, market and graded; building,
+  snapshots, cache and /index-overview-data) moved unchanged to
+  `scripts/dashboards/market_indexes.py` (1,026 lines; api.py 5,928 -> 4,955).
+  `_safe_float` moved to query_support.py and `_is_admin_request` to tracking_routes.py, since
+  both files use them. The nightly snapshot job and the snapshot checker import from the new
+  file, so the nightly job no longer loads the whole web app. Checked: moved code identical
+  statement by statement; same 95 routes in the same order; all 24 indexes built from the real
+  data with old and new code match (the 14 era indexes exactly; the 10 market and graded ones
+  within 1e-9, the same last-digit noise two runs of the old code show, from DuckDB's parallel
+  sums); live and branch serve the same answers; 367 tests pass.
 - 2026-12-12 api.py split, stage 3: bug reports and the owner's review notes moved unchanged to
   `scripts/dashboards/feedback_routes.py` (251 lines, a router api.py registers; api.py 6,121 ->
   5,928): the anonymous Feedback form with its limits, review notes and attachments, the admin
@@ -1493,8 +1503,8 @@ Active Queue
   2. [done 2026-12-12] Sign-in, accounts and saved lists -> `tracking_routes.py` (an APIRouter).
      /tracking/items/resolve stays in api.py until stage 6 (it calls universe()).
   3. [done 2026-12-12] Bug reports and review notes -> `feedback_routes.py`.
-  4. [next] Index building (~900 lines).
-  5. Budget builders.
+  4. [done 2026-12-12] Index building -> `market_indexes.py`.
+  5. [next] Budget builders.
   6. Search, catalog and screeners. Then drop the imports earlier stages left unused in api.py
      (requests, csv, hashlib, urllib, DB_PATH, PRODUCT_CLASS_SQL, PRODUCT_KIND_SQL,
      build_premium_rarity_filter; six tests patch `api.requests.get`, so move those first).

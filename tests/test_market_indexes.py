@@ -1,6 +1,6 @@
 """Market and graded indexes: equal-weighted, cleaned prices, clipped moves, bad jumps left out.
 
-api._build_market_index_payload (TCGplayer prices) and api._build_graded_index_payload
+market_indexes._build_market_index_payload (TCGplayer prices) and market_indexes._build_graded_index_payload
 (PriceCharting graded prices) run against a few made-up products in an in-memory DuckDB, so
 each rule can be checked with numbers worked out by hand. Also: graded indexes are admin-only,
 and an index page's own ?tab= link isn't forwarded as an old dashboard link.
@@ -12,7 +12,7 @@ from unittest import mock
 
 import duckdb
 
-from scripts.dashboards import api
+from scripts.dashboards import api, market_indexes
 from scripts.dashboards.index_config import INDEX_DEFINITIONS
 
 D0 = date(2026, 11, 1)
@@ -46,7 +46,7 @@ class MarketIndexTests(unittest.TestCase):
             "build_metadata_cte": lambda *_a, cte_name="metadata", **_k: f"{cte_name} AS (SELECT * FROM meta_t)",
             "db_has_table": lambda table: table == "pokemon_odd_sale_overrides",
         }.items():
-            patcher = mock.patch.object(api, name, value)
+            patcher = mock.patch.object(market_indexes, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
 
@@ -63,7 +63,7 @@ class MarketIndexTests(unittest.TestCase):
                 self.con.execute("INSERT INTO prices_t VALUES (3, 1, ?, 'Normal', ?, ?)", [product_id, day(n), price])
 
     def build(self, key="market_all"):
-        return api._build_index_overview_payload(3, key)
+        return market_indexes._build_index_overview_payload(3, key)
 
     def levels(self, payload):
         return [round(row["index_level"], 2) for row in payload["series"]]
@@ -122,7 +122,7 @@ class MarketIndexTests(unittest.TestCase):
 
 
 class GradedIndexTests(unittest.TestCase):
-    """Graded market indexes (api._build_graded_index_payload) over a made-up PriceCharting table."""
+    """Graded market indexes (market_indexes._build_graded_index_payload) over a made-up PriceCharting table."""
 
     def setUp(self):
         self.con = duckdb.connect()
@@ -135,7 +135,7 @@ class GradedIndexTests(unittest.TestCase):
             return [d[0] for d in cursor.description], cursor.fetchall()
 
         for name, value in {"q": run, "db_has_table": lambda table: table == "pricecharting_prices"}.items():
-            patcher = mock.patch.object(api, name, value)
+            patcher = mock.patch.object(market_indexes, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
 
@@ -149,7 +149,7 @@ class GradedIndexTests(unittest.TestCase):
             )
 
     def levels(self, key="graded_psa10", category_id=3):
-        return [round(row["index_level"], 2) for row in api._build_index_overview_payload(category_id, key)["series"]]
+        return [round(row["index_level"], 2) for row in market_indexes._build_index_overview_payload(category_id, key)["series"]]
 
     def test_every_card_counts_equally(self):
         self.add(1, [100, 120])    # +20%
@@ -159,7 +159,7 @@ class GradedIndexTests(unittest.TestCase):
     def test_a_card_with_a_3x_jump_is_left_out(self):
         self.add(1, [100, 110, 110])
         self.add(2, [3000, 3000, 900000])  # bad data: left out of the whole history
-        payload = api._build_index_overview_payload(3, "graded_psa10")
+        payload = market_indexes._build_index_overview_payload(3, "graded_psa10")
         self.assertEqual([round(r["index_level"], 2) for r in payload["series"]], [1000.0, 1100.0, 1100.0])
         self.assertEqual(payload["jumped_left_out"], 1)
         self.assertEqual(payload["jumped_examples"][0]["product_name"], "Card 2")
@@ -183,22 +183,22 @@ class GradedIndexAccessTests(unittest.TestCase):
     def test_not_admin_gets_404(self):
         from fastapi import HTTPException
 
-        with mock.patch.object(api, "_is_admin_request", return_value=False):
+        with mock.patch.object(market_indexes, "_is_admin_request", return_value=False):
             with self.assertRaises(HTTPException) as caught:
-                api.index_overview_data(self.request(), category_id=3, index="graded_psa10")
+                market_indexes.index_overview_data(self.request(), category_id=3, index="graded_psa10")
         self.assertEqual(caught.exception.status_code, 404)
 
     def test_admin_gets_it_privately(self):
         payload = {"index_key": "graded_psa10", "series": []}
-        with mock.patch.object(api, "_is_admin_request", return_value=True), \
-                mock.patch.object(api, "_index_overview_payload_cached", return_value=payload):
-            response = api.index_overview_data(self.request(), category_id=3, index="graded_psa10")
+        with mock.patch.object(market_indexes, "_is_admin_request", return_value=True), \
+                mock.patch.object(market_indexes, "_index_overview_payload_cached", return_value=payload):
+            response = market_indexes.index_overview_data(self.request(), category_id=3, index="graded_psa10")
         self.assertEqual(response.headers["cache-control"], "private, no-store")
 
     def test_public_indexes_need_no_sign_in(self):
-        with mock.patch.object(api, "_is_admin_request", side_effect=AssertionError("not checked")), \
-                mock.patch.object(api, "_index_overview_payload_cached", return_value={"index_key": "market_all"}):
-            self.assertEqual(api.index_overview_data(self.request(), category_id=3, index="market_all"), {"index_key": "market_all"})
+        with mock.patch.object(market_indexes, "_is_admin_request", side_effect=AssertionError("not checked")), \
+                mock.patch.object(market_indexes, "_index_overview_payload_cached", return_value={"index_key": "market_all"}):
+            self.assertEqual(market_indexes.index_overview_data(self.request(), category_id=3, index="market_all"), {"index_key": "market_all"})
 
 
 class IndexTabLinkTests(unittest.TestCase):
