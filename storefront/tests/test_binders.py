@@ -177,7 +177,7 @@ def test_photos_replace_the_drawings_when_their_files_exist(imported, tmp_path):
         html = client.get("/binders/test-navy").text
         assert 'src="/binder-photos/test-navy/front-1200.webp"' in html and "missing" not in html
         assert 'alt="Test Navy binder, back cover with the Poke6s mark"' in html
-        assert "Reference design" in html and 'class="binder-art"' not in html
+        assert "Mock-up images, for reference only" in html and "photos of the real binder" in html and 'class="binder-art"' not in html
         assert 'class="binder-art"' in client.get("/binders/test-plain").text     # drawings without photos
         assert '/binder-photos/test-navy/front-480.webp' in client.get("/binders").text
         r = client.get("/binder-photos/test-navy/open-480.webp")
