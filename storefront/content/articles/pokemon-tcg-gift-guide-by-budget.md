@@ -5,7 +5,7 @@ description: What to buy a Pokémon card fan this year at every budget, from a $
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, Gift Guide, Sealed, Elite Trainer Boxes, Booster Boxes, Holiday
-cover: 
+cover: gift-guide-pack-to-box-792d6ca480
 old_path: 
 draft: false
 ---

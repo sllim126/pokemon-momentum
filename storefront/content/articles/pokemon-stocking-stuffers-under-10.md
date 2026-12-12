@@ -5,7 +5,7 @@ description: Under $10 buys one new English pack, three Japanese packs, or the c
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, Gift Guide, Holiday, Booster Packs, Japanese Pokémon Cards, Single Cards
-cover:
+cover: stocking-stuffer-packs-b3928f436d
 old_path:
 draft: false
 ---
