@@ -33,7 +33,8 @@ The goal is simple: make it easier to spot what is moving, what may be starting 
 - `/mobile`
   - the mobile app on any device (`/mobile-classic` and `/mobile-rebuild` forward here)
 - `/buy`, `/discover`, `/research`, `/track`, `/learn`
-  - area landing pages built from the shared header's menu (`site_shell.js`)
+  - the header's area links; the server forwards each to its app view (their landing pages
+    were deleted on 2026-12-12)
 - `/collector-hub`, `/placeholders`
   - moved to poke6s.com on 2026-11-20 (the store); these addresses redirect there
 - `/dashboard-dev`

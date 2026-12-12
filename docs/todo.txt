@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-12 (Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-12 (Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,14 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-12 Old standalone pages deleted (code review, item 5): set_explorer.html,
+  budget_builder.html, sealed_deals.html, index_overview_hub.html, index_overview_detail.html,
+  area_hub.html and dashboard_common.js (4,900 lines), plus the April dashboard backup (8,800), with
+  their 23 routes and the area hub's tool lists in site_shell.js. Nothing could reach them:
+  since 2026-12-02 every visit to their addresses is forwarded to the apps, which still happens
+  (a test checks each address on desktop and phone). Last copies: git tag
+  `backup/before-old-pages-cleanup-2026-12-12`. index_overview_maintenance.md rewritten for
+  the apps.
 - 2026-12-12 December blog posts all drafted. Japanese post live Dec 12 (first line changed to
   match its title, owner); Pokémon tax post scheduled Dec 15 (Dec 11 prices; trainer filter fixed,
   67 trainer SIRs not 43). Refreshed to Dec 11: 30th Celebration (now uses the Dec 5-11 median
@@ -1176,9 +1184,6 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
     the old page pulled down);
   - Quick Buy Targets: the 95% / 90% / ... / 60% of market ladder next to the Deal Checker's
     "pay up to".
-- [idea] Delete the old standalone pages sealed_deals.html, budget_builder.html and
-  set_explorer.html (and their routes' FileResponse code): since 2026-12-02 every visitor to
-  their addresses is forwarded to the app, so nothing shows them. Keep the redirects.
 - [parked] Phone charts: the desktop's five date labels and January 1 year lines (desktop
   2026-11-05, `drawChart` in desktop_home.html). Owner: hold off on the phone for now.
 - [planned] Mobile interface testing (owner, 2026-10-21): now part of the new mobile app

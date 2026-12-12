@@ -16,7 +16,9 @@ visitors from each older page to the matching view, so bookmarks, shared links a
 shared header's menu links (which still name the older pages) keep working. Since
 2026-12-02 phones and tablets are forwarded too for the standalone pages (Sealed Deals,
 Budget Builder, Set Explorer, the index pages and the old area pages): "/" is the phone app
-there and reads the same `?list=` keys, and the old pages didn't fit a phone. Old dashboard
+there and reads the same `?list=` keys, and the old pages didn't fit a phone. Those pages
+were deleted on 2026-12-12 (git tag `backup/before-old-pages-cleanup-2026-12-12`); only the
+forwarding remains. Old dashboard
 links, `/home-preview` and `/mobile?mode=tracked` are still forwarded on desktop only.
 
 | Older address | Desktop app view |
