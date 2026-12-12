@@ -7,6 +7,7 @@ from unittest.mock import Mock, patch
 from fastapi.testclient import TestClient
 
 from scripts.dashboards import api
+from scripts.dashboards import feedback_routes
 from scripts.dashboards import sealed_packs
 from scripts.dashboards import tracking_routes
 from scripts.dashboards import tracking_store
@@ -72,26 +73,26 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(self.client.get("/index-overview-data?index=sv100&refresh=true").status_code, 401)
 
     def test_feedback_form_is_rate_limited_per_address(self):
-        api._feedback_times.clear()
-        self.addCleanup(api._feedback_times.clear)
+        feedback_routes._feedback_times.clear()
+        self.addCleanup(feedback_routes._feedback_times.clear)
         body = {"title": "Chart broken", "details": "The chart did not load on the card page."}
         headers = {"x-forwarded-for": "203.0.113.9"}
-        with patch.object(api, "create_bug_report", return_value=1):
+        with patch.object(feedback_routes, "create_bug_report", return_value=1):
             codes = [self.client.post("/bug_reports", json=body, headers=headers).status_code
-                     for _ in range(api.FEEDBACK_PER_HOUR + 1)]
+                     for _ in range(feedback_routes.FEEDBACK_PER_HOUR + 1)]
             other = self.client.post("/bug_reports", json=body, headers={"x-forwarded-for": "203.0.113.10"})
-        self.assertEqual(codes[:-1], [200] * api.FEEDBACK_PER_HOUR)
+        self.assertEqual(codes[:-1], [200] * feedback_routes.FEEDBACK_PER_HOUR)
         self.assertEqual(codes[-1], 429)
         self.assertEqual(other.status_code, 200)
 
     def test_feedback_text_is_trimmed(self):
-        api._feedback_times.clear()
-        self.addCleanup(api._feedback_times.clear)
-        with patch.object(api, "create_bug_report", return_value=1) as create_mock:
+        feedback_routes._feedback_times.clear()
+        self.addCleanup(feedback_routes._feedback_times.clear)
+        with patch.object(feedback_routes, "create_bug_report", return_value=1) as create_mock:
             self.client.post("/bug_reports", json={"title": "x" * 1000, "details": "y" * 20000})
         saved = create_mock.call_args[0][0]
-        self.assertEqual(len(saved["title"]), api.FEEDBACK_FIELD_LIMITS["title"])
-        self.assertEqual(len(saved["details"]), api.FEEDBACK_FIELD_LIMITS["details"])
+        self.assertEqual(len(saved["title"]), feedback_routes.FEEDBACK_FIELD_LIMITS["title"])
+        self.assertEqual(len(saved["details"]), feedback_routes.FEEDBACK_FIELD_LIMITS["details"])
 
     def test_home_serves_desktop_app_on_desktop(self):
         response = self.client.get("/", headers={"user-agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/120"})
@@ -1066,7 +1067,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertIn("OFFSET 1000", sql)
         self.assertIn("LIMIT 500", sql)
 
-    @patch.object(api, "create_bug_report", return_value=17)
+    @patch.object(feedback_routes, "create_bug_report", return_value=17)
     def test_bug_report_submission_persists_structured_payload(self, create_bug_report_mock):
         response = self.client.post(
             "/bug_reports",
@@ -1111,10 +1112,10 @@ class ApiRouteTests(unittest.TestCase):
         response = self.client.post("/m-next/review-notes", data={"details": "A private review note"})
         self.assertEqual(response.status_code, 401)
 
-    @patch.object(api, "create_bug_report", return_value=42)
+    @patch.object(feedback_routes, "create_bug_report", return_value=42)
     @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_mobile_review_note_saves_context_and_multiple_files(self, _get_session_user_mock, create_mock):
-        with TemporaryDirectory() as tmpdir, patch.object(api, "REVIEW_NOTE_ATTACHMENTS_DIR", Path(tmpdir)):
+        with TemporaryDirectory() as tmpdir, patch.object(feedback_routes, "REVIEW_NOTE_ATTACHMENTS_DIR", Path(tmpdir)):
             response = self.client.post(
                 "/m-next/review-notes",
                 cookies={"pm_tracking_token": "token"},
@@ -1143,7 +1144,7 @@ class ApiRouteTests(unittest.TestCase):
     @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_mobile_review_attachment_download_is_admin_only(self, _get_session_user_mock):
         stored_name = "a" * 32
-        with TemporaryDirectory() as tmpdir, patch.object(api, "REVIEW_NOTE_ATTACHMENTS_DIR", Path(tmpdir)):
+        with TemporaryDirectory() as tmpdir, patch.object(feedback_routes, "REVIEW_NOTE_ATTACHMENTS_DIR", Path(tmpdir)):
             (Path(tmpdir) / stored_name).write_bytes(b"private file")
             response = self.client.get(
                 f"/m-next/review-attachments/{stored_name}",
@@ -1166,7 +1167,7 @@ class ApiRouteTests(unittest.TestCase):
         for gone in ("/supplier-profitability/data", "/supplier-pricing/enrich", "/supplier-pricing/save"):
             self.assertEqual(self.client.post(gone, json={}, cookies={"pm_tracking_token": "token"}).status_code, 404, gone)
 
-    @patch.object(api, "create_bug_report", return_value=43)
+    @patch.object(feedback_routes, "create_bug_report", return_value=43)
     @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_review_note_records_the_desktop_app_page_and_ignores_unknown_pages(self, _get_session_user_mock, create_mock):
         for page_path, expected in (("/", "/"), ("/admin", "/m-next")):
@@ -1184,7 +1185,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertIn("showReviewTab();", html)
         self.assertIn('page_path: "/"', html)
 
-    @patch.object(api, "list_bug_reports", return_value=[{"id": 1, "title": "Example"}])
+    @patch.object(feedback_routes, "list_bug_reports", return_value=[{"id": 1, "title": "Example"}])
     def test_bug_report_list_route_returns_items(self, list_bug_reports_mock):
         with patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})()):
             response = self.client.get("/bug_reports?limit=50", cookies={"pm_tracking_token": "token"})
