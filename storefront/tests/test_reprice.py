@@ -17,7 +17,7 @@ def product(sku: str, now_cents: int, tcg_id: str = "1") -> dict:
 
 
 def test_min_price_is_a_floor_even_above_break_even():
-    # Market $25 -> rule $22.99; break-even for a $20 cost is ~$21.29 -> $21.99; min_price $29.99 wins.
+    # Market $25 -> rule $22.99; the floor for a $20 cost is ~$23.08 -> $23.99; min_price $29.99 wins.
     result = reprice.plan([product("A", 3499)], {"A": COST}, {"products": {"1": {"price": 25}}},
                           {"A": "market_minus_5_pct_99_with_floor"}, min_prices={"A": 29.99})
     item = result["priced"][0]
@@ -28,7 +28,7 @@ def test_break_even_still_applies_without_min_price():
     result = reprice.plan([product("A", 3499)], {"A": COST}, {"products": {"1": {"price": 10}}},
                           {"A": "market"})
     item = result["priced"][0]
-    assert item["new"] >= 2129 and item["new"] % 100 == 99 and item["raised"]
+    assert item["new"] >= 2308 and item["new"] % 100 == 99 and item["raised"]
 
 
 def test_no_cost_means_no_change():
@@ -74,3 +74,13 @@ def test_old_database_without_the_switch(tmp_path):
                 "tcgplayer_product_ids TEXT, visible INTEGER, stock INTEGER, track_stock INTEGER)")
     con.execute("INSERT INTO products VALUES (1, 'A', 'A', 999, NULL, '1', 1, 1, 1)")
     assert reprice.load_products(con)[0]["price_manual"] == 0
+
+
+def test_floor_keeps_ten_percent_profit():
+    # $20 cost, buyer pays shipping: (20 * 1.10 + 0.30) / (1 - 0.029 - 0.005) = $23.08.
+    paid, free = reprice.break_even(COST, 150)
+    assert round(paid, 2) == 23.08
+    # Free shipping also covers the $8 label and $1 packing: (22 + 9 + 0.30) / 0.966 = $32.40.
+    assert round(free, 2) == 32.40
+    keep = (paid * (1 - reprice.CARD_RATE - reprice.TAX_RATE)) - reprice.CARD_FIXED
+    assert round(keep - COST["unit_cost"], 2) == 2.00     # 10% of the $20 cost
