@@ -585,7 +585,7 @@ list, not here.
     get refined first. They are not needed to finish Phase 5.
 - **Pictures.** Fry Day and Jack-o'-Lantern use the owner's photos of the real samples.
   Designs without a sample use the owner's AI mock-ups (front, open, zipper, spine, back),
-  captioned "Reference design. The finished binder may look slightly different." The drawn
+  captioned "Mock-up images, for reference only. The finished binder may look slightly different, and we'll replace these with photos of the real binder as soon as we can." (wording changed 2026-12-12, owner) The drawn
   cover stays as the fallback for designs with neither. Mock-ups must show nothing the binder
   won't have (no set names, logos or artwork).
 - **Binders only.** Accessories (spine tags, keychains, a deep storage shelf) are ideas in
