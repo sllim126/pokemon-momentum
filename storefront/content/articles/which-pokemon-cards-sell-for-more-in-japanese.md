@@ -9,7 +9,7 @@ cover:
 old_path: 
 draft: false
 ---
-Short answer: They don't. Well, most of them don't immediately, but as time progresses, things change. If you buy the Japanese version of a recent chase card, you'll usually pay about half what the English one costs. But go back to the first year of Scarlet & Violet and it flips: nearly every top card from 2023 now sells for more in Japanese, and a few sell for several times as much.
+Short answer: Mostly the older ones. Most of them don't immediately, but as time progresses, things change. If you buy the Japanese version of a recent chase card, you'll usually pay about half what the English one costs. But go back to the first year of Scarlet & Violet and it flips: nearly every top card from 2023 now sells for more in Japanese, and a few sell for several times as much.
 
 > Prices are TCGplayer market prices as of December 10, 2026. Japanese prices are what US buyers pay for imported Japanese cards on TCGplayer, in dollars. Card names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.
 
