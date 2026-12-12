@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from scripts.dashboards import api, tracking_store
+from scripts.dashboards import api, tracking_routes, tracking_store
 
 MARKET = "https://market.poke6s.com"
 
@@ -25,7 +25,7 @@ class SharedSessionTests(unittest.TestCase):
         self.client = TestClient(api.app, base_url=MARKET, follow_redirects=False)
 
     def test_google_sign_in_sets_the_shared_cookie(self):
-        with patch.object(api, "verify_google_identity_token",
+        with patch.object(tracking_routes, "verify_google_identity_token",
                           return_value={"email": "collector@example.com", "sub": "abc"}):
             response = self.client.post("/tracking/google_session", json={"credential": "g"})
         self.assertEqual(response.status_code, 200)
@@ -36,7 +36,7 @@ class SharedSessionTests(unittest.TestCase):
 
     def test_no_shared_cookie_off_the_domain(self):
         lan = TestClient(api.app, base_url="http://192.168.1.240:8001")
-        with patch.object(api, "verify_google_identity_token",
+        with patch.object(tracking_routes, "verify_google_identity_token",
                           return_value={"email": "collector@example.com", "sub": "abc"}):
             response = lan.post("/tracking/google_session", json={"credential": "g"})
         self.assertEqual(response.status_code, 200)
@@ -51,7 +51,7 @@ class SharedSessionTests(unittest.TestCase):
         self.client.cookies.set("pm_tracking_token", token)
         response = self.client.get("/account/store")
         self.assertEqual(response.status_code, 303)
-        self.assertEqual(response.headers["location"], api.STORE_ACCOUNT_URL)
+        self.assertEqual(response.headers["location"], tracking_routes.STORE_ACCOUNT_URL)
         self.assertIn(f"poke6s_session={token}", response.headers["set-cookie"])
         # A stale token is treated as signed out.
         self.client.cookies.set("pm_tracking_token", "not-a-session")
@@ -62,7 +62,7 @@ class SharedSessionTests(unittest.TestCase):
         token = tracking_store.create_session(self.user_id)
         self.client.cookies.set("poke6s_session", token)
         response = self.client.get("/account/sign-out")
-        self.assertEqual(response.headers["location"], api.STORE_HOME_URL)
+        self.assertEqual(response.headers["location"], tracking_routes.STORE_HOME_URL)
         self.assertIn('poke6s_session=""', response.headers["set-cookie"])
         self.assertIsNone(tracking_store.get_session_user(token))
         # The market's own sign-out clears it too.

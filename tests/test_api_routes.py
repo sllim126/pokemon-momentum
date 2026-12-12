@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from scripts.dashboards import api
 from scripts.dashboards import sealed_packs
+from scripts.dashboards import tracking_routes
 from scripts.dashboards import tracking_store
 
 # Routes such as the Budget Builder write to the tracking SQLite database (pick history for
@@ -383,7 +384,7 @@ class ApiRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 401)
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_admin_hub_serves_html_for_admin(self, _get_session_user_mock):
         response = self.client.get("/admin", cookies={"pm_tracking_token": "token"})
 
@@ -422,7 +423,19 @@ class ApiRouteTests(unittest.TestCase):
         # docs/api_routes.md is the handover map of the server; a new route must be listed there.
         doc = (Path(__file__).resolve().parents[1] / "docs" / "api_routes.md").read_text(encoding="utf-8")
         missing = []
-        for route in api.app.routes:
+
+        def all_routes(routes):
+            # Routers added with app.include_router (tracking_routes.py) appear as one entry
+            # holding the router (FastAPI 0.139); list the routes inside them too.
+            for route in routes:
+                if hasattr(route, "original_router"):
+                    yield from all_routes(route.original_router.routes)
+                else:
+                    yield route
+
+        paths = [getattr(route, "path", "") for route in all_routes(api.app.routes)]
+        self.assertIn("/tracking/google_session", paths)  # the included router was walked
+        for route in all_routes(api.app.routes):
             path = getattr(route, "path", "")
             if not path or path in ("/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"):
                 continue
@@ -440,7 +453,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 301)
         self.assertEqual(response.headers["location"], "https://poke6s.com/binder-art")
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_retired_squarespace_tools_send_old_bookmarks_to_admin(self, _get_session_user_mock):
         # Retired 2026-11-20 (storefront plan D11); their upload and download routes are gone.
         for path in ("/pricing-upload", "/single-listings-upload"):
@@ -464,7 +477,7 @@ class ApiRouteTests(unittest.TestCase):
                      "/eod/series?code=1"):
             self.assertEqual(self.client.get(path).status_code, 404)
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_bug_reports_page_serves_html(self, _get_session_user_mock):
         response = self.client.get("/bug-reports", cookies={"pm_tracking_token": "token"})
 
@@ -472,7 +485,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertIn("text/html", response.headers["content-type"])
         self.assertIn("Bug Reports", response.text)
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "collector1", "user_id": 2})())
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "collector1", "user_id": 2})())
     def test_admin_pages_block_non_admin_users(self, _get_session_user_mock):
         response = self.client.get("/bug-reports", cookies={"pm_tracking_token": "token"})
 
@@ -1099,7 +1112,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 401)
 
     @patch.object(api, "create_bug_report", return_value=42)
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_mobile_review_note_saves_context_and_multiple_files(self, _get_session_user_mock, create_mock):
         with TemporaryDirectory() as tmpdir, patch.object(api, "REVIEW_NOTE_ATTACHMENTS_DIR", Path(tmpdir)):
             response = self.client.post(
@@ -1127,7 +1140,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertTrue(context["review_note"])
         self.assertEqual([item["filename"] for item in context["attachments"]], ["screen.png", "notes.txt"])
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_mobile_review_attachment_download_is_admin_only(self, _get_session_user_mock):
         stored_name = "a" * 32
         with TemporaryDirectory() as tmpdir, patch.object(api, "REVIEW_NOTE_ATTACHMENTS_DIR", Path(tmpdir)):
@@ -1140,7 +1153,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(response.content, b"private file")
         self.assertEqual(response.headers["x-content-type-options"], "nosniff")
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_supplier_pages_moved_to_the_store_admin(self, _get_session_user_mock):
         """Supplier Profitability moved 2026-11-21, Supplier Pricing 2026-11-22; the code and its
         tests are in storefront/admin/ (supplier_profit.py, supplier_quotes.py) and
@@ -1154,7 +1167,7 @@ class ApiRouteTests(unittest.TestCase):
             self.assertEqual(self.client.post(gone, json={}, cookies={"pm_tracking_token": "token"}).status_code, 404, gone)
 
     @patch.object(api, "create_bug_report", return_value=43)
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_review_note_records_the_desktop_app_page_and_ignores_unknown_pages(self, _get_session_user_mock, create_mock):
         for page_path, expected in (("/", "/"), ("/admin", "/m-next")):
             response = self.client.post(
@@ -1173,20 +1186,20 @@ class ApiRouteTests(unittest.TestCase):
 
     @patch.object(api, "list_bug_reports", return_value=[{"id": 1, "title": "Example"}])
     def test_bug_report_list_route_returns_items(self, list_bug_reports_mock):
-        with patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})()):
+        with patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})()):
             response = self.client.get("/bug_reports?limit=50", cookies={"pm_tracking_token": "token"})
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"items": [{"id": 1, "title": "Example"}]})
         list_bug_reports_mock.assert_called_once_with(limit=50)
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "collector1", "user_id": 2})())
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "collector1", "user_id": 2})())
     def test_bug_report_list_route_blocks_non_admin(self, _get_session_user_mock):
         response = self.client.get("/bug_reports?limit=50", cookies={"pm_tracking_token": "token"})
 
         self.assertEqual(response.status_code, 403)
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@example.com", "user_id": 1})())
     def test_tracking_session_status_returns_admin_flag(self, _get_session_user_mock):
         response = self.client.get("/tracking/session", headers={"Authorization": "Bearer token"})
 
@@ -1196,11 +1209,11 @@ class ApiRouteTests(unittest.TestCase):
 
     def test_admin_requires_exact_admin_email(self):
         # The admin list is set for tests in tests/conftest.py (owner@example.com).
-        self.assertTrue(api.is_admin_username("OWNER@example.com "))
+        self.assertTrue(tracking_routes.is_admin_username("OWNER@example.com "))
         for lookalike in ("owner", "owner@evil.example", "owner@example.com.evil.example", ""):
-            self.assertFalse(api.is_admin_username(lookalike), lookalike)
+            self.assertFalse(tracking_routes.is_admin_username(lookalike), lookalike)
 
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@evil.example", "user_id": 3})())
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "owner@evil.example", "user_id": 3})())
     def test_admin_pages_reject_lookalike_usernames(self, _get_session_user_mock):
         response = self.client.get("/supplier-pricing", cookies={"pm_tracking_token": "token"})
 
@@ -1214,7 +1227,7 @@ class ApiRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 410)
 
-    @patch.object(api, "GOOGLE_CLIENT_ID", "google-client-id")
+    @patch.object(tracking_routes, "GOOGLE_CLIENT_ID", "google-client-id")
     def test_tracking_auth_config_exposes_google_client_state(self):
         response = self.client.get("/tracking/auth_config")
 
@@ -1224,9 +1237,9 @@ class ApiRouteTests(unittest.TestCase):
             {"google_enabled": True, "google_client_id": "google-client-id"},
         )
 
-    @patch.object(api, "create_session", return_value="session-token")
-    @patch.object(api, "get_user_by_username", return_value={"id": 7, "username": "collector@example.com"})
-    @patch.object(api, "verify_google_identity_token", return_value={"email": "collector@example.com", "sub": "abc123"})
+    @patch.object(tracking_routes, "create_session", return_value="session-token")
+    @patch.object(tracking_routes, "get_user_by_username", return_value={"id": 7, "username": "collector@example.com"})
+    @patch.object(tracking_routes, "verify_google_identity_token", return_value={"email": "collector@example.com", "sub": "abc123"})
     def test_tracking_google_session_reuses_existing_user(
         self,
         verify_google_identity_token_mock,
@@ -1243,10 +1256,10 @@ class ApiRouteTests(unittest.TestCase):
         get_user_by_username_mock.assert_called_once_with("collector@example.com")
         create_session_mock.assert_called_once_with(7)
 
-    @patch.object(api, "create_session", return_value="session-token")
-    @patch.object(api, "create_google_user", return_value=11)
-    @patch.object(api, "get_user_by_username", return_value=None)
-    @patch.object(api, "verify_google_identity_token", return_value={"email": "newuser@example.com", "sub": "abc123"})
+    @patch.object(tracking_routes, "create_session", return_value="session-token")
+    @patch.object(tracking_routes, "create_google_user", return_value=11)
+    @patch.object(tracking_routes, "get_user_by_username", return_value=None)
+    @patch.object(tracking_routes, "verify_google_identity_token", return_value={"email": "newuser@example.com", "sub": "abc123"})
     def test_tracking_google_session_creates_missing_user(
         self,
         verify_google_identity_token_mock,
@@ -1263,8 +1276,8 @@ class ApiRouteTests(unittest.TestCase):
         create_google_user_mock.assert_called_once_with("newuser@example.com")
         create_session_mock.assert_called_once_with(11)
 
-    @patch.object(api, "delete_user")
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "collector@example.com", "user_id": 9})())
+    @patch.object(tracking_routes, "delete_user")
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "collector@example.com", "user_id": 9})())
     def test_tracking_account_delete_requires_session_but_not_pin(self, _get_session_user_mock, delete_user_mock):
         response = self.client.request("DELETE", "/tracking/account", headers={"Authorization": "Bearer token"})
 
@@ -1272,7 +1285,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(response.json(), {"ok": True})
         delete_user_mock.assert_called_once_with(9)
 
-    @patch.object(api, "list_saved_views_for_user", return_value=[{
+    @patch.object(tracking_routes, "list_saved_views_for_user", return_value=[{
         "id": 12,
         "name": "Stamped Movers",
         "category_id": 3,
@@ -1281,7 +1294,7 @@ class ApiRouteTests(unittest.TestCase):
         "updated_at": "2026-05-13T09:03:00+00:00",
         "state_json": '{"category_id": 3, "tab": "group_products", "segment": "cards"}',
     }])
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "collector@example.com", "user_id": 9})())
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "collector@example.com", "user_id": 9})())
     def test_tracking_saved_views_list_returns_saved_view_payload(self, _get_session_user_mock, list_saved_views_mock):
         response = self.client.get("/tracking/views", headers={"Authorization": "Bearer token"})
 
@@ -1292,7 +1305,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertTrue(payload["items"][0]["ticker_enabled"])
         list_saved_views_mock.assert_called_once_with(9)
 
-    @patch.object(api, "save_saved_view", return_value={
+    @patch.object(tracking_routes, "save_saved_view", return_value={
         "id": 12,
         "name": "Stamped Movers",
         "category_id": 3,
@@ -1301,7 +1314,7 @@ class ApiRouteTests(unittest.TestCase):
         "updated_at": "2026-05-13T09:03:00+00:00",
         "state_json": '{"category_id": 3, "tab": "group_products", "segment": "cards", "browse_set_filters": ["hits"]}',
     })
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "collector@example.com", "user_id": 9})())
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "collector@example.com", "user_id": 9})())
     def test_tracking_saved_views_upsert_normalizes_state(self, _get_session_user_mock, save_saved_view_mock):
         response = self.client.post(
             "/tracking/views",
@@ -1324,8 +1337,8 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(save_saved_view_mock.call_args.kwargs["name"], "Stamped Movers")
         self.assertTrue(save_saved_view_mock.call_args.kwargs["ticker_enabled"])
 
-    @patch.object(api, "delete_saved_view")
-    @patch.object(api, "get_session_user", return_value=type("SessionUser", (), {"username": "collector@example.com", "user_id": 9})())
+    @patch.object(tracking_routes, "delete_saved_view")
+    @patch.object(tracking_routes, "get_session_user", return_value=type("SessionUser", (), {"username": "collector@example.com", "user_id": 9})())
     def test_tracking_saved_views_delete_scopes_to_signed_in_user(self, _get_session_user_mock, delete_saved_view_mock):
         response = self.client.request("DELETE", "/tracking/views/12", headers={"Authorization": "Bearer token"})
 

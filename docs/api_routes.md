@@ -3,8 +3,9 @@
 Last reviewed: 2026-12-12
 
 Every route served by `scripts/dashboards/api.py` (FastAPI, port 8001 in the container,
-public at market.poke6s.com). `tests/test_api_routes.py::test_every_route_is_in_the_route_reference`
-fails when a route exists in `api.py` but not in this file, so add a line here when you add a
+public at market.poke6s.com), including the route files it registers (`tracking_routes.py`,
+since 2026-12-12). `tests/test_api_routes.py::test_every_route_is_in_the_route_reference`
+fails when a route exists but is not in this file, so add a line here when you add a
 route.
 
 Access: **public** = anyone; **signed in** = a Google sign-in token (`pokemon-momentum-tracking-token`
@@ -91,6 +92,10 @@ The public routes below are public for Pokemon (3 and 85) only until a game is p
 | `/api/psa/cert/{cert_number}` | card page | PSA cert details. Fresh cached results are public; a new lookup uses our PSA account and is admin-only |
 
 ## Sign-in and saved lists
+
+In `scripts/dashboards/tracking_routes.py`, except `POST /tracking/items/resolve` (still in
+`api.py`, because it reads the catalog). The sign-in and admin checks (`require_tracking_user`,
+`require_admin_user`) and the `POKEMON_MOMENTUM_ADMIN_USERS` list live there too.
 
 | Route | Access | What it does |
 | --- | --- | --- |
