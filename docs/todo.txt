@@ -45,6 +45,12 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-12 December blog posts all drafted. Japanese post live Dec 12 (first line changed to
+  match its title, owner); Pokémon tax post scheduled Dec 15 (Dec 11 prices; trainer filter fixed,
+  67 trainer SIRs not 43). Refreshed to Dec 11: 30th Celebration (now uses the Dec 5-11 median
+  after a one-off $83 ETB sale). New drafts: Dec 22 movers (modern cards only; pre-2023 prices too
+  thin), Dec 26 after-Christmas dip, Dec 29 Sealed in 2026, Dec 31 2026 in Pokémon Cards. Owner:
+  no more posts this year. Each draft still needs a price refresh and "publish it" before its date.
 - 2026-12-12 Server answers gzip-compressed (code review, item 4): nothing compressed the site's
   JSON before. First load over the wire: desktop app 6.25 MB -> 2.05 MB, phone app 0.65 MB ->
   0.26 MB (Sealed Deals 1,010 KB -> 93 KB). One middleware line in `api.py`, with a test.
@@ -603,11 +609,13 @@ The few items that matter most right now. Everything else lives in the sections 
     rebuild it from group release dates when refreshing). Refresh every number before it goes
     live (re-run the matching: 224 SIR pairs now, not 226). Owner wrote the "Why?" section; gold
     cards, PSA's English Mega Hyper Rare grading halt (2026-11-25) and a top-10 table added 2026-12-02.
-  - [next] Dec 26 "Do prices dip after Christmas?" post: open with what Black Friday 2026 actually
-    did (owner, 2026-12-06). Typical sealed price vs Nov 20: English boxes and bundles (14) dipped
-    2–3% around Nov 29–Dec 2, Japanese boxes (9) 5–6% around Nov 26–29 (most bottomed Nov 27), and
-    both were back to about −1% by Dec 5. Then compare the Christmas week the same way. Links back to
-    the Nov 26 Black Friday post.
+  - [next] Before each December draft goes live (17, 19, 22, 26, 29, 31): refresh its numbers,
+    then "publish it". The 2026 movers draft's +6% (Jan 1-14 vs Dec 1-11 medians) and the year
+    review's +13% (mid-month snapshot) measure singles differently; make them match when refreshing.
+  - [next] Market price boxes: scripts/build_storefront_market_reference.py reads articles from
+    the /opt checkout, so while /opt is on another branch the nightly build drops cards that only
+    new posts on main use. Rebuilt by hand from ~/poke6s-store's articles on 2026-12-12; add an
+    --articles-dir option or read main's articles.
   - [idea] "The waifu tax" post (owner, 2026-12-01): full-art female trainer cards (Iono, Miriam,
     Lisia, Dendra) that sell for several times the English price in Japanese. The Dec 15 Pokémon
     tax post says it's coming. Start from the Dec 10 post's English-Japanese matching. Not dated yet;
