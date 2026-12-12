@@ -916,7 +916,7 @@ Expected result:
 
 - files in `/opt/pokemon-momentum/images/set logos`
 - copied into `/opt/pokemon-momentum/images/logos/<groupId>.<ext>`
-- Set Strength and Set Explorer can show local set logos when those files exist
+- the apps' Sets and Market Stats → Set values views can show local set logos when those files exist
 - shared-logo sets such as galleries or subset companions can intentionally reuse the same source logo
 
 Recover from DuckDB lock fallback:
@@ -1342,7 +1342,7 @@ Dashboard layer:
 - main chart loads
 - switching market updates content
 - set browser loads products
-- Set Strength and Set Explorer show uploaded set logos for mapped sets
+- Sets and Market Stats → Set values show uploaded set logos for mapped sets
 
 
 Fast verification commands
@@ -1423,9 +1423,6 @@ Healthy UI result:
 - open `Tracked Items` from the account menu and see the saved list
 - refresh the page
 - the tags remain
-- public companion pages are reachable from the same menu:
-  - `Set Explorer`
-  - `Sealed Deals`
 
 Affiliate outbound links:
 
@@ -1537,9 +1534,10 @@ with PriceCharting graded prices linked back and the 6-Month Hold).
 - one post failing to build doesn't stop the others; the log says which
 
 
-Set explorer checks
--------------------
-Use these when verifying the lighter set-comparison page.
+Set values checks
+-----------------
+Use these when verifying Market Stats → Set values in the apps (the `/set_baskets` route; the
+standalone Set Explorer page it once fed was deleted on 2026-12-12).
 
 API checks:
 

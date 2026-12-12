@@ -10,78 +10,25 @@
  * The header is inserted at the top of <body>, or replaces <div id="site-shell"> when a
  * page provides one (it is not placed inside it, so select the header as `.ps-shell`).
  * The highlighted area comes from <body data-area="..."> when set, otherwise from the
- * page address (PATH_AREAS). The same AREAS config renders the area landing pages, so
- * the navigation and the hubs can never disagree.
+ * page address (PATH_AREAS). The area links (/buy, /discover, ...) are forwarded by the
+ * server to the matching app view; their own landing pages were deleted on 2026-12-12.
  *
  * Above the header sits the Poke6s family bar (Shop / Market), the same strip poke6s.com and the
  * store admin show, so the sites read as one (step 9a, 2026-11-20); the matching footer strip
  * (.ps-foot, 2026-11-25) closes every page. The phone app (mobile_app.html) has its own copy of
  * both because it doesn't load this script.
  *
- * The links point at the older page addresses on purpose: on desktop the server forwards
- * each one to the matching desktop-app view (desktop_app_redirect in api.py), while
- * phones keep opening the older pages.
+ * The links point at the older page addresses on purpose: the server forwards each one,
+ * on computers and phones alike, to the matching app view (desktop_app_redirect in api.py).
  */
 (function () {
+  // The five task areas in the header. Each link is forwarded by the server to its app view.
   const AREAS = [
-    {
-      key: "buy",
-      label: "Buy",
-      question: "Is this worth buying, and at what price?",
-      tools: [
-        { label: "Card & Price Check", href: "/dashboard", text: "Search any card or sealed product for its market price, trend, and buy targets." },
-        { label: "Sealed Deals", href: "/sealed-deals", text: "Price per pack and value for booster boxes, ETBs, and bundles." },
-        { label: "Budget Builder", href: "/budget-builder", text: "The best cards to buy for a set budget, spread across sets." },
-      ],
-    },
-    {
-      key: "discover",
-      label: "Discover",
-      question: "What's moving right now?",
-      tools: [
-        { label: "Pullbacks", href: "/dashboard?tab=good_buys", text: "Falling faster than similar cards: a warning, not a bargain." },
-        { label: "Early Movers", href: "/dashboard?tab=early_uptrends", text: "Flat for a month, now starting to climb." },
-        { label: "Breakouts", href: "/dashboard?tab=breakouts", text: "Sudden jumps to a new 90-day high, right now." },
-        { label: "Top Movers", href: "/dashboard?tab=top_movers", text: "This month's biggest % gains: fun to watch, not a buy list." },
-        { label: "Under the Radar", href: "/dashboard?tab=under_the_radar", text: "Quiet, flat cards just starting to rise." },
-        { label: "Confirmed Movers", href: "/dashboard?tab=confirmed_uptrends", text: "Early Movers that kept going." },
-        { label: "Consistent Movers", href: "/dashboard?tab=sma30_holds", text: "Clean, steady 90-day trends." },
-      ],
-    },
-    {
-      key: "research",
-      label: "Research",
-      question: "How is this set, Pokémon, or market doing?",
-      tools: [
-        { label: "Set Explorer", href: "/set-explorer", text: "What a set costs, where its value sits, and how deep it goes." },
-        { label: "Browse a Set", href: "/dashboard?tab=group_products", text: "Every card in a set with prices and signals." },
-        { label: "Browse a Pokémon", href: "/dashboard?tab=browse_species", text: "Every print of one Pokémon across all sets." },
-        { label: "Set Strength", href: "/dashboard?tab=group_signals", text: "Which sets are strengthening or weakening." },
-        { label: "Market Indexes", href: "/index-overview", text: "Era and market-wide indexes for English and Japanese cards." },
-      ],
-    },
-    {
-      key: "track",
-      label: "Track",
-      question: "What am I buying and watching?",
-      tools: [
-        { label: "Buy List", href: "/mobile?mode=tracked&tracked_tag=owned", text: "Cards and sealed products you plan to pick up." },
-        { label: "Watchlist", href: "/mobile?mode=tracked&tracked_tag=watchlist", text: "Items you're waiting on a price for." },
-        { label: "Favorites", href: "/mobile?mode=tracked&tracked_tag=favorite", text: "Cards you've starred." },
-        { label: "All Tracked Items", href: "/mobile?mode=tracked&tracked_tag=all", text: "Everything you've saved, in one list." },
-        { label: "Account & Saved Views", href: "/account-settings", text: "Sign-in, synced tags, and saved dashboard views." },
-      ],
-    },
-    {
-      key: "learn",
-      label: "Learn",
-      question: "How does the market work, and what helps me collect?",
-      tools: [
-        { label: "Collector Hub ↗", href: "https://poke6s.com/collector-hub", text: "On poke6s.com: checklists, print tools, and collection workflows." },
-        { label: "Placeholder Library ↗", href: "https://poke6s.com/placeholders", text: "On poke6s.com: printable binder placeholders and checklist downloads." },
-        { label: "Binder Art Maker ↗", href: "https://poke6s.com/binder-art", text: "Free, on poke6s.com: cut one picture into card-size pieces for a full binder page." },
-      ],
-    },
+    { key: "buy", label: "Buy" },
+    { key: "discover", label: "Discover" },
+    { key: "research", label: "Research" },
+    { key: "track", label: "Track" },
+    { key: "learn", label: "Learn" },
   ];
 
   const SCRIPT_MODE = (document.currentScript && document.currentScript.dataset.shell) || "full";
@@ -240,7 +187,6 @@
     if (!document.querySelector(".ps-foot")) document.body.appendChild(buildFamilyFooter());
   }
 
-  window.Poke6sShell = { AREAS, currentArea };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
   else mount();
 })();

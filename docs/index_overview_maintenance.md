@@ -1,30 +1,25 @@
 # Index Overview Maintenance Guide
 
-This document explains how the desktop Index Overview pages are wired and how to safely extend them.
+Last reviewed: 2026-12-12
+
+This document explains how the market indexes are built and shown, and how to add one.
 
 ## Architecture
 
-The index experience has two layers:
+The indexes are shown in both apps under Research → Market Stats → Indexes (desktop:
+`desktop_home.html`, phone: `mobile_app.html`). Both read one data route:
 
-1. Static page routes:
-- `/index-overview` (hub page)
-- `/index-overview-<key>` (all detail routes serve one shared template)
+- `/index-overview-data?index=<key>&category_id=<3|85>`
 
-2. Shared data API:
-- `/index-overview-data?index=<key>`
-
-Every page pulls data from `/index-overview-data`, then renders:
-- stat cards
-- Plotly chart (index level / aggregate value)
-- included set grid
-- top-N holdings based on each index definition's `constituent_limit`
-
-The desktop app (`/`, Research → Market Stats → Indexes) reads the same
-`/index-overview-data` payload and shows the level chart with set-release markers, the
-top cards, included sets, reshuffles and a method summary. Its list of indexes per market
-is `INDEXES` (eras), `MARKET_INDEXES` (markets) and `GRADED_INDEXES` (admin-only) in `scripts/dashboards/desktop_home.html`,
-and the same three lists in `scripts/dashboards/mobile_app.html`; add a new key there too.
+The desktop app shows the level chart with set-release markers, the top cards, included
+sets, reshuffles and a method summary; the phone shows the same in its own layout. The
+list of indexes per market is `INDEXES` (eras), `MARKET_INDEXES` (markets) and
+`GRADED_INDEXES` (admin-only) in `scripts/dashboards/app_common.js`, shared by both apps.
 Market Stats → Indexes shows two groups: **Markets** first, then **Eras**.
+
+The old standalone index pages (`/index-overview` and `/index-overview-<key>`) were deleted
+on 2026-12-12; their addresses forward to Market Stats or to that index in the app
+(`OLD_INDEX_PAGE` in `api.py`), so old links still work without a route per index.
 
 ## Snapshots and the nightly order
 
@@ -49,10 +44,8 @@ snapshots immediately.
 - Backend/API: `scripts/dashboards/api.py`
 - Definitions and membership exclusions: `scripts/dashboards/index_config.py`
 - Era-classification rules: `scripts/dashboards/query_support.py`
-- Hub page: `scripts/dashboards/index_overview_hub.html`
-- Shared detail page: `scripts/dashboards/index_overview_detail.html`
+- Index lists shown by the apps: `scripts/dashboards/app_common.js`
 - Snapshot validator: `scripts/validate_index_overviews.py`
-- Contract tests: `tests/test_secondary_pages.py`
 
 ## Current Index Keys
 
@@ -168,23 +161,14 @@ Current policy:
 
 ## Adding a New Index
 
-1. Add route in `api.py`:
-- `/index-overview-<newkey>`
-
-2. Add `INDEX_DEFINITIONS["<newkey>"]` in `index_config.py`:
+1. Add `INDEX_DEFINITIONS["<newkey>"]` in `index_config.py`:
 - choose `group_ids` for strict set ranges, or `generation` for broad eras
 - set `release_markers_enabled` appropriately
 
-3. Add the route path, index key, and category ID to `indexRouteConfig` in
-`index_overview_detail.html`. Titles, counts, methodology text, and data come from the API.
+2. Add the key to `INDEXES` (or `MARKET_INDEXES`) in `app_common.js`, so both apps list it.
+Titles, counts, methodology text and data come from the API.
 
-4. Update hub card:
-- add/adjust link and status in `index_overview_hub.html`
-- add the key to `INDEXES` in `desktop_home.html` so the desktop app lists it
-
-5. Update the shared-template contract in `tests/test_secondary_pages.py`.
-
-6. Validate:
+3. Validate:
 - `python3 -m py_compile scripts/dashboards/api.py`
 - rebuild English and/or Japanese index snapshots
 - `python scripts/validate_index_overviews.py`
@@ -192,6 +176,5 @@ Current policy:
 
 ## Known UX Behavior
 
-- Chart defaults to `All` range and `Index Level`.
 - Holdings are capped to each index definition's constituent limit; the all-English Pokemon index uses 151 while era-specific indexes generally use 100.
 - Card title dedupe handles number formatting differences like `48/108` vs `048/108`.

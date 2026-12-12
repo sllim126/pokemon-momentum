@@ -918,10 +918,6 @@ Mobile app (phones, since 2026-10-31; replaced mobile_dashboard.html and dashboa
 
 - [mobile_app.html](/opt/pokemon-momentum/scripts/dashboards/mobile_app.html)
 
-Set explorer:
-
-- [set_explorer.html](/opt/pokemon-momentum/scripts/dashboards/set_explorer.html)
-
 General frontend flow:
 
 1. load available categories

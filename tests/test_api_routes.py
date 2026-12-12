@@ -349,20 +349,25 @@ class ApiRouteTests(unittest.TestCase):
         track = r'\{ key: "(track_[a-z]+)", group: "My lists", track: true, tag: "([a-z]+)"'
         self.assertEqual(len(re.findall(track, common)), 5)
 
-    def test_sealed_deals_page_serves_html(self):
-        response = self.client.get("/sealed-deals")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("text/html", response.headers["content-type"])
-        self.assertIn("Sealed Deals", response.text)
-
-    def test_area_hub_pages_serve_shared_template(self):
-        for area in ("buy", "discover", "research", "track", "learn"):
-            response = self.client.get(f"/{area}")
-
-            self.assertEqual(response.status_code, 200, area)
-            self.assertIn("text/html", response.headers["content-type"])
-            self.assertIn("/site-shell.js", response.text)
+    def test_deleted_old_pages_still_forward_to_the_app(self):
+        # The standalone pages, index pages and area landing pages were deleted 2026-12-12; old
+        # links and bookmarks must keep landing in the matching app view, on phones too.
+        phone = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148"}
+        expected = {
+            "/sealed-deals": "/?list=sealed_deals", "/budget-builder": "/?list=budget",
+            "/set-explorer": "/?list=set_values", "/index-overview": "/?list=indexes",
+            "/index-overview-sv100": "/?list=index&index=sv100",
+            "/index-overview-jp-pokemon100": "/?list=index&index=jp_pokemon100&market=JP",
+            "/buy": "/?list=sealed_deals", "/discover": "/?list=sma30_holds", "/research": "/?list=sets",
+            "/track": "/?list=track_all", "/learn": "/?list=guide",
+        }
+        for path, target in expected.items():
+            for headers in ({}, phone):
+                response = self.client.get(path, headers=headers, follow_redirects=False)
+                self.assertEqual(response.status_code, 302, path)
+                self.assertEqual(response.headers["location"], target, path)
+        for gone in ("/dashboard-common.js",):
+            self.assertEqual(self.client.get(gone).status_code, 404, gone)
 
     def test_site_shell_script_serves_area_config(self):
         response = self.client.get("/site-shell.js")
@@ -383,20 +388,6 @@ class ApiRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("Store operations", response.text)
-
-    def test_set_explorer_page_serves_html(self):
-        response = self.client.get("/set-explorer")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("text/html", response.headers["content-type"])
-        self.assertIn("Set Explorer", response.text)
-
-    def test_budget_builder_page_serves_html(self):
-        response = self.client.get("/budget-builder")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("text/html", response.headers["content-type"])
-        self.assertIn("Budget Builder", response.text)
 
     def test_collector_hub_moved_to_the_shop(self):
         # Moved to poke6s.com on 2026-11-20 (storefront/tests/test_free_tools.py tests it there).
@@ -486,11 +477,6 @@ class ApiRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 403)
 
-    def test_dashboard_common_js_serves_javascript(self):
-        response = self.client.get("/dashboard-common.js")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("application/javascript", response.headers["content-type"])
 
     def test_images_route_serves_logo_asset(self):
         response = self.client.get("/images/Logo.png")
