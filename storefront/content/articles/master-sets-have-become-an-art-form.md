@@ -5,7 +5,7 @@ description: When you can't find cards, you make the binder beautiful: the Michi
 author: Adam Mills
 categories: Collecting
 tags: Pokémon TCG, Master Sets, Binders, Collecting, Michi Method
-cover: delta-reign-official-binder-inserts-038b5ec031
+cover: saku-vault-jirachi-binder-98b25569f3
 old_path: 
 draft: false
 ---
