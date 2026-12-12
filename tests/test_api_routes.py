@@ -296,6 +296,14 @@ class ApiRouteTests(unittest.TestCase):
         self.assertIn("javascript", response.headers["content-type"])
         self.assertIn("const LIST_DEFS", response.text)
 
+    def test_large_answers_are_gzipped_for_browsers_that_accept_it(self):
+        # GZipMiddleware (2026-12-12): app-common.js is well over the 1,000-byte threshold.
+        zipped = self.client.get("/app-common.js", headers={"Accept-Encoding": "gzip"})
+        self.assertEqual(zipped.headers.get("content-encoding"), "gzip")
+        self.assertIn("const LIST_DEFS", zipped.text)  # the client unzips it transparently
+        plain = self.client.get("/app-common.js", headers={"Accept-Encoding": "identity"})
+        self.assertIsNone(plain.headers.get("content-encoding"))
+
     def test_mobile_app_shares_saved_lists_and_targets_with_desktop(self):
         # Step 1.2: a card saved or given a target on one app must show on the other: both take
         # their storage keys and list tags from app_common.js and call the same routes.

@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-11 (Shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-12 (Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,9 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-12 Server answers gzip-compressed (code review, item 4): nothing compressed the site's
+  JSON before. First load over the wire: desktop app 6.25 MB -> 2.05 MB, phone app 0.65 MB ->
+  0.26 MB (Sealed Deals 1,010 KB -> 93 KB). One middleware line in `api.py`, with a test.
 - 2026-12-12 Merchant Center check (owner): no products need attention and no setup or policy
   issues after Google's review. Its one suggestion that mattered, "Update descriptions for
   Trading Cards" (40 products missing the Series), is fixed in the feed: each description ends
@@ -1422,7 +1425,11 @@ Active Queue
 
 - [waiting] Confirm the fee and shipping numbers marked ESTIMATE in
   `scripts/common/selling_costs.py` against real invoices (owner has the invoices).
-- [planned] Replace the remaining full-catalog browser loads with paged server-side search.
+- [planned] Desktop app: stop loading every list in full just to show the menu counts
+  (loadCounts in desktop_home.html fetches all 16 index histories and the whole Sealed Deals
+  list on every visit; 2.05 MB on first load with gzip, vs 0.26 MB for the phone app). Option: one
+  small /list_counts route, or count only the market lists and fill the others in when opened.
+  (Search was already server-side, so the old "full-catalog browser loads" item is closed.)
 - [planned] Pull the shared frontend code (shell, API calls, charts, formatting, tracking)
   out of the individual pages. Step 1 done 2026-12-11 (`app_common.js`: lists, help entries,
   constants, formatting and pack-price helpers). Next: the near-identical API and tracking code
