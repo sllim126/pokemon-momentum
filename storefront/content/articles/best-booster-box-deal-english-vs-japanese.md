@@ -5,7 +5,7 @@ description: Chaos Rising and Mega Brave are the cheapest booster boxes in Engli
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, Sealed, Booster Boxes, Japanese Pokémon Cards, TCG Market Analysis
-cover:
+cover: booster-box-per-card-0ab847c55f
 old_path:
 draft: false
 ---
