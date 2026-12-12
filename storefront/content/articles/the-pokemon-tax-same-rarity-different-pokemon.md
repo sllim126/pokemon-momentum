@@ -5,7 +5,7 @@ description: Cards of the same rarity are equally hard to pull, but the top card
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, Singles, Special Illustration Rares, TCG Market Analysis
-cover: 
+cover: pokemon-tax-prismatic-31907f36ae
 old_path: 
 draft: false
 ---

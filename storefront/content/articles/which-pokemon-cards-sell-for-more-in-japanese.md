@@ -5,7 +5,7 @@ description: Most Japanese chase cards cost less than the English ones, but near
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, Japanese Pokémon Cards, Singles, TCG Market Analysis
-cover: 
+cover: gardevoir-english-vs-japanese-acabc326f5
 old_path: 
 draft: false
 ---
