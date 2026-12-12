@@ -83,9 +83,11 @@ The market reference is rebuilt daily at 03:00 UTC by cron (after the 02:00 mark
 
 `tools/reprice.py` sets prices at or near today's market and never below break-even (owner,
 2026-11-11): each product's rule in `data/store_price_rules.csv` (usually 5% under market,
-ending in .99) applied to the market price the product page shows, raised to break-even when
-that's higher. Break-even is the unit cost plus Stripe's fees (2.9% + 30¢, plus 0.5% for
-Stripe Tax), and the label and packing too when the price alone reaches free shipping ($150).
+ending in .99) applied to the market price the product page shows, raised to the floor when
+that's higher. The floor ("break-even" in the code and output) is the unit cost plus a 10%
+profit on that cost (`MIN_PROFIT_PCT`, owner 2026-12-12: start at 10% and review products
+that sit at it), plus Stripe's fees (2.9% + 30¢, plus 0.5% for Stripe Tax), and the label and
+packing too when the price alone reaches free shipping ($150).
 With `--hide-above-market`, products whose break-even is above market are hidden instead.
 Costs are private: they come from a CSV the owner keeps outside this repository (`--costs`),
 and the output never shows them. Dry run unless `--apply`; standard library only, run on the

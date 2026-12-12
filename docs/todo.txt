@@ -45,6 +45,12 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-12 Cost-based minimum price for English sealed (owner, 2026-07-29): the nightly
+  repricing floor now keeps a 10% profit on cost (`MIN_PROFIT_PCT` in storefront/tools/reprice.py),
+  on top of Stripe's fees and, at free shipping, the label and packing. All 41 sealed products
+  already had costs from the purchase records in the private costs file. Owner: "if prices get
+  that low, we'll review": products held at the floor show "raised to floor" in Discord and on the
+  admin's Pricing page.
 - 2026-12-12 December blog posts all drafted. Japanese post live Dec 12 (first line changed to
   match its title, owner); Pokémon tax post scheduled Dec 15 (Dec 11 prices; trainer filter fixed,
   67 trainer SIRs not 43). Refreshed to Dec 11: 30th Celebration (now uses the Dec 5-11 median
@@ -678,10 +684,6 @@ The few items that matter most right now. Everything else lives in the sections 
   Crontab line installed 2026-11-25. First run 2026-12-02 failed at 0%: qBittorrent adds
   torrents stopped; fixed the same day (the job checks and starts them), and November was
   published and emailed. [owner] Paste the emailed post into #useful-shares.
-- [planned] Cost-based minimum price for English sealed in the new storefront (owner,
-  2026-07-29; confirmed 2026-10-27 and 2026-11-09): list price = max(market target, cost +
-  shipping the store pays + fees + profit). Needs a cost per English item; today only Japanese
-  boxes with a supplier quote have a floor.
 - [owner] PBS: four guests haven't been backed up in 43 to 85 days (2026-11-09): 122
   Linux-MInt, 112 SophosXG, 115 YNAB, 113 Windows-11-1. Add them to the nightly threeTB job, or
   accept it (the "Stalest backup" tile stays red until then). Also decide whether to prune the

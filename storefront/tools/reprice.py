@@ -5,8 +5,9 @@ For each visible product that has a price rule and a market price:
 
     target = the product's rule in data/store_price_rules.csv, applied to today's market price
              ("market": the market price; "market_minus_5_pct_99": 5% under, ending in .99)
-    floor  = the lowest price that doesn't lose money on a poke6s.com sale (see break_even), or
-             the product's own minimum (min_price in the rules file), whichever is higher
+    floor  = the lowest price that keeps MIN_PROFIT_PCT of the unit cost as profit on a poke6s.com
+             sale (see break_even), or the product's own minimum (min_price in the rules file),
+             whichever is higher
     new    = the higher of target and floor
 
 Products without a rule ("manual"), a market price or a cost are left alone and listed, so a
@@ -61,6 +62,11 @@ CARD_RATE = 0.029
 TAX_RATE = 0.005
 CARD_FIXED = 0.30
 
+# The least profit a sale must make, as a share of the unit cost (owner, 2026-12-12: "start at
+# 10%, and if prices get that low, we'll review"). Products held at this floor show "raised to
+# floor" in the output and on the admin's Pricing page, which is the owner's cue to review them.
+MIN_PROFIT_PCT = 0.10
+
 
 def money(value: float) -> str:
     return f"${value:,.2f}"
@@ -94,13 +100,16 @@ def rule_target(market: float, mode: str) -> float | None:
 def break_even(cost: dict, free_shipping_over: float) -> tuple[float, float]:
     """(floor when the buyer pays shipping, floor when shipping is free).
 
-    Under the free-shipping threshold the buyer pays a flat shipping charge ($10 or $20) that
-    covers the label and box, so the item only has to cover its cost and Stripe's fees. At or
-    over the threshold shipping is free, so the item also has to cover the label and packing.
+    Despite the name, each floor includes MIN_PROFIT_PCT of the unit cost as profit, so a sale
+    at the floor still makes money. Under the free-shipping threshold the buyer pays a flat
+    shipping charge ($10 or $20) that covers the label and box, so the item only has to cover
+    its cost, the profit and Stripe's fees. At or over the threshold shipping is free, so the
+    item also has to cover the label and packing.
     """
     keep = 1 - CARD_RATE - TAX_RATE
-    paid_shipping = (cost["unit_cost"] + CARD_FIXED) / keep
-    free_shipping = (cost["unit_cost"] + cost["ship_label"] + cost["packing"] + CARD_FIXED) / keep
+    needed = cost["unit_cost"] * (1 + MIN_PROFIT_PCT)
+    paid_shipping = (needed + CARD_FIXED) / keep
+    free_shipping = (needed + cost["ship_label"] + cost["packing"] + CARD_FIXED) / keep
     return paid_shipping, free_shipping
 
 
