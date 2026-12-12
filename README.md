@@ -222,8 +222,10 @@ The repo now includes a lightweight test harness for:
 - shared dashboard/query helper logic
 
 Python app and test dependencies such as `fastapi` and `pytest` are installed in the
-Docker image from `requirements.txt`. You do not need to install them on the Linux
-host unless you intentionally want a separate non-Docker Python workflow.
+Docker image from `requirements.txt`, at exact versions, with everything underneath pinned in
+`constraints.txt` (upgrade steps: `docs/operator_runbook.txt`, "Upgrading Python packages").
+You do not need to install them on the Linux host unless you intentionally want a separate
+non-Docker Python workflow.
 
 Start the app container if it is not already running:
 

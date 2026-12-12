@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2026-12-03 (PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2026-12-11 (Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -1882,6 +1882,31 @@ Expected: the script ends with "Row counts match", and the site's pages answer a
 undo, stop the site and copy the backup back over `prices_db.duckdb`.
 
 
+Upgrading Python packages
+-------------------------
+Since 2026-12-11 the market image is fully pinned, like the storefront's: the base image
+(`python:3.12.13-slim-trixie` in `Dockerfile`), pip, every package in `requirements.txt`
+(exact versions) and everything underneath them in `constraints.txt` (a `pip freeze`). A
+rebuild therefore installs exactly what was tested; nothing upgrades by itself.
+
+To upgrade (the site keeps running on the old image throughout):
+
+```bash
+cd /opt/pokemon-momentum
+# 1. Change the version in requirements.txt (or the FROM line for a Python/Debian bump).
+#    If the new version needs newer packages underneath, pip refuses because of
+#    constraints.txt: remove those lines from constraints.txt for this build.
+docker build --no-cache -t pm-upgrade-test .
+# 2. Run the tests in it (repo mounted, no network):
+docker run --rm --network none -v "$PWD":/app -w /app pm-upgrade-test python -m pytest -q -p no:cacheprovider tests
+# 3. Refresh constraints.txt from the test image, keeping its three header lines:
+docker run --rm pm-upgrade-test pip freeze   # paste below the header
+# 4. Rebuild and restart the real container.
+docker-compose build pokemon-momentum && docker-compose up -d pokemon-momentum
+```
+
+Upgrading DuckDB needs the extra steps below (CPU check and a database backup).
+
 Upgrading DuckDB
 ----------------
 `requirements.txt` pins DuckDB (1.5.4 since 2026-11-15). Unpinned, a clean build on 2026-11-06
@@ -1896,7 +1921,7 @@ To try a newer version (the site keeps running on the old image throughout):
 ```bash
 cd /opt/pokemon-momentum
 # 1. Change the pin in requirements.txt, then build a separate test image.
-docker build --no-cache --pull -t pm-duckdb-test .
+docker build --no-cache -t pm-duckdb-test .   # also update constraints.txt, see above
 docker run --rm --network none pm-duckdb-test python -c "import duckdb; print(duckdb.__version__)"
 # 2. Run the tests in it against a read-only view of the data (see AGENTS.md for the command;
 #    mount data/ read-only and a writable copy of data/squarespace_tcgplayer_mapping.csv).
