@@ -1,0 +1,16 @@
+# The business advisor's bridge (deploy/advisor_bridge/README.md). A systemd *user* unit: it
+# runs as the owner because Claude Code's sign-in lives in their home folder. Install:
+#   ln -sf /opt/pokemon-momentum/deploy/advisor_bridge/poke6s-advisor-bridge.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now poke6s-advisor-bridge
+[Unit]
+Description=Poke6s advisor bridge (admin Advisor page -> Claude Code)
+After=network-online.target docker.service
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/pokemon-momentum/deploy/advisor_bridge/advisor_bridge.py
+# 172.17.0.1 (Docker's host address) only exists once Docker is up; retry until it does.
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

@@ -126,6 +126,14 @@ services:
       STOREFRONT_ADMIN_STRIPE_KEY: ${STOREFRONT_ADMIN_STRIPE_KEY:-}
       # Nightly backups, read (never written) for the Overview page.
       STOREFRONT_ADMIN_BACKUP_DIR: /app/data/backups/storefront
+      # The Advisor page (storefront/admin/advisor.py) talks to the advisor bridge on the host
+      # (deploy/advisor_bridge/README.md). The token is shared with the bridge; the public store
+      # never gets it. Unset, the Advisor page says it's switched off.
+      STOREFRONT_ADVISOR_URL: ${STOREFRONT_ADVISOR_URL:-http://host.docker.internal:8012}
+      STOREFRONT_ADVISOR_TOKEN: ${STOREFRONT_ADVISOR_TOKEN:-}
+    # host.docker.internal = Docker's host address (172.17.0.1), where the bridge listens.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       # The server's home-network address (STOREFRONT_ADMIN_BIND in .env if it ever changes).
       # If the address isn't on this machine, the container refuses to start: a safe failure.

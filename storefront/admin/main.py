@@ -32,7 +32,8 @@ from urllib.parse import quote, urlencode, urlsplit
 
 import requests
 from fastapi import FastAPI, Form, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response,
+                               StreamingResponse)
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -45,7 +46,7 @@ from ..app.db import connect, latest_migration, migrate
 from ..app.market import MarketReference
 from ..app.settings import Settings, load_settings
 from ..app.stripe_api import StripeClient, StripeError
-from . import (orders_view, overview, packing_slip, pricing_view, products_view, refunds, reports, shipping,
+from . import (advisor, orders_view, overview, packing_slip, pricing_view, products_view, refunds, reports, shipping,
                supplier_profit, supplier_quotes, best_buys)
 from .auth import COOKIE_NAME, SESSION_DAYS, Lockout, Sessions, check_password
 
@@ -137,6 +138,10 @@ class AdminConfig:
     articles_dir: Path = ADMIN_DIR.parent / "content" / "articles"
     # Planned posts not written yet, "YYYY-MM-DD | title" per line (Blog drafts, "Up next").
     articles_plan_file: Path = ADMIN_DIR.parent / "content" / "articles_plan.txt"
+    # The business advisor (advisor.py): the bridge on the host and its shared token. No token
+    # means the Advisor page says it's switched off.
+    advisor_url: str = ""
+    advisor_token: str = ""
 
     @property
     def ready(self) -> bool:
@@ -185,6 +190,8 @@ def load_config(settings: Settings) -> AdminConfig:
         # The market site's bug report queue, read-only (Overview, owner home).
         bug_reports_db=settings.data_dir.parent / "processed" / "tracking.sqlite3",
         stripe_refund_key=os.getenv("STOREFRONT_ADMIN_STRIPE_KEY", "").strip(),
+        advisor_url=os.getenv("STOREFRONT_ADVISOR_URL", "http://host.docker.internal:8012").strip().rstrip("/"),
+        advisor_token=os.getenv("STOREFRONT_ADVISOR_TOKEN", "").strip(),
     )
 
 
@@ -212,12 +219,15 @@ def _same_origin(request: Request) -> bool:
 
 
 def create_admin_app(settings: Settings | None = None, config: AdminConfig | None = None,
-                     refund_client=None, fx_rate: supplier_profit.FxRate | None = None) -> FastAPI:
+                     refund_client=None, fx_rate: supplier_profit.FxRate | None = None,
+                     advisor_client=None) -> FastAPI:
     """`refund_client`: tests pass a fake with create_refund(); otherwise a StripeClient on the
     admin's refund key, or None when that key isn't set (the refund form then says so).
-    `fx_rate`: tests pass one with a fake fetch; otherwise the live Frankfurter rate."""
+    `fx_rate`: tests pass one with a fake fetch; otherwise the live Frankfurter rate.
+    `advisor_client`: tests pass a fake; otherwise an AdvisorClient on the configured bridge."""
     settings = settings or load_settings()
     config = config or load_config(settings)
+    advisor_client = advisor_client or advisor.AdvisorClient(config.advisor_url, config.advisor_token)
     if refund_client is None and config.stripe_refund_key:
         refund_client = StripeClient(config.stripe_refund_key)
     fx_rate = fx_rate or supplier_profit.FxRate()
@@ -1251,6 +1261,52 @@ def create_admin_app(settings: Settings | None = None, config: AdminConfig | Non
         up_next.sort(key=lambda row: (row["date"], "slug" not in row))
         return page(request, "blog_drafts.html", cookie, active="blog", today=today,
                     waiting=up_next, recent=articles.published(today)[:5])
+
+    # --- advisor (2026-12-11) -----------------------------------------------------------------
+    # A chat with the owner's business advisor (advisor.py). The answer streams from the bridge
+    # through /advisor/ask; conversations live with the bridge, not in the store database.
+    @app.get("/advisor", response_class=HTMLResponse)
+    def advisor_page(request: Request):
+        cookie = signed_in(request)
+        if not cookie:
+            return to_login()
+        current, conversations, error = None, [], None
+        if advisor_client.ready:
+            try:
+                conversations = advisor_client.conversations()
+                current = advisor_client.conversation(request.query_params.get("c", ""))
+            except advisor.AdvisorError as exc:
+                error = str(exc)
+        messages = [{**m, "html": advisor.render(m["text"]) if m["role"] == "assistant" else ""}
+                    for m in (current or {}).get("messages", [])]
+        return page(request, "advisor.html", cookie, active="advisor", ready=advisor_client.ready,
+                    conversations=conversations, current=current, messages=messages, error=error)
+
+    @app.post("/advisor/ask")
+    def advisor_ask(request: Request, form_token: str = Form(""), message: str = Form(""),
+                    conversation_id: str = Form("")):
+        cookie = signed_in(request)
+        if not cookie:
+            return PlainTextResponse("Signed out. Reload the page and sign in.", status_code=401)
+        if not form_ok(cookie, form_token):
+            return expired_form()
+        if not advisor_client.ready or not message.strip():
+            return PlainTextResponse("Nothing to ask.", status_code=400)
+        return StreamingResponse(advisor_client.ask(message.strip(), conversation_id or None),
+                                 media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
+
+    @app.post("/advisor/{conversation_id}/delete")
+    def advisor_delete(request: Request, conversation_id: str, form_token: str = Form("")):
+        cookie = signed_in(request)
+        if not cookie:
+            return to_login()
+        if not form_ok(cookie, form_token):
+            return expired_form()
+        try:
+            advisor_client.delete(conversation_id)
+        except advisor.AdvisorError:
+            pass  # the page shows the service as down when it reloads
+        return RedirectResponse("/advisor", status_code=303)
 
     @app.exception_handler(404)
     async def not_found(request: Request, _exc):

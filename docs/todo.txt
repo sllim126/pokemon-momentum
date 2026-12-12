@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-12 (Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-12 (Advisor page in the store admin; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -44,6 +44,12 @@ Current Focus (2026-11-22)
 
 Recently Completed
 ------------------
+
+- 2026-12-11 Store admin: Advisor page (`/advisor`), a chat with the owner's business advisor.
+  The answers come from Claude Code running the private `poke6s-advisor` skill on the host, through
+  a small read-only bridge (`deploy/advisor_bridge/`, systemd user unit, token in `.env`).
+  Conversations are kept by the bridge in the owner's private books folder, not in this repo or the
+  store database. Merged and deployed 2026-12-12.
 
 - 2026-12-12 December blog posts all drafted. Japanese post live Dec 12 (first line changed to
   match its title, owner); Pokémon tax post scheduled Dec 15 (Dec 11 prices; trainer filter fixed,
