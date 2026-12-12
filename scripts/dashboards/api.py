@@ -172,12 +172,19 @@ IMAGE_DIR_CANDIDATES = [
     Path.cwd() / "images",
 ]
 # Admins are matched by exact, Google-verified email. Usernames that merely start
-# with an admin's name (e.g. "sllim126@anything") are not admins.
+# with an admin's name (e.g. "owner@anything") are not admins.
+# The list comes only from POKEMON_MOMENTUM_ADMIN_USERS (comma-separated; set in .env and
+# passed in by docker-compose.yml). Until 2026-12-12 the owner's address was the fallback
+# here; now a missing setting means no admins, so admin pages lock instead of opening.
 ADMIN_USERNAMES = {
     username.strip().lower()
-    for username in os.getenv("POKEMON_MOMENTUM_ADMIN_USERS", "sllim126@gmail.com").split(",")
+    for username in os.getenv("POKEMON_MOMENTUM_ADMIN_USERS", "").split(",")
     if username.strip()
 }
+if not ADMIN_USERNAMES:
+    logging.getLogger(__name__).warning(
+        "POKEMON_MOMENTUM_ADMIN_USERS is not set: no one can open the admin pages."
+    )
 GOOGLE_CLIENT_ID = os.getenv("POKEMON_MOMENTUM_GOOGLE_CLIENT_ID", "").strip()
 # One Poke6s account (storefront plan, step 9b, owner 2026-11-23): signing in here also sets
 # SHARED_SESSION_COOKIE for the whole SHARED_COOKIE_DOMAIN, so poke6s.com (the store) knows who's
