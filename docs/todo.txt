@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-12 (Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-12 (api.py split stage 1: sealed_packs.py; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,12 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-12 api.py split, stage 1 (code review, item 2): the sealed-product pack logic (pack
+  counts, mixes, hand overrides, the overrides CSV, Japanese pack pricing, product types) moved
+  unchanged to `scripts/dashboards/sealed_packs.py` (850 lines; api.py 7,311 -> 6,501). The
+  /sealed_deals route stays in api.py and imports it. Checked: moved code identical statement by
+  statement; Sealed Deals answers byte-identical to the old code for EN and JP, full and default
+  lists; 367 tests pass (tests now patch `sealed_packs.<name>`).
 - 2026-12-12 Admin list only from the environment: `POKEMON_MOMENTUM_ADMIN_USERS` is set in `.env`
   and passed in by docker-compose.yml; api.py no longer carries the owner's address as a default
   (unset = no admins, with a startup warning). Tests use owner@example.com (tests/conftest.py).
@@ -1330,7 +1336,7 @@ Desktop App Follow-up
     SPC (15) and its case (4 SPCs, 60), all UPC cases hold 4 UPCs (Mega Charizard X 72,
     Moltres 72, 30th Celebration 64, SWSH Charizard 64, 151 64, Celebrations 100 = 4 x
     (8 SWSH random + 17 Celebrations)). Add answers to `_SEALED_PACK_COMPOSITION_OVERRIDES`
-    or `_SEALED_PACK_COUNT_OVERRIDES_BY_PRODUCT_ID` in `api.py`. Still to confirm:
+    or `_SEALED_PACK_COUNT_OVERRIDES_BY_PRODUCT_ID` in `sealed_packs.py`. Still to confirm:
     1. Super-Premium Collections guessed at 5 packs: Shining Legends [Ho-Oh GX], Dragon
        Majesty, Mew & Mewtwo (Generations)
     4. UPCs counted as the default 16 packs: Terapagos, Zacian & Zamazenta, Arceus VSTAR,
@@ -1347,7 +1353,7 @@ Desktop App Follow-up
     collections and E 202 older ones on the 5-pack guess). The owner fills `your_pack_count`;
     Fill it in one item at a time at http://<server>:8099 by running
     `python3 scripts/utilities/sealed_checklist_server.py` (adds a `your_notes` column; 2026-10-16);
-    then load the answers into `scripts/dashboards/sealed_pack_overrides.csv` (read by api.py;
+    then load the answers into `scripts/dashboards/sealed_pack_overrides.csv` (read by sealed_packs.py;
     wins over the hand entries there). Loading means turning each answer's notes into a pack
     mix ("4x Lost Origin; 1x Vivid Voltage", set names as the loose booster packs are listed;
     "Unknown" when the set isn't known) and checking each mix adds up to the count.
@@ -1434,12 +1440,6 @@ Active Queue
   of them 15+ lines, e.g. `app/importer.py`, `app/orders.py`, `app/main.py`). Document them
   in the storefront work, using the same rule as the 2026-11-05 review: a header per file,
   docstrings on long functions, every claim checked against the code.
-- [waiting] Split `scripts/dashboards/api.py` (8,567 lines) into a few modules by area, early
-  December: after the Squarespace tools leave it (plan ends 2026-11-14, about a quarter of the
-  file) and after Black Friday (~Nov 25 - Dec 1). Recommended 2026-11-05; owner to decide.
-  A move only, no behaviour changes; ~40 tests patch `api.<name>` and need their targets
-  updated. Suggested files: sign-in/tracking, admin research (EOD), market data, Discover
-  lists, index overview. (Item 4 of the performance review.)
 - [idea] Nightly speed (English run ~12 min on 2026-11-05): ~4-5 min is network (TCGCSV
   prices 36 s, product metadata 185 s, PriceCharting 74 s); the compute is joined export
   95 s, product signal 103 s, series 92 s, index overview 75 s. DuckDB is capped at 4 threads
@@ -1458,10 +1458,17 @@ Active Queue
   each app's state and need small signature changes first; then the chart drawing.
 - [planned] Product classification: verify the product-kind rebuild now that broad `other`
   classifications default to sealed instead of cards.
-- [planned] Backend cleanup: split tracking/auth, supplier/store, collector assets and market
-  screeners out of `scripts/dashboards/api.py` into domain modules with unchanged endpoint
-  contracts, so `api.py` mainly sets up the app and registers routes. (PSA lookup already
-  lives in `psa_service.py`.)
+- [in progress] Split `scripts/dashboards/api.py` into domain modules (code review item 2;
+  owner go-ahead 2026-12-12). A move only: same routes, same answers; one branch and merge per
+  stage, and tests that patch `api.<name>` follow the code to its new module. Goal: api.py
+  mainly sets up the app, its middleware and the route files. Stages:
+  1. [done 2026-12-12] Sealed-product pack logic -> `sealed_packs.py`.
+  2. [next] Sign-in and saved lists (/tracking/*, account) -> their own route file.
+  3. Bug reports and review notes.
+  4. Index building (~900 lines).
+  5. Budget builders.
+  6. Search, catalog and screeners.
+  (PSA lookup already lives in `psa_service.py`.)
 
 - PSA cert enrichment integration:
   - [planned] Add site-facing uses of the backend PSA cert lookup without making PSA the

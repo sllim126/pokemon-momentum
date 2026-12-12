@@ -7,6 +7,7 @@ from unittest.mock import Mock, patch
 from fastapi.testclient import TestClient
 
 from scripts.dashboards import api
+from scripts.dashboards import sealed_packs
 from scripts.dashboards import tracking_store
 
 # Routes such as the Budget Builder write to the tracking SQLite database (pick history for
@@ -29,8 +30,8 @@ class ApiRouteTests(unittest.TestCase):
     def test_float_parsers_keep_numeric_and_nullable_contracts_separate(self):
         self.assertEqual(api._safe_float(None), 0.0)
         self.assertEqual(api._safe_float("bad", 2.5), 2.5)
-        self.assertIsNone(api._optional_float(None))
-        self.assertEqual(api._optional_float("3.25"), 3.25)
+        self.assertIsNone(sealed_packs._optional_float(None))
+        self.assertEqual(sealed_packs._optional_float("3.25"), 3.25)
 
     @classmethod
     def setUpClass(cls):
@@ -1671,7 +1672,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertIn("top3_price", sql)
 
     def test_sealed_pack_override_matches_moltres_upc(self):
-        override = api._find_pack_composition_override("Team Rocket's Moltres ex Ultra-Premium Collection")
+        override = sealed_packs._find_pack_composition_override("Team Rocket's Moltres ex Ultra-Premium Collection")
 
         self.assertIsNotNone(override)
         self.assertEqual(override["product_type"], "Ultra Premium Collection")
@@ -1689,18 +1690,18 @@ class ApiRouteTests(unittest.TestCase):
         )
 
     def test_named_etb_pack_count_overrides_cover_user_verified_examples(self):
-        crown_pc = api._find_pack_count_override_by_name("Pokemon Center Elite Trainer Box Crown Zenith")
-        crown_regular = api._find_pack_count_override_by_name("Elite Trainer Box Crown Zenith")
-        fusion_pc = api._find_pack_count_override_by_name("Pokemon Center Elite Trainer Box Fusion Strike")
-        fusion_regular = api._find_pack_count_override_by_name("Sword & Shield Fusion Strike Elite Trainer Box")
-        solgaleo_regular = api._find_pack_count_override_by_name("Sun & Moon Elite Trainer Box Solgaleo")
-        celestial_regular = api._find_pack_count_override_by_name("Sun & Moon Celestial Storm Elite Trainer Box")
-        brilliant_regular = api._find_pack_count_override_by_name("Sword & Shield Brilliant Stars Elite Trainer Box")
-        silver_regular = api._find_pack_count_override_by_name("Sword & Shield Silver Tempest Elite Trainer Box")
-        sv_pc = api._find_pack_count_override_by_name("Pokemon Center Elite Trainer Box Scarlet & Violet Miraidon")
-        sv_regular = api._find_pack_count_override_by_name("Pokemon Scarlet & Violet Elite Trainer Box Miraidon")
-        mega_pc = api._find_pack_count_override_by_name("Pokemon Center Elite Trainer Box Mega Evolution Lucario")
-        mega_regular = api._find_pack_count_override_by_name("Pokemon Mega Evolution Elite Trainer Box Lucario")
+        crown_pc = sealed_packs._find_pack_count_override_by_name("Pokemon Center Elite Trainer Box Crown Zenith")
+        crown_regular = sealed_packs._find_pack_count_override_by_name("Elite Trainer Box Crown Zenith")
+        fusion_pc = sealed_packs._find_pack_count_override_by_name("Pokemon Center Elite Trainer Box Fusion Strike")
+        fusion_regular = sealed_packs._find_pack_count_override_by_name("Sword & Shield Fusion Strike Elite Trainer Box")
+        solgaleo_regular = sealed_packs._find_pack_count_override_by_name("Sun & Moon Elite Trainer Box Solgaleo")
+        celestial_regular = sealed_packs._find_pack_count_override_by_name("Sun & Moon Celestial Storm Elite Trainer Box")
+        brilliant_regular = sealed_packs._find_pack_count_override_by_name("Sword & Shield Brilliant Stars Elite Trainer Box")
+        silver_regular = sealed_packs._find_pack_count_override_by_name("Sword & Shield Silver Tempest Elite Trainer Box")
+        sv_pc = sealed_packs._find_pack_count_override_by_name("Pokemon Center Elite Trainer Box Scarlet & Violet Miraidon")
+        sv_regular = sealed_packs._find_pack_count_override_by_name("Pokemon Scarlet & Violet Elite Trainer Box Miraidon")
+        mega_pc = sealed_packs._find_pack_count_override_by_name("Pokemon Center Elite Trainer Box Mega Evolution Lucario")
+        mega_regular = sealed_packs._find_pack_count_override_by_name("Pokemon Mega Evolution Elite Trainer Box Lucario")
 
         self.assertEqual(crown_pc["pack_count"], 12)
         self.assertEqual(crown_regular["pack_count"], 10)
