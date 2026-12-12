@@ -678,7 +678,7 @@ The writer for the market prices lives with the market app:
 | `/media/<480\|1200>/<name>.webp` | Product photos, cached for a year |
 | `/sitemap.xml`, `/robots.txt`, `/healthz` | Search engines and monitoring |
 | `/cards/articles/<slug>.png` | An article's 1200×630 share picture (`app/social_cards.py`): category, title, cover photo (or the description), logo; drawn on first request into `data/storefront/cards/` (delete the folder to redraw). Article pages link it as og:image with `?v=<key>` so a changed card gets a new URL |
-| `/feeds/google.xml` | Google Merchant Center product feed (`seo.google_feed_xml`, `catalog.feed_products`): every visible, priced product with a photo, its price, stock, condition, brand, barcode (or `identifier_exists` no) and one-unit shipping as checkout charges it. Empty while checkout is off |
+| `/feeds/google.xml` | Google Merchant Center product feed (`seo.google_feed_xml`, `catalog.feed_products`): every visible, priced product with a photo, its price, stock, condition, brand, barcode (or `identifier_exists` no) and one-unit shipping as checkout charges it. The feed description ends with a "Game: … Series: … Set: …" line (`seo.feed_description`), because Google's Trading Cards category asks for the series; the series comes from the product's `set_code` prefix (`seo.SERIES_BY_CODE_PREFIX`), and products spanning sets carry a bare era code (`sv`, `me`, `xy`). The product page keeps its description as written. Empty while checkout is off |
 
 ## Redirects
 

@@ -222,7 +222,7 @@ def feed_products(conn: sqlite3.Connection) -> list[dict]:
         photos.setdefault(row["product_id"], []).append(row["file_name"])
     found = []
     for row in conn.execute("""SELECT id, sku, slug, title, description_md, kind, product_type, language,
-                                      price_cents, stock, track_stock, gtin, ship_class
+                                      set_code, set_name, price_cents, stock, track_stock, gtin, ship_class
                                FROM products WHERE visible = 1 AND price_cents > 0 AND kind != 'single'
                                ORDER BY id"""):
         kind_label = classify.PRODUCT_TYPE_LABELS.get(row["product_type"] or "", "")

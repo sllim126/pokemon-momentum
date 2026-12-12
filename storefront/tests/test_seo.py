@@ -130,6 +130,7 @@ def test_google_feed_lists_sellable_products_with_photos(imported):
     assert bundle["identifier_exists"] == "no"                # no barcode saved
     assert bundle["shipping"] == {"country": "US", "service": "Standard", "price": "10.00 USD"}
     assert "*" not in bundle["description"] and bundle["availability"] in ("in_stock", "out_of_stock")
+    assert bundle["description"].endswith("Game: Pokémon Trading Card Game. Series: Scarlet & Violet. Set: Black Bolt.")
 
 
 def test_google_feed_is_empty_while_checkout_is_off(client, imported):
@@ -142,3 +143,18 @@ def test_feed_shipping_and_plain_text(imported):
     assert seo.feed_shipping_cents(imported, 15000, "large-sealed") == 0     # free at $150
     assert seo.feed_shipping_cents(imported, 14299, "oversize") == 2000
     assert seo.plain_text("**Six** packs.\n\n- [Black Bolt](https://x.test) set") == "Six packs. Black Bolt set"
+
+
+def test_feed_series_line():
+    from storefront.app import seo
+    assert seo.series_for("me03") == "Mega Evolution" and seo.series_for("M4") == "Mega Evolution"
+    assert seo.series_for("swsh12") == "Sword & Shield" and seo.series_for("sv") == "Scarlet & Violet"
+    assert seo.series_for(None) == "" and seo.series_for("base1") == ""
+    era_only = {"title": "Box", "kind": "sealed", "set_code": "sv", "set_name": None, "description_md": "Four packs."}
+    assert seo.feed_description(era_only) == "Four packs. Game: Pokémon Trading Card Game. Series: Scarlet & Violet."
+    unknown = {**era_only, "set_code": None}
+    assert seo.feed_description(unknown) == "Four packs."                      # no guessing
+    accessory = {**era_only, "kind": "accessory"}
+    assert seo.feed_description(accessory) == "Four packs."
+    long = {**era_only, "description_md": "x" * 6000}
+    assert len(seo.feed_description(long)) <= 5000 and seo.feed_description(long).endswith("Scarlet & Violet.")
