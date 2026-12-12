@@ -3,8 +3,8 @@
 Last reviewed: 2026-12-12
 
 Every route served by `scripts/dashboards/api.py` (FastAPI, port 8001 in the container,
-public at market.poke6s.com), including the route files it registers (`tracking_routes.py`,
-since 2026-12-12). `tests/test_api_routes.py::test_every_route_is_in_the_route_reference`
+public at market.poke6s.com), including the route files it registers (`tracking_routes.py` and
+`feedback_routes.py`, since 2026-12-12). `tests/test_api_routes.py::test_every_route_is_in_the_route_reference`
 fails when a route exists but is not in this file, so add a line here when you add a
 route.
 
@@ -111,6 +111,8 @@ In `scripts/dashboards/tracking_routes.py`, except `POST /tracking/items/resolve
 | `DELETE /tracking/account` | signed in | Delete the account and its saved data |
 
 ## Feedback
+
+In `scripts/dashboards/feedback_routes.py`, with the `/bug-reports` admin page.
 
 | Route | Access | What it does |
 | --- | --- | --- |

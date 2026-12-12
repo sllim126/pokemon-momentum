@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-12 (api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-12 (api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,13 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-12 api.py split, stage 3: bug reports and the owner's review notes moved unchanged to
+  `scripts/dashboards/feedback_routes.py` (251 lines, a router api.py registers; api.py 6,121 ->
+  5,928): the anonymous Feedback form with its limits, review notes and attachments, the admin
+  list and the /bug-reports page. Checked: moved code identical statement by statement; same 95
+  routes; live and branch give the same answers signed out; on a throwaway database a review
+  note with an attachment, its admin-only download, anonymous feedback, the hourly limit, the
+  admin list and page all work. 367 tests pass.
 - 2026-12-12 api.py split, stage 2: sign-in, accounts and saved tags/views moved unchanged to
   `scripts/dashboards/tracking_routes.py` (435 lines, a FastAPI router api.py registers;
   api.py 6,501 -> 6,121), with the sign-in and admin checks and the sign-in settings
@@ -1482,10 +1489,12 @@ Active Queue
   1. [done 2026-12-12] Sealed-product pack logic -> `sealed_packs.py`.
   2. [done 2026-12-12] Sign-in, accounts and saved lists -> `tracking_routes.py` (an APIRouter).
      /tracking/items/resolve stays in api.py until stage 6 (it calls universe()).
-  3. [next] Bug reports and review notes.
-  4. Index building (~900 lines).
+  3. [done 2026-12-12] Bug reports and review notes -> `feedback_routes.py`.
+  4. [next] Index building (~900 lines).
   5. Budget builders.
-  6. Search, catalog and screeners.
+  6. Search, catalog and screeners. Then drop the imports earlier stages left unused in api.py
+     (requests, csv, hashlib, urllib, DB_PATH, PRODUCT_CLASS_SQL, PRODUCT_KIND_SQL,
+     build_premium_rarity_filter; six tests patch `api.requests.get`, so move those first).
   (PSA lookup already lives in `psa_service.py`.)
 - [idea] `POST /tracking/tags/merge` answers 500 when an item lacks `category_id`, `product_id`,
   `sub_type_name` or `tag` (tracking_store.merge_tags reads them with item[...]); the apps always
