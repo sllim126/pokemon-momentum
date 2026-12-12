@@ -48,7 +48,8 @@ Recently Completed
 - 2026-12-11 Market image fully pinned (code review): exact versions in `requirements.txt`,
   every package underneath in `constraints.txt`, base image `python:3.12.13-slim-trixie` and pip
   pinned in `Dockerfile`, all matching the running image. A test build installed the identical
-  121 packages and passed the tests. Upgrade steps: runbook, "Upgrading Python packages".
+  121 packages and passed the tests. Then jupyterlab, plotly and python-dotenv were removed as
+  unused (42 packages left, tests pass). Upgrade steps: runbook, "Upgrading Python packages".
 - 2026-12-11 Shared frontend code, first step (code review): the desktop and phone apps now load
   `scripts/dashboards/app_common.js` (`/app-common.js`) for every list's name, wording and row
   fields (`LIST_DEFS`, built per app with `appLists()`), the Buy and Market lists "How it works"

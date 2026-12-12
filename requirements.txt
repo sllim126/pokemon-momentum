@@ -10,6 +10,7 @@
 # instruction" on import (the VM's CPU type then had no AVX). Since 2026-11-15 the VM uses the
 # "host" CPU type (AVX2) and 2.0.0 imports fine, but 1.5.4 wrote data/processed/prices_db.duckdb.
 # Before raising it, see the runbook's "Upgrading DuckDB".
+# Removed 2026-12-11 as unused: jupyterlab, plotly, python-dotenv (nothing imports them).
 duckdb==1.5.4
 pandas==3.0.3
 numpy==2.5.0
@@ -20,13 +21,9 @@ uvicorn==0.49.0
 requests==2.34.2
 python-multipart==0.0.32
 prometheus-client==0.25.0
-python-dotenv==1.2.2
-# Charts and PDFs for the TCG Placeholders tools (checklist_pdf.py, build_title_cards.py).
+# PDFs and title cards for the TCG Placeholders tools (checklist_pdf.py, build_title_cards.py).
 matplotlib==3.11.0
-plotly==6.8.0
 # Tests run inside this container (AGENTS.md: docker-compose exec ... pytest), so the test
 # tools are installed here too. httpx is what FastAPI's TestClient uses.
 pytest==9.1.1
 httpx==0.28.1
-# Notebooks for ad-hoc analysis.
-jupyterlab==4.6.1
