@@ -1,10 +1,10 @@
 # Site routes
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 Every route served by `scripts/dashboards/api.py` (FastAPI, port 8001 in the container,
 public at market.poke6s.com), including the route files it registers (`tracking_routes.py`,
-`feedback_routes.py` and `market_indexes.py`, since 2026-12-12). `tests/test_api_routes.py::test_every_route_is_in_the_route_reference`
+`feedback_routes.py` and `market_indexes.py`, since 2026-12-12; `budget_builders.py`, since 2026-12-13). `tests/test_api_routes.py::test_every_route_is_in_the_route_reference`
 fails when a route exists but is not in this file, so add a line here when you add a
 route.
 
@@ -82,8 +82,8 @@ The public routes below are public for Pokemon (3 and 85) only until a game is p
 | `/store_link` | card page | The Poke6s store listing for a product, when in stock |
 | `/list_counts` | desktop menu | How many rows each list has (market lists for `product_kind`, Sets, Set values, Sealed Deals); computed once per 10 minutes |
 | `/sealed_deals` | Sealed Deals | Sealed products with pack counts and price per pack |
-| `/budget_builder` | Budget Builder | Cards that fit a budget, spread across sets; `exclude_keys` skips cards (owned or already shown), `keep_keys` keeps cards and fills the rest around them. Picks rotate daily: cards shown by default on the last 3 price dates lose points (`BUDGET_ROTATION_PENALTIES`; history in the tracking database's `budget_pick_history`); `rotated_out` counts them |
-| `/graded_budget_builder` | Graded Budget Builder (beta) | Graded slabs (PriceCharting PSA 10 / grade 9 / grade 8) that fit a budget; `grades` = `10`, `9-10` or `8-10`; keys are `productId||subType||grade`; every item carries its PriceCharting link (`pc_url`); rotates daily like `/budget_builder`, per card across grades |
+| `/budget_builder` | Budget Builder | Cards that fit a budget, spread across sets; `exclude_keys` skips cards (owned or already shown), `keep_keys` keeps cards and fills the rest around them. Picks rotate daily: cards shown by default on the last 3 price dates lose points (`BUDGET_ROTATION_PENALTIES`; history in the tracking database's `budget_pick_history`); `rotated_out` counts them (`budget_builders.py`) |
+| `/graded_budget_builder` | Graded Budget Builder (beta) | Graded slabs (PriceCharting PSA 10 / grade 9 / grade 8) that fit a budget; `grades` = `10`, `9-10` or `8-10`; keys are `productId||subType||grade`; every item carries its PriceCharting link (`pc_url`); rotates daily like `/budget_builder`, per card across grades (`budget_builders.py`) |
 | `/top_movers`, `/breakouts`, `/sma30_holds`, `/confirmed_uptrends`, `/under_the_radar`, `/early_uptrends` | screener lists | One screener each: `{columns, rows}`. `/early_uptrends`, `/under_the_radar`, `/breakouts`, `/confirmed_uptrends` and `/sma30_holds` read the nightly screener snapshot's flags (rules: `scripts/common/move_lists.py`) and take only `limit`, `product_kind`, `category_id`. `/top_movers` lists 30-day gains of `min_gain_pct` (default 15) or more |
 | `/good_buys`, `/small_dips`, `/set_dips` | Pullbacks, Small Dips, Whole-set Dips | Pullback screeners; rules in `query_support.build_pullback_sql` (Small Dips: `api.small_dips`, up 15-60% in 90 days, smoothest climb first from the screener snapshot's `move_climb_drawdown_pct`; Whole-set Dips is grouped by set, the set with the most cards first, in `api.pullback_rows`) |
 | `/time_to_buy` | none (its page was deleted 2026-10-31) | Older Time to Buy screener, dropped from the desktop and mobile apps; the route remains for now |

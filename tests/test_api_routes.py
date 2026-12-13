@@ -7,8 +7,10 @@ from unittest.mock import Mock, patch
 from fastapi.testclient import TestClient
 
 from scripts.dashboards import api
+from scripts.dashboards import budget_builders
 from scripts.dashboards import feedback_routes
 from scripts.dashboards import market_indexes
+from scripts.dashboards import query_support
 from scripts.dashboards import sealed_packs
 from scripts.dashboards import tracking_routes
 from scripts.dashboards import tracking_store
@@ -31,8 +33,8 @@ def tearDownModule():
 
 class ApiRouteTests(unittest.TestCase):
     def test_float_parsers_keep_numeric_and_nullable_contracts_separate(self):
-        self.assertEqual(api._safe_float(None), 0.0)
-        self.assertEqual(api._safe_float("bad", 2.5), 2.5)
+        self.assertEqual(query_support._safe_float(None), 0.0)
+        self.assertEqual(query_support._safe_float("bad", 2.5), 2.5)
         self.assertIsNone(sealed_packs._optional_float(None))
         self.assertEqual(sealed_packs._optional_float("3.25"), 3.25)
 
@@ -660,10 +662,10 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 502)
         self.assertIn("PSA lookup failed upstream", response.text)
 
-    @patch.object(api, "screener_snapshot_from", return_value="pokemon_screener_snapshot")
-    @patch.object(api, "category_config", return_value=api.category_config(3))
+    @patch.object(budget_builders, "screener_snapshot_from", return_value="pokemon_screener_snapshot")
+    @patch.object(budget_builders, "category_config", return_value=budget_builders.category_config(3))
     @patch.object(
-        api,
+        budget_builders,
         "q",
         return_value=(
             [
@@ -704,7 +706,7 @@ class ApiRouteTests(unittest.TestCase):
         ),
     )
     def test_budget_builder_returns_spread_out_recommendations(self, _q_mock, _category_config_mock, _snapshot_mock):
-        payload = api.budget_builder_recommendations(
+        payload = budget_builders.budget_builder_recommendations(
             budget=150,
             min_price=5,
             limit=4,
@@ -720,9 +722,9 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual([item["groupId"] for item in payload["items"]], [101, 102, 103])
         self.assertIn("under the radar", payload["items"][0]["reasons"])
 
-    @patch.object(api, "db_has_table", return_value=True)
-    @patch.object(api, "products_from", return_value="pokemon_products")
-    @patch.object(api, "groups_from", return_value="pokemon_groups")
+    @patch.object(budget_builders, "db_has_table", return_value=True)
+    @patch.object(budget_builders, "products_from", return_value="pokemon_products")
+    @patch.object(budget_builders, "groups_from", return_value="pokemon_groups")
     def test_graded_budget_builder_picks_slabs_with_pricecharting_links(self, *_mocks):
         columns = ["productId", "subTypeName", "grade", "latest_price", "pc_id", "sales_volume", "price_7d_ago",
                    "window_start_price", "window_avg", "price_changes_14d", "price_changes_window", "productName",
@@ -733,8 +735,8 @@ class ApiRouteTests(unittest.TestCase):
                     name, "", "Ultra Rare", "1/1", group, f"Set {group}", "2026-11-05", "2026-10-09", 22, kept)
         rows = [row(1, "10", "Card Alpha", 80.0, 101, kept=True), row(2, "10", "Card Beta", 60.0, 102),
                 row(2, "9", "Card Beta", 25.0, 102), row(3, "9", "Card Gamma", 40.0, 103), row(4, "10", "Card Delta", 30.0, 104)]
-        with patch.object(api, "q", return_value=(columns, rows)) as q_mock:
-            payload = api.graded_budget_builder(budget=250, grades="9-10", limit=4, keep_keys="1||Holofoil||10",
+        with patch.object(budget_builders, "q", return_value=(columns, rows)) as q_mock:
+            payload = budget_builders.graded_budget_builder(budget=250, grades="9-10", limit=4, keep_keys="1||Holofoil||10",
                                                 exclude_keys="4||Holofoil||10", category_id=3)
         sql = q_mock.call_args.args[0]
         self.assertIn("grade IN ('9', '10')", sql)
@@ -749,7 +751,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(len({item["productId"] for item in items}), len(items))  # one grade per card
         self.assertLessEqual(payload["spent"], 250.0)
         self.assertEqual(payload["window_days"], 27)
-        self.assertEqual(api._graded_keys("5||Holofoil||10,bad,6||Normal||7"), {(5, "Holofoil", "10")})
+        self.assertEqual(budget_builders._graded_keys("5||Holofoil||10,bad,6||Normal||7"), {(5, "Holofoil", "10")})
 
     def test_index_leaves_out_cards_with_flip_flopping_prices(self):
         """Run the unstable-card rule on a tiny in-memory price table."""
@@ -767,14 +769,14 @@ class ApiRouteTests(unittest.TestCase):
     def test_budget_builder_gives_popular_pokemon_a_small_bonus(self):
         base = {"latest_price": 20.0, "roc_7d_pct": 3.0, "roc_30d_pct": 5.0, "trend_score": 30.0,
                 "price_vs_sma30_pct": 4.0, "recent_distinct_prices_7d": 4, "recent_distinct_prices_30d": 8}
-        plain = api._budget_candidate_score({**base, "productName": "Dondozo - 207/198"}, 100)
-        popular = api._budget_candidate_score({**base, "productName": "Umbreon VMAX (Alternate Art)"}, 100)
-        self.assertEqual(round(popular - plain, 3), api.POPULAR_POKEMON_BONUS)
-        self.assertIn("popular pokemon", api._budget_candidate_reasons({**base, "productName": "Mewtwo ex"}))
-        self.assertFalse(api._is_popular_pokemon("Mewthree"))  # whole words only
+        plain = budget_builders._budget_candidate_score({**base, "productName": "Dondozo - 207/198"}, 100)
+        popular = budget_builders._budget_candidate_score({**base, "productName": "Umbreon VMAX (Alternate Art)"}, 100)
+        self.assertEqual(round(popular - plain, 3), budget_builders.POPULAR_POKEMON_BONUS)
+        self.assertIn("popular pokemon", budget_builders._budget_candidate_reasons({**base, "productName": "Mewtwo ex"}))
+        self.assertFalse(budget_builders._is_popular_pokemon("Mewthree"))  # whole words only
 
-    @patch.object(api, "screener_snapshot_from", return_value="pokemon_screener_snapshot")
-    @patch.object(api, "category_config", return_value=api.category_config(3))
+    @patch.object(budget_builders, "screener_snapshot_from", return_value="pokemon_screener_snapshot")
+    @patch.object(budget_builders, "category_config", return_value=budget_builders.category_config(3))
     def test_budget_builder_keeps_cards_and_refills_the_rest(self, _category_config_mock, _snapshot_mock):
         """Keep stays in whatever it costs; new picks skip what was shown before (exclude_keys)."""
         columns = ["latest_date", "groupId", "groupName", "productId", "productName", "imageUrl", "rarity",
@@ -790,8 +792,8 @@ class ApiRouteTests(unittest.TestCase):
                     "2026-05-27", 0, 0, 0, 0)
         rows = [row(101, 1, "Card Alpha", 30.0), row(102, 2, "Card Beta", 25.0), row(103, 3, "Card Gamma", 20.0),
                 row(104, 4, "Card Delta", 15.0), row(105, 5, "Card Epsilon", 60.0)]
-        with patch.object(api, "q", return_value=(columns, rows)) as q_mock:
-            payload = api.budget_builder_recommendations(
+        with patch.object(budget_builders, "q", return_value=(columns, rows)) as q_mock:
+            payload = budget_builders.budget_builder_recommendations(
                 budget=100, min_price=5, limit=3, max_per_set=2,
                 keep_keys="5||Holofoil", exclude_keys="1||Holofoil", category_id=3)
 
@@ -808,8 +810,8 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(payload["keep_keys"], ["5||Holofoil"])
         self.assertFalse(any(item["kept"] for item in payload["items"][1:]))
 
-    @patch.object(api, "screener_snapshot_from", return_value="pokemon_screener_snapshot")
-    @patch.object(api, "category_config", return_value=api.category_config(3))
+    @patch.object(budget_builders, "screener_snapshot_from", return_value="pokemon_screener_snapshot")
+    @patch.object(budget_builders, "category_config", return_value=budget_builders.category_config(3))
     def test_budget_builder_rotates_recent_picks(self, _category_config_mock, _snapshot_mock):
         """A card shown by default yesterday sits out today; a day's picks stay the same all day."""
         columns = ["latest_date", "groupId", "groupName", "productId", "productName", "imageUrl", "rarity",
@@ -827,9 +829,9 @@ class ApiRouteTests(unittest.TestCase):
         rows = [row(1, 12.0), row(2, 10.0), row(3, 2.0)]
         tracking_store.record_budget_picks("raw", 3, "2031-01-06", ["1||Holofoil"])  # shown yesterday
         tracking_store.record_budget_picks("raw", 3, "2031-01-01", ["2||Holofoil"])  # too long ago to count
-        with patch.object(api, "q", return_value=(columns, rows)):
-            first = api.budget_builder_recommendations(budget=100, min_price=5, limit=2, category_id=3)
-            again = api.budget_builder_recommendations(budget=100, min_price=5, limit=2, category_id=3)
+        with patch.object(budget_builders, "q", return_value=(columns, rows)):
+            first = budget_builders.budget_builder_recommendations(budget=100, min_price=5, limit=2, category_id=3)
+            again = budget_builders.budget_builder_recommendations(budget=100, min_price=5, limit=2, category_id=3)
         ids = [item["productId"] for item in first["items"]]
         self.assertEqual(ids, [2, 3])              # card 1 rests a day despite the best score
         self.assertEqual(first["rotated_out"], 1)
@@ -839,15 +841,15 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual({key for key in recorded if key in {"1||Holofoil", "2||Holofoil", "3||Holofoil"}},
                          {"2||Holofoil", "3||Holofoil"})
         # A Keep or "New picks" view is not recorded.
-        with patch.object(api, "q", return_value=(columns, [row(1, 12.0, "2031-01-08"), row(3, 2.0, "2031-01-08")])):
-            api.budget_builder_recommendations(budget=100, min_price=5, limit=1, exclude_keys="2||Holofoil", category_id=3)
+        with patch.object(budget_builders, "q", return_value=(columns, [row(1, 12.0, "2031-01-08"), row(3, 2.0, "2031-01-08")])):
+            budget_builders.budget_builder_recommendations(budget=100, min_price=5, limit=1, exclude_keys="2||Holofoil", category_id=3)
         self.assertNotIn("1||Holofoil", tracking_store.recent_budget_picks("raw", 3, "2031-01-09", 1))
 
-    @patch.object(api, "_select_budget_candidates", return_value=[])
-    @patch.object(api, "screener_snapshot_from", return_value="pokemon_screener_snapshot")
-    @patch.object(api, "q", return_value=([], []))
+    @patch.object(budget_builders, "_select_budget_candidates", return_value=[])
+    @patch.object(budget_builders, "screener_snapshot_from", return_value="pokemon_screener_snapshot")
+    @patch.object(budget_builders, "q", return_value=([], []))
     def test_budget_builder_supports_max_price_and_no_limit(self, q_mock, _snapshot_mock, select_mock):
-        payload = api.budget_builder_recommendations(
+        payload = budget_builders.budget_builder_recommendations(
             budget=1500,
             min_price=5,
             max_price=50,
@@ -860,10 +862,10 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(select_mock.call_args.kwargs["limit"], 500)
         self.assertEqual(payload["max_price"], 50.0)
 
-    @patch.object(api, "screener_snapshot_from", return_value="pokemon_screener_snapshot")
-    @patch.object(api, "category_config", return_value=api.category_config(3))
+    @patch.object(budget_builders, "screener_snapshot_from", return_value="pokemon_screener_snapshot")
+    @patch.object(budget_builders, "category_config", return_value=budget_builders.category_config(3))
     @patch.object(
-        api,
+        budget_builders,
         "q",
         return_value=(
             [
@@ -903,7 +905,7 @@ class ApiRouteTests(unittest.TestCase):
         ),
     )
     def test_budget_builder_can_exclude_owned_card(self, _q_mock, _category_config_mock, _snapshot_mock):
-        payload = api.budget_builder_recommendations(
+        payload = budget_builders.budget_builder_recommendations(
             budget=150,
             min_price=5,
             limit=4,
@@ -916,10 +918,10 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual([item["productId"] for item in payload["items"]], [2, 4])
         self.assertEqual(payload["exclude_keys"], ["1||Holofoil"])
 
-    @patch.object(api, "screener_snapshot_from", return_value="pokemon_screener_snapshot")
-    @patch.object(api, "category_config", return_value=api.category_config(3))
+    @patch.object(budget_builders, "screener_snapshot_from", return_value="pokemon_screener_snapshot")
+    @patch.object(budget_builders, "category_config", return_value=budget_builders.category_config(3))
     @patch.object(
-        api,
+        budget_builders,
         "q",
         return_value=(
             [
@@ -959,7 +961,7 @@ class ApiRouteTests(unittest.TestCase):
         ),
     )
     def test_budget_builder_duplicate_toggle_can_allow_repeat_names(self, _q_mock, _category_config_mock, _snapshot_mock):
-        without_duplicates = api.budget_builder_recommendations(
+        without_duplicates = budget_builders.budget_builder_recommendations(
             budget=150,
             min_price=5,
             limit=3,
@@ -968,7 +970,7 @@ class ApiRouteTests(unittest.TestCase):
             allow_duplicates=False,
             category_id=3,
         )
-        with_duplicates = api.budget_builder_recommendations(
+        with_duplicates = budget_builders.budget_builder_recommendations(
             budget=150,
             min_price=5,
             limit=3,
