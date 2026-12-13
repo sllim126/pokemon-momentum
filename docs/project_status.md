@@ -1,6 +1,6 @@
 # Pokemon Momentum Project Status
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-13
 
 This is the concise map of what exists, what is operational, and what was in progress
 when development paused. Detailed implementation and operating instructions remain in
@@ -37,7 +37,8 @@ schedule opens `docs/operator_runbook.txt`. Start with `AGENTS.md` and `docs/tod
   sell it, fast sellers first; `docs/storefront_plan.md` Phase 3)
 - Nightly pipeline memory: snapshot scripts cap DuckDB at 10 GB and 4 threads
   (`scripts/common/duckdb_settings.py`) after an out-of-memory kill on 2026-11-02
-- Graded data: nightly PriceCharting snapshot, kept as our own history
+- Graded data: nightly PriceCharting snapshot, kept as our own history (Chinese cards too,
+  in their own table since 2026-12-13, for research only)
 - Monitoring: Grafana on this host (http://192.168.1.240:3000, since 2026-11-05) shows the
   website, jobs, data downloads, server, containers, todo list and bug reports; Prometheus
   collects it. Also the Proxmox cluster, the UniFi network, visitors per day for each site

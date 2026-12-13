@@ -8,6 +8,9 @@ Our price history is keyed by (productId, subTypeName), so the tag picks the pri
 License: data is shown on the site with permission (PriceCharting, 2026-10-09) on the
 condition that every price links back to its PriceCharting product page. If the
 subscription ends, delete the stored PriceCharting data.
+
+Chinese cards (sets named "Pokemon Chinese ...") have no TCGplayer product, so they can't
+be matched; `chinese_rows` picks them out to be kept by PriceCharting id instead.
 """
 
 from __future__ import annotations
@@ -30,6 +33,9 @@ PRICE_COLUMNS = {
 }
 
 _TAG = re.compile(r"\[([^\]]+)\]")
+
+# PriceCharting names every Chinese set "Pokemon Chinese <set code>", e.g. "Pokemon Chinese CSV8C".
+CHINESE_SET_PREFIX = "pokemon chinese"
 
 
 def parse_money(value: str | None) -> float | None:
@@ -155,3 +161,16 @@ def match_rows(rows: list[dict], subtypes_by_product: dict[int, set[str]]) -> tu
         matched.append(row)
     stats["matched"] = len(matched)
     return matched, stats
+
+
+def chinese_rows(rows: list[dict]) -> list[dict]:
+    """Parsed rows for Chinese cards that have at least one price.
+
+    TCGplayer doesn't sell Chinese cards, so these are stored by PriceCharting id
+    (pc_id), not matched to a TCGplayer printing.
+    """
+    return [
+        row for row in rows
+        if row["set_name"].lower().startswith(CHINESE_SET_PREFIX)
+        and any(row[field] is not None for field in PRICE_COLUMNS.values())
+    ]

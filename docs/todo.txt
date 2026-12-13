@@ -91,6 +91,12 @@ Recently Completed
   already had costs from the purchase records in the private costs file. Owner: "if prices get
   that low, we'll review": products held at the floor show "raised to floor" in Discord and on the
   admin's Pricing page.
+- 2026-12-13 PriceCharting Chinese cards tracked (owner): the nightly PriceCharting step keeps
+  every priced "Pokemon Chinese ..." card in DuckDB `pricecharting_chinese_prices` (by
+  PriceCharting id; about 4,800 a day, 105 sets, many Poké Ball / Master Ball cards). Each run
+  fills in saved days missing from the table, so the first night (Dec 14, 02:00 UTC) loads
+  Oct 9 onward, about 2 extra minutes. [next] Check the Dec 14 nightly log for "filled in 59
+  earlier day(s)". Sales are thin (often 1-5), so filter on sales_volume before using a price.
 - 2026-12-12 December blog posts all drafted. Japanese post live Dec 12 (first line changed to
   match its title, owner); Pokémon tax post scheduled Dec 15 (Dec 11 prices; trainer filter fixed,
   67 trainer SIRs not 43). Refreshed to Dec 11: 30th Celebration (now uses the Dec 5-11 median

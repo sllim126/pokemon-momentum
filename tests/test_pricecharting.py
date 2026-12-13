@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.common.pricecharting import choose_subtype, match_rows, parse_money, parse_row, printing_tags
+from scripts.common.pricecharting import chinese_rows, choose_subtype, match_rows, parse_money, parse_row, printing_tags
 
 
 def row(pc_id, name, tcg_id, psa10="$10.00", volume="5"):
@@ -59,3 +59,14 @@ class MatchRowsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChineseRowsTests(unittest.TestCase):
+    def test_keeps_priced_chinese_cards_only(self):
+        def make(set_name, loose):
+            return parse_row({"id": "1", "console-name": set_name, "product-name": "Pikachu [Master Ball] #25", "loose-price": loose})
+        rows = [make("Pokemon Chinese CSV8C", "$4.00"), make("Pokemon Chinese CSV8C", ""), make("Pokemon Scarlet & Violet 151", "$4.00")]
+        kept = chinese_rows(rows)
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(kept[0]["set_name"], "Pokemon Chinese CSV8C")
+        self.assertEqual(kept[0]["printing_tag"], "master ball")
