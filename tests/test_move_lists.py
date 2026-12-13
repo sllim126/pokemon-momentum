@@ -12,7 +12,7 @@ import duckdb
 import numpy as np
 
 from scripts.common import move_lists
-from scripts.dashboards import api
+from scripts.dashboards import screener_routes
 
 DAYS = move_lists.WINDOW_DAYS
 
@@ -190,7 +190,7 @@ class MoveListRouteTests(unittest.TestCase):
             return [d[0] for d in cursor.description], cursor.fetchall()
 
         for name, value in {"q": run_sql, "screener_snapshot_from": lambda _cid: "snap"}.items():
-            patcher = mock.patch.object(api, name, value)
+            patcher = mock.patch.object(screener_routes, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
 
@@ -198,7 +198,7 @@ class MoveListRouteTests(unittest.TestCase):
         self.con.close()
 
     def test_rank_order_and_columns(self):
-        payload = api.breakouts(product_kind="card")
+        payload = screener_routes.breakouts(product_kind="card")
         rows = [dict(zip(payload["columns"], r)) for r in payload["rows"]]
         self.assertEqual([r["productId"] for r in rows], [2, 1])
         self.assertIn("jump_3d_pct", payload["columns"])

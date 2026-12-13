@@ -9,7 +9,7 @@ Moved out of api.py unchanged on 2026-12-12 (api.py split, stage 2); api.py regi
 - Admins are the exact Google emails in POKEMON_MOMENTUM_ADMIN_USERS (.env); unset = no admins.
 - Signing in here also sets the poke6s_session cookie for poke6s.com, so the store sees the
   same sign-in (storefront plan, step 9b); signing out clears it on both sites.
-- /tracking/items/resolve stays in api.py for now: it builds rows with universe(), the
+- /tracking/items/resolve is in catalog_routes.py: it builds rows with universe(), the
   catalog query.
 """
 

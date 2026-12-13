@@ -33,7 +33,7 @@ const LIST_DEFS = [
     desc: "Don't know what to buy? Pick a budget and get a spread of the strongest actively traded hits that fit it." },
   { key: "graded_budget", group: "Buy", buy: true, kindless: true, label: "Graded Budget Builder (Beta)", price: "latest_price", change: "roc_window_pct", changeLabel: "trend window",
     desc: "New and still being tuned: graded slabs whose PriceCharting prices are climbing, picked to fit a budget. Just for fun, not advice." },
-  // Top Movers: a leaderboard to look at, not a buy list (owner, 2026-12-04; backtest in api.top_movers).
+  // Top Movers: a leaderboard to look at, not a buy list (owner, 2026-12-04; backtest in screener_routes.top_movers).
   { key: "top_movers", group: "Rising", label: "Top Movers", price: "p_now", change: "roc_pct", changeLabel: "30 days", hotAt: 60,
     plain: "The cards whose price shot up the most this month, like a leaderboard. Fun to watch, but the jump has mostly happened already, and the biggest ones often fall back.",
     desc: "This month's biggest % gains. Fun to watch, not a buy list: big jumps often fade. Flame = up 60%+." },
@@ -59,7 +59,7 @@ const LIST_DEFS = [
   { key: "good_buys", group: "Dipped", label: "Pullbacks", price: "latest_price", change: "roc_30d_pct", changeLabel: "30 days",
     plain: "These cards are sliding while cards like them aren't. It looks like a sale, but in past prices most kept falling, like a ball rolling downhill. Wait for it to stop before you buy, and keep an eye on any you own.",
     desc: "Falling faster than similar cards and their own set. A warning, not a bargain: in past prices most kept sliding. Handy for checking cards you own." },
-  // Small Dips: reworked 2026-12-05 (owner; rules and backtest in api.small_dips).
+  // Small Dips: reworked 2026-12-05 (owner; rules and backtest in screener_routes.small_dips).
   { key: "small_dips", group: "Dipped", label: "Small Dips", price: "latest_price", change: "roc_90d_pct", changeLabel: "90 days",
     plain: "These cards were climbing nicely and stopped for a breather, like a hiker resting on a bench halfway up. In past prices they did about as well as any card, with few big losses. For the stronger climbers, look at Consistent Movers.",
     desc: "Steady climbers taking a short pause: up 15-60% in 90 days, now 3-12% off their high. Smoothest climb first. About as good as the market in past prices; Consistent Movers did better." },
