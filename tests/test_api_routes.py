@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from scripts.dashboards import api
 from scripts.dashboards import feedback_routes
+from scripts.dashboards import market_indexes
 from scripts.dashboards import sealed_packs
 from scripts.dashboards import tracking_routes
 from scripts.dashboards import tracking_store
@@ -760,7 +761,7 @@ class ApiRouteTests(unittest.TestCase):
         for product_id, prices in ((1, flipper), (2, steady)):
             for day, price in enumerate(prices):
                 con.execute("INSERT INTO prices VALUES (3, 10, ?, 'Holofoil', DATE '2026-11-01' + ?::INT, ?)", [product_id, day, price])
-        sql = "WITH " + api._unstable_cards_cte("prices", 3, "10") + " SELECT productId, flips, peak_price FROM unstable"
+        sql = "WITH " + market_indexes._unstable_cards_cte("prices", 3, "10") + " SELECT productId, flips, peak_price FROM unstable"
         self.assertEqual(con.execute(sql).fetchall(), [(1, 5, 10000.0)])
 
     def test_budget_builder_gives_popular_pokemon_a_small_bonus(self):

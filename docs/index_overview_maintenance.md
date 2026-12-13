@@ -41,7 +41,9 @@ snapshots immediately.
 
 ## Source Files
 
-- Backend/API: `scripts/dashboards/api.py`
+- Building and serving (/index-overview-data): `scripts/dashboards/market_indexes.py` (moved
+  out of `api.py` 2026-12-12)
+- Nightly snapshots: `scripts/indicators/build_index_overview_snapshot.py`
 - Definitions and membership exclusions: `scripts/dashboards/index_config.py`
 - Era-classification rules: `scripts/dashboards/query_support.py`
 - Index lists shown by the apps: `scripts/dashboards/app_common.js`
@@ -75,7 +77,7 @@ added 2026-12-03, one set per market as the owner chose):
 
 ## Market indexes (equal-weighted)
 
-Built by `_build_market_index_payload` in `api.py`, not the top-N method below:
+Built by `_build_market_index_payload` in `market_indexes.py`, not the top-N method below:
 
 - Every product of the index's `kinds` (productKind `card` and/or `sealed`) counts equally.
   Each day the index moves by the average of every product's own price ratio
@@ -103,7 +105,7 @@ Built by `_build_market_index_payload` in `api.py`, not the top-N method below:
 ## Graded market indexes (admin-only)
 
 `GRADED_INDEX_DEFINITIONS` (`group: "graded"`, `internal: True`), built by
-`_build_graded_index_payload` in `api.py` with the same equal-weighted chain:
+`_build_graded_index_payload` in `market_indexes.py` with the same equal-weighted chain:
 
 - `graded_psa10`, `graded_9` (English) and `jp_graded_psa10`, `jp_graded_9` (Japanese): every
   PriceCharting card (`pc_id`) with that grade's price (`psa10`, or `grade9` = PriceCharting's
@@ -169,7 +171,7 @@ Current policy:
 Titles, counts, methodology text and data come from the API.
 
 3. Validate:
-- `python3 -m py_compile scripts/dashboards/api.py`
+- `python3 -m py_compile scripts/dashboards/market_indexes.py`
 - rebuild English and/or Japanese index snapshots
 - `python scripts/validate_index_overviews.py`
 - `python tests/run_with_coverage.py`

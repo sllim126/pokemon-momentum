@@ -1,6 +1,6 @@
 """Build the JSON snapshot for every index of one category (index_config.INDEX_DEFINITIONS).
 
-Each payload is saved for /index-overview-data. Three kinds (api._build_index_overview_payload):
+Each payload is saved for /index-overview-data. Three kinds (market_indexes._build_index_overview_payload):
 - era indexes: level series, holdings, included sets and reshuffles, from the parquet price
   history;
 - market indexes (whole market, singles, sealed): equal-weighted over every product priced
@@ -20,7 +20,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from scripts.dashboards.api import (
+from scripts.dashboards.market_indexes import (
     _build_index_overview_payload,
     index_overview_keys_for_category,
     save_index_overview_snapshot,
@@ -48,7 +48,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
-    """Build and save the payload of each requested index (api._build_index_overview_payload).
+    """Build and save the payload of each requested index (market_indexes._build_index_overview_payload).
 
     Reads the price history and writes JSON files only, so it is safe to run while the site is
     up (about 4 minutes for both markets: 2.5 for the era indexes, 1.3 for the market indexes,
