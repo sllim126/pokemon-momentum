@@ -12,6 +12,7 @@ from scripts.dashboards import catalog_routes
 from scripts.dashboards import feedback_routes
 from scripts.dashboards import market_indexes
 from scripts.dashboards import query_support
+from scripts.dashboards import screener_routes
 from scripts.dashboards import sealed_packs
 from scripts.dashboards import tracking_routes
 from scripts.dashboards import tracking_store
@@ -1352,10 +1353,10 @@ class ApiRouteTests(unittest.TestCase):
         delete_saved_view_mock.assert_called_once_with(9, 12)
 
     def test_small_dips_rules(self):
-        with patch.object(api, "q", return_value=(["groupName"], [])) as q_mock, patch.object(
-            api, "product_signal_from", return_value="signal_snapshot"
-        ), patch.object(api, "screener_snapshot_from", return_value="screener_snap"):
-            api.small_dips(category_id=3, max_price=80)
+        with patch.object(screener_routes, "q", return_value=(["groupName"], [])) as q_mock, patch.object(
+            screener_routes, "product_signal_from", return_value="signal_snapshot"
+        ), patch.object(screener_routes, "screener_snapshot_from", return_value="screener_snap"):
+            screener_routes.small_dips(category_id=3, max_price=80)
         sql = q_mock.call_args[0][0]
         self.assertIn("roc_90d_pct >= 15.0", sql)
         # Reworked 2026-12-05: no run-ups over 60%, smoothest climb first.
@@ -1370,23 +1371,23 @@ class ApiRouteTests(unittest.TestCase):
 
     def test_small_dips_works_without_the_screener_snapshot(self):
         def missing(_cid):
-            raise api.HTTPException(status_code=500, detail="missing")
+            raise screener_routes.HTTPException(status_code=500, detail="missing")
 
-        with patch.object(api, "q", return_value=(["groupName"], [])) as q_mock, patch.object(
-            api, "product_signal_from", return_value="signal_snapshot"
-        ), patch.object(api, "screener_snapshot_from", side_effect=missing):
-            api.small_dips(category_id=3)
+        with patch.object(screener_routes, "q", return_value=(["groupName"], [])) as q_mock, patch.object(
+            screener_routes, "product_signal_from", return_value="signal_snapshot"
+        ), patch.object(screener_routes, "screener_snapshot_from", side_effect=missing):
+            screener_routes.small_dips(category_id=3)
         sql = q_mock.call_args[0][0]
         self.assertIn("CAST(NULL AS DOUBLE) AS climb_drawdown_pct", sql)
         self.assertNotIn("LEFT JOIN", sql)
 
     def test_good_buys_reads_own_dips_and_set_dips_reads_whole_set_dips(self):
-        with patch.object(api, "q", return_value=(["groupName"], [])) as q_mock, patch.object(
-            api, "product_signal_from", return_value="signal_snapshot"
+        with patch.object(screener_routes, "q", return_value=(["groupName"], [])) as q_mock, patch.object(
+            screener_routes, "product_signal_from", return_value="signal_snapshot"
         ):
-            api.good_buys(category_id=3, min_price=25, max_price=80)
+            screener_routes.good_buys(category_id=3, min_price=25, max_price=80)
             own_sql = q_mock.call_args[0][0]
-            api.set_dips(category_id=3, product_kind="sealed")
+            screener_routes.set_dips(category_id=3, product_kind="sealed")
             set_sql = q_mock.call_args[0][0]
 
         self.assertIn("pullback_kind = 'own'", own_sql)
@@ -1402,10 +1403,10 @@ class ApiRouteTests(unittest.TestCase):
 
 
     def test_top_movers_defaults_require_stronger_recent_activity(self):
-        with patch.object(api, "q", return_value=(["productId"], [])) as q_mock, patch.object(
-            api, "product_signal_from", return_value="product_signal_snapshot"
-        ), patch.object(api, "category_config", return_value=api.category_config(3)):
-            api.top_movers(category_id=3)
+        with patch.object(screener_routes, "q", return_value=(["productId"], [])) as q_mock, patch.object(
+            screener_routes, "product_signal_from", return_value="product_signal_snapshot"
+        ), patch.object(screener_routes, "category_config", return_value=screener_routes.category_config(3)):
+            screener_routes.top_movers(category_id=3)
 
         sql = q_mock.call_args[0][0]
         self.assertIn("COALESCE(top_mover_signal_days, 0) >= 4", sql)
@@ -1419,12 +1420,12 @@ class ApiRouteTests(unittest.TestCase):
         self.assertIn("roc_30d_pct >= 15.0", sql)
 
     def test_top_movers_live_query_uses_quality_tiebreakers(self):
-        with patch.object(api, "q", return_value=(["productId"], [])) as q_mock, patch.object(
-            api, "prices_from", return_value="prices_source"
-        ), patch.object(api, "build_metadata_cte", return_value="metadata AS (SELECT 1)"), patch.object(
-            api, "category_config", return_value=api.category_config(3)
+        with patch.object(screener_routes, "q", return_value=(["productId"], [])) as q_mock, patch.object(
+            screener_routes, "prices_from", return_value="prices_source"
+        ), patch.object(screener_routes, "build_metadata_cte", return_value="metadata AS (SELECT 1)"), patch.object(
+            screener_routes, "category_config", return_value=screener_routes.category_config(3)
         ):
-            api.top_movers(category_id=3, recent_variation_window_days=10)
+            screener_routes.top_movers(category_id=3, recent_variation_window_days=10)
 
         sql = q_mock.call_args[0][0]
         self.assertIn("COALESCE(rv.recent_observations, 0) >= 5", sql)
@@ -1436,12 +1437,12 @@ class ApiRouteTests(unittest.TestCase):
         self.assertIn("(b.p_now / b.p_prior - 1) * 100 >= 15.0", sql)
 
     def test_time_to_buy_uses_recent_variance_floor_logic(self):
-        with patch.object(api, "q", return_value=(["groupName"], [])) as q_mock, patch.object(
-            api, "product_signal_from", return_value="product_signal_snapshot"
-        ), patch.object(api, "prices_from", return_value="prices_source"), patch.object(
-            api, "build_metadata_cte", return_value="metadata AS (SELECT 1)"
-        ), patch.object(api, "category_config", return_value=api.category_config(3)):
-            api.time_to_buy(category_id=3, group_id=123, product_kind="card")
+        with patch.object(screener_routes, "q", return_value=(["groupName"], [])) as q_mock, patch.object(
+            screener_routes, "product_signal_from", return_value="product_signal_snapshot"
+        ), patch.object(screener_routes, "prices_from", return_value="prices_source"), patch.object(
+            screener_routes, "build_metadata_cte", return_value="metadata AS (SELECT 1)"
+        ), patch.object(screener_routes, "category_config", return_value=screener_routes.category_config(3)):
+            screener_routes.time_to_buy(category_id=3, group_id=123, product_kind="card")
 
         sql = q_mock.call_args[0][0]
         self.assertIn("latest_price <= latest_sma30", sql)
@@ -1454,17 +1455,17 @@ class ApiRouteTests(unittest.TestCase):
         self.assertIn("AND s.groupId = 123", sql)
 
     def test_time_to_buy_requires_a_selected_set(self):
-        result = api.time_to_buy(category_id=3)
+        result = screener_routes.time_to_buy(category_id=3)
         self.assertEqual(result.get("rows"), [])
         self.assertEqual(result.get("columns"), [])
 
     def test_time_to_buy_can_filter_to_one_set(self):
-        with patch.object(api, "q", return_value=(["groupName"], [])) as q_mock, patch.object(
-            api, "product_signal_from", return_value="product_signal_snapshot"
-        ), patch.object(api, "prices_from", return_value="prices_source"), patch.object(
-            api, "build_metadata_cte", return_value="metadata AS (SELECT 1)"
-        ), patch.object(api, "category_config", return_value=api.category_config(85)):
-            api.time_to_buy(category_id=85, group_id=606)
+        with patch.object(screener_routes, "q", return_value=(["groupName"], [])) as q_mock, patch.object(
+            screener_routes, "product_signal_from", return_value="product_signal_snapshot"
+        ), patch.object(screener_routes, "prices_from", return_value="prices_source"), patch.object(
+            screener_routes, "build_metadata_cte", return_value="metadata AS (SELECT 1)"
+        ), patch.object(screener_routes, "category_config", return_value=screener_routes.category_config(85)):
+            screener_routes.time_to_buy(category_id=85, group_id=606)
 
         sql = q_mock.call_args[0][0]
         self.assertIn("AND s.groupId = 606", sql)
@@ -1500,12 +1501,12 @@ class ApiRouteTests(unittest.TestCase):
 
     def test_starting_to_move_lists_read_their_snapshot_flags(self):
         """Early Movers, Under the Radar and Breakouts read the nightly flags (move_lists.py)."""
-        for route, key in ((api.early_uptrends, "early_uptrends"), (api.under_the_radar, "under_the_radar"),
-                           (api.breakouts, "breakouts"), (api.confirmed_uptrends, "confirmed_uptrends"),
-                           (api.sma30_holds, "sma30_holds")):
-            with patch.object(api, "q", return_value=(["productId"], [])) as q_mock, patch.object(
-                api, "screener_snapshot_from", return_value="screener_snapshot"
-            ), patch.object(api, "category_config", return_value=api.category_config(85)):
+        for route, key in ((screener_routes.early_uptrends, "early_uptrends"), (screener_routes.under_the_radar, "under_the_radar"),
+                           (screener_routes.breakouts, "breakouts"), (screener_routes.confirmed_uptrends, "confirmed_uptrends"),
+                           (screener_routes.sma30_holds, "sma30_holds")):
+            with patch.object(screener_routes, "q", return_value=(["productId"], [])) as q_mock, patch.object(
+                screener_routes, "screener_snapshot_from", return_value="screener_snapshot"
+            ), patch.object(screener_routes, "category_config", return_value=screener_routes.category_config(85)):
                 route(product_kind="card", category_id=85)
             sql = q_mock.call_args[0][0]
             self.assertIn(f"{key}_default_flag = 1", sql, key)
@@ -1514,17 +1515,17 @@ class ApiRouteTests(unittest.TestCase):
             self.assertIn("FROM screener_snapshot", sql, key)
 
     def test_starting_to_move_lists_are_empty_without_the_snapshot(self):
-        with patch.object(api, "q") as q_mock, patch.object(
-            api, "screener_snapshot_from", side_effect=api.HTTPException(status_code=404, detail="missing")
+        with patch.object(screener_routes, "q") as q_mock, patch.object(
+            screener_routes, "screener_snapshot_from", side_effect=screener_routes.HTTPException(status_code=404, detail="missing")
         ):
-            self.assertEqual(api.breakouts(category_id=3), {"columns": [], "rows": []})
+            self.assertEqual(screener_routes.breakouts(category_id=3), {"columns": [], "rows": []})
         q_mock.assert_not_called()
 
     def test_under_the_radar_uses_precomputed_default_ranking(self):
-        with patch.object(api, "q", return_value=(["productId"], [])) as q_mock, patch.object(
-            api, "screener_snapshot_from", return_value="screener_snapshot"
-        ), patch.object(api, "category_config", return_value=api.category_config(3)):
-            api.under_the_radar(category_id=3)
+        with patch.object(screener_routes, "q", return_value=(["productId"], [])) as q_mock, patch.object(
+            screener_routes, "screener_snapshot_from", return_value="screener_snapshot"
+        ), patch.object(screener_routes, "category_config", return_value=screener_routes.category_config(3)):
+            screener_routes.under_the_radar(category_id=3)
 
         sql = q_mock.call_args[0][0]
         self.assertIn("under_the_radar_default_flag = 1", sql)
@@ -1537,12 +1538,12 @@ class ApiRouteTests(unittest.TestCase):
             ("Ball Variant", "White Flare", "Common", "Poke Ball Pattern", 1),
             ("Hit Variant", "White Flare", "Double Rare", "", 2),
         ]
-        with patch.object(api, "q", return_value=(cols, rows)), patch.object(
-            api, "product_signal_from", return_value="product_signal_snapshot"
-        ), patch.object(api, "prices_from", return_value="prices_source"), patch.object(
-            api, "build_metadata_cte", return_value="metadata AS (SELECT 1)"
-        ), patch.object(api, "category_config", return_value=api.category_config(3)):
-            result = api.time_to_buy(category_id=3, group_id=123, product_kind="card", filters="pokeball_holo")
+        with patch.object(screener_routes, "q", return_value=(cols, rows)), patch.object(
+            screener_routes, "product_signal_from", return_value="product_signal_snapshot"
+        ), patch.object(screener_routes, "prices_from", return_value="prices_source"), patch.object(
+            screener_routes, "build_metadata_cte", return_value="metadata AS (SELECT 1)"
+        ), patch.object(screener_routes, "category_config", return_value=screener_routes.category_config(3)):
+            result = screener_routes.time_to_buy(category_id=3, group_id=123, product_kind="card", filters="pokeball_holo")
 
         self.assertEqual(len(result["rows"]), 1)
         self.assertEqual(result["rows"][0][0], "Ball Variant")
