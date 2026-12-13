@@ -13,7 +13,7 @@ price are left out of each share rather than counted as falling: TCGplayer marke
 often sit still for days, and counting those would drag every reading toward "cold".
 
 MOOD_SQL is shared by the nightly snapshot (scripts/indicators/build_market_mood_snapshot.py)
-and the website's fallback (api.py, market_mood route), so both give the same numbers. It
+and the website's fallback (insights_routes.py, market_mood_rows), so both give the same numbers. It
 reads the series snapshot, whose arrays hold one price per day, so LAG(p, 7) is a week back.
 """
 

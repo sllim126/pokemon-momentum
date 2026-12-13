@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-13 (api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-13 (api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,18 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-13 api.py split, stage 7 (the last): set, card and sealed data (/group_signals,
+  /group_series, /group_sparklines, /set_baskets, /sealed_deals, /series, /card_details,
+  /hold_check, /graded_prices, /sparkline_batch, snapshot_history, price_records) moved
+  unchanged to `scripts/dashboards/market_data_routes.py` (1,098 lines), and Market mood,
+  Track record and Releases with the daily pick recording to
+  `scripts/dashboards/insights_routes.py` (356 lines). api.py 2,197 -> 854 lines: app setup,
+  middleware, pages and images, /health, /categories, the PSA lookup, /list_counts and the
+  start-up jobs. Checked: moved code identical statement by statement; the same 95 routes in
+  the same order; live and branch gave the same answers to 35 requests (every moved route,
+  plus /list_counts and /health), five of them within 1e-9 only (DuckDB's float noise, which
+  the live site shows between its own runs); 368 tests pass. Split finished: 7,311 lines in
+  one file became 854 plus nine route and logic files.
 - 2026-12-13 api.py split, stage 6, in three commits:
   - search and catalog (/search, /browse_species, /universe, /groups, /group_products,
     /product_picker, /store_link, POST /tracking/items/resolve, the Browse Set filters) moved
@@ -1551,7 +1563,7 @@ Active Queue
   each app's state and need small signature changes first; then the chart drawing.
 - [planned] Product classification: verify the product-kind rebuild now that broad `other`
   classifications default to sealed instead of cards.
-- [in progress] Split `scripts/dashboards/api.py` into domain modules (code review item 2;
+- [done 2026-12-13] Split `scripts/dashboards/api.py` into domain modules (code review item 2;
   owner go-ahead 2026-12-12). A move only: same routes, same answers; one branch and merge per
   stage, and tests that patch `api.<name>` follow the code to its new module. Goal: api.py
   mainly sets up the app, its middleware and the route files. Stages:
@@ -1563,12 +1575,8 @@ Active Queue
   5. [done 2026-12-13] Budget builders -> `budget_builders.py`.
   6. [done 2026-12-13] Search and catalog -> `catalog_routes.py`; Discover screeners ->
      `screener_routes.py`; unused imports dropped from api.py.
-  7. [planned] Optional, to reach the goal above: api.py is still 2,197 lines. Left in it:
-     set and card data (/group_signals, /group_series, /group_sparklines, /set_baskets, /series,
-     /card_details, /hold_check, /graded_prices, /sparkline_batch, snapshot_history), Sealed
-     Deals, /list_counts, and the market insights (/market_mood, /track_record, /releases, the
-     daily pick recording and startup jobs). Candidates: `market_data_routes.py` and
-     `insights_routes.py`; the pages, images, middleware and /health would stay.
+  7. [done 2026-12-13] Set, card and sealed data -> `market_data_routes.py`; Market mood,
+     Track record and Releases -> `insights_routes.py`. api.py is 854 lines.
   (PSA lookup already lives in `psa_service.py`.)
 - [idea] `POST /tracking/tags/merge` answers 500 when an item lacks `category_id`, `product_id`,
   `sub_type_name` or `tag` (tracking_store.merge_tags reads them with item[...]); the apps always

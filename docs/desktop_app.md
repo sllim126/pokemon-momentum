@@ -219,7 +219,7 @@ Other endpoints: `/search` (top search box), `/universe` (opening a card from a 
   self-referred (`checkOwner()`, `/tracking/session`). The phone app does the same.
 - **Charts and the 6-Month Hold read nightly snapshots**, not the raw history: 7D/30D/90D/1Y
   from the daily 730-day series snapshot, "All" and the hold check from that plus the
-  weekly long-history snapshot (`snapshot_history` in `api.py`). In the hold check's track
+  weekly long-history snapshot (`snapshot_history` in `market_data_routes.py`). In the hold check's track
   record each weekly point counts for the days it stands for, so its numbers match daily data.
 - **6-Month Hold** comes from `scripts/dashboards/hold_check.py`; fee and shipping
   assumptions are in `scripts/common/selling_costs.py` (see the operator runbook).

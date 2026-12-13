@@ -10,6 +10,7 @@ from scripts.dashboards import api
 from scripts.dashboards import budget_builders
 from scripts.dashboards import catalog_routes
 from scripts.dashboards import feedback_routes
+from scripts.dashboards import market_data_routes
 from scripts.dashboards import market_indexes
 from scripts.dashboards import psa_service
 from scripts.dashboards import query_support
@@ -177,9 +178,9 @@ class ApiRouteTests(unittest.TestCase):
             self.assertIn("mobile_app_plan.md", response.text, tab)
             self.assertIn(f"{tab}:", response.text, tab)
 
-    @patch.object(api, "snapshot_history", return_value=None)  # snapshots not built: raw path
-    @patch.object(api, "prices_from", return_value="prices")
-    @patch.object(api, "q")
+    @patch.object(market_data_routes, "snapshot_history", return_value=None)  # snapshots not built: raw path
+    @patch.object(market_data_routes, "prices_from", return_value="prices")
+    @patch.object(market_data_routes, "q")
     def test_hold_check_route_returns_verdict(self, q_mock, _prices_from_mock, _history_mock):
         from datetime import date, timedelta
         start = date(2025, 9, 1)
@@ -193,8 +194,8 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(body["buy_price"], 20.0)
         self.assertEqual(q_mock.call_args[0][1], [3, 1, "Normal"])
 
-    @patch.object(api, "q")
-    @patch.object(api, "snapshot_history")
+    @patch.object(market_data_routes, "q")
+    @patch.object(market_data_routes, "snapshot_history")
     def test_hold_check_and_all_chart_read_the_snapshots(self, history_mock, q_mock):
         from datetime import date, timedelta
         start = date(2024, 2, 1)
@@ -214,14 +215,14 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(chart["rows"][0][0], start.isoformat())
         q_mock.assert_not_called()  # nothing read from the raw price history
 
-    @patch.object(api, "db_has_table", return_value=False)
+    @patch.object(market_data_routes, "db_has_table", return_value=False)
     def test_graded_prices_unavailable_before_first_snapshot(self, _has_table):
         response = self.client.get("/graded_prices?productId=1&subTypeName=Normal")
 
         self.assertEqual(response.json(), {"available": False})
 
-    @patch.object(api, "db_has_table", return_value=True)
-    @patch.object(api, "q")
+    @patch.object(market_data_routes, "db_has_table", return_value=True)
+    @patch.object(market_data_routes, "q")
     def test_graded_prices_returns_latest_with_pricecharting_link(self, q_mock, _has_table):
         cols = ["snapshot_date", "pc_id", "set_name", "product_name", "ungraded", "grade9", "grade9_5", "psa10", "cgc10", "bgs10", "sgc10", "sales_volume", "grade7", "grade8"]
         q_mock.return_value = (cols, [
@@ -1675,17 +1676,17 @@ class ApiRouteTests(unittest.TestCase):
             self.assertEqual(catalog_routes.store_link(product_id=1), {"listed": False})
 
     def test_set_baskets_sql_stays_card_only(self):
-        with patch.object(api, "q", return_value=(["groupId"], [])) as q_mock, patch.object(
-            api, "product_signal_from", return_value="product_signal_snapshot"
-        ), patch.object(api, "groups_from", return_value="groups_source"), patch.object(
-            api, "build_set_basket_filter", return_value="1=1"
-        ), patch.object(api, "build_generation_case", return_value="'SV'"), patch.object(
+        with patch.object(market_data_routes, "q", return_value=(["groupId"], [])) as q_mock, patch.object(
+            market_data_routes, "product_signal_from", return_value="product_signal_snapshot"
+        ), patch.object(market_data_routes, "groups_from", return_value="groups_source"), patch.object(
+            market_data_routes, "build_set_basket_filter", return_value="1=1"
+        ), patch.object(market_data_routes, "build_generation_case", return_value="'SV'"), patch.object(
             # Release dates come from the groups metadata file, which a clean checkout lacks.
-            api, "add_release_dates", side_effect=lambda cols, rows, category_id: (cols, rows)
+            market_data_routes, "add_release_dates", side_effect=lambda cols, rows, category_id: (cols, rows)
         ), patch.object(
-            api, "category_config", return_value=api.category_config(3)
+            market_data_routes, "category_config", return_value=market_data_routes.category_config(3)
         ):
-            api.set_baskets(category_id=3)
+            market_data_routes.set_baskets(category_id=3)
 
         sql = q_mock.call_args[0][0]
         self.assertIn("COALESCE(s.productKind, '') = 'card'", sql)
@@ -1737,13 +1738,13 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(mega_regular["pack_count"], 9)
 
     def test_sealed_deals_prefers_name_based_etb_override_when_product_id_is_unknown(self):
-        with patch.object(api, "q", return_value=(
+        with patch.object(market_data_routes, "q", return_value=(
             ["latest_date", "groupId", "groupName", "productId", "productName", "imageUrl", "rarity", "number", "productClass", "productKind", "subTypeName", "latest_price"],
             [("2026-04-01", 1, "Crown Zenith", 999999, "Pokemon Center Elite Trainer Box Crown Zenith", "", None, None, "sealed_etb", "sealed", "", 119.99)],
-        )), patch.object(api, "_product_signal_source_resilient", return_value="signal_source"), patch.object(
-            api, "category_config", return_value=api.category_config(3)
+        )), patch.object(market_data_routes, "_product_signal_source_resilient", return_value="signal_source"), patch.object(
+            market_data_routes, "category_config", return_value=market_data_routes.category_config(3)
         ):
-            payload = api.sealed_deals(category_id=3, limit=10)
+            payload = market_data_routes.sealed_deals(category_id=3, limit=10)
 
         self.assertEqual(len(payload["items"]), 1)
         self.assertEqual(payload["items"][0]["pack_count"], 12)

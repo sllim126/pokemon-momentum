@@ -1,5 +1,5 @@
 """Sealed products: how many booster packs a product holds, from which sets, what kind of
-product it is, and its retail price per pack. Used by /sealed_deals in api.py (Sealed Deals in
+product it is, and its retail price per pack. Used by /sealed_deals in market_data_routes.py (Sealed Deals in
 both apps), which compares a product's price with buying the same packs loose.
 
 Moved out of api.py unchanged on 2026-12-12 (api.py split, stage 1).
