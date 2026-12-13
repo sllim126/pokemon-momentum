@@ -1,4 +1,4 @@
-"""Search ranking when the search has a card number (scripts/dashboards/api.py search()).
+"""Search ranking when the search has a card number (scripts/dashboards/catalog_routes.py search()).
 
 The cases are real ones from the live data (2026-12-02): "charizard 199" put the Cracked Ice
 promo "Charizard - 1/99" above Charizard ex 199/165, "charizard 4/102" put the CoroCoro jumbo
@@ -11,7 +11,7 @@ from unittest import mock
 
 import duckdb
 
-from scripts.dashboards import api
+from scripts.dashboards import catalog_routes
 
 PRODUCTS = [
     # productId, groupId, productName, number, rarity
@@ -61,7 +61,7 @@ class SearchRankingTests(unittest.TestCase):
             "groups_from": lambda _category: "groups_t",
             "build_metadata_cte": lambda *_a, cte_name="metadata", **_k: f"{cte_name} AS (SELECT * FROM meta_t)",
         }.items():
-            patcher = mock.patch.object(api, name, value)
+            patcher = mock.patch.object(catalog_routes, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
 
@@ -69,7 +69,7 @@ class SearchRankingTests(unittest.TestCase):
         self.con.close()
 
     def first_card(self, query):
-        cards = [item for item in api.search(query, limit=10)["items"] if item["kind"] == "product"]
+        cards = [item for item in catalog_routes.search(query, limit=10)["items"] if item["kind"] == "product"]
         return cards[0]["productId"]
 
     def test_card_number_beats_a_name_that_folds_to_it(self):

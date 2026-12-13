@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 from scripts.dashboards import api
 from scripts.dashboards import budget_builders
+from scripts.dashboards import catalog_routes
 from scripts.dashboards import feedback_routes
 from scripts.dashboards import market_indexes
 from scripts.dashboards import query_support
@@ -993,12 +994,12 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(response.json()["total_count"], 0)
 
     def test_search_sql_supports_card_and_set_token_queries(self):
-        with patch.object(api, "q", return_value=(["kind"], [])) as q_mock, patch.object(
-            api, "product_signal_from", return_value="product_signal_snapshot"
-        ), patch.object(api, "build_metadata_cte", return_value="metadata AS (SELECT 1)"), patch.object(
-            api, "groups_from", return_value="groups_source"
-        ), patch.object(api, "category_config", return_value=api.category_config(3)):
-            api.search(query="zekrom brilliant stars", limit=12, category_id=3)
+        with patch.object(catalog_routes, "q", return_value=(["kind"], [])) as q_mock, patch.object(
+            catalog_routes, "product_signal_from", return_value="product_signal_snapshot"
+        ), patch.object(catalog_routes, "build_metadata_cte", return_value="metadata AS (SELECT 1)"), patch.object(
+            catalog_routes, "groups_from", return_value="groups_source"
+        ), patch.object(catalog_routes, "category_config", return_value=catalog_routes.category_config(3)):
+            catalog_routes.search(query="zekrom brilliant stars", limit=12, category_id=3)
 
         sql = "\n".join(call.args[0] for call in q_mock.call_args_list)
         self.assertIn("zekrom", sql.lower())
@@ -1008,24 +1009,24 @@ class ApiRouteTests(unittest.TestCase):
         self.assertIn("AND", sql)
 
     def test_search_sql_supports_set_code_tokens_on_product_matches(self):
-        with patch.object(api, "q", return_value=(["kind"], [])) as q_mock, patch.object(
-            api, "product_signal_from", return_value="product_signal_snapshot"
-        ), patch.object(api, "build_metadata_cte", return_value="metadata AS (SELECT 1)"), patch.object(
-            api, "groups_from", return_value="groups_source"
-        ), patch.object(api, "category_config", return_value=api.category_config(3)):
-            api.search(query="zekrom jtg", limit=12, category_id=3)
+        with patch.object(catalog_routes, "q", return_value=(["kind"], [])) as q_mock, patch.object(
+            catalog_routes, "product_signal_from", return_value="product_signal_snapshot"
+        ), patch.object(catalog_routes, "build_metadata_cte", return_value="metadata AS (SELECT 1)"), patch.object(
+            catalog_routes, "groups_from", return_value="groups_source"
+        ), patch.object(catalog_routes, "category_config", return_value=catalog_routes.category_config(3)):
+            catalog_routes.search(query="zekrom jtg", limit=12, category_id=3)
 
         sql = "\n".join(call.args[0] for call in q_mock.call_args_list)
         self.assertIn("COALESCE(m.groupAbbreviation", sql)
         self.assertIn("jtg", sql.lower())
 
     def test_universe_sql_can_filter_specific_product_and_subtype(self):
-        with patch.object(api, "q", return_value=(["productId"], [(1,)])) as q_mock, patch.object(
-            api, "product_signal_from", return_value="product_signal_snapshot"
-        ), patch.object(api, "build_metadata_cte", return_value="metadata AS (SELECT 1)"), patch.object(
-            api, "category_config", return_value=api.category_config(3)
+        with patch.object(catalog_routes, "q", return_value=(["productId"], [(1,)])) as q_mock, patch.object(
+            catalog_routes, "product_signal_from", return_value="product_signal_snapshot"
+        ), patch.object(catalog_routes, "build_metadata_cte", return_value="metadata AS (SELECT 1)"), patch.object(
+            catalog_routes, "category_config", return_value=catalog_routes.category_config(3)
         ):
-            payload = api.universe(product_id=123, sub_type_name="Normal", limit=10, category_id=3)
+            payload = catalog_routes.universe(product_id=123, sub_type_name="Normal", limit=10, category_id=3)
 
         sql = q_mock.call_args[0][0]
         self.assertIn("s.productId = 123", sql)
@@ -1033,38 +1034,38 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(payload["rows"], [(1,)])
 
     def test_universe_sql_can_filter_multiple_keys(self):
-        with patch.object(api, "q", return_value=(["productId"], [(1,), (2,)])) as q_mock, patch.object(
-            api, "product_signal_from", return_value="product_signal_snapshot"
-        ), patch.object(api, "build_metadata_cte", return_value="metadata AS (SELECT 1)"), patch.object(
-            api, "category_config", return_value=api.category_config(3)
+        with patch.object(catalog_routes, "q", return_value=(["productId"], [(1,), (2,)])) as q_mock, patch.object(
+            catalog_routes, "product_signal_from", return_value="product_signal_snapshot"
+        ), patch.object(catalog_routes, "build_metadata_cte", return_value="metadata AS (SELECT 1)"), patch.object(
+            catalog_routes, "category_config", return_value=catalog_routes.category_config(3)
         ):
-            api.universe(keys="123||Normal,456||Reverse Holofoil", limit=10, category_id=3)
+            catalog_routes.universe(keys="123||Normal,456||Reverse Holofoil", limit=10, category_id=3)
 
         sql = q_mock.call_args[0][0]
         self.assertIn("(s.productId = 123 AND COALESCE(s.subTypeName, '') = 'Normal')", sql)
         self.assertIn("(s.productId = 456 AND COALESCE(s.subTypeName, '') = 'Reverse Holofoil')", sql)
 
     def test_product_picker_sql_supports_offset(self):
-        with patch.object(api, "q", return_value=(["productId"], [])) as q_mock, patch.object(
-            api, "product_signal_from", return_value="product_signal_snapshot"
-        ), patch.object(api, "build_metadata_cte", return_value="metadata AS (SELECT 1)"), patch.object(
-            api, "category_config", return_value=api.category_config(3)
+        with patch.object(catalog_routes, "q", return_value=(["productId"], [])) as q_mock, patch.object(
+            catalog_routes, "product_signal_from", return_value="product_signal_snapshot"
+        ), patch.object(catalog_routes, "build_metadata_cte", return_value="metadata AS (SELECT 1)"), patch.object(
+            catalog_routes, "category_config", return_value=catalog_routes.category_config(3)
         ):
-            api.product_picker(limit=1000, offset=2000, category_id=3)
+            catalog_routes.product_picker(limit=1000, offset=2000, category_id=3)
 
         sql = q_mock.call_args[0][0]
         self.assertIn("OFFSET 2000", sql)
         self.assertIn("LIMIT 1000", sql)
 
     def test_groups_sql_supports_offset(self):
-        with patch.object(api, "q", return_value=(["groupId"], [])) as q_mock, patch.object(
-            api, "prices_from", return_value="prices_source"
-        ), patch.object(api, "groups_from", return_value="groups_source"), patch.object(
-            api, "product_signal_from", return_value="product_signal_source"
+        with patch.object(catalog_routes, "q", return_value=(["groupId"], [])) as q_mock, patch.object(
+            catalog_routes, "prices_from", return_value="prices_source"
+        ), patch.object(catalog_routes, "groups_from", return_value="groups_source"), patch.object(
+            catalog_routes, "product_signal_from", return_value="product_signal_source"
         ), patch.object(
-            api, "category_config", return_value=api.category_config(85)
+            catalog_routes, "category_config", return_value=catalog_routes.category_config(85)
         ):
-            api.groups(limit=500, offset=1000, category_id=85)
+            catalog_routes.groups(limit=500, offset=1000, category_id=85)
 
         sql = q_mock.call_args[0][0]
         self.assertIn("OFFSET 1000", sql)
@@ -1469,12 +1470,12 @@ class ApiRouteTests(unittest.TestCase):
         self.assertIn("AND s.groupId = 606", sql)
 
     def test_group_products_honors_product_kind_filter(self):
-        with patch.object(api, "q", return_value=(["productId"], [])) as q_mock, patch.object(
-            api, "prices_from", return_value="prices_source"
-        ), patch.object(api, "product_signal_from", return_value="signal_source"), patch.object(
-            api, "build_metadata_cte", return_value="metadata AS (SELECT 1)"
-        ), patch.object(api, "category_config", return_value=api.category_config(3)):
-            api.group_products(groupId=99, product_kind="sealed")
+        with patch.object(catalog_routes, "q", return_value=(["productId"], [])) as q_mock, patch.object(
+            catalog_routes, "prices_from", return_value="prices_source"
+        ), patch.object(catalog_routes, "product_signal_from", return_value="signal_source"), patch.object(
+            catalog_routes, "build_metadata_cte", return_value="metadata AS (SELECT 1)"
+        ), patch.object(catalog_routes, "category_config", return_value=catalog_routes.category_config(3)):
+            catalog_routes.group_products(groupId=99, product_kind="sealed")
 
         sql = q_mock.call_args[0][0]
         self.assertIn("AND m.productKind = 'sealed'", sql)
@@ -1485,12 +1486,12 @@ class ApiRouteTests(unittest.TestCase):
             ("Common Card", "Black Bolt", "Common", "", 1),
             ("Special Card", "Black Bolt", "Special Illustration Rare", "", 2),
         ]
-        with patch.object(api, "q", return_value=(cols, rows)), patch.object(
-            api, "prices_from", return_value="prices_source"
-        ), patch.object(api, "product_signal_from", return_value="signal_source"), patch.object(
-            api, "build_metadata_cte", return_value="metadata AS (SELECT 1)"
-        ), patch.object(api, "category_config", return_value=api.category_config(3)):
-            result = api.group_products(groupId=99, product_kind="card", filters="ir_plus")
+        with patch.object(catalog_routes, "q", return_value=(cols, rows)), patch.object(
+            catalog_routes, "prices_from", return_value="prices_source"
+        ), patch.object(catalog_routes, "product_signal_from", return_value="signal_source"), patch.object(
+            catalog_routes, "build_metadata_cte", return_value="metadata AS (SELECT 1)"
+        ), patch.object(catalog_routes, "category_config", return_value=catalog_routes.category_config(3)):
+            result = catalog_routes.group_products(groupId=99, product_kind="card", filters="ir_plus")
 
         self.assertEqual(len(result["rows"]), 1)
         self.assertEqual(result["rows"][0][0], "Special Card")
@@ -1567,8 +1568,8 @@ class ApiRouteTests(unittest.TestCase):
                 [123, "Normal", 77, "Test Set", "Test Card", "img.png", "Rare", "12/99", "card", "card", 9.5, "2026-04-14"],
             ],
         }
-        with patch.object(api, "universe", return_value=universe_payload):
-            result = api.tracking_items_resolve(
+        with patch.object(catalog_routes, "universe", return_value=universe_payload):
+            result = catalog_routes.tracking_items_resolve(
                 {
                     "category_id": 3,
                     "segment": "cards",
@@ -1624,8 +1625,8 @@ class ApiRouteTests(unittest.TestCase):
                 {"kind": "set", "groupId": 99, "title": "Pikachu Set"},
             ]
         }
-        with patch.object(api, "search", return_value=search_payload):
-            result = api.browse_species("Pikachu")
+        with patch.object(catalog_routes, "search", return_value=search_payload):
+            result = catalog_routes.browse_species("Pikachu")
 
         self.assertEqual(result["species_query"], "pikachu")
         self.assertEqual(len(result["rows"]), 2)
@@ -1636,7 +1637,7 @@ class ApiRouteTests(unittest.TestCase):
         """A throwaway store database with just the columns /store_link reads."""
         import sqlite3, tempfile
         folder = tempfile.mkdtemp()
-        path = api.Path(folder) / "store.db"
+        path = catalog_routes.Path(folder) / "store.db"
         conn = sqlite3.connect(path)
         conn.execute("CREATE TABLE products (sku TEXT, title TEXT, slug TEXT, tcgplayer_product_ids TEXT,"
                      " visible INTEGER, track_stock INTEGER, stock INTEGER, price_cents INTEGER)")
@@ -1647,10 +1648,10 @@ class ApiRouteTests(unittest.TestCase):
 
     def test_store_link_points_at_the_store_product_page(self):
         path = self._store_db([("ENG-DR-ART", "DR art set", "dr-art", "635053|649711", 1, 1, 2, 3499)])
-        with patch.object(api, "STORE_DB", path):
-            result = api.store_link(product_id=649711)
+        with patch.object(catalog_routes, "STORE_DB", path):
+            result = catalog_routes.store_link(product_id=649711)
         self.assertEqual(result, {"listed": True, "sku": "ENG-DR-ART", "title": "DR art set",
-                                  "url": f"{api.OUR_STORE_URL}/p/dr-art"})
+                                  "url": f"{catalog_routes.OUR_STORE_URL}/p/dr-art"})
 
     def test_store_link_hides_hidden_sold_out_and_partial_id_matches(self):
         path = self._store_db([
@@ -1658,18 +1659,18 @@ class ApiRouteTests(unittest.TestCase):
             ("SOLD-OUT", "Sold out", "sold-out", "222", 1, 1, 0, 100),
             ("LONGER-ID", "Longer id", "longer", "13333", 1, 1, 5, 100),
         ])
-        with patch.object(api, "STORE_DB", path):
+        with patch.object(catalog_routes, "STORE_DB", path):
             for product_id in (111, 222, 3333):
-                self.assertEqual(api.store_link(product_id=product_id), {"listed": False})
+                self.assertEqual(catalog_routes.store_link(product_id=product_id), {"listed": False})
 
     def test_store_link_counts_untracked_stock_as_in_stock(self):
         path = self._store_db([("PREORDER", "Pre-order", "pre", "444", 1, 0, 0, 100)])
-        with patch.object(api, "STORE_DB", path):
-            self.assertTrue(api.store_link(product_id=444)["listed"])
+        with patch.object(catalog_routes, "STORE_DB", path):
+            self.assertTrue(catalog_routes.store_link(product_id=444)["listed"])
 
     def test_store_link_without_a_store_database_shows_no_button(self):
-        with patch.object(api, "STORE_DB", api.Path("/nonexistent/store.db")):
-            self.assertEqual(api.store_link(product_id=1), {"listed": False})
+        with patch.object(catalog_routes, "STORE_DB", catalog_routes.Path("/nonexistent/store.db")):
+            self.assertEqual(catalog_routes.store_link(product_id=1), {"listed": False})
 
     def test_set_baskets_sql_stays_card_only(self):
         with patch.object(api, "q", return_value=(["groupId"], [])) as q_mock, patch.object(

@@ -4,7 +4,9 @@ Last reviewed: 2026-12-13
 
 Every route served by `scripts/dashboards/api.py` (FastAPI, port 8001 in the container,
 public at market.poke6s.com), including the route files it registers (`tracking_routes.py`,
-`feedback_routes.py` and `market_indexes.py`, since 2026-12-12; `budget_builders.py`, since 2026-12-13). `tests/test_api_routes.py::test_every_route_is_in_the_route_reference`
+`feedback_routes.py` and `market_indexes.py`, since 2026-12-12; `budget_builders.py` and `catalog_routes.py`, since 2026-12-13; `catalog_routes.py` holds the search
+and catalog routes: `/search`, `/browse_species`, `/universe`, `/groups`, `/group_products`,
+`/product_picker`, `/store_link` and `POST /tracking/items/resolve`). `tests/test_api_routes.py::test_every_route_is_in_the_route_reference`
 fails when a route exists but is not in this file, so add a line here when you add a
 route.
 
@@ -93,8 +95,8 @@ The public routes below are public for Pokemon (3 and 85) only until a game is p
 
 ## Sign-in and saved lists
 
-In `scripts/dashboards/tracking_routes.py`, except `POST /tracking/items/resolve` (still in
-`api.py`, because it reads the catalog). The sign-in and admin checks (`require_tracking_user`,
+In `scripts/dashboards/tracking_routes.py`, except `POST /tracking/items/resolve` (in
+`catalog_routes.py`, because it reads the catalog). The sign-in and admin checks (`require_tracking_user`,
 `require_admin_user`) and the `POKEMON_MOMENTUM_ADMIN_USERS` list live there too.
 
 | Route | Access | What it does |
