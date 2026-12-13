@@ -11,6 +11,7 @@ from scripts.dashboards import budget_builders
 from scripts.dashboards import catalog_routes
 from scripts.dashboards import feedback_routes
 from scripts.dashboards import market_indexes
+from scripts.dashboards import psa_service
 from scripts.dashboards import query_support
 from scripts.dashboards import screener_routes
 from scripts.dashboards import sealed_packs
@@ -71,7 +72,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertNotIn("public", private.headers.get("cache-control", ""))
 
     @patch.object(api, "get_psa_certification", return_value=None)
-    @patch.object(api.requests, "get")
+    @patch.object(psa_service.requests, "get")
     def test_psa_live_lookup_and_index_refresh_need_admin(self, requests_get_mock, _cache_get_mock):
         self.assertEqual(self.client.get("/api/psa/cert/12345678").status_code, 401)
         requests_get_mock.assert_not_called()  # PSA was never called
@@ -527,7 +528,7 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(payload["category"], "Pokemon Japanese")
         q_mock.assert_called_once()
 
-    @patch.object(api.requests, "get")
+    @patch.object(psa_service.requests, "get")
     def test_psa_cert_lookup_rejects_invalid_cert_format(self, requests_get_mock):
         response = self.client.get("/api/psa/cert/not-a-cert")
 
@@ -553,7 +554,7 @@ class ApiRouteTests(unittest.TestCase):
             "last_checked_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         },
     )
-    @patch.object(api.requests, "get")
+    @patch.object(psa_service.requests, "get")
     def test_psa_cert_lookup_uses_fresh_cache(self, requests_get_mock, _cached_row_mock):
         response = self.client.get("/api/psa/cert/12345678")
 
@@ -570,7 +571,7 @@ class ApiRouteTests(unittest.TestCase):
     @patch.dict("os.environ", {"POKEMON_MOMENTUM_PSA_ACCESS_TOKEN": "test-token"})
     @patch.object(api, "upsert_psa_certification")
     @patch.object(api, "get_psa_certification", return_value=None)
-    @patch.object(api.requests, "get")
+    @patch.object(psa_service.requests, "get")
     def test_psa_cert_lookup_returns_not_found_payload(self, requests_get_mock, _cache_get_mock, upsert_mock):
         upstream_response = Mock(status_code=200)
         upstream_response.content = b'{"IsValidRequest": true, "ServerMessage": "No data found"}'
@@ -608,7 +609,7 @@ class ApiRouteTests(unittest.TestCase):
     @patch.dict("os.environ", {"POKEMON_MOMENTUM_PSA_ACCESS_TOKEN": "test-token"})
     @patch.object(api, "upsert_psa_certification")
     @patch.object(api, "get_psa_certification", return_value=None)
-    @patch.object(api.requests, "get")
+    @patch.object(psa_service.requests, "get")
     def test_psa_cert_lookup_returns_normalized_success(self, requests_get_mock, _cache_get_mock, upsert_mock):
         upstream_response = Mock(status_code=200)
         upstream_response.content = b'{"PSACert":{"CertNumber":"87654321"}}'
@@ -654,7 +655,7 @@ class ApiRouteTests(unittest.TestCase):
     @patch.object(api, "require_admin_user", new=lambda **_: None)
     @patch.dict("os.environ", {"POKEMON_MOMENTUM_PSA_ACCESS_TOKEN": "test-token"})
     @patch.object(api, "get_psa_certification", return_value=None)
-    @patch.object(api.requests, "get")
+    @patch.object(psa_service.requests, "get")
     def test_psa_cert_lookup_surfaces_upstream_error(self, requests_get_mock, _cache_get_mock):
         upstream_response = Mock(status_code=500, content=b"")
         requests_get_mock.return_value = upstream_response

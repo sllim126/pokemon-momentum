@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-13 (api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-13 (api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,24 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-13 api.py split, stage 6, in three commits:
+  - search and catalog (/search, /browse_species, /universe, /groups, /group_products,
+    /product_picker, /store_link, POST /tracking/items/resolve, the Browse Set filters) moved
+    unchanged to `scripts/dashboards/catalog_routes.py` (1,355 lines);
+  - the Discover list screeners (/product_signals, Pullbacks, Small Dips, /time_to_buy,
+    /top_movers, the five move lists) to `scripts/dashboards/screener_routes.py` (770 lines).
+    /list_counts stays in api.py: it also counts Sets, Set values and Sealed Deals, and finds
+    the list routes by name in api.py's globals(), so api.py imports all nine by name;
+  - the imports earlier stages left unused are gone from api.py (requests, csv, hashlib,
+    urllib.error, DB_PATH, PRODUCT_CLASS_SQL, PRODUCT_KIND_SQL, build_premium_rarity_filter);
+    the six PSA tests patch `psa_service.requests` instead, the same module object.
+  api.py 4,225 -> 2,197 lines. Checked: moved code identical statement by statement; the same
+  95 routes with the same signatures; /tracking/items/resolve and the six move-list routes
+  sit earlier in the route order, all fixed paths that no other route can match; live and
+  branch gave the same answers to 77 requests (31 catalog, 26 screener incl. /list_counts,
+  /market_mood and /track_record, 20 of the routes still in api.py), with only DuckDB's
+  last-digit float noise (within 1e-9, which the live site shows between its own runs) in
+  /time_to_buy, /group_series, /group_sparklines and /releases; 368 tests pass.
 - 2026-12-13 api.py split, stage 5: Budget Builder and Graded Budget Builder (scoring, rotation,
   popular Pokemon, filling the budget, /budget_builder and /graded_budget_builder) moved
   unchanged to `scripts/dashboards/budget_builders.py` (785 lines; api.py 4,955 -> 4,225).
@@ -1534,9 +1552,14 @@ Active Queue
   3. [done 2026-12-12] Bug reports and review notes -> `feedback_routes.py`.
   4. [done 2026-12-12] Index building -> `market_indexes.py`.
   5. [done 2026-12-13] Budget builders -> `budget_builders.py`.
-  6. [next] Search, catalog and screeners. Then drop the imports earlier stages left unused in api.py
-     (requests, csv, hashlib, urllib, DB_PATH, PRODUCT_CLASS_SQL, PRODUCT_KIND_SQL,
-     build_premium_rarity_filter; six tests patch `api.requests.get`, so move those first).
+  6. [done 2026-12-13] Search and catalog -> `catalog_routes.py`; Discover screeners ->
+     `screener_routes.py`; unused imports dropped from api.py.
+  7. [planned] Optional, to reach the goal above: api.py is still 2,197 lines. Left in it:
+     set and card data (/group_signals, /group_series, /group_sparklines, /set_baskets, /series,
+     /card_details, /hold_check, /graded_prices, /sparkline_batch, snapshot_history), Sealed
+     Deals, /list_counts, and the market insights (/market_mood, /track_record, /releases, the
+     daily pick recording and startup jobs). Candidates: `market_data_routes.py` and
+     `insights_routes.py`; the pages, images, middleware and /health would stay.
   (PSA lookup already lives in `psa_service.py`.)
 - [idea] `POST /tracking/tags/merge` answers 500 when an item lacks `category_id`, `product_id`,
   `sub_type_name` or `tag` (tracking_store.merge_tags reads them with item[...]); the apps always

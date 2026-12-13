@@ -47,8 +47,6 @@ Safety notes
   checks that assume they do.
 """
 
-import csv
-import hashlib
 import json
 import logging
 import os
@@ -59,25 +57,19 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urlencode
 import sys
 import time
-import urllib.error
 
 import duckdb
 import pandas as pd
-import requests
 from fastapi import Cookie, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from scripts.dashboards.query_support import (
-    DB_PATH,
-    PRODUCT_CLASS_SQL,
-    PRODUCT_KIND_SQL,
     build_generation_case,
     db_has_table,
     get_con,
     add_release_dates,
     set_release_dates,
-    build_premium_rarity_filter,
     build_set_basket_filter,
     category_config,
     group_signal_from,
