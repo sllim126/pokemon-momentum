@@ -3,8 +3,13 @@
 PriceCharting only publishes current prices (no history), so each nightly snapshot
 is kept: the raw CSV (gzipped) under data/pricecharting/raw/ and the matched rows in
 the DuckDB table `pricecharting_prices`, one row per (snapshot_date, productId,
-subTypeName). Everything PriceCharting-derived lives in that directory and table so it
-can be deleted in one step if the subscription ends.
+subTypeName). Chinese cards have no TCGplayer product, so they go in their own table,
+`pricecharting_chinese_prices`, keyed by PriceCharting id (pc_id). Everything
+PriceCharting-derived lives in that directory and those tables so it can be deleted in one
+step if the subscription ends.
+Each run also loads the Chinese rows of any saved raw CSV whose date is missing from that
+table, so the Chinese history goes back as far as the raw files (2026-10-09). The site keeps
+the live database open, so this only works inside the nightly update (which writes to a copy).
 
 The token comes from PRICECHARTING_API_TOKEN in the environment or the repo's .env.
 """
@@ -27,13 +32,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.common.category_config import get_category_config
-from scripts.common.pricecharting import match_rows, parse_row
+from scripts.common.pricecharting import chinese_rows, match_rows, parse_row
 
 DATA_DIR = Path("/app/data")
 RAW_DIR = DATA_DIR / "pricecharting" / "raw"
 DB_PATH = DATA_DIR / "processed" / "prices_db.duckdb"
 EXTRACTED_DIR = DATA_DIR / "extracted"
 TABLE = "pricecharting_prices"
+CHINESE_TABLE = "pricecharting_chinese_prices"
 CSV_URL = "https://www.pricecharting.com/price-guide/download-custom"
 USER_AGENT = "Poke6sMarket/1.0.0"
 CATEGORY_IDS = (3, 85)  # English and Japanese; one PriceCharting CSV covers both
@@ -102,6 +108,57 @@ def tracked_subtypes(con: duckdb.DuckDBPyConnection) -> dict[int, set[str]]:
     return subtypes
 
 
+def read_raw(raw_path: Path) -> list[dict]:
+    """Parsed rows of one saved PriceCharting CSV."""
+    with gzip.open(raw_path, "rt", encoding="utf-8", newline="") as f:
+        return [row for row in (parse_row(r) for r in csv.DictReader(f)) if row]
+
+
+def store_chinese(con: duckdb.DuckDBPyConnection, rows: list[dict], snapshot_date: str) -> int:
+    """Replace one day's Chinese rows; returns how many were stored."""
+    columns = ["pc_id", "tcg_id", "set_name", "product_name", "printing_tag", *PRICE_FIELDS, "sales_volume", "release_date"]
+    con.execute(
+        f"""
+        CREATE TABLE IF NOT EXISTS {CHINESE_TABLE} (
+            snapshot_date DATE,
+            pc_id BIGINT,
+            tcg_id BIGINT,
+            set_name VARCHAR,
+            product_name VARCHAR,
+            printing_tag VARCHAR,
+            {", ".join(f"{field} DOUBLE" for field in PRICE_FIELDS)},
+            sales_volume BIGINT,
+            release_date VARCHAR
+        )
+        """
+    )
+    con.execute(f"DELETE FROM {CHINESE_TABLE} WHERE snapshot_date = ?", [snapshot_date])
+    chinese = chinese_rows(rows)
+    frame = pd.DataFrame([{c: row[c] for c in columns} for row in chinese], columns=columns)
+    frame.insert(0, "snapshot_date", pd.Timestamp(snapshot_date).date())
+    con.register("pc_chinese", frame)
+    try:
+        con.execute(f"INSERT INTO {CHINESE_TABLE} (snapshot_date, {', '.join(columns)}) SELECT snapshot_date, {', '.join(columns)} FROM pc_chinese")
+    finally:
+        con.unregister("pc_chinese")
+    return len(chinese)
+
+
+def backfill_chinese(con: duckdb.DuckDBPyConnection) -> int:
+    """Load the Chinese rows of saved raw CSVs whose date isn't in the Chinese table yet.
+
+    Returns the number of days added. Run after store_chinese, so the table exists.
+    """
+    stored = {str(d) for (d,) in con.execute(f"SELECT DISTINCT snapshot_date FROM {CHINESE_TABLE}").fetchall()}
+    added = 0
+    for raw_path in sorted(RAW_DIR.glob("pokemon-cards-*.csv.gz")):
+        snapshot_date = raw_path.name.removeprefix("pokemon-cards-").removesuffix(".csv.gz")
+        if snapshot_date not in stored:
+            store_chinese(con, read_raw(raw_path), snapshot_date)
+            added += 1
+    return added
+
+
 def main() -> int:
     """Download (once a day), match rows to our printings, and replace that day's rows."""
     args = parse_args()
@@ -116,8 +173,7 @@ def main() -> int:
     else:
         download(raw_path)
 
-    with gzip.open(raw_path, "rt", encoding="utf-8", newline="") as f:
-        rows = [row for row in (parse_row(r) for r in csv.DictReader(f)) if row]
+    rows = read_raw(raw_path)
 
     con = duckdb.connect(str(DB_PATH))
     try:
@@ -148,12 +204,15 @@ def main() -> int:
             con.execute(f"INSERT INTO {TABLE} (snapshot_date, {', '.join(columns)}) SELECT snapshot_date, {', '.join(columns)} FROM pc_snapshot")
         finally:
             con.unregister("pc_snapshot")
+        chinese_count = store_chinese(con, rows, snapshot_date)
+        chinese_backfilled = backfill_chinese(con)
         total_dates = con.execute(f"SELECT COUNT(DISTINCT snapshot_date) FROM {TABLE}").fetchone()[0]
     finally:
         con.close()
 
     print(f"PriceCharting {snapshot_date}: {stats}")
     print(f"Stored {len(matched):,} matched printings; history now covers {total_dates} day(s).")
+    print(f"Stored {chinese_count:,} Chinese cards (by PriceCharting id); filled in {chinese_backfilled} earlier day(s).")
     return 0
 
 

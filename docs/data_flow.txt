@@ -1,7 +1,7 @@
 Pokemon Momentum Data Flow
 ==========================
 
-Last reviewed: 2026-12-03 (market indexes in the index snapshots; odd sales taken out of the signals before the snapshots; missing product pictures: own files and stand-ins; nightly update writes a copy and swaps it in; /store_link reads the store database; Lorcana pass in the nightly update; collect-only job without Lorcana; pipeline steps checked 2026-11-06)
+Last reviewed: 2026-12-13 (PriceCharting Chinese cards table; market indexes in the index snapshots; odd sales taken out of the signals before the snapshots; missing product pictures: own files and stand-ins; nightly update writes a copy and swaps it in; /store_link reads the store database; Lorcana pass in the nightly update; collect-only job without Lorcana; pipeline steps checked 2026-11-06)
 
 Recent Data/Serving Changes (March 2026)
 ----------------------------------------
@@ -671,11 +671,16 @@ Purpose:
   tag in its name ([Reverse Holo], [1st Edition], ...)
 - keep a dated history in DuckDB table `pricecharting_prices`; PriceCharting publishes no
   history of its own, so this table is the only graded history we have
+- keep Chinese cards (sets named "Pokemon Chinese ...", no TCGplayer product) in
+  `pricecharting_chinese_prices`, keyed by PriceCharting id (pc_id), since 2026-12-13; each
+  run also loads any saved raw CSV day missing from it, so its history starts 2026-10-09.
+  Not shown on the site yet; for blog research (Poké Ball / Master Ball comparisons)
 
 Storage:
 
 - raw CSVs (gzipped): `/app/data/pricecharting/raw/` (ignored by git)
 - matched rows: DuckDB `pricecharting_prices`
+- Chinese cards: DuckDB `pricecharting_chinese_prices`
 - graded market indexes (admin-only since 2026-12-03): the nightly index step builds
   `<slug>_graded_*_index_overview_snapshot.json` from this table (see
   docs/index_overview_maintenance.md); they are PriceCharting data too, and go if it goes
@@ -684,7 +689,7 @@ Licensing:
 
 - shown with PriceCharting's permission on the condition that every displayed price links
   back to its PriceCharting product page
-- if the subscription ends, delete both the raw folder and the table
+- if the subscription ends, delete the raw folder and both tables
 
 This step is a soft step: a PriceCharting failure warns but does not stop the price update.
 

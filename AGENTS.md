@@ -43,7 +43,7 @@ coding agent. Read this first, then `docs/todo.txt`.
   - PriceCharting: one CSV download a day, and every price shown links back to
     PriceCharting. Display is allowed by written permission (2026-10-09) on that condition.
     Keep their data deletable in one step (`data/pricecharting/` and the
-    `pricecharting_prices` table), in case the plan is cancelled.
+    `pricecharting_prices` and `pricecharting_chinese_prices` tables), in case the plan is cancelled.
 - **No new costs.** Don't add paid services, APIs or subscriptions without the owner's OK;
   the budget is tight and time is the main investment.
 - **Graded prices don't rise steadily with grade.** PSA 1s often sell above mid grades
