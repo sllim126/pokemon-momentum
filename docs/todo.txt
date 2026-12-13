@@ -672,6 +672,21 @@ The few items that matter most right now. Everything else lives in the sections 
     Lisia, Dendra) that sell for several times the English price in Japanese. The Dec 15 Pokémon
     tax post says it's coming. Start from the Dec 10 post's English-Japanese matching. Not dated yet;
     add it to storefront/content/articles_plan.txt once it has a date.
+  - [idea] "Let's talk balls" post (owner, 2026-12-13): a follow-up to the Dec 12 Japanese post,
+    covering ball-pattern cards (Poké Ball and Master Ball), English and Japanese, comparing prices
+    of matching cards and the odds of pulling them. It came from Discord feedback on the Japanese post (no
+    commenter names in the post). First look, Dec 6-12 medians, pairing Master Ball cards by name:
+    Prismatic Evolutions vs Terastal Fest ex, 40 pairs, 15 higher in Japanese, typical Japanese
+    60% of English (Umbreon $51 EN / $42 JP); Black Bolt + White Flare vs SV11B + SV11W, 144 pairs,
+    24 higher in Japanese, typical 31% (Victini $40 / $9). Japanese 151 has 153 Master Ball cards
+    with no English twin. Names repeat in Prismatic, so pair by card number or check by hand.
+    Not dated yet. Related: the Start Deck 100 Battle Collection (MC) secret rares are NOT
+    Japan-only: 21 of its 24 match Ascended Heroes secret rares by name (Mega Charizard Y,
+    Meganium, Feraligatr, Emboar golds...). They were left out of the Dec 12 post because they come
+    from preconstructed decks in Japan and from packs in English, so the odds differ. Worth a
+    section of their own (Lillie's Clefairy ex about $800 in Japanese).
+  - [idea] Pokémon that start high and fall at different speeds, e.g. 30th Celebration Espeon vs
+    Umbreon (Discord feedback, 2026-12-12). TCGplayer prices only; Japanese shop prices may differ.
   - [idea] 2027 post: the shake-out after the 2026 bull run (owner, 2026-12-08). Sellers and stores
     that did well on the way up find their model doesn't pay when prices dip: buy at 85% of market,
     the market drops 15% in a week or two, and the stock is underwater. Expect more people selling
