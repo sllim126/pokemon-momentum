@@ -719,6 +719,18 @@ The few items that matter most right now. Everything else lives in the sections 
     February or later: Aura Seeker at two months, Flowing Fists first two weeks (~Feb 20),
     budget starter collection, "what are my cards worth", Pokémon Day / 30th year wrap-up
     (Feb 27), selling fees with worked examples, Chinese card prices (after more history).
+  - [idea] "Both sides of the same coin" two-part series (owner, 2026-12-13). Part 1: the seller /
+    vendor side, preparing and pricing cards to sell, trying to get as much as possible. Part 2:
+    the buyer side, people who want to spend as little as possible, offer a percentage of market
+    and walk away. Then: who has the power in that relationship, now that the market is falling?
+    Mostly research, not the owner's stories (owner, 2026-12-13): TCGplayer doesn't let buyers
+    negotiate, so the haggling happens at shows, local shops and in Facebook / Reddit sales.
+    Read recent Reddit threads from both sides (sellers complaining about lowball offers, buyers
+    on vendor prices above market, both since prices started falling); quote the points, never
+    the usernames. Back it with our data: TCGplayer lowest listing vs market price, PriceCharting
+    sales_volume (cards that sell often favour the seller, slow ones the buyer), how far prices
+    fell from the summer peak (holding stock costs the seller), and the owner's own numbers where
+    they help (fees ~13%, the store's cost + fees + 10% floor). Not dated yet.
   - [idea] "The waifu tax" post (owner, 2026-12-01): full-art female trainer cards (Iono, Miriam,
     Lisia, Dendra) that sell for several times the English price in Japanese. The Dec 15 Pokémon
     tax post says it's coming. Start from the Dec 10 post's English-Japanese matching. Not dated yet;
