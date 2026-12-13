@@ -692,6 +692,15 @@ The few items that matter most right now. Everything else lives in the sections 
     the /opt checkout, so while /opt is on another branch the nightly build drops cards that only
     new posts on main use. Rebuilt by hand from ~/poke6s-store's articles on 2026-12-12; add an
     --articles-dir option or read main's articles.
+  - [planned] January 2027 posts (owner picked, 2026-12-13; in articles_plan.txt):
+    Jan 5 The Waifu Tax (promised in the Dec 15 post and on Discord); Jan 8 cheapest time to buy
+    a new set's cards (price path over the first 1/4/8/12 weeks of each Mega-era set); Jan 12
+    most of a set's value is in five cards (top-5 share per set); Jan 19 is grading worth it
+    (PSA 10 vs raw from PriceCharting, Grade 1 premium); Jan 29 Flowing Fists preview (English
+    out Feb 6; read the Japanese Aura Seeker prices). Other options from the same list, for
+    February or later: Aura Seeker at two months, Flowing Fists first two weeks (~Feb 20),
+    budget starter collection, "what are my cards worth", Pokémon Day / 30th year wrap-up
+    (Feb 27), selling fees with worked examples, Chinese card prices (after more history).
   - [idea] "The waifu tax" post (owner, 2026-12-01): full-art female trainer cards (Iono, Miriam,
     Lisia, Dendra) that sell for several times the English price in Japanese. The Dec 15 Pokémon
     tax post says it's coming. Start from the Dec 10 post's English-Japanese matching. Not dated yet;

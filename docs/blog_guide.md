@@ -7,7 +7,7 @@ The planned titles and dates also go in `storefront/content/articles_plan.txt` (
 `YYYY-MM-DD | title` per line), which the store admin's Blog drafts page shows as "Not written
 yet"; keep it in step with the todo list when the schedule changes.
 
-Last reviewed: 2026-12-02.
+Last reviewed: 2026-12-13.
 
 ## The arrangement
 
@@ -28,6 +28,12 @@ Last reviewed: 2026-12-02.
 - Headings that match the question being answered. If the intro promises two questions, each
   section heading states its question ("Question 1: Do you need the bulk, or just the secret
   rares?"), in the order the intro gave them.
+- **Poke6s's own numbers are welcome when they help the topic** (owner, 2026-12-13): the
+  owner prefers to be open in posts, e.g. real fees, costs or margins in a post about selling.
+  Use some numbers to make the point, not a full financial picture; draft them in and the owner
+  decides what stays. This is for posts only: AGENTS.md's rule still keeps business and
+  financial plans out of the repo's code and docs, and private notes (`docs/private/`) are
+  never copied into a post without the owner choosing to.
 - Short lists of numbers beat long paragraphs of them. Round sensibly ($372, −17%, about 1,000).
 - Tables work (pipe tables; right-align number columns with `|---:|`) and suit side-by-side
   comparisons. Keep them to about five short columns: on a phone a wider table scrolls sideways.
