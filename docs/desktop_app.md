@@ -1,6 +1,6 @@
 # Desktop App: Maintainer Guide
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-13
 
 The desktop app is one page that holds the site's five areas (Buy, Discover, Research,
 Track, Learn) in a single three-column layout built for 1080p screens. Since 2026-10-12 it
@@ -137,8 +137,8 @@ Other endpoints: `/search` (top search box), `/universe` (opening a card from a 
   show "—", because their contents are only a guess. See `loosePackPrices()` and
   `packBreakdown()`.
 - **Budget Builder** picks are chosen on the server (`budget_builder_recommendations` and
-  `_select_budget_candidates` in `api.py`). It needs four price readings in the last week,
-  or every reading available after a feed gap. Popular Pokémon (`POPULAR_POKEMON` in `api.py`)
+  `_select_budget_candidates` in `budget_builders.py`). It needs four price readings in the last week,
+  or every reading available after a feed gap. Popular Pokémon (`POPULAR_POKEMON` in `budget_builders.py`)
   get a +10 tie-breaker and a "Popular Pokémon" label; price momentum stays the main signal.
 - **Budget Builder keep and cycle** (desktop and phone, 2026-11-05). "Keep" only marks a pick
   on the page (no reload) and adds it to the link as `keep=`. "New picks" adds every unkept

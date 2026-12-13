@@ -134,7 +134,7 @@ def ensure_tracking_schema() -> None:
                 updated_at TEXT NOT NULL
             );
 
-            -- Budget Builder rotation (api.py, BUDGET_ROTATION_PENALTIES): the cards each
+            -- Budget Builder rotation (budget_builders.py, BUDGET_ROTATION_PENALTIES): the cards each
             -- builder showed by default for a price date, so later days can rest them.
             CREATE TABLE IF NOT EXISTS budget_pick_history (
                 builder TEXT NOT NULL,
