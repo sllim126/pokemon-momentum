@@ -733,7 +733,8 @@ The few items that matter most right now. Everything else lives in the sections 
     Discover lists) and buying from them, tracked like the waifu basket with the same check-ins;
     (4) hits and flops: the owner's past buys (owner brings card, price paid, date) with the
     charts showing what happened and whether the site would have warned. Screenshots from the
-    desktop app at 1920x1080. Not dated yet.
+    desktop app at 1920x1080. Spread the parts over a month or two with other posts between
+    them, not back to back (owner, 2026-12-14). Not dated yet.
   - [idea] Market site: record what you paid on a saved card (Track), and show gain or loss
     after fees and shipping, like the 6-Month Hold's break-even. Would let the owner's public
     baskets (waifu basket, the market-site picks) live on the site instead of only in posts.
