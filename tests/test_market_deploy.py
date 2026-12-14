@@ -44,6 +44,7 @@ def test_systemd_units_run_the_clone_scripts():
 # Host-side scripts run from the live clones but work on the repo folder's data (2026-12-14).
 HOST_PYTHON = [
     "scripts/monitoring/collect_status.py",
+    "scripts/monitoring/search_console.py",  # imported by collect_status
     "scripts/pipeline/notify_discord.py",
     "scripts/utilities/post_weekly_discord.py",
     "scripts/utilities/update_market_dns.py",

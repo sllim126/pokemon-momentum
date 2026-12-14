@@ -38,7 +38,9 @@ import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+# The key (secrets/) and cache (data/) are in the repo folder, also when this runs from the live
+# clone: cron sets POKEMON_MOMENTUM_HOME. Unset, it is the checkout this file is in.
+ROOT = Path(os.environ.get("POKEMON_MOMENTUM_HOME") or Path(__file__).resolve().parents[2])
 SITE = os.environ.get("MOMENTUM_SEARCH_CONSOLE_SITE", "https://poke6s.com/")
 KEY_FILE = Path(os.environ.get("MOMENTUM_SEARCH_CONSOLE_KEY", str(ROOT / "secrets" / "search-console.json")))
 CACHE_FILE = Path(os.environ.get("MOMENTUM_SEARCH_CONSOLE_CACHE",
