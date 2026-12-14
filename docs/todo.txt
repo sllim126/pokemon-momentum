@@ -753,7 +753,11 @@ The few items that matter most right now. Everything else lives in the sections 
     spring boom muddies it). The Feb 2024 test gave 0% in every band, which looks wrong: check
     the early-2024 data before using it. Likely story: shipping hits how many cheap cards sell,
     not their price, and TCGplayer sales counts aren't in TCGCSV; PriceCharting's sales_volume
-    (eBay) might show it. Not dated yet.
+    (eBay) might show it. The owner's own buying (2026-12-14): cheap singles only go in an order
+    once TCGplayer's cart optimizer finds a seller with several wanted cards, so the shipping is
+    shared. Angle for the post: prices hold because cheap cards still sell, as add-ons; the
+    sales shift to big sellers with deep stock, and lone cheap cards wait in the cart. Small
+    sellers' takeaway: list deep, not just the singles. Not dated yet.
   - [idea] "Both sides of the same coin" two-part series (owner, 2026-12-13). Part 1: the seller /
     vendor side, preparing and pricing cards to sell, trying to get as much as possible. Part 2:
     the buyer side, people who want to spend as little as possible, offer a percentage of market
