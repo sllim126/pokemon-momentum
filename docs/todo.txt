@@ -743,6 +743,17 @@ The few items that matter most right now. Everything else lives in the sections 
     Rare, Japanese cards (Japanese condition standards are often said to be stricter). Our data
     has only the market price (near mint), so the per-condition prices come from what the owner
     paid for each copy (own numbers welcome in posts). Not dated yet.
+  - [idea] Did TCGplayer's $1.49 shipping change cheap-card prices? (owner, 2026-12-14). Orders
+    under $5 pay at least $1.49 shipping since 2026-05-26 (was $1.31; TCGplayer seller blog
+    "New Minimum Shipping Price Ahead of Mayhem Promotion"); earlier $0.99 -> $1.22 on
+    2024-02-28 and $1.22 -> $1.27 on 2024-07-17. Owner's angle: a $0.20 card is really $1.69,
+    so buyers stop buying singles that cheap. First look (median change per card, 4 weeks
+    before vs 4-8 weeks after, by price band): May 2026 shows no clear effect; cards under $1
+    rose 4-6%, $2+ cards about 8%, but cheap cards were already rising more slowly before (the
+    spring boom muddies it). The Feb 2024 test gave 0% in every band, which looks wrong: check
+    the early-2024 data before using it. Likely story: shipping hits how many cheap cards sell,
+    not their price, and TCGplayer sales counts aren't in TCGCSV; PriceCharting's sales_volume
+    (eBay) might show it. Not dated yet.
   - [idea] "Both sides of the same coin" two-part series (owner, 2026-12-13). Part 1: the seller /
     vendor side, preparing and pricing cards to sell, trying to get as much as possible. Part 2:
     the buyer side, people who want to spend as little as possible, offer a percentage of market
