@@ -1,6 +1,6 @@
 # Desktop App: Maintainer Guide
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-14
 
 The desktop app is one page that holds the site's five areas (Buy, Discover, Research,
 Track, Learn) in a single three-column layout built for 1080p screens. Since 2026-10-12 it
@@ -93,7 +93,8 @@ collector nickname ("moonbreon") shows a note above the results.
 
 Other endpoints: `/search` (top search box), `/universe` (opening a card from a link),
 `/health` ("Prices as of"), `/series` (price chart), `/sparkline_batch` (trend column),
-`/hold_check`, `/graded_prices`, `/card_details` (full card page), `/store_link`, `/set-logos.json`.
+`/hold_check`, `/graded_prices`, `/card_details` (full card page), `/store_link`, `/set-logos.json` (which sets have a logo; the Sets view then shows the small copies
+in `images/logos/small/`, through `setLogoImg` in `app_common.js`).
 
 ### Adding a view
 

@@ -1,6 +1,6 @@
 # Site routes
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-14
 
 Every route served by `scripts/dashboards/api.py` (FastAPI, port 8001 in the container,
 public at market.poke6s.com), including the route files in `scripts/dashboards/` it registers
@@ -65,7 +65,7 @@ The public routes below are public for Pokemon (3 and 85) only until a game is p
 | `/site-shell.js` | public | Shared header and menu for every page (`site_shell.js`) |
 | `/app-common.js` | public | List definitions, shared help text and helpers for the desktop and phone apps (`app_common.js`) |
 | `/desktop-theme.css` | public | Shared look for desktop pages outside the app |
-| `/images/{filename}` (GET and HEAD) | public | Files under `images/` (logos, set logos in `images/logos/<groupId>.png`) |
+| `/images/{filename}` (GET and HEAD) | public | Files under `images/` (logos, set logos in `images/logos/<groupId>.png`, and the small copies the apps show in `images/logos/small/<groupId>.webp`) |
 | `/set-logos.json` | public | Group IDs that have a set logo |
 | `/collector-assets/{bucket}/{path}` | public | 301 to the same file at poke6s.com/placeholders/files/{bucket}/{path} (moved 2026-11-20; the manifests were removed) |
 | `/placeholder-downloads/{asset_id}` | public | 301 to poke6s.com/placeholders/download/{asset_id} (same ids) |

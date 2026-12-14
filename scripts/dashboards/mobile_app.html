@@ -702,7 +702,7 @@
     <button type="button" data-tab="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>Menu</button>
   </nav>
 
-  <script src="/app-common.js?v=20261211"></script>
+  <script src="/app-common.js?v=20261214"></script>
   <script>
     /*
      * Poke6s Market Watch, new mobile app (preview at /m-next). Plan, stages and the inventory of
@@ -1386,7 +1386,7 @@
     function fetchSetValues() {
       return cached(`set_values:${state.market}`, () => getJson(`/set_baskets?limit=2000&category_id=${categoryId()}`).then(rowObjects));
     }
-    // Set logos we have (/images/logos/<groupId>.png).
+    // Set logos we have (/images/logos/<groupId>.png; the rows show the small copies, setLogoImg).
     let setLogoIds = null;
     getJson("/set-logos.json").then((d) => { setLogoIds = new Set((d.groupIds || []).map(String)); if (currentList()?.view === "sets") renderRows(); }).catch(() => {});
 
@@ -1401,7 +1401,7 @@
     const numOr = (v) => (v !== null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : -Infinity);
     function setLogo(r) {
       return setLogoIds?.has(String(r.groupId))
-        ? el("img", { class: "logo", src: `/images/logos/${r.groupId}.png`, alt: "", loading: "lazy" })
+        ? setLogoImg(r.groupId, "logo")
         : el("span", { class: "logo-ph", text: r.generation || "" });
     }
     // A research row: picture, name and detail line, numbers on the right.

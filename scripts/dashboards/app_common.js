@@ -9,7 +9,8 @@
  *     Each app builds its own LISTS from these with appLists(), adding its layout-only
  *     fields (columns, menu wiring) and choosing its menu order.
  *   - GUIDE_*: the "How it works" entries both apps show word for word.
- *   - storage keys, budget and index settings, and small formatting / pack-price helpers.
+ *   - storage keys, budget and index settings, and small formatting / pack-price helpers,
+ *     including setLogoImg (the small set-logo copies).
  *
  * It's a plain script, not a module: its top-level names are visible to the app's own
  * script, so an app must not declare any of them again (the browser would refuse the page
@@ -211,6 +212,14 @@ const el = (tag, attrs = {}, ...children) => {
   node.append(...children.filter((c) => c !== null && c !== undefined));
   return node;
 };
+// A set logo: the small copy (images/logos/small/<groupId>.webp, a few KB, made by
+// scripts/utilities/sync_set_logos.py), not the full-size original, which can be over 1 MB.
+// If the small copy is missing, it falls back once to the original PNG.
+function setLogoImg(groupId, cls) {
+  const img = el("img", { class: cls, src: `/images/logos/small/${groupId}.webp`, alt: "", loading: "lazy" });
+  img.addEventListener("error", () => { img.src = `/images/logos/${groupId}.png`; }, { once: true });
+  return img;
+}
 // Most endpoints answer {columns, rows}; turn that into one object per row.
 function rowObjects(payload) {
   const cols = payload.columns || [];

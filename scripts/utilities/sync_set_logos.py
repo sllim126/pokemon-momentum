@@ -12,18 +12,34 @@ Where logos come from:
   `ptcg_<setId>_logo.png`, and add it to LOGO_MAP. Brand-new sets can take a few weeks
   to appear there (ME06 Delta Reign was missing on 2026-10-13).
 
-Run after adding a logo: python3 scripts/utilities/sync_set_logos.py
+Small copies (since 2026-12-14): the apps show logos at 56 x 28 (desktop Sets) and 44 x 44
+(phone), but the originals are up to 1,600 px wide and 1.4 MB; a cold Sets view downloaded
+40 MB of them. So this script also writes `images/logos/small/<groupId>.webp`, at most
+THUMB_BOX pixels (sharp on 3x screens), a few KB each, and the apps load those
+(app_common.js setLogoImg, which falls back to the original PNG if a copy is missing). The
+originals stay: the store's Binder Art Maker prints them full size. A copy is remade when
+its original is newer, and removed when its original is gone. tests/test_set_logo_thumbs.py
+fails if a logo has no small copy.
+
+Run after adding a logo (needs Pillow; the host's python3 has it):
+    python3 scripts/utilities/sync_set_logos.py            # copy logos, then make small copies
+    python3 scripts/utilities/sync_set_logos.py --thumbs   # small copies only
 """
 
 from __future__ import annotations
 
 import shutil
+import sys
 from pathlib import Path
 
 
-ROOT = Path("/opt/pokemon-momentum")
+# The repository this script sits in (so it also works from a git worktree).
+ROOT = Path(__file__).resolve().parents[2]
 SOURCE_DIR = ROOT / "images" / "set logos"
 TARGET_DIR = ROOT / "images" / "logos"
+THUMB_DIR = TARGET_DIR / "small"
+THUMB_BOX = (200, 120)  # fits 56 x 28 and 44 x 44 at 3x pixel density, keeping the shape
+THUMB_QUALITY = 85      # WebP quality; logos keep their transparency
 
 
 # One source logo can intentionally fan out to multiple related set/group ids
@@ -171,7 +187,35 @@ LOGO_MAP = {
 }
 
 
+def make_thumbnails() -> int:
+    """Write images/logos/small/<groupId>.webp for every images/logos/<groupId>.png."""
+    from PIL import Image  # only this step needs Pillow
+
+    THUMB_DIR.mkdir(parents=True, exist_ok=True)
+    made = 0
+    originals = {p.stem: p for p in TARGET_DIR.glob("*.png") if p.stem.isdigit()}
+    for stem, original in sorted(originals.items()):
+        thumb = THUMB_DIR / f"{stem}.webp"
+        if thumb.exists() and thumb.stat().st_mtime >= original.stat().st_mtime:
+            continue
+        with Image.open(original) as image:
+            image = image.convert("RGBA")
+            image.thumbnail(THUMB_BOX, Image.Resampling.LANCZOS)
+            image.save(thumb, "WEBP", quality=THUMB_QUALITY, method=6)
+        made += 1
+    removed = 0
+    for thumb in THUMB_DIR.glob("*.webp"):
+        if thumb.stem not in originals:
+            thumb.unlink()
+            removed += 1
+    total_kb = sum(p.stat().st_size for p in THUMB_DIR.glob("*.webp")) / 1024
+    print(f"Small copies: {made} made, {removed} removed; {len(originals)} in {THUMB_DIR} ({total_kb:.0f} KB)")
+    return 0
+
+
 def main() -> int:
+    if "--thumbs" in sys.argv[1:]:
+        return make_thumbnails()
     TARGET_DIR.mkdir(parents=True, exist_ok=True)
     copied = 0
     missing = []
@@ -192,7 +236,7 @@ def main() -> int:
         print("\nMissing source files:")
         for name in missing:
             print(f"- {name}")
-    return 0
+    return make_thumbnails()
 
 
 if __name__ == "__main__":
