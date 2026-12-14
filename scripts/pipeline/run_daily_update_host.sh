@@ -34,6 +34,10 @@
 set -euo pipefail
 
 ROOT="/opt/pokemon-momentum"
+# Code comes from the checkout this script is in (normally the live clone); data, logs and
+# .env from ROOT. Python host scripts find ROOT through POKEMON_MOMENTUM_HOME.
+CODE="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
+export POKEMON_MOMENTUM_HOME="$ROOT"
 # market_compose: docker-compose against the live clone's compose file (see that file).
 source "$(dirname "$(readlink -f "$0")")/market_compose.sh"
 LOG_DIR="${LOG_DIR:-$ROOT/logs}"
@@ -82,7 +86,7 @@ NOTIFY_TITLE="${NOTIFY_TITLE:-Nightly market update}"
 notify() {
   # Expected result: a pass/fail summary lands in Discord; never fails the job itself.
   [[ "$NOTIFY" == "1" ]] || return 0
-  python3 "$ROOT/scripts/pipeline/notify_discord.py" \
+  python3 "$CODE/scripts/pipeline/notify_discord.py" \
     --exit-code "$1" \
     --log-offset "$LOG_OFFSET" \
     --started-at "$STAMP" \

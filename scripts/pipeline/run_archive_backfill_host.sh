@@ -13,6 +13,10 @@
 set -uo pipefail
 
 ROOT="/opt/pokemon-momentum"
+# Code comes from the checkout this script is in (normally the live clone); data, logs and
+# .env from ROOT. Python host scripts find ROOT through POKEMON_MOMENTUM_HOME.
+CODE="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
+export POKEMON_MOMENTUM_HOME="$ROOT"
 # market_compose: docker-compose against the live clone's compose file (see that file).
 source "$(dirname "$(readlink -f "$0")")/market_compose.sh"
 LOG_FILE="$ROOT/logs/archive_backfill.log"
@@ -28,6 +32,6 @@ echo "[$STARTED_AT] Starting TCGCSV archive backfill" >> "$LOG_FILE"
 market_compose exec -T pokemon-momentum python -u scripts/download/backfill_tcgcsv_archive.py >> "$LOG_FILE" 2>&1
 STATUS=$?
 echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] Finished (exit $STATUS)" >> "$LOG_FILE"
-python3 "$ROOT/scripts/pipeline/notify_discord.py" --job archive-backfill \
+python3 "$CODE/scripts/pipeline/notify_discord.py" --job archive-backfill \
   --exit-code "$STATUS" --log-offset "$LOG_OFFSET" --started-at "$STARTED_AT" >> "$LOG_FILE" 2>&1 || true
 exit "$STATUS"

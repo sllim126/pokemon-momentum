@@ -55,7 +55,10 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+# Data, logs and .env live in the repo folder (/opt/pokemon-momentum), also when this runs from
+# a live clone (~/poke6s-market, ~/poke6s-store): cron and the job scripts set
+# POKEMON_MOMENTUM_HOME to it. Unset, it is the checkout this file is in, as before.
+ROOT = Path(os.environ.get("POKEMON_MOMENTUM_HOME") or Path(__file__).resolve().parents[2])
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from run_job import JOB_HELP  # noqa: E402  (same help text in both scripts; see run_job.py)
 import search_console  # noqa: E402

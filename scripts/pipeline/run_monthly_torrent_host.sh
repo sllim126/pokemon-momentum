@@ -14,6 +14,10 @@
 set -uo pipefail
 
 ROOT="/opt/pokemon-momentum"
+# Code comes from the checkout this script is in (normally the live clone); data, logs and
+# .env from ROOT. Python host scripts find ROOT through POKEMON_MOMENTUM_HOME.
+CODE="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
+export POKEMON_MOMENTUM_HOME="$ROOT"
 LOG_FILE="$ROOT/logs/monthly_torrent.log"
 FIRST_RUN_DAY="2026-12-02"   # November 2026 is the first monthly torrent (owner, 2026-11-02)
 [[ "$(date -u +%F)" < "$FIRST_RUN_DAY" ]] && exit 0
@@ -23,8 +27,8 @@ cd "$ROOT"
 LOG_OFFSET="$(stat -c %s "$LOG_FILE" 2>/dev/null || echo 0)"
 STARTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-python3 -u "$ROOT/scripts/torrents/publish_monthly_torrent.py" "$@" >> "$LOG_FILE" 2>&1
+python3 -u "$CODE/scripts/torrents/publish_monthly_torrent.py" "$@" >> "$LOG_FILE" 2>&1
 STATUS=$?
-python3 "$ROOT/scripts/pipeline/notify_discord.py" --job monthly-torrent \
+python3 "$CODE/scripts/pipeline/notify_discord.py" --job monthly-torrent \
   --exit-code "$STATUS" --log-offset "$LOG_OFFSET" --started-at "$STARTED_AT" >> "$LOG_FILE" 2>&1 || true
 exit "$STATUS"

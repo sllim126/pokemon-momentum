@@ -31,14 +31,18 @@ from __future__ import annotations
 import argparse
 import ipaddress
 import json
+import os
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts" / "pipeline"))
+# Data, logs and .env live in the repo folder (/opt/pokemon-momentum), also when this runs from
+# a live clone (~/poke6s-market, ~/poke6s-store): cron and the job scripts set
+# POKEMON_MOMENTUM_HOME to it. Unset, it is the checkout this file is in, as before.
+ROOT = Path(os.environ.get("POKEMON_MOMENTUM_HOME") or Path(__file__).resolve().parents[2])
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))  # code: this checkout
 from notify_discord import post, setting  # noqa: E402  (stdlib helpers shared with the nightly report)
 
 API = "https://api.cloudflare.com/client/v4"

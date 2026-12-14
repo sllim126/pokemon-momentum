@@ -23,7 +23,10 @@ import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+# Data, logs and .env live in the repo folder (/opt/pokemon-momentum), also when this runs from
+# a live clone (~/poke6s-market, ~/poke6s-store): cron and the job scripts set
+# POKEMON_MOMENTUM_HOME to it. Unset, it is the checkout this file is in, as before.
+ROOT = Path(os.environ.get("POKEMON_MOMENTUM_HOME") or Path(__file__).resolve().parents[2])
 EXTRACTED_DIR = ROOT / "data" / "extracted"
 # id -> (label, file slug). Lorcana (71) runs in the same nightly job since 2026-11-14.
 CATEGORIES = {3: ("English", "pokemon"), 85: ("Japanese", "pokemon_jp"), 71: ("Lorcana", "lorcana")}

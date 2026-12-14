@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2026-12-14 (Deploying the market site: own clone, deploy and preview scripts; set logo small copies; PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2026-12-14 (Deploying the market site: own clone, deploy and preview scripts, host scripts from the clones; set logo small copies; PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -771,12 +771,15 @@ What lives where:
 - `.env`: `/opt/pokemon-momentum/.env`. Its `MARKET_CODE_DIR=` line names the clone and its
   `STOREFRONT_CODE_DIR=` line the store's clone, so even a plain `docker-compose up` in the repo
   folder (on a branch that has this set-up) uses the clones.
-- Job scripts: the systemd units run the clone's `scripts/pipeline/run_*_host.sh`, which call
+- Job scripts: the systemd units and cron run everything from the clones, never from the repo
+  folder. `scripts/pipeline/run_*_host.sh` take code from the checkout they are in, call
   docker-compose through `scripts/pipeline/market_compose.sh` (the clone's compose file, the
-  repo folder as project directory). Cron lines `cd /opt/pokemon-momentum`; the two that start
-  job scripts which touch the container run them from the clone too. Host-side Python
-  (monitoring, Discord notices, DNS, store backup and repricing) still runs from the repo
-  folder: see the todo item "host scripts from the clone".
+  repo folder as project directory) and export `POKEMON_MOMENTUM_HOME=/opt/pokemon-momentum`.
+  Host-side Python (monitoring, Discord notices, DNS, torrents) finds data, logs and `.env`
+  through that setting; unset, it uses the checkout it is in, as before. The crontab sets it on
+  its first line. Store tools (nightly repricing, store backup) run from the store's clone
+  (`~/poke6s-store`, so they match the running store) and are given their data paths
+  explicitly. The repricing log names the repricer it ran and its commit.
 
 Put `main` live (after a merge):
 

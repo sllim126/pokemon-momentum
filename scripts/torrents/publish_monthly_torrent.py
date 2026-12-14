@@ -61,7 +61,11 @@ from email.utils import make_msgid, parseaddr
 from email import policy
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+# Data, logs and .env live in the repo folder (/opt/pokemon-momentum), also when this runs from
+# a live clone (~/poke6s-market, ~/poke6s-store): cron and the job scripts set
+# POKEMON_MOMENTUM_HOME to it. Unset, it is the checkout this file is in, as before.
+ROOT = Path(os.environ.get("POKEMON_MOMENTUM_HOME") or Path(__file__).resolve().parents[2])
+CODE_DIR = Path(__file__).resolve().parents[2]  # the builder script comes from this checkout
 RAW_DIR = ROOT / "data" / "raw"
 TORRENTS_DIR = ROOT / "data" / "torrents"
 SHARE_DIR = Path(os.environ.get("TORRENT_SHARE_DIR", "/mnt/media/TCGCSV"))
@@ -151,7 +155,7 @@ def build(month: str, name: str) -> None:
               f"/app/data/torrents/{name}.magnet.txt /app/data/torrents/{name}/README.txt "
               f"/app/data/torrents/{name}/SHA256SUMS.txt /app/data/torrents/{name}/tcgcsv-products-*.tar.xz")
     log(f"Building {name} in {BUILD_IMAGE}")
-    result = subprocess.run(["docker", "run", "--rm", "-v", f"{ROOT}:/app", BUILD_IMAGE, "sh", "-c", script],
+    result = subprocess.run(["docker", "run", "--rm", "-v", f"{CODE_DIR}:/app", "-v", f"{ROOT / 'data'}:/app/data", BUILD_IMAGE, "sh", "-c", script],
                             capture_output=True, text=True)
     for line in (result.stdout + result.stderr).splitlines()[-15:]:
         print("  " + line, flush=True)
