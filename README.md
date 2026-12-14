@@ -285,9 +285,15 @@ Sync them into the runtime logo folder with:
 python3 scripts/utilities/sync_set_logos.py
 ```
 
-The dashboards then read:
+The same run makes small copies for the apps (since 2026-12-14):
 
-- `/opt/pokemon-momentum/images/logos/<groupId>.<ext>`
+- `/opt/pokemon-momentum/images/logos/<groupId>.png`: the full-size logo (the store's Binder
+  Art Maker uses these)
+- `/opt/pokemon-momentum/images/logos/small/<groupId>.webp`: at most 200 x 120 px, a few KB;
+  the desktop and phone apps show these (`setLogoImg` in `app_common.js`)
+
+Commit both after adding a logo; `tests/test_set_logo_thumbs.py` fails if a logo has no small
+copy. To remake only the small copies: `python3 scripts/utilities/sync_set_logos.py --thumbs`.
 
 
 ## Documentation

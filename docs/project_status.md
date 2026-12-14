@@ -1,6 +1,6 @@
 # Pokemon Momentum Project Status
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-14
 
 This is the concise map of what exists, what is operational, and what was in progress
 when development paused. Detailed implementation and operating instructions remain in
@@ -166,6 +166,9 @@ The following pages require a Google sign-in listed in `POKEMON_MOMENTUM_ADMIN_U
   catalog, screeners, budget builders, set/card/sealed data, indexes, insights) and
   `sealed_packs.py`. A move only: same routes, same answers. Which file holds which route:
   `docs/api_routes.md`.
+- Set logos (2026-12-14): the apps show small WebP copies (`images/logos/small/`, made by
+  `scripts/utilities/sync_set_logos.py`) instead of the full-size PNGs; a cold desktop Sets view
+  went from 40.8 MB of logos to 1.2 MB. The originals stay for the Binder Art Maker.
 - Collector Hub and generated placeholder/checklist workflow
 
 - Odd sales taken out of the signals (2026-12-01): a nightly step finds days whose market price

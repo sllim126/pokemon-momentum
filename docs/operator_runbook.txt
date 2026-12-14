@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2026-12-13 (PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2026-12-14 (set logo small copies; PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -916,6 +916,11 @@ Expected result:
 
 - files in `/opt/pokemon-momentum/images/set logos`
 - copied into `/opt/pokemon-momentum/images/logos/<groupId>.<ext>`
+- small copies written to `/opt/pokemon-momentum/images/logos/small/<groupId>.webp` (at most
+  200 x 120 px; since 2026-12-14 the apps show these, not the full-size files, which made a
+  cold Sets view download 40 MB). Needs Pillow, which the host's python3 has. Commit the new
+  files in both folders; `tests/test_set_logo_thumbs.py` fails if a small copy is missing.
+  `--thumbs` remakes only the small copies.
 - the apps' Sets and Market Stats → Set values views can show local set logos when those files exist
 - shared-logo sets such as galleries or subset companions can intentionally reuse the same source logo
 

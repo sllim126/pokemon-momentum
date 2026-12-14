@@ -50,6 +50,7 @@ Safety notes
 """
 
 import logging
+import mimetypes
 import os
 import re
 from datetime import datetime, timezone
@@ -617,6 +618,11 @@ def lorcana_card_image(
     # private: the route needs a sign-in, so shared caches must not keep a copy.
     response.headers["Cache-Control"] = f"private, max-age={LORCANA_IMAGE_CACHE_SECONDS}"
     return response
+
+
+# Python 3.12's type table has no .webp; without this the small set-logo copies
+# (images/logos/small/*.webp) would be served without an image content type.
+mimetypes.add_type("image/webp", ".webp")
 
 
 def resolve_image_path(filename: str) -> Path | None:

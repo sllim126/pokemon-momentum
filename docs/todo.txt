@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-14 (load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-14 (set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,15 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-14 Set logos: the apps now show small copies. The 167 originals (41 MB, up to 1.4 MB
+  and 1,600 px each) were downloaded whole for 56 x 28 icons; a cold desktop Sets view fetched
+  40.8 MB and took 4-6 s. `scripts/utilities/sync_set_logos.py` now also writes
+  `images/logos/small/<groupId>.webp` (at most 200 x 120, 1.2 MB for all 167, largest 12 KB;
+  `--thumbs` makes only those), both apps load them through `setLogoImg` in app_common.js
+  (falls back to the original if a copy is missing; app-common.js?v= bumped), api.py serves
+  .webp as image/webp, and tests/test_set_logo_thumbs.py fails if a copy is missing. The
+  originals stay for the store's Binder Art Maker. Checked in a browser (desktop 1920 and
+  1366, phone): all 167 logos from the small copies, none broken, no page scroll, no errors.
 - 2026-12-13 api.py split, stage 7 (the last): set, card and sealed data (/group_signals,
   /group_series, /group_sparklines, /set_baskets, /sealed_deals, /series, /card_details,
   /hold_check, /graded_prices, /sparkline_batch, snapshot_history, price_records) moved
@@ -1210,11 +1219,6 @@ Required before checkout goes live:
 Market Site: Lists, Research and Data
 -------------------------------------
 
-- [next] Set logos are full-size PNGs: 167 files, 41 MB, up to 1.4 MB and 1,358 x 1,200 px each,
-  shown at 56 x 28 px (`.set-logo`). A cold load of the desktop Sets view fetches 168 of them,
-  40.8 MB, and takes 4-6 s; warm, 0.4 s. Make small copies (about 160 px wide, WebP or PNG, a
-  few KB each), keep the originals, and point /set-logos.json, desktop_home.html and
-  mobile_app.html at the copies. Measured 2026-12-14 (headless Chromium, market.poke6s.com).
 - [planned] Search is the slowest route people type into: median 1.8 s, 95th percentile 3.5 s
   on the server over 7 days (Prometheus, http_request_duration_seconds, 2026-12-14). Find
   where catalog_routes.search spends it.

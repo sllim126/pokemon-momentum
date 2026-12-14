@@ -695,7 +695,7 @@
   </footer>
 
   <script src="/site-shell.js"></script>
-  <script src="/app-common.js?v=20261211"></script>
+  <script src="/app-common.js?v=20261214"></script>
   <script>
   (function () {
     "use strict";
@@ -1650,7 +1650,7 @@
         el("span", { class: "bar" }, el("i", { style: `width:${Math.max(0, Math.min(100, ((Number(value) || 0) / scale) * 100))}%` })));
       $("setsBody").replaceChildren(...rows.map((r) => {
         const hasLogo = setLogoIds?.has(String(r.groupId));
-        const logo = hasLogo ? el("img", { class: "set-logo", src: `/images/logos/${r.groupId}.png`, alt: "", loading: "lazy" })
+        const logo = hasLogo ? setLogoImg(r.groupId, "set-logo")
           : el("span", { class: "set-logo ph", text: r.generation || "" });
         const tr = el("tr", {},
           el("td", {}, el("div", { class: "set-cell" }, logo, el("div", { style: "min-width:0" },
