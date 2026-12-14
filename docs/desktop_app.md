@@ -275,7 +275,7 @@ Learn menu, the desktop home and Collector Hub link there.
 
 ## Testing
 
-- Server tests: `docker-compose exec -T pokemon-momentum python -m pytest -q -p no:cacheprovider tests`
+- Server tests: `make test-all` (this folder's code, in a throwaway container)
 - There are no automated browser tests for this page in the repository yet. After a change,
   open each area at 1920×1080 and 1366×768 and check:
   - the page doesn't scroll;

@@ -1,19 +1,24 @@
-DC ?= docker-compose
-APP_SERVICE ?= pokemon-momentum
+# Market tests run in a throwaway container from the live site's image, with THIS folder's code
+# (a branch or worktree), not inside the live container: the live site runs the deployed copy
+# (deploy/update_market.sh), so testing there would test `main`, not your changes. No network,
+# your own user (so no root-owned files), and .env is hidden.
+MARKET_IMAGE ?= pokemon-momentum-pokemon-momentum
+TEST_RUN = docker run --rm --network none --user $$(id -u):$$(id -g) -e HOME=/tmp \
+	-e PYTHONDONTWRITEBYTECODE=1 -v "$(CURDIR)":/app -v /dev/null:/app/.env:ro -w /app $(MARKET_IMAGE)
 
 .PHONY: test test-all test-api test-frontend check-fastapi
 
 test:
-	$(DC) exec -T $(APP_SERVICE) python tests/run_with_coverage.py
+	$(TEST_RUN) python tests/run_with_coverage.py
 
 test-all:
-	$(DC) exec -T $(APP_SERVICE) python -m pytest -q tests
+	$(TEST_RUN) python -m pytest -q -p no:cacheprovider tests
 
 test-api:
-	$(DC) exec -T $(APP_SERVICE) python -m pytest -q tests/test_api_routes.py
+	$(TEST_RUN) python -m pytest -q -p no:cacheprovider tests/test_api_routes.py
 
 check-fastapi:
-	$(DC) exec -T $(APP_SERVICE) python -c "import fastapi; print(fastapi.__version__)"
+	$(TEST_RUN) python -c "import fastapi; print(fastapi.__version__)"
 
 # Storefront (poke6s.com) tests; see storefront/README.md. The image that serves the site has
 # no test tools (storefront/Dockerfile), so the tests run in its "test" stage, built from this

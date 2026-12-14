@@ -1,6 +1,9 @@
 services:
   pokemon-momentum:
-    build: .
+    # The code comes from the market site's own clone (MARKET_CODE_DIR in .env, normally
+    # ~/poke6s-market, updated only by deploy/update_market.sh), so branch switches in this
+    # folder don't change the live site. Unset, it falls back to this folder.
+    build: ${MARKET_CODE_DIR:-.}
     container_name: pokemon-momentum
     working_dir: /app
     command: python -m uvicorn scripts.dashboards.api:app --host 0.0.0.0 --port 8001
@@ -20,7 +23,15 @@ services:
     ports:
       - "8001:8001"
     volumes:
-      - ./:/app
+      - ${MARKET_CODE_DIR:-.}:/app
+      # What the site and its jobs write stays in this folder, whichever copy runs the code
+      # (relative paths here are this folder: the deploy and job scripts pass
+      # --project-directory /opt/pokemon-momentum). When MARKET_CODE_DIR is unset these
+      # repeat the line above and change nothing.
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./output:/app/output
+      - "./TCG Placeholders:/app/TCG Placeholders"
       # Hide the repo's .env and secrets/ from the public market app (security review
       # 2026-11-11, item 7): a file-read bug here must not reach the Stripe key, tunnel token,
       # Squarespace key or Search Console key. Host scripts still read both as normal.

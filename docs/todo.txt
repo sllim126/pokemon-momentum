@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-14 (set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-14 (market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,15 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-14 The market site runs from its own clone (branch `deploy/market-clone`). Before,
+  market.poke6s.com ran straight from /opt/pokemon-momentum, so whichever branch a session had
+  checked out there was live. Now: `~/poke6s-market` holds `main` only; `deploy/update_market.sh
+  [commit]` deploys or rolls back (refuses during the nightly update, rebuilds when packages
+  change, health and page checks, `logs/market_deploys.log`); `deploy/preview_branch.sh <branch>`
+  shows a branch on the LAN at :8095 with live data read-only; job scripts go through
+  `scripts/pipeline/market_compose.sh`; systemd units and two cron lines run the clone's job
+  scripts; `make test-all` tests the current folder in a throwaway container. Docs: runbook
+  "Deploying the market site", AGENTS.md "Running things". Guard tests: tests/test_market_deploy.py.
 - 2026-12-14 Set logos: the apps now show small copies. The 167 originals (41 MB, up to 1.4 MB
   and 1,600 px each) were downloaded whole for 56 x 28 icons; a cold desktop Sets view fetched
   40.8 MB and took 4-6 s. `scripts/utilities/sync_set_logos.py` now also writes
@@ -672,6 +681,23 @@ Recently Completed
 High Priority
 -------------
 
+- [in progress] Switch the live market site to its clone (2026-12-14, branch `deploy/market-clone`;
+  runbook "Deploying the market site"). Built and tested; the switch needs, in order: merge the
+  branch to main; add `MARKET_CODE_DIR=/home/adam/poke6s-market` and
+  `STOREFRONT_CODE_DIR=/home/adam/poke6s-store/storefront` to `.env`; `deploy/update_market.sh`;
+  the owner runs `sudo cp deploy/systemd/*.service /etc/systemd/system/ && sudo systemctl
+  daemon-reload` (from the clone); update the two crontab lines to match `deploy/crontab.txt`.
+  Until the units are installed, the nightly job runs /opt's job script, whose plain
+  `docker-compose up` puts /opt's code back live when /opt is on a branch older than this change.
+- [planned] Host scripts from the clone (phase 2 of the above). Host-side Python still runs from
+  /opt's checkout: scripts/monitoring/run_job.py and collect_status.py, notify_discord.py,
+  post_weekly_discord.py, announce_articles_discord.py, update_market_dns.py,
+  storefront/tools/backup_store.py and, most important, storefront/tools/reprice.py, which
+  changes live store prices nightly with whatever branch /opt has checked out. They find data
+  through `Path(__file__).parents[2]`; give them a POKEMON_MOMENTUM_HOME setting (default the
+  repo folder) and point cron at the clones. `TCG Placeholders/tools/` also runs from /opt
+  (that folder is mounted from /opt because it holds generated output too).
+
 The few items that matter most right now. Everything else lives in the sections below.
 
 - [in progress] Black Friday on TCGplayer (Cyber Weekend 9 AM New York Nov 28 to 11 PM New York
@@ -727,10 +753,11 @@ The few items that matter most right now. Everything else lives in the sections 
   - [next] Before each December draft goes live (17, 19, 22, 26, 29, 31): refresh its numbers,
     then "publish it". The 2026 movers draft's +6% (Jan 1-14 vs Dec 1-11 medians) and the year
     review's +13% (mid-month snapshot) measure singles differently; make them match when refreshing.
-  - [next] Market price boxes: scripts/build_storefront_market_reference.py reads articles from
-    the /opt checkout, so while /opt is on another branch the nightly build drops cards that only
-    new posts on main use. Rebuilt by hand from ~/poke6s-store's articles on 2026-12-12; add an
-    --articles-dir option or read main's articles.
+  - [watching] Market price boxes: scripts/build_storefront_market_reference.py used to read
+    articles from the /opt checkout, so while /opt was on another branch the nightly build dropped
+    cards that only new posts on main use. It runs inside the market container, which reads the
+    live clone (main) since the 2026-12-14 deploy change, so this should be fixed; check the
+    03:00 build after the next post goes live.
   - [planned] January 2027 posts (owner picked, 2026-12-13; in articles_plan.txt):
     Jan 5 The Waifu Tax (promised in the Dec 15 post and on Discord); Jan 8 cheapest time to buy
     a new set's cards (price path over the first 1/4/8/12 weeks of each Mega-era set); Jan 12

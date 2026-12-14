@@ -13,6 +13,8 @@
 set -euo pipefail
 
 ROOT="/opt/pokemon-momentum"
+# market_compose: docker-compose against the live clone's compose file (see that file).
+source "$(dirname "$(readlink -f "$0")")/market_compose.sh"
 LOG_FILE="$ROOT/logs/tcgcsv_collect.log"
 LOCK_FILE="$ROOT/.locks/daily_update.lock"
 SERVICE_NAME="pokemon-momentum"
@@ -42,6 +44,6 @@ trap notify EXIT
     echo "ERROR: Pokemon nightly update still running after 4 hours; skipping today's collection."
     exit 1
   fi
-  docker-compose run --rm -T "$SERVICE_NAME" python -u scripts/download/collect_tcgcsv_categories.py
+  market_compose run --rm -T "$SERVICE_NAME" python -u scripts/download/collect_tcgcsv_categories.py
   echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] TCGCSV collect-only archive finished"
 } >> "$LOG_FILE" 2>&1
