@@ -2,6 +2,8 @@
 set -euo pipefail
 
 ROOT="/opt/pokemon-momentum"
+# market_compose: docker-compose against the live clone's compose file (see that file).
+source "$(dirname "$(readlink -f "$0")")/market_compose.sh"
 LOG_DIR="$ROOT/logs"
 LOCK_DIR="$ROOT/.locks"
 LOCK_FILE="$LOCK_DIR/metadata_placeholder_refresh.lock"
@@ -21,7 +23,7 @@ cd "$ROOT"
 
 echo "[$STAMP] Starting Pokemon Momentum metadata placeholder refresh"
 
-if ! docker-compose ps "$SERVICE_NAME" >/dev/null 2>&1; then
+if ! market_compose ps "$SERVICE_NAME" >/dev/null 2>&1; then
   echo "[$STAMP] docker-compose service lookup failed"
   exit 1
 fi
@@ -30,15 +32,15 @@ cleanup() {
   local end_stamp
   end_stamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "[$end_stamp] Restarting $SERVICE_NAME service"
-  docker-compose up -d "$SERVICE_NAME" >> "$LOG_DIR/daily_update.log" 2>&1 || true
+  market_compose up -d "$SERVICE_NAME" >> "$LOG_DIR/daily_update.log" 2>&1 || true
 }
 
 trap cleanup EXIT
 
 echo "[$STAMP] Stopping $SERVICE_NAME to release DuckDB lock"
-docker-compose stop "$SERVICE_NAME" >> "$LOG_DIR/daily_update.log" 2>&1
+market_compose stop "$SERVICE_NAME" >> "$LOG_DIR/daily_update.log" 2>&1
 
-docker-compose run --rm -T "$SERVICE_NAME" bash -lc "
+market_compose run --rm -T "$SERVICE_NAME" bash -lc "
   set -euo pipefail
   cd /app
   python scripts/utilities/export_products_for_my_groups.py --category-id ${CATEGORY_ID}

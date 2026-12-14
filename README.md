@@ -143,7 +143,7 @@ Settings live in `.env` (never commit it). How each one reaches the code matters
 | Setting | Used for | Read by |
 | --- | --- | --- |
 | `POKEMON_MOMENTUM_GOOGLE_CLIENT_ID` | Google sign-in button | Website, via the `environment:` list in `docker-compose.yml` |
-| `POKEMON_MOMENTUM_ADMIN_USERS` | Comma-separated admin emails (exact match). No default since 2026-12-12: unset means no admins | Website environment; set in `.env`, passed in by `docker-compose.yml`. Recreate the container (`docker-compose up -d pokemon-momentum`) after changing it |
+| `POKEMON_MOMENTUM_ADMIN_USERS` | Comma-separated admin emails (exact match). No default since 2026-12-12: unset means no admins | Website environment; set in `.env`, passed in by `docker-compose.yml`. Recreate the container after changing it: `deploy/update_market.sh` |
 | `PRICECHARTING_API_TOKEN` | Nightly PriceCharting graded-price CSV | `fetch_pricecharting.py`, which reads `.env` itself |
 | `POKE6S_DISCORD_WEBHOOK_URL`, `POKE6S_DISCORD_MENTION` | Pipeline alerts (mention defaults to `@everyone`; `none` disables) | `notify_discord.py` on the host, which reads `.env` itself |
 | `POKE6S_DISCORD_BOT_TOKEN` | "Poke6s Control" bot that copies #bug-reports messages into the admin bug list | `import_discord_bug_reports.py` (runs in the container, reads `.env` itself) |
@@ -228,22 +228,15 @@ Docker image from `requirements.txt`, at exact versions, with everything underne
 You do not need to install them on the Linux host unless you intentionally want a separate
 non-Docker Python workflow.
 
-Start the app container if it is not already running:
+The tests need the site's image to exist (it does once the site has been deployed with
+`deploy/update_market.sh`), not a running container.
 
-```bash
-docker-compose up -d
-```
-
-Run the suite inside the app container:
+Run the suite (with coverage). It runs this folder's code in a throwaway container from the
+site's image, not inside the live container, which runs the deployed copy (see "Deploying"
+in `docs/operator_runbook.txt`):
 
 ```bash
 make test
-```
-
-or directly:
-
-```bash
-docker-compose exec -T pokemon-momentum python -m pytest -q -p no:cacheprovider tests
 ```
 
 Run every discovered test with plain `pytest`:

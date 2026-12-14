@@ -13,6 +13,8 @@
 set -uo pipefail
 
 ROOT="/opt/pokemon-momentum"
+# market_compose: docker-compose against the live clone's compose file (see that file).
+source "$(dirname "$(readlink -f "$0")")/market_compose.sh"
 LOG_FILE="$ROOT/logs/archive_backfill.log"
 FIRST_RUN_DAY="2026-11-01"
 [[ "$(date -u +%F)" < "$FIRST_RUN_DAY" ]] && exit 0
@@ -23,7 +25,7 @@ LOG_OFFSET="$(stat -c %s "$LOG_FILE" 2>/dev/null || echo 0)"
 STARTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 echo "[$STARTED_AT] Starting TCGCSV archive backfill" >> "$LOG_FILE"
-docker-compose exec -T pokemon-momentum python -u scripts/download/backfill_tcgcsv_archive.py >> "$LOG_FILE" 2>&1
+market_compose exec -T pokemon-momentum python -u scripts/download/backfill_tcgcsv_archive.py >> "$LOG_FILE" 2>&1
 STATUS=$?
 echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] Finished (exit $STATUS)" >> "$LOG_FILE"
 python3 "$ROOT/scripts/pipeline/notify_discord.py" --job archive-backfill \

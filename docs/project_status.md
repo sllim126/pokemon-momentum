@@ -1,6 +1,6 @@
 # Pokemon Momentum Project Status
 
-Last reviewed: 2026-12-13
+Last reviewed: 2026-12-14
 
 This is the concise map of what exists, what is operational, and what was in progress
 when development paused. Detailed implementation and operating instructions remain in
@@ -161,6 +161,11 @@ The following pages require a Google sign-in listed in `POKEMON_MOMENTUM_ADMIN_U
   (`scripts/utilities/compact_duckdb.py` does future compactions; runbook "Compacting the price
   database"). Every file the site and the nightly run now has a header and documented
   functions; `scripts/dashboards/api.py`'s header maps its routes and data paths.
+- Deploys (2026-12-14): the live market site runs from its own clone, `~/poke6s-market`
+  (`main` only), put live with `deploy/update_market.sh` (rollback: `... <commit>`, log in
+  `logs/market_deploys.log`); branches can be previewed on the LAN with
+  `deploy/preview_branch.sh`. Data, logs and `.env` stay in /opt/pokemon-momentum. The store
+  already worked this way (`~/poke6s-store`). Runbook: "Deploying the market site".
 - api.py split (2026-12-12 to 2026-12-13, code review item 2): the web server's 7,311-line
   `api.py` became a setup file of about 850 lines plus route files by area (sign-in, feedback,
   catalog, screeners, budget builders, set/card/sealed data, indexes, insights) and

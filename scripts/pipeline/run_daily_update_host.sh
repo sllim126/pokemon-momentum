@@ -34,6 +34,8 @@
 set -euo pipefail
 
 ROOT="/opt/pokemon-momentum"
+# market_compose: docker-compose against the live clone's compose file (see that file).
+source "$(dirname "$(readlink -f "$0")")/market_compose.sh"
 LOG_DIR="${LOG_DIR:-$ROOT/logs}"
 LOCK_DIR="${LOCK_DIR:-$ROOT/.locks}"
 LOCK_FILE="$LOCK_DIR/daily_update.lock"
@@ -103,7 +105,7 @@ if ! getent hosts tcgcsv.com >/dev/null 2>&1; then
   exit 1
 fi
 
-if ! docker-compose ps "$SERVICE_NAME" >/dev/null 2>&1; then
+if ! market_compose ps "$SERVICE_NAME" >/dev/null 2>&1; then
   echo "[$STAMP] ERROR: docker-compose service lookup failed" | tee -a "$LOG_DIR/daily_update.log"
   notify 1
   exit 1
@@ -116,7 +118,7 @@ log() {
 stop_site() {
   # The old way, used only when no copy can be made: release the DuckDB lock by stopping.
   log "Stopping $SERVICE_NAME to release the DuckDB lock (no copy this run)"
-  docker-compose stop "$SERVICE_NAME" >> "$LOG_DIR/daily_update.log" 2>&1
+  market_compose stop "$SERVICE_NAME" >> "$LOG_DIR/daily_update.log" 2>&1
   SITE_STOPPED=1
 }
 
@@ -168,7 +170,7 @@ swap_in() {
     log "ERROR: the live database changed during the run (another job wrote it); not swapping in tonight's copy"
     return 1
   fi
-  if ! docker-compose run --rm -T "${MOUNT_ARGS[@]}" "$SERVICE_NAME" python -c "
+  if ! market_compose run --rm -T "${MOUNT_ARGS[@]}" "$SERVICE_NAME" python -c "
 import duckdb
 con = duckdb.connect('/app/data/processed/prices_db.duckdb', read_only=True)
 tables = {row[0] for row in con.execute('SHOW TABLES').fetchall()}
@@ -208,7 +210,7 @@ cleanup() {
   if [[ "$SITE_STOPPED" == "1" ]]; then
     # Expected result: the app service comes back even if the pipeline fails mid-run.
     log "Restarting $SERVICE_NAME service"
-    docker-compose up -d "$SERVICE_NAME" >> "$LOG_DIR/daily_update.log" 2>&1 || true
+    market_compose up -d "$SERVICE_NAME" >> "$LOG_DIR/daily_update.log" 2>&1 || true
   fi
   notify "$status"
   exit "$status"
@@ -221,7 +223,7 @@ prepare_copy
 # Expected result: one-off container runs the pipeline and appends a full audit trail to the log.
 for CATEGORY_ID in $DAILY_CATEGORY_IDS; do
   echo "[$STAMP] Running pipeline for category ${CATEGORY_ID}"
-  docker-compose run --rm -T "${MOUNT_ARGS[@]}" "$SERVICE_NAME" bash -lc "
+  market_compose run --rm -T "${MOUNT_ARGS[@]}" "$SERVICE_NAME" bash -lc "
     set -euo pipefail
     cd /app
     python scripts/pipeline/run_daily_update.py --category-id ${CATEGORY_ID} --workers ${DAILY_WORKERS} ${PIPELINE_ARGS}
@@ -233,7 +235,7 @@ done
 # admin's supplier pages; then the audit checks every visible product is covered. A failure here
 # only warns: the store's own repricing doesn't use this file.
 echo "[$STAMP] Building store price targets and running the store pricing coverage audit"
-if ! docker-compose run --rm -T "${MOUNT_ARGS[@]}" "$SERVICE_NAME" bash -lc "
+if ! market_compose run --rm -T "${MOUNT_ARGS[@]}" "$SERVICE_NAME" bash -lc "
   set -euo pipefail
   cd /app
   python scripts/build_store_price_targets.py
@@ -248,7 +250,7 @@ fi
 EXTRA_FAILED=0
 for CATEGORY_ID in $EXTRA_CATEGORY_IDS; do
   echo "[$STAMP] Running pipeline for category ${CATEGORY_ID}"
-  if ! docker-compose run --rm -T "${MOUNT_ARGS[@]}" "$SERVICE_NAME" bash -lc "
+  if ! market_compose run --rm -T "${MOUNT_ARGS[@]}" "$SERVICE_NAME" bash -lc "
     set -euo pipefail
     cd /app
     python scripts/pipeline/run_daily_update.py --category-id ${CATEGORY_ID} --workers ${DAILY_WORKERS} ${PIPELINE_ARGS}

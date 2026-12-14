@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2026-12-13 (PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2026-12-14 (Deploying the market site: own clone, deploy and preview scripts; PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -732,7 +732,9 @@ Environment
 -----------
 Primary app path:
 
-- `/opt/pokemon-momentum`
+- `/opt/pokemon-momentum`: the repo folder where work happens, and the home of the data,
+  logs, `.env` and the compose project. The live market site's code is the clone
+  `~/poke6s-market` (`main` only); see "Deploying the market site" below.
 
 Main app/API:
 
@@ -751,6 +753,61 @@ Health checks:
 - `http://localhost:8001/health`
 - `http://localhost:8001/health?category_id=85`
 
+
+Deploying the market site
+-------------------------
+Since 2026-12-14 the live market site (container `pokemon-momentum`, port 8001,
+market.poke6s.com) runs from its own clone, `/home/adam/poke6s-market`, which only ever holds
+`main`. Before that it ran straight from `/opt/pokemon-momentum`, so whatever branch a coding
+session had checked out there was live. The store works the same way (`~/poke6s-store`,
+`deploy/update_storefront.sh`).
+
+What lives where:
+- Code: the clone, mounted at `/app`. Changes only when `deploy/update_market.sh` runs.
+- Data, logs, `output/` and `TCG Placeholders/` (generated files): `/opt/pokemon-momentum`,
+  mounted over the clone's copies (`docker-compose.yml`), so jobs write where they always did.
+  The Placeholder Library's own tools (`TCG Placeholders/tools/`) therefore still run from the
+  repo folder's checkout.
+- `.env`: `/opt/pokemon-momentum/.env`. Its `MARKET_CODE_DIR=` line names the clone and its
+  `STOREFRONT_CODE_DIR=` line the store's clone, so even a plain `docker-compose up` in the repo
+  folder (on a branch that has this set-up) uses the clones.
+- Job scripts: the systemd units run the clone's `scripts/pipeline/run_*_host.sh`, which call
+  docker-compose through `scripts/pipeline/market_compose.sh` (the clone's compose file, the
+  repo folder as project directory). Cron lines `cd /opt/pokemon-momentum`; the two that start
+  job scripts which touch the container run them from the clone too. Host-side Python
+  (monitoring, Discord notices, DNS, store backup and repricing) still runs from the repo
+  folder: see the todo item "host scripts from the clone".
+
+Put `main` live (after a merge):
+
+```bash
+cd /opt/pokemon-momentum
+deploy/update_market.sh
+```
+
+It refuses while the nightly update runs or if someone edited the clone, rebuilds the image
+when `Dockerfile`, `requirements.txt` or `constraints.txt` changed, restarts the site, waits
+for `/health`, opens a few pages, checks that `/app` really is the clone, and appends
+"time from -> to ok" to `logs/market_deploys.log`. It prints the rollback command.
+
+Roll back: `deploy/update_market.sh <commit>`, using the "from" commit of the last line of
+`logs/market_deploys.log`. Then fix forward on a branch; the next plain deploy returns to `main`.
+
+Look at a branch first: `deploy/preview_branch.sh <branch>` starts container `pm-preview` at
+`http://192.168.1.240:8095/` (LAN only) with that branch's code, the live data read-only and no
+`.env`, so it can't write data or post anything. `deploy/preview_branch.sh --stop` ends it. The
+code is a worktree at `~/poke6s-preview`.
+
+Tests: `make test-all` runs the current folder's code in a throwaway container (no network,
+`.env` hidden), not inside the live container.
+
+Setting it up on a new machine:
+1. Add `MARKET_CODE_DIR=/home/adam/poke6s-market` and
+   `STOREFRONT_CODE_DIR=/home/adam/poke6s-store/storefront` to `.env`.
+2. `deploy/update_market.sh` (clones on first run) and `deploy/update_storefront.sh`.
+3. Install the units: `sudo cp deploy/systemd/*.service deploy/systemd/*.timer
+   /etc/systemd/system/ && sudo systemctl daemon-reload`.
+4. Crontab: `crontab deploy/crontab.txt` (compare with `crontab -l` first).
 
 Normal daily operation
 ----------------------
@@ -1126,9 +1183,11 @@ Use these when testing a category-specific pipeline path directly.
 DuckDB allows one writer, and the running website keeps the database open for reading
 (one shared connection, since 2026-10-12), so any pipeline step that writes to it fails on a
 lock while the site is up. The nightly script writes to a copy instead (see "Nightly update:
-copy and swap"); for these manual runs, stop the site first (`sudo docker-compose stop pokemon-momentum`, run the commands,
-then `sudo docker-compose up -d pokemon-momentum`), or start the systemd service above,
-which does it for you. `--skip-download` reuses the prices already downloaded today.
+copy and swap"); for these manual runs, stop the site first (`source
+~/poke6s-market/scripts/pipeline/market_compose.sh`, then `market_compose stop pokemon-momentum`,
+run the commands with `market_compose run ...`, then `market_compose up -d pokemon-momentum`),
+or start the systemd service above, which does it for you. Plain `docker-compose` in this
+folder would bring the site back with this folder's branch (see "Deploying the market site"). `--skip-download` reuses the prices already downloaded today.
 
 English / category 3:
 
@@ -1270,7 +1329,7 @@ domain matching. The setting lives in `.env` and `docker-compose.yml` passes it 
 no default since 2026-12-12 (the owner's address used to be written in `api.py`): if it's
 missing, no one is an admin and the server logs "POKEMON_MOMENTUM_ADMIN_USERS is not set" at
 startup. To change the admins, edit `.env` and recreate the container
-(`docker-compose up -d pokemon-momentum`); a plain restart keeps the old value.
+(`deploy/update_market.sh`); a plain restart keeps the old value.
 The website container can't read `.env` or `secrets/` (they're hidden from it, 2026-11-12):
 a new setting a container job needs must be added under `environment:` too. The old PIN sign-in is
 retired and answers 410. Admin links on the site only appear for admins, and every admin
@@ -1633,11 +1692,12 @@ sudo docker-compose logs --tail=200 pokemon-momentum
 sudo docker-compose restart pokemon-momentum
 ```
 
-If restart is not enough:
+If restart is not enough, recreate it from the live clone (this also rebuilds the image if
+the packages changed; plain `docker-compose up` here would put this folder's branch live):
 
 ```bash
 cd /opt/pokemon-momentum
-sudo docker-compose up -d --build
+deploy/update_market.sh
 ```
 
 
@@ -1849,9 +1909,10 @@ Manual recovery:
 
 ```bash
 cd /opt/pokemon-momentum
-sudo docker-compose stop pokemon-momentum
-sudo docker-compose run --rm pokemon-momentum bash -lc 'python scripts/pipeline/run_daily_update.py --skip-download --workers 4'
-sudo docker-compose up -d pokemon-momentum
+source ~/poke6s-market/scripts/pipeline/market_compose.sh   # the live clone's compose file
+market_compose stop pokemon-momentum
+market_compose run --rm pokemon-momentum bash -lc 'python scripts/pipeline/run_daily_update.py --skip-download --workers 4'
+market_compose up -d pokemon-momentum
 ```
 
 
@@ -1905,8 +1966,9 @@ docker build --no-cache -t pm-upgrade-test .
 docker run --rm --network none -v "$PWD":/app -w /app pm-upgrade-test python -m pytest -q -p no:cacheprovider tests
 # 3. Refresh constraints.txt from the test image, keeping its three header lines:
 docker run --rm pm-upgrade-test pip freeze   # paste below the header
-# 4. Rebuild and restart the real container.
-docker-compose build pokemon-momentum && docker-compose up -d pokemon-momentum
+# 4. Commit, merge to main, then deploy: it rebuilds the image when Dockerfile,
+#    requirements.txt or constraints.txt changed, and restarts the site.
+deploy/update_market.sh
 ```
 
 Upgrading DuckDB needs the extra steps below (CPU check and a database backup).
@@ -1932,8 +1994,9 @@ docker run --rm --network none pm-duckdb-test python -c "import duckdb; print(du
 # 3. Back up the database before the real image switches: a new major version may rewrite
 #    its file format, and older versions can't open it afterwards.
 cp data/processed/prices_db.duckdb data/backups/prices_db_before_duckdb_upgrade_$(date +%F).duckdb
-# 4. Rebuild and restart the real container.
-docker-compose build pokemon-momentum && docker-compose up -d pokemon-momentum
+# 4. Commit, merge to main, then deploy: it rebuilds the image when Dockerfile,
+#    requirements.txt or constraints.txt changed, and restarts the site.
+deploy/update_market.sh
 ```
 
 To undo: put the old pin back, rebuild, and copy the backup over `prices_db.duckdb`.

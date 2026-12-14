@@ -77,14 +77,21 @@ coding agent. Read this first, then `docs/todo.txt`.
 
 ## Running things
 
-- The site runs in the Docker container `pokemon-momentum`, with the repo mounted at `/app`.
-- After Python changes: `docker-compose restart pokemon-momentum`. HTML, CSS and JavaScript
-  changes need only a browser reload.
-- The storefront (port 8010) runs from its own clone, `~/poke6s-store`, which holds `main`
-  only. After merging storefront work to `main`, update it with `deploy/update_storefront.sh`;
-  don't `docker-compose up` the storefront from this folder.
-- Tests: `docker-compose exec -T pokemon-momentum python -m pytest -q -p no:cacheprovider tests`
-  (or `make test-all`).
+- **The live market site runs from its own clone**, `~/poke6s-market`, which holds `main` only
+  (container `pokemon-momentum`, port 8001). This folder is where work happens; switching
+  branches here no longer changes the live site. Data, logs and `.env` stay in this folder.
+- **Going live:** after merging to `main`, run `deploy/update_market.sh`. That is the only way
+  code (Python, HTML, CSS or JavaScript) reaches the live site; it logs every deploy in
+  `logs/market_deploys.log`, and `deploy/update_market.sh <commit>` rolls back. Never
+  `docker-compose up` the market site from this folder. `docker-compose restart
+  pokemon-momentum` is still fine (it keeps the clone). Details: `docs/operator_runbook.txt`,
+  "Deploying the market site".
+- **Seeing a branch before it goes live:** `deploy/preview_branch.sh <branch>` runs it at
+  `http://<server>:8095/` on the LAN with the live data read-only; `--stop` ends it.
+- The storefront (port 8010) works the same way from `~/poke6s-store`: after merging storefront
+  work to `main`, update it with `deploy/update_storefront.sh`.
+- Tests: `make test-all`. It runs this folder's code (your branch or worktree) in a throwaway
+  container, not in the live one, which runs `main`.
 - Desktop pages: check at 1920×1080 and 1366×768 with no page scroll and no console errors
   (see `docs/desktop_app.md`).
 
@@ -107,7 +114,7 @@ committing data files.
 1. **Settle in-progress work.** Finish what's small enough to finish. For anything left
    partway, make sure it works or is switched off, and record in `docs/todo.txt` exactly
    where it stopped.
-2. **Run the tests** (command above). If they fail, stop here and report the failures; do
+2. **Run the tests** (`make test-all`). If they fail, stop here and report the failures; do
    not merge or push a failing build.
 3. **Comments.** Check that the code changed since the last milestone has clear comments
    and docstrings, and that none of them are now wrong.
@@ -124,6 +131,7 @@ committing data files.
    listed above. If you're on `main`, first create a branch named
    `milestone/<date>-<short-name>`.
 7. **Merge and push.** Merge the branch into `main` with `--no-ff`, push `main` to
-   `origin`, and return to `main`.
+   `origin`, and return to `main`. Then put it live: `deploy/update_market.sh` (and
+   `deploy/update_storefront.sh` if storefront code changed). It must report "Pages answer".
 8. **Report back** briefly: what was committed (hashes), the test result, anything skipped
    and why, and the top `[next]` items in `docs/todo.txt`.

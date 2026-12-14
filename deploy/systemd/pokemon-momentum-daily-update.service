@@ -6,8 +6,10 @@ Requires=docker.service
 
 [Service]
 Type=oneshot
+# The job script comes from the live clone (deploy/update_market.sh) so it always matches the
+# live code; it works on the data, logs and .env in /opt/pokemon-momentum.
 WorkingDirectory=/opt/pokemon-momentum
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
-ExecStart=/opt/pokemon-momentum/scripts/pipeline/run_daily_update_host.sh
+ExecStart=/home/adam/poke6s-market/scripts/pipeline/run_daily_update_host.sh
 User=root
 Group=root
