@@ -235,7 +235,7 @@ Prices as published on 2026-10-31; check current pricing before relying on them.
 | `/collector-hub` | Collector Hub: checklists and placeholder print pages explained (moved from the market 2026-11-20) |
 | `/placeholders`, `/placeholders/files/<bucket>/<path>`, `/placeholders/download/<id>` | Placeholder Library and the generated print pages, checklists and CSVs it serves (moved from the market 2026-11-20; files read from the nightly-rebuilt "TCG Placeholders" folder) |
 | `/binder-art` | Binder Art Maker, free tool (moved from market.poke6s.com 2026-11-20); `/binder-art/logos.json` and `/binder-art/logos/<groupId>.png` for its set-logo list |
-| `/about`, `/faq`, `/shipping`, `/returns`, `/terms`, `/privacy`, `/contact` | Pages, from Markdown in `storefront/content/pages/` |
+| `/about`, `/faq`, `/shipping`, `/returns`, `/terms`, `/privacy`, `/contact`, `/market-terms` (the market site's terms) | Pages, from Markdown in `storefront/content/pages/` |
 | `/sitemap.xml`, `/robots.txt`, `/feeds/google.xml` | For search engines |
 | `/stripe/webhook` | Stripe events (signature checked) |
 
