@@ -41,6 +41,13 @@ services:
     stdin_open: true
     tty: true
     restart: unless-stopped
+    # The request log holds visitors' IP addresses; keep at most 2 x 5 MB (about a week at
+    # ~1.4 MB a day), as the Privacy page (storefront/content/pages/privacy.md) says.
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
 
   # The poke6s.com storefront (docs/storefront_plan.md, storefront/README.md). Its own
   # container so a crash or heavy job in the market app can't take the shop down.

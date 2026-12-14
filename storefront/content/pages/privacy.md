@@ -2,6 +2,10 @@
 title: Privacy
 description: What Poke6s keeps about you, why, and for how long.
 ---
+This page covers both Poke6s sites: the store at poke6s.com and
+[Poke6s Market](https://market.poke6s.com), the price research site. The store sections come
+first; the Market has its own section, "Poke6s Market", near the end.
+
 ## What we keep
 
 When you place an order we keep your **name, email address, shipping address and order
@@ -74,6 +78,34 @@ for about a year.
 
 Traffic to this site passes through [Cloudflare](https://www.cloudflare.com/privacypolicy/),
 which protects it and delivers the pages. Cloudflare sees your IP address to do that.
+
+## Poke6s Market
+
+[market.poke6s.com](https://market.poke6s.com) works without an account. Everything here
+applies to it too, plus the following.
+
+- **Signing in and saved cards.** If you sign in (with Google, the same account as the store),
+  the Market keeps what you save: cards on your lists, your tags and your saved views. You can
+  delete them one by one, or delete the whole account on the
+  [account page](https://market.poke6s.com/account-settings); they go with it.
+- **Feedback.** The phone app's Feedback form keeps what you type, which page you were on and
+  what you were looking at (the card, set or search), so we can find and fix the problem. A
+  name or email address is only kept if you type one. Messages in our Discord #bug-reports
+  channel are copied into the same list. Email [admin@poke6s.com](mailto:admin@poke6s.com) to
+  have a report deleted.
+- **PSA certificate lookups.** If you look up a PSA certificate number, we send that number to
+  PSA and keep PSA's answer (the card and grade) so the next lookup is quicker. It isn't linked
+  to you or your account.
+- **Visit counts.** The Market counts visits the same private way as the store (see
+  "Cookies and visit counts" above): daily totals only, no tracking cookies or scripts.
+- **Server logs.** Like most websites, the Market's server writes a short log of each request,
+  including the IP address it came from, to find faults and abuse. The log is overwritten as
+  it fills up, so it covers about the last week.
+- **TCGplayer links.** Buy links go to TCGplayer through our affiliate link, so we may earn a
+  small commission. Once you click one you're on TCGplayer, and TCGplayer and its affiliate
+  partner may set their own cookies; their privacy policies apply there.
+- **Connection.** The Market connects straight to our own server; it doesn't go through
+  Cloudflare.
 
 ## Your choices
 

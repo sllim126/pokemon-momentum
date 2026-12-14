@@ -638,7 +638,7 @@ ship-by date, and the "pre-order ships with the order" rule (see the plan, Phase
 | `admin/static/supplier-ocr.js`, `admin/static/vendor/tesseract/` | Supplier Pricing's screenshot reader (the admin's only script; pinned tesseract.js 5.1.1, served with `'wasm-unsafe-eval'`) |
 | `admin/supplier_quotes.py` | Supplier Pricing: reads a price list's text or a copied shop page, matches names to SKUs, appends quotes to the ledger and remembers new matches |
 | `tools/archive_squarespace_site.py` | One-off copy of the old site's pages, blog posts and images |
-| `content/pages/*.md` | About, FAQ, Shipping, Returns, Terms, Privacy, Contact |
+| `content/pages/*.md` | About, FAQ, Shipping, Returns, Terms, Privacy, Contact, and Market terms (`market-terms.md`, the market site's terms; Privacy covers both sites, with a "Poke6s Market" section) |
 | `admin/main.py` | The admin app: the network walls, sign-in routes, Overview |
 | `admin/auth.py` | Password hashing, signed session cookies, form tokens, lockout (standard library only) |
 | `admin/overview.py` | What the Overview shows (read-only queries) |

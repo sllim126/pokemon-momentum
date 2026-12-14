@@ -160,7 +160,8 @@
   }
 
   // The Poke6s family footer: the same strip closes poke6s.com, the market and the store admin
-  // (step 9a, 2026-11-25). Store copy: storefront/app/templates/base.html; keep the links in step.
+  // (step 9a, 2026-11-25). Store copy: storefront/app/templates/base.html; keep the links in step,
+  // except Terms: the market links its own terms (poke6s.com/market-terms), the store its shop terms.
   // It is appended last in <body>; the desktop app's flex column gives it its ~25 px.
   function buildFamilyFooter() {
     const foot = document.createElement("nav");
@@ -169,7 +170,7 @@
     const year = new Date().getFullYear();
     foot.innerHTML = `<a href="${SHOP_URL}">Shop</a><a href="/">Market</a><a href="${SHOP_URL}articles">Articles</a>`
       + `<a href="${SHOP_URL}contact">Contact</a><a href="${SHOP_URL}privacy">Privacy</a>`
-      + `<a href="${SHOP_URL}terms">Terms</a><span>© ${year} Poke6s LLC</span>`;
+      + `<a href="${SHOP_URL}market-terms">Terms</a><span>© ${year} Poke6s LLC</span>`;
     return foot;
   }
 
