@@ -746,9 +746,20 @@ The few items that matter most right now. Everything else lives in the sections 
     Feb 26 Pokémon Day / 30th year; Mar 2 market site part 3 (buys, tracked); Mar 5 MEGA x MEGA
     Parade first two weeks; Mar 9 Both sides part 2; Mar 12 $1.49 shipping; Mar 16 market site
     part 4 (owner's past buys needed); Mar 19 start high, fall fast; Mar 23 after the 2026 boom;
-    Mar 26 selling fees. Moved to April: budget starter collection, Chinese card prices. The
-    condition review replaces whichever post is due when its video is done; a gameplay post
-    can take a slot about once a month.
+    Mar 26 selling fees. The condition review replaces whichever post is due when its video is
+    done.
+  - [planned] Every 2-3 days (owner, 2026-12-14): Tuesdays, Fridays and Sundays from January on
+    (gaps of 3, 2, 2 days, like December). Sunday posts are the lighter ones: beginner guides,
+    gameplay (one a month) and fun lists. Added to articles_plan.txt: Jan 1 what your Christmas
+    cards are worth; Jan 3 spotting fakes; Jan 10 Espeon vs Umbreon; Jan 15 budget starter
+    collection (back from April); Jan 17 top deck costs (gameplay 1, Limitless decklists priced
+    with our data); Jan 22 Chinese card prices (back from April; PriceCharting history from
+    mid-Oct 2026); Jan 24 card conditions explained (lead-in to the condition review); Jan 26
+    did prices dip after Christmas (follow-up to Dec 26); Jan 31 sets leaving print in 2027;
+    Feb 7 cheapest decks that can win (gameplay 2); Feb 14 Valentine's couple cards under $10;
+    Feb 21 do promos hold value; Feb 28 what bulk is worth; Mar 7 what rotation does to prices
+    (gameplay 3); Mar 14 is Pikachu always the priciest; Mar 21 shipping a card safely and
+    cheaply; Mar 28 the first quarter of 2027 in numbers. All open to swaps.
   - [idea] Later 2027 release posts (owner's notes, 2026-12-14; check against official news
     before writing): a new "Pokémon ex★" series starts May 21, 2027 in Japan with three sets at
     once (Magma Heartbeat, Aurora Ripples, Lightning Impact: Entei, Suicune, Raikou) plus six
