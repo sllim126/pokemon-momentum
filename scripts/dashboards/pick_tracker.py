@@ -5,9 +5,9 @@ This module keeps score in public, including the misses, and always next to what
 market did over the same days, so a good number in a rising market isn't mistaken for skill.
 
 How it works:
-  1. Recording (record_daily_picks, called from api.py when the site starts, which happens
+  1. Recording (insights_routes.record_daily_picks, called by api.py's start-up jobs, which run
      after every nightly update): the top PICKS_PER_LIST rows of each list in TRACKED_LISTS
-     (api.py) are stored with the price they were shown at, in tracking_store's
+     (insights_routes.py) are stored with the price they were shown at, in tracking_store's
      list_pick_history. Budget Builder picks come from budget_pick_history instead (the
      builder records its own default view each day), with the entry price read from history.
   2. Scoring (build_track_record): a card counts on the first day it joins a list; staying

@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-13 (api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-14 (load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,18 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-13 api.py split, stage 7 (the last): set, card and sealed data (/group_signals,
+  /group_series, /group_sparklines, /set_baskets, /sealed_deals, /series, /card_details,
+  /hold_check, /graded_prices, /sparkline_batch, snapshot_history, price_records) moved
+  unchanged to `scripts/dashboards/market_data_routes.py` (1,098 lines), and Market mood,
+  Track record and Releases with the daily pick recording to
+  `scripts/dashboards/insights_routes.py` (356 lines). api.py 2,197 -> 854 lines: app setup,
+  middleware, pages and images, /health, /categories, the PSA lookup, /list_counts and the
+  start-up jobs. Checked: moved code identical statement by statement; the same 95 routes in
+  the same order; live and branch gave the same answers to 35 requests (every moved route,
+  plus /list_counts and /health), five of them within 1e-9 only (DuckDB's float noise, which
+  the live site shows between its own runs); 368 tests pass. Split finished: 7,311 lines in
+  one file became 854 plus nine route and logic files.
 - 2026-12-13 api.py split, stage 6, in three commits:
   - search and catalog (/search, /browse_species, /universe, /groups, /group_products,
     /product_picker, /store_link, POST /tracking/items/resolve, the Browse Set filters) moved
@@ -1167,6 +1179,22 @@ Required before checkout goes live:
 Market Site: Lists, Research and Data
 -------------------------------------
 
+- [next] Set logos are full-size PNGs: 167 files, 41 MB, up to 1.4 MB and 1,358 x 1,200 px each,
+  shown at 56 x 28 px (`.set-logo`). A cold load of the desktop Sets view fetches 168 of them,
+  40.8 MB, and takes 4-6 s; warm, 0.4 s. Make small copies (about 160 px wide, WebP or PNG, a
+  few KB each), keep the originals, and point /set-logos.json, desktop_home.html and
+  mobile_app.html at the copies. Measured 2026-12-14 (headless Chromium, market.poke6s.com).
+- [planned] Search is the slowest route people type into: median 1.8 s, 95th percentile 3.5 s
+  on the server over 7 days (Prometheus, http_request_duration_seconds, 2026-12-14). Find
+  where catalog_routes.search spends it.
+- [planned] Phone Sealed Deals shows all 1,487 rows at once. On a first load only the ~35
+  pictures on screen load (lazy), but after a reload in an emulated iPhone 1,464 TCGplayer
+  pictures (27 MB) loaded. Check on a real phone; if it holds, render rows in pages.
+  Found 2026-12-14.
+- [idea] Other slow spots from the same 7 days: /sparkline_batch 95th percentile over 10 s
+  (502 calls); /list_counts 2.5-6 s when its 10-minute cache is empty (runs after the list is
+  shown, so it delays only the menu counts); /group_series and /group_products median about
+  1.4-1.7 s. Everything else the apps load on start answers in under 1 s; page HTML in 25 ms.
 - [planned] Privacy policy and terms pages for the market site (Google sign-in's consent screen
   needs a privacy policy URL). Codex drafted both in March 2026; owner to review the wording,
   then publish and link them in the desktop and phone footers. Confirmed 2026-11-09.
@@ -1602,7 +1630,7 @@ Active Queue
   each app's state and need small signature changes first; then the chart drawing.
 - [planned] Product classification: verify the product-kind rebuild now that broad `other`
   classifications default to sealed instead of cards.
-- [in progress] Split `scripts/dashboards/api.py` into domain modules (code review item 2;
+- [done 2026-12-13] Split `scripts/dashboards/api.py` into domain modules (code review item 2;
   owner go-ahead 2026-12-12). A move only: same routes, same answers; one branch and merge per
   stage, and tests that patch `api.<name>` follow the code to its new module. Goal: api.py
   mainly sets up the app, its middleware and the route files. Stages:
@@ -1614,12 +1642,8 @@ Active Queue
   5. [done 2026-12-13] Budget builders -> `budget_builders.py`.
   6. [done 2026-12-13] Search and catalog -> `catalog_routes.py`; Discover screeners ->
      `screener_routes.py`; unused imports dropped from api.py.
-  7. [planned] Optional, to reach the goal above: api.py is still 2,197 lines. Left in it:
-     set and card data (/group_signals, /group_series, /group_sparklines, /set_baskets, /series,
-     /card_details, /hold_check, /graded_prices, /sparkline_batch, snapshot_history), Sealed
-     Deals, /list_counts, and the market insights (/market_mood, /track_record, /releases, the
-     daily pick recording and startup jobs). Candidates: `market_data_routes.py` and
-     `insights_routes.py`; the pages, images, middleware and /health would stay.
+  7. [done 2026-12-13] Set, card and sealed data -> `market_data_routes.py`; Market mood,
+     Track record and Releases -> `insights_routes.py`. api.py is 854 lines.
   (PSA lookup already lives in `psa_service.py`.)
 - [idea] `POST /tracking/tags/merge` answers 500 when an item lacks `category_id`, `product_id`,
   `sub_type_name` or `tag` (tracking_store.merge_tags reads them with item[...]); the apps always

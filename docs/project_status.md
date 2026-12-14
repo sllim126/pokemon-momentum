@@ -161,6 +161,11 @@ The following pages require a Google sign-in listed in `POKEMON_MOMENTUM_ADMIN_U
   (`scripts/utilities/compact_duckdb.py` does future compactions; runbook "Compacting the price
   database"). Every file the site and the nightly run now has a header and documented
   functions; `scripts/dashboards/api.py`'s header maps its routes and data paths.
+- api.py split (2026-12-12 to 2026-12-13, code review item 2): the web server's 7,311-line
+  `api.py` became a setup file of about 850 lines plus route files by area (sign-in, feedback,
+  catalog, screeners, budget builders, set/card/sealed data, indexes, insights) and
+  `sealed_packs.py`. A move only: same routes, same answers. Which file holds which route:
+  `docs/api_routes.md`.
 - Collector Hub and generated placeholder/checklist workflow
 
 - Odd sales taken out of the signals (2026-12-01): a nightly step finds days whose market price

@@ -1984,7 +1984,7 @@
 
     // ---------- market stats: market mood, track record, releases ----------
     // Three Market Stats tabs that render into the guide panel (INSIGHT_VIEWS). Their data
-    // comes from /market_mood, /track_record and /releases (api.py, "Market insights").
+    // comes from /market_mood, /track_record and /releases (insights_routes.py).
     async function loadInsight(key, seq) {
       state.rows = [];
       const view = $("guideView");
@@ -2796,7 +2796,7 @@
         ["Set released", c.release_date ? (c.release_precision === "approximate" ? `~${c.release_date.slice(0, 4)}` : fmtDate(c.release_date)) : "—"],
       ] : [];
       const sections = [];
-      // All-time high/low and long-range change (api.py price_records). Before the last two
+      // All-time high/low and long-range change (market_data_routes.price_records). Before the last two
       // years the history is weekly, so an old high is the best weekly price.
       const rec = data?.records || {};
       if (rec.high) {

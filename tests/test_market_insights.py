@@ -188,7 +188,7 @@ class PickStorageTests(unittest.TestCase):
 
 class PriceRecordTests(unittest.TestCase):
     def test_high_low_and_changes(self):
-        from scripts.dashboards.api import price_records
+        from scripts.dashboards.market_data_routes import price_records
         history = [["2024-02-10", 100.0], ["2025-01-01", 300.0], ["2025-11-05", 150.0], ["2026-11-05", 200.0], ["2026-11-06", None]]
         rec = price_records(history)
         self.assertEqual(rec["high"], {"date": "2025-01-01", "price": 300.0, "vs_now_pct": -33.3})

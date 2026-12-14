@@ -3,12 +3,25 @@
 Last reviewed: 2026-12-13
 
 Every route served by `scripts/dashboards/api.py` (FastAPI, port 8001 in the container,
-public at market.poke6s.com), including the route files it registers (`tracking_routes.py`,
-`feedback_routes.py` and `market_indexes.py`, since 2026-12-12; `budget_builders.py`, `catalog_routes.py` and `screener_routes.py`, since 2026-12-13; `catalog_routes.py`
-holds the search and catalog routes: `/search`, `/browse_species`, `/universe`, `/groups`,
-`/group_products`, `/product_picker`, `/store_link` and `POST /tracking/items/resolve`;
-`screener_routes.py` holds the Discover lists: `/product_signals`, `/good_buys`, `/small_dips`,
-`/set_dips`, `/time_to_buy`, `/top_movers` and the five move lists). `tests/test_api_routes.py::test_every_route_is_in_the_route_reference`
+public at market.poke6s.com), including the route files in `scripts/dashboards/` it registers
+(split out of api.py 2026-12-12 to 2026-12-13):
+
+- `api.py` itself: the pages, images, `/health`, `/categories`, the PSA lookup, `/list_counts`
+  and the start-up jobs;
+- `tracking_routes.py`: sign-in, accounts and saved lists (`/tracking/*`, `/account/*`);
+- `feedback_routes.py`: bug reports and review notes;
+- `catalog_routes.py`: search and catalog (`/search`, `/browse_species`, `/universe`, `/groups`,
+  `/group_products`, `/product_picker`, `/store_link`, `POST /tracking/items/resolve`);
+- `screener_routes.py`: the Discover lists (`/product_signals`, `/good_buys`, `/small_dips`,
+  `/set_dips`, `/time_to_buy`, `/top_movers` and the five move lists);
+- `budget_builders.py`: `/budget_builder`, `/graded_budget_builder`;
+- `market_data_routes.py`: set, card and sealed data (`/group_signals`, `/group_series`,
+  `/group_sparklines`, `/set_baskets`, `/sealed_deals`, `/series`, `/card_details`,
+  `/hold_check`, `/graded_prices`, `/sparkline_batch`);
+- `market_indexes.py`: `/index-overview-data`;
+- `insights_routes.py`: `/market_mood`, `/track_record`, `/releases`.
+
+`tests/test_api_routes.py::test_every_route_is_in_the_route_reference`
 fails when a route exists but is not in this file, so add a line here when you add a
 route.
 

@@ -1,5 +1,5 @@
 {
-  "_about": "Upcoming sets for the Release calendar (api.py, /releases). Edit by hand: TCGCSV only lists a set once it is on sale, and from then on the calendar finds it by itself. status is 'confirmed' (announced by The Pokemon Company) or 'reported' (news sites, not yet official). market is EN or JP. Past dates drop off automatically.",
+  "_about": "Upcoming sets for the Release calendar (insights_routes.py, /releases). Edit by hand: TCGCSV only lists a set once it is on sale, and from then on the calendar finds it by itself. status is 'confirmed' (announced by The Pokemon Company) or 'reported' (news sites, not yet official). market is EN or JP. Past dates drop off automatically.",
   "checked": "2026-11-06",
   "sets": [
     {
