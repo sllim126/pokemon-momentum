@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-14 Lorcana: closed the old Phase 1 item "game chosen by host name". The owner chose an
+  admin-only Lorcana switch in the desktop app instead (2026-11-14), and its parts (Discover,
+  Research → Sets, card page, Track, footer credit and Disney/Ravensburger disclaimer) were built
+  then. Lorcana prices load nightly (checked: 2024-02-08 to 2026-12-13, 1,036 days).
 - 2026-12-14 Host scripts from the clones (phase 2 of the deploy change). Cron and the job
   scripts no longer run any code from /opt: market jobs and host Python from ~/poke6s-market,
   the nightly repricing and store backup from ~/poke6s-store (with explicit data paths), all
@@ -1814,18 +1818,24 @@ Plan: `docs/lorcana_market_plan.md`. Research only (no store or listings), Engli
 until the owner decides on a public address. No new costs: TCGCSV/TCGplayer data and images
 only; Scrydex (paid) and PriceCharting graded are out of scope.
 
-- [next] Finish Phase 1 on Wednesday 2026-12-16 (owner, 2026-12-14), in its own chat. The owner
-  is looking through Lorcana mode first and will bring notes. (Go-live is done: the nightly
-  update has loaded Lorcana every night since November.)
-- [planned] Phase 1: film and ink filters in Lorcana mode (Research by film / ink, list filters),
-  reading `lorcana_card_attributes`; Lorcana rarity filters in a set's card list (the set
-  filter menu offers Pokemon rarities today, so it's hidden for nothing yet: check it).
-- [planned] Phase 1: Lorcana mode in the phone app (`mobile_app.html`), after the desktop.
+- [in progress] Finish Phase 1, branch `feature/lorcana-phase1` (started 2026-12-14, a day
+  ahead of the Wednesday plan; owner's look-through notes still to come and fold in).
+  Owner's decisions (2026-12-14):
+  - Research → Films and Inks are ranked tables like Sets; click a row for its cards.
+  - A two-ink card counts under each of its inks, and there is also a "Dual-ink" row; promos
+    and quest cards without an ink get a "No ink" row.
+  - A set's rarity menu lists the five tiers from `lorcana_rarity.py` first, then each rarity
+    the set has.
+  - The phone's home search and Deal Checker work for Lorcana (`/search` already does).
+  Parts, in order:
+  1. Server: admin-only `/lorcana/attributes.json` (film, inks, tier per product) and the
+     Films / Inks ranking; Lorcana tier and rarity filters in `/group_products` for category 71.
+  2. Desktop: Films and Inks views, Film and Ink menus on card lists, the Lorcana rarity menu.
+  3. Phone app: admin-only Lorcana market button, the same parts as the desktop.
+  4. Learn: Lorcana text in Lorcana mode (desktop and phone).
+  Where it stopped: decisions recorded; part 1 not started.
 - [planned] Phase 1: a weekly `fetch_lorcast_images.py` run for new sets (only missing images are
   fetched; card lists cached 7 days). Until then, run it by hand after a set releases.
-- [planned] Phase 1: game chosen by host name (Pokemon stays the default and unchanged);
-  Discover, Research by set / franchise (`Property`) / ink, card page, Track; desktop first;
-  footer credit and "not endorsed by Disney or Ravensburger" disclaimer.
 - [planned] Phase 2: Lorcana 100, Chase and Sealed indexes; Sealed Deals after the pack
   counts in the plan are checked against product pages.
 - [waiting] Phase 3: publishing includes removing 71 from `INTERNAL_CATEGORY_IDS` in `api.py`.
