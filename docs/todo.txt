@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-14 (market privacy section and terms drafted; deploy switch-over done; Lorcana Phase 1 set for Dec 16; market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-14 (host scripts run from the clones; market privacy section and terms drafted; deploy switch-over done; Lorcana Phase 1 set for Dec 16; market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,13 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-14 Host scripts from the clones (phase 2 of the deploy change). Cron and the job
+  scripts no longer run any code from /opt: market jobs and host Python from ~/poke6s-market,
+  the nightly repricing and store backup from ~/poke6s-store (with explicit data paths), all
+  finding data, logs and .env through POKEMON_MOMENTUM_HOME. Tested: repricer dry run (no
+  change), backup list, monitoring collector, Discord helpers. Guard tests in
+  tests/test_market_deploy.py. `TCG Placeholders/tools/` still runs from /opt (that folder is
+  mounted from /opt because it holds generated output too).
 - 2026-12-14 Switched over: main merged and pushed (bc54d88), MARKET_CODE_DIR and
   STOREFRONT_CODE_DIR added to .env, first `deploy/update_market.sh` run (site checked on
   127.0.0.1 and market.poke6s.com), the two crontab lines moved to the clone, and the owner
@@ -684,17 +691,6 @@ Recently Completed
 
 High Priority
 -------------
-
-- [planned] Host scripts from the clone (phase 2 of the above). Host-side Python still runs from
-  /opt's checkout: scripts/monitoring/run_job.py and collect_status.py, notify_discord.py,
-  post_weekly_discord.py, announce_articles_discord.py, update_market_dns.py,
-  storefront/tools/backup_store.py and, most important, storefront/tools/reprice.py, which
-  changes live store prices nightly with whatever branch /opt has checked out. They find data
-  through `Path(__file__).parents[2]`; give them a POKEMON_MOMENTUM_HOME setting (default the
-  repo folder) and point cron at the clones. `TCG Placeholders/tools/` also runs from /opt
-  (that folder is mounted from /opt because it holds generated output too).
-
-The few items that matter most right now. Everything else lives in the sections below.
 
 - [in progress] Black Friday on TCGplayer (Cyber Weekend 9 AM New York Nov 28 to 11 PM New York
   Dec 1; buyers get 10% store credit). Live 2026-11-27: the TCGplayer store now lists only 73

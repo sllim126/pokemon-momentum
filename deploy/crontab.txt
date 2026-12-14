@@ -9,26 +9,28 @@
 # records its exit code and times for Grafana. The names match the JOBS table in
 # scripts/monitoring/collect_status.py, which the first line below runs every minute.
 #
-# Code paths: the job scripts that start or stop the market container run from the live clone
-# (/home/adam/poke6s-market, deployed by deploy/update_market.sh), so they match the live code
-# whatever branch /opt/pokemon-momentum has checked out. The rest still run from the repo
-# folder, which also holds the data, logs and .env (all jobs `cd` there). Lines for other
-# projects in the same crontab (ISI-Knowledge) are not copied here.
-* * * * * cd /opt/pokemon-momentum && /usr/bin/python3 scripts/monitoring/collect_status.py >> logs/monitoring_collector.log 2>&1
-*/15 * * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 scripts/monitoring/run_job.py discord-bug-import -- docker-compose exec -T pokemon-momentum python scripts/utilities/import_discord_bug_reports.py >> logs/discord_bug_import.log 2>&1
-0 15 * * 5 cd /opt/pokemon-momentum && /usr/bin/python3 scripts/monitoring/run_job.py discord-weekly -- /usr/bin/python3 scripts/utilities/post_weekly_discord.py >> logs/discord_weekly.log 2>&1
+# Code paths: every job runs code from a live clone, never from this repo folder, where coding
+# sessions switch branches: market jobs from /home/adam/poke6s-market (deploy/update_market.sh),
+# store tools from /home/adam/poke6s-store (deploy/update_storefront.sh). Data, logs and .env
+# stay in /opt/pokemon-momentum: every line `cd`s there, and POKEMON_MOMENTUM_HOME (below) tells
+# the Python scripts to look there. Lines for other projects in the same crontab (ISI-Knowledge)
+# are not copied here.
+POKEMON_MOMENTUM_HOME=/opt/pokemon-momentum
+* * * * * cd /opt/pokemon-momentum && /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/collect_status.py >> logs/monitoring_collector.log 2>&1
+*/15 * * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py discord-bug-import -- docker-compose exec -T pokemon-momentum python scripts/utilities/import_discord_bug_reports.py >> logs/discord_bug_import.log 2>&1
+0 15 * * 5 cd /opt/pokemon-momentum && /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py discord-weekly -- /usr/bin/python3 /home/adam/poke6s-market/scripts/utilities/post_weekly_discord.py >> logs/discord_weekly.log 2>&1
 # New blog posts to #general-site-updates, daily 8:05 am Mountain (MST; 9:05 in summer), so a post
 # scheduled for midnight is announced in the morning. A post made live later in the day waits until the next morning.
-5 15 * * * cd /opt/pokemon-momentum && /usr/bin/python3 scripts/monitoring/run_job.py discord-articles -- /usr/bin/python3 scripts/utilities/announce_articles_discord.py >> logs/discord_articles.log 2>&1
-30 4 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 scripts/monitoring/run_job.py placeholder-sync -- docker-compose exec -T pokemon-momentum python scripts/utilities/sync_placeholder_library.py >> logs/placeholder_sync.log 2>&1
-0 3 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 scripts/monitoring/run_job.py storefront-market-reference -- docker-compose exec -T pokemon-momentum python scripts/build_storefront_market_reference.py >> logs/storefront_market_reference.log 2>&1
-30 21 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 scripts/monitoring/run_job.py archive-backfill -- /home/adam/poke6s-market/scripts/pipeline/run_archive_backfill_host.sh
-0 12 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 scripts/monitoring/run_job.py tcgcsv-catalogue -- /home/adam/poke6s-market/scripts/pipeline/run_tcgcsv_catalogue_host.sh
-30 1 2-5 * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 scripts/monitoring/run_job.py monthly-torrent -- scripts/pipeline/run_monthly_torrent_host.sh
+5 15 * * * cd /opt/pokemon-momentum && /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py discord-articles -- /usr/bin/python3 /home/adam/poke6s-market/scripts/utilities/announce_articles_discord.py >> logs/discord_articles.log 2>&1
+30 4 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py placeholder-sync -- docker-compose exec -T pokemon-momentum python scripts/utilities/sync_placeholder_library.py >> logs/placeholder_sync.log 2>&1
+0 3 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py storefront-market-reference -- docker-compose exec -T pokemon-momentum python scripts/build_storefront_market_reference.py >> logs/storefront_market_reference.log 2>&1
+30 21 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py archive-backfill -- /home/adam/poke6s-market/scripts/pipeline/run_archive_backfill_host.sh
+0 12 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py tcgcsv-catalogue -- /home/adam/poke6s-market/scripts/pipeline/run_tcgcsv_catalogue_host.sh
+30 1 2-5 * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py monthly-torrent -- /home/adam/poke6s-market/scripts/pipeline/run_monthly_torrent_host.sh
 # Keep market.poke6s.com on the current home IP (needs CLOUDFLARE_DNS_API_TOKEN in .env).
-*/5 * * * * cd /opt/pokemon-momentum && /usr/bin/python3 scripts/monitoring/run_job.py market-dns -- /usr/bin/python3 scripts/utilities/update_market_dns.py >> logs/market_dns.log 2>&1
+*/5 * * * * cd /opt/pokemon-momentum && /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py market-dns -- /usr/bin/python3 /home/adam/poke6s-market/scripts/utilities/update_market_dns.py >> logs/market_dns.log 2>&1
 # Nightly store backup (storefront/tools/backup_store.py; restore steps in the runbook).
-15 3 * * * cd /opt/pokemon-momentum && /usr/bin/python3 scripts/monitoring/run_job.py storefront-backup -- /usr/bin/python3 storefront/tools/backup_store.py backup --copy-to /mnt/synology-backup/Poke6s >> logs/storefront_backup.log 2>&1
+15 3 * * * cd /opt/pokemon-momentum && /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py storefront-backup -- /usr/bin/python3 /home/adam/poke6s-store/storefront/tools/backup_store.py --data-dir data/storefront --backup-dir data/backups/storefront backup --copy-to /mnt/synology-backup/Poke6s >> logs/storefront_backup.log 2>&1
 # Nightly store repricing after the 03:00 market reference and 03:15 backup
 # (scripts/pipeline/run_store_reprice_host.sh; rules and safety limits are in its header).
-30 3 * * * cd /opt/pokemon-momentum && /usr/bin/python3 scripts/monitoring/run_job.py store-reprice -- scripts/pipeline/run_store_reprice_host.sh
+30 3 * * * cd /opt/pokemon-momentum && /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py store-reprice -- /home/adam/poke6s-market/scripts/pipeline/run_store_reprice_host.sh

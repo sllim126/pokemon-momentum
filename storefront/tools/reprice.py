@@ -51,11 +51,15 @@ import csv
 import json
 import math
 import sqlite3
+import os
 import sys
 from datetime import date
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+# Data, logs and .env live in the repo folder (/opt/pokemon-momentum), also when this runs from
+# a live clone (~/poke6s-market, ~/poke6s-store): cron and the job scripts set
+# POKEMON_MOMENTUM_HOME to it. Unset, it is the checkout this file is in, as before.
+ROOT = Path(os.environ.get("POKEMON_MOMENTUM_HOME") or Path(__file__).resolve().parents[2])
 
 # Stripe, US cards: 2.9% + 30 cents a charge, plus 0.5% for Stripe Tax (tax_mode "stripe").
 CARD_RATE = 0.029
