@@ -760,6 +760,11 @@ The few items that matter most right now. Everything else lives in the sections 
     Feb 21 do promos hold value; Feb 28 what bulk is worth; Mar 7 what rotation does to prices
     (gameplay 3); Mar 14 is Pikachu always the priciest; Mar 21 shipping a card safely and
     cheaply; Mar 28 the first quarter of 2027 in numbers. All open to swaps.
+    Owner, 2026-12-14: three a week is fine; drop the Sunday posts first if it gets too much.
+  - [next] April-June 2027 posts (plan in January, once spring English dates are announced):
+    each new set gets a preview and a "first two weeks" post (as with Flowing Fists and MEGA x
+    MEGA Parade). Known so far: Japanese ex★ series May 21 (three sets plus Battle Start Decks;
+    check official news), MEGA x MEGA Parade's English version. Fill the rest from the ideas.
   - [idea] Later 2027 release posts (owner's notes, 2026-12-14; check against official news
     before writing): a new "Pokémon ex★" series starts May 21, 2027 in Japan with three sets at
     once (Magma Heartbeat, Aurora Ripples, Lightning Impact: Entei, Suicune, Raikou) plus six
