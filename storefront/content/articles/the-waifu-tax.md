@@ -101,4 +101,38 @@ It even carries over to Pokémon cards with a girl's name on them. The Japanese 
 - **Wondering if the new ones will go the way of Iono?** That's what happened to the 2023 cards, girls most of all. It's history, not a promise: the 2024 girls cost about the same in both languages two years on.
 - **Buying the English card for value?** The English tax is smaller. Iono shows English trainer cards can fall while the Japanese copy climbs.
 
+## Putting my money where my mouth is
+
+If the 2023 pattern repeats, today's cheap Japanese girls are tomorrow's Iono. So I bought them: every female trainer from the 2025 and 2026 sets whose Japanese card costs less than about $35, plus a smaller basket of boys from the same sets to compare against. If the waifu tax is real, the girls should pull ahead.
+
+**The girls**
+
+| Card (English set) | Japanese, what I paid | English that week |
+|---|---:|---:|
+| [Hilda](tcgplayer:636726) (White Flare) | $__ | $36 |
+| [Dawn](tcgplayer:655891) (Phantasmal Flames) | $__ | $16 |
+| [Acerola's Mischief](tcgplayer:647237) (Mega Evolution) | $__ | $23 |
+| [Zinnia's Trust](tcgplayer:709266) (Delta Reign) | $__ | $29 |
+| [Canari](tcgplayer:665919) (Ascended Heroes) | $__ | $18 |
+| [Iris's Fighting Spirit](tcgplayer:665918) (Ascended Heroes) | $__ | $18 |
+| [Lacey](tcgplayer:602695) (Prismatic Evolutions) | $__ | $17 |
+| [Roxie's Performance](tcgplayer:683770) (Chaos Rising) | $__ | $16 |
+| [Janine's Secret Art](tcgplayer:602692) (Prismatic Evolutions) | $__ | $15 |
+| [Amarys](tcgplayer:602696) (Prismatic Evolutions) | $__ | $11 |
+| **Total** | **$__** | |
+
+**The boys**
+
+| Card (English set) | Japanese, what I paid | English that week |
+|---|---:|---:|
+| [Wally's Compassion](tcgplayer:647223) (Mega Evolution) | $__ | $18 |
+| [Surfer](tcgplayer:665920) (Ascended Heroes) | $__ | $15 |
+| [AZ's Tranquility](tcgplayer:683769) (Chaos Rising) | $__ | $19 |
+| [Kieran](tcgplayer:602694) (Prismatic Evolutions) | $__ | $16 |
+| [Crispin](tcgplayer:602691) (Prismatic Evolutions) | $__ | $21 |
+| [Drayton](tcgplayer:602693) (Prismatic Evolutions) | $__ | $11 |
+| **Total** | **$__** | |
+
+The rules: what counts is what I paid, shipping included, not the market price. Selling costs about 13% in fees plus shipping, so a card has to go up about 20% before it makes any money, and I don't sell anything for less than it cost me. I'll check in at 6 months, 12 months and 2 years, with the real numbers either way.
+
 > How I compared them: every Special Illustration Rare in the 24 Scarlet & Violet and Mega Evolution sets, paired by name with the Special Art Rare in the Japanese set or sets it came from, using the middle TCGplayer price of December 6–12. Trainers were sorted by the character on the card; four newer characters I couldn't place were left out. Not every card had a Japanese price, so a few counts differ by one or two.
