@@ -725,6 +725,16 @@ The few items that matter most right now. Everything else lives in the sections 
     (price paid incl. shipping, per card) and the English prices that week, before Jan 5.
     Check-in posts: [planned] ~2027-07 (6 months), ~2028-01 (12 months), ~2029-01 (2 years),
     comparing girls vs boys against what was paid (fees ~13% + shipping: ~20% gain to break even).
+  - [idea] "How I use market.poke6s.com" post (owner, 2026-12-14): a walk-through of the market
+    site with real cards: what each screen shows, what the owner looks for (Discover lists, the
+    6-Month Hold check, Sealed Deals, Budget Builder, Market mood, Track record), and the owner's
+    own hits and flops so far (owner brings them: card, what was paid, where it is now). Then the
+    owner picks and buys a few cards using the site and they're tracked like the waifu basket,
+    with the same check-ins. Screenshots from the desktop app at 1920x1080. Not dated yet.
+  - [idea] Market site: record what you paid on a saved card (Track), and show gain or loss
+    after fees and shipping, like the 6-Month Hold's break-even. Would let the owner's public
+    baskets (waifu basket, the market-site picks) live on the site instead of only in posts.
+    Raise with the owner before building.
   - [idea] "Both sides of the same coin" two-part series (owner, 2026-12-13). Part 1: the seller /
     vendor side, preparing and pricing cards to sell, trying to get as much as possible. Part 2:
     the buyer side, people who want to spend as little as possible, offer a percentage of market
