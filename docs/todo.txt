@@ -750,8 +750,8 @@ The few items that matter most right now. Everything else lives in the sections 
     done.
   - [planned] Every 2-3 days (owner, 2026-12-14): Tuesdays, Fridays and Sundays from January on
     (gaps of 3, 2, 2 days, like December). Sunday posts are the lighter ones: beginner guides,
-    gameplay (one a month) and fun lists. Added to articles_plan.txt: Jan 1 what your Christmas
-    cards are worth; Jan 3 spotting fakes; Jan 10 Espeon vs Umbreon; Jan 15 budget starter
+    gameplay (one a month) and fun lists. Added to articles_plan.txt: Jan 3 what your Christmas
+    cards are worth and how to spot a fake (not Jan 1: Dec 31 has a post); Jan 10 Espeon vs Umbreon; Jan 15 budget starter
     collection (back from April); Jan 17 top deck costs (gameplay 1, Limitless decklists priced
     with our data); Jan 22 Chinese card prices (back from April; PriceCharting history from
     mid-Oct 2026); Jan 24 card conditions explained (lead-in to the condition review); Jan 26
