@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-13 (api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-14 (load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -1128,6 +1128,22 @@ Required before checkout goes live:
 Market Site: Lists, Research and Data
 -------------------------------------
 
+- [next] Set logos are full-size PNGs: 167 files, 41 MB, up to 1.4 MB and 1,358 x 1,200 px each,
+  shown at 56 x 28 px (`.set-logo`). A cold load of the desktop Sets view fetches 168 of them,
+  40.8 MB, and takes 4-6 s; warm, 0.4 s. Make small copies (about 160 px wide, WebP or PNG, a
+  few KB each), keep the originals, and point /set-logos.json, desktop_home.html and
+  mobile_app.html at the copies. Measured 2026-12-14 (headless Chromium, market.poke6s.com).
+- [planned] Search is the slowest route people type into: median 1.8 s, 95th percentile 3.5 s
+  on the server over 7 days (Prometheus, http_request_duration_seconds, 2026-12-14). Find
+  where catalog_routes.search spends it.
+- [planned] Phone Sealed Deals shows all 1,487 rows at once. On a first load only the ~35
+  pictures on screen load (lazy), but after a reload in an emulated iPhone 1,464 TCGplayer
+  pictures (27 MB) loaded. Check on a real phone; if it holds, render rows in pages.
+  Found 2026-12-14.
+- [idea] Other slow spots from the same 7 days: /sparkline_batch 95th percentile over 10 s
+  (502 calls); /list_counts 2.5-6 s when its 10-minute cache is empty (runs after the list is
+  shown, so it delays only the menu counts); /group_series and /group_products median about
+  1.4-1.7 s. Everything else the apps load on start answers in under 1 s; page HTML in 25 ms.
 - [planned] Privacy policy and terms pages for the market site (Google sign-in's consent screen
   needs a privacy policy URL). Codex drafted both in March 2026; owner to review the wording,
   then publish and link them in the desktop and phone footers. Confirmed 2026-11-09.
