@@ -735,6 +735,14 @@ The few items that matter most right now. Everything else lives in the sections 
     after fees and shipping, like the 6-Month Hold's break-even. Would let the owner's public
     baskets (waifu basket, the market-site picks) live on the site instead of only in posts.
     Raise with the owner before building.
+  - [idea] Condition review series, post + YouTube video (owner, 2026-12-14). The owner bought
+    the Destined Rivals Hydrapple Illustration Rare (tcgplayer:632988, ~$2.83 near mint, Dec
+    7-13) in every TCGplayer condition, Damaged to Near Mint, and will look at each under a
+    microscope: what each grade actually looks like, and what the price difference buys. Goes
+    live with the video, not before. Later episodes: a Special Illustration Rare, a Double
+    Rare, Japanese cards (Japanese condition standards are often said to be stricter). Our data
+    has only the market price (near mint), so the per-condition prices come from what the owner
+    paid for each copy (own numbers welcome in posts). Not dated yet.
   - [idea] "Both sides of the same coin" two-part series (owner, 2026-12-13). Part 1: the seller /
     vendor side, preparing and pricing cards to sell, trying to get as much as possible. Part 2:
     the buyer side, people who want to spend as little as possible, offer a percentage of market
