@@ -338,7 +338,8 @@ class LorcanaFilmInkRouteTests(unittest.TestCase):
         cls.client = TestClient(api.app)
 
     def test_need_a_sign_in(self):
-        for path in ("/lorcana/attributes.json", "/lorcana/rankings?by=film", "/lorcana/rankings?by=ink"):
+        for path in ("/lorcana/attributes.json", "/lorcana/rankings?by=film", "/lorcana/rankings?by=ink",
+                     "/lorcana/cards?by=film&name=Frozen"):
             self.assertEqual(self.client.get(path).status_code, 401, path)
 
     def test_rankings_reject_other_groupings(self):

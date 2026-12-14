@@ -9,6 +9,8 @@ calls require_admin_user itself.
   the shared price routes need no Lorcana-only parameters.
 - /lorcana/rankings?by=film|ink: Research → Films and Research → Inks, one row per film or ink
   ranked by the same breadth score as Research → Sets (build_group_signal_snapshot.py).
+- /lorcana/cards?by=film|ink&name=...: one film's or ink's cards (every printing), with the
+  same fields as a set's card list (/group_products), for the page a ranking row opens.
 
 Ink rows (owner's choice, 2026-12-14): a two-ink card counts under each of its inks, there is
 also a "Dual-ink" row holding just the two-ink cards, and cards with no ink (some promos and
@@ -67,23 +69,26 @@ def lorcana_attributes(
                         headers={"Cache-Control": "private, max-age=3600"})
 
 
+def _keyed_sql(by: str) -> str:
+    """productId, name pairs: a card's film, or each of its ink rows (see the module docstring)."""
+    attributes = _attributes_source()
+    if by == "film":
+        return f"SELECT productId, COALESCE(NULLIF(trim(property), ''), 'Unknown') AS name FROM {attributes}"
+    return f"""
+        SELECT productId, trim(ink_name) AS name
+        FROM {attributes}, UNNEST(string_split(inks, ';')) AS t(ink_name)
+        WHERE COALESCE(inks, '') <> ''
+        UNION ALL
+        SELECT productId, '{DUAL_INK}' FROM {attributes} WHERE inks LIKE '%;%'
+        UNION ALL
+        SELECT productId, '{NO_INK}' FROM {attributes} WHERE COALESCE(inks, '') = ''
+    """
+
+
 def _rankings_sql(by: str) -> str:
     """One row per film or ink, ranked like the Sets view. Each printing (Normal, Cold Foil) is
     an item, as in the set rankings; card_count counts distinct cards."""
-    attributes = _attributes_source()
-    if by == "film":
-        keyed = f"SELECT productId, COALESCE(NULLIF(trim(property), ''), 'Unknown') AS name FROM {attributes}"
-    else:
-        # Each ink of a card, then the two extra rows (see the module docstring).
-        keyed = f"""
-            SELECT productId, trim(ink_name) AS name
-            FROM {attributes}, UNNEST(string_split(inks, ';')) AS t(ink_name)
-            WHERE COALESCE(inks, '') <> ''
-            UNION ALL
-            SELECT productId, '{DUAL_INK}' FROM {attributes} WHERE inks LIKE '%;%'
-            UNION ALL
-            SELECT productId, '{NO_INK}' FROM {attributes} WHERE COALESCE(inks, '') = ''
-        """
+    keyed = _keyed_sql(by)
     signals = product_signal_from(LORCANA_CATEGORY_ID)
     return f"""
     WITH keyed AS ({keyed}),
@@ -137,5 +142,38 @@ def lorcana_rankings(
     if by not in ("film", "ink"):
         raise HTTPException(status_code=422, detail="by must be film or ink")
     cols, rows = q(_rankings_sql(by))
+    return JSONResponse(jsonable_encoder({"columns": cols, "rows": [list(r) for r in rows]}),
+                        headers={"Cache-Control": "private, max-age=3600"})
+
+
+# Fields of each row, matching /group_products so the pages draw both with the same code.
+CARD_FIELDS = ("productId", "groupId", "groupName", "productName", "imageUrl", "rarity", "number",
+               "productKind", "subTypeName", "latest_price", "roc_30d_pct", "roc_90d_pct")
+
+
+@router.get("/lorcana/cards")
+def lorcana_cards(
+    by: str,
+    name: str,
+    authorization: str | None = Header(default=None),
+    tracking_token: str | None = Cookie(default=None, alias="pm_tracking_token"),
+):
+    """Every printing of one film's (by=film) or one ink's (by=ink) cards, priciest first:
+    {columns, rows}. name is a row name from /lorcana/rankings ("Frozen", "Dual-ink")."""
+    require_admin_user(authorization=authorization, tracking_token=tracking_token)
+    if by not in ("film", "ink"):
+        raise HTTPException(status_code=422, detail="by must be film or ink")
+    signals = product_signal_from(LORCANA_CATEGORY_ID)
+    fields = ", ".join(f"s.{f}" for f in CARD_FIELDS)
+    cols, rows = q(f"""
+        WITH keyed AS ({_keyed_sql(by)})
+        SELECT {fields}
+        FROM keyed k
+        JOIN {signals} s ON s.productId = k.productId
+        WHERE k.name = ?
+          AND s.categoryId = {LORCANA_CATEGORY_ID}
+          AND s.latest_date = (SELECT MAX(latest_date) FROM {signals})
+        ORDER BY s.latest_price DESC NULLS LAST, s.productName, s.subTypeName
+    """, [name])
     return JSONResponse(jsonable_encoder({"columns": cols, "rows": [list(r) for r in rows]}),
                         headers={"Cache-Control": "private, max-age=3600"})

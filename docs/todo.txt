@@ -1833,7 +1833,8 @@ only; Scrydex (paid) and PriceCharting graded are out of scope.
   2. Desktop: Films and Inks views, Film and Ink menus on card lists, the Lorcana rarity menu.
   3. Phone app: admin-only Lorcana market button, the same parts as the desktop.
   4. Learn: Lorcana text in Lorcana mode (desktop and phone).
-  Where it stopped: part 1 (server) done and tested; part 2 (desktop) next.
+  Where it stopped: parts 1-3 done and checked (desktop 1920x1080 and 1366x768, phone 390 and
+  1180 wide, headless, as a stand-in admin); part 4 (Learn) next.
 - [planned] Phase 1: a weekly `fetch_lorcast_images.py` run for new sets (only missing images are
   fetched; card lists cached 7 days). Until then, run it by hand after a set releases.
 - [planned] Phase 2: Lorcana 100, Chase and Sealed indexes; Sealed Deals after the pack

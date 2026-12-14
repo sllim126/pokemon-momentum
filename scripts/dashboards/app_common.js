@@ -25,8 +25,8 @@
 // Shared fields: key, group (menu heading), label, plain (the "In plain words" box), desc
 // (one-line summary), price / change / changeLabel (row fields), hotAt (flame threshold),
 // and flags: buy, research, learn, track (+ tag), kindless (no singles/sealed switch),
-// hidden (opened from a parent view, never from the menu). The order here is the desktop
-// menu order.
+// hidden (opened from a parent view, never from the menu), lorcana (shown in Lorcana mode
+// only; Pokemon-only views are listed in each app). The order here is the desktop menu order.
 const LIST_DEFS = [
   { key: "sealed_deals", group: "Buy", buy: true, kindless: true, label: "Sealed Deals", price: "latest_price", change: "vs_loose_pct", changeLabel: "vs loose packs", lowerIsBetter: true,
     desc: "Boxes, ETBs, tins and bundles compared with buying the same booster packs loose. Negative means the sealed product is the cheaper way to get those packs." },
@@ -72,6 +72,15 @@ const LIST_DEFS = [
   { key: "set", group: "Research", research: true, hidden: true, label: "Set", desc: "" },
   { key: "species", group: "Research", research: true, label: "Pokémon",
     desc: "Every printing of a Pokémon across all sets." },
+  // Lorcana mode only (lorcana: true; added 2026-12-14, docs/lorcana_market_plan.md): Research
+  // by Disney film and by ink, ranked like Sets, each row opening its cards. Data from
+  // /lorcana/rankings and /lorcana/cards (lorcana_routes.py). Singles only, so kindless.
+  { key: "films", group: "Research", research: true, lorcana: true, kindless: true, label: "Films",
+    desc: "Every Disney film ranked by how broadly its cards are rising. Pick one to see its cards." },
+  { key: "film", group: "Research", research: true, lorcana: true, kindless: true, hidden: true, label: "Film", desc: "" },
+  { key: "inks", group: "Research", research: true, lorcana: true, kindless: true, label: "Inks",
+    desc: "The six inks ranked by how broadly their cards are rising. A two-ink card counts under both of its inks and under Dual-ink." },
+  { key: "ink", group: "Research", research: true, lorcana: true, kindless: true, hidden: true, label: "Ink", desc: "" },
   { key: "indexes", group: "Research", research: true, kindless: true, label: "Market Stats",
     desc: "Like a stock index, every index started at 1,000. Markets follow every product, each counting equally; Eras follow the most valuable cards of an era." },
   { key: "set_values", group: "Research", research: true, kindless: true, hidden: true, label: "Market Stats",

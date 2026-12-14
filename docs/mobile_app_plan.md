@@ -1,6 +1,6 @@
 # New mobile app: plan
 
-Last reviewed: 2026-12-11
+Last reviewed: 2026-12-14 (Lorcana mode)
 
 The owner asked on 2026-10-21 for a full rebuild of the phone site: same features as today,
 in the desktop app's look, and a layout that fills any screen from a phone in portrait to a
@@ -48,6 +48,15 @@ phone the site is a quick "is this a good deal?" tool at a card table, not a res
   phone's Back gesture goes back inside the app instead of leaving the site.
 - **Footer legal line** (not financial advice, trademarks, affiliate links) stays, as on
   desktop. Graded prices keep their PriceCharting link.
+- **Lorcana mode, admin-only (since 2026-12-14; `docs/lorcana_market_plan.md`).** A third
+  market button, "Lorcana" (`market=LOR`, category 71), shows once `/tracking/session` says the
+  user is an admin (`enableOwnerReviewNotes()`); anyone else on a `market=LOR` link lands on
+  English (`leaveLorcana()`), and the server answers 404 to their Lorcana requests anyway. It
+  matches desktop: Pokemon-only views are left out of the menu (`POKEMON_ONLY_LISTS`), Research
+  gains Films and Inks (view `rankings`, ink rows with colour swatches), card lists get Film and
+  Ink menus, a set gets the Lorcana rarity menu, cards use our Lorcast images, the card screen
+  has no Graded prices or store link, and the footer names Disney and Ravensburger. Search and
+  the Deal Checker work as for Pokemon (owner, 2026-12-14).
 
 ## Stages
 

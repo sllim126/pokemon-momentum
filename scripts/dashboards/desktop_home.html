@@ -253,6 +253,15 @@
       #setsTable th:nth-child(2), #setsTable td:nth-child(2) { display: none; }
       #setsTable .bar { width: 48px; }
     }
+    /* Research → Films / Inks (Lorcana): like the Sets table. Long film and card names wrap to
+       two lines; under 1400px the 90-day column goes so the Top card column still fits. */
+    #rankTable .bar { margin-left: 0; }
+    #rankTable .card-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+    @media (max-width: 1500px) { #rankTable .bar { width: 64px; } }
+    @media (max-width: 1400px) {
+      #rankTable th:nth-child(4), #rankTable td:nth-child(4) { display: none; }
+      #rankTable .bar { width: 48px; }
+    }
     .index-chart svg { width: 100%; height: 100%; display: block; }
     .guide { padding: 6px 18px 24px; max-width: 900px; }
     .guide section { padding: 14px 0; border-bottom: 1px solid var(--line); }
@@ -477,7 +486,7 @@
 <body data-area="discover">
   <script>
     if (/[?&]list=track_/.test(location.search)) document.body.dataset.area = "track";
-    if (/[?&]list=(sets|set|species|indexes|index|set_values|mood|track_record|releases)(&|$)/.test(location.search)) document.body.dataset.area = "research";
+    if (/[?&]list=(sets|set|species|films|film|inks|ink|indexes|index|set_values|mood|track_record|releases)(&|$)/.test(location.search)) document.body.dataset.area = "research";
     if (/[?&]list=(sealed_deals|budget|graded_budget)(&|$)/.test(location.search)) document.body.dataset.area = "buy";
     if (/[?&]list=guide(&|$)/.test(location.search)) document.body.dataset.area = "learn";
   </script>
@@ -532,6 +541,8 @@
           <input type="search" id="speciesInput" placeholder="Type a Pokémon name, e.g. Umbreon" aria-label="Pokémon name" hidden />
           <input type="search" id="filterInput" placeholder="Filter this list by name or set" aria-label="Filter list" />
           <select id="setFilter" aria-label="Which cards" hidden></select>
+          <select id="filmFilter" aria-label="Film" hidden></select>
+          <select id="inkFilter" aria-label="Ink" hidden></select>
           <select id="eraFilter" aria-label="Era" hidden></select>
           <select id="typeFilter" aria-label="Product type" hidden></select>
           <div class="segment" id="budgetPresets" role="group" aria-label="Budget" hidden>
@@ -566,6 +577,12 @@
             <tr><th>Set</th><th class="right">Items</th><th class="right">30-day avg</th><th class="right">90-day avg</th><th class="right">Above 30-day avg</th><th class="right">90-day trend</th></tr>
           </thead>
           <tbody id="setsBody"></tbody>
+        </table>
+        <table id="rankTable" hidden>
+          <thead>
+            <tr><th id="rankNameHeader">Film</th><th class="right">Cards</th><th class="right">30-day avg</th><th class="right">90-day avg</th><th class="right">Above 30-day avg</th><th>Top card</th></tr>
+          </thead>
+          <tbody id="rankBody"></tbody>
         </table>
         <table id="indexesTable" hidden>
           <thead>
@@ -695,7 +712,7 @@
   </footer>
 
   <script src="/site-shell.js"></script>
-  <script src="/app-common.js?v=20261214"></script>
+  <script src="/app-common.js?v=20261214b"></script>
   <script>
   (function () {
     "use strict";
@@ -759,6 +776,8 @@
       track_record: { navParent: "indexes" },
       releases: { navParent: "indexes" },
       index: { parent: "indexes", backLabel: "← All indexes" },
+      film: { parent: "films", price: "latest_price", change: "roc_90d_pct", changeLabel: "90 days" },
+      ink: { parent: "inks", price: "latest_price", change: "roc_90d_pct", changeLabel: "90 days" },
     }).map((l) => (l.track || l.key === "set" || l.key === "species" || l.key === "index"
       ? { price: "latest_price", change: "", changeLabel: "90 days", sparkChange: true, ...l } : l));
     // The market screeners (Rising / Starting to move / Dipped): the ones with counts in the
@@ -767,6 +786,8 @@
     // Market Stats views that aren't card lists (loadInsight draws them; no counts, no rows).
     const INSIGHT_VIEWS = ["mood", "track_record", "releases"];
     LISTS.find((l) => l.key === "set").parent = "sets";
+    // Sort menu for Research → Films / Inks (Lorcana; renderRankings).
+    const RANK_SORTS = [["strength", "strength"], ["avg30", "30-day average"], ["avg90", "90-day average"], ["cards", "most cards"], ["name", "name"]];
     // Sort menu per kind of view. "signal" keeps the order the API returned.
     const SORTS = {
       market: [["signal", "signal strength"], ["change", "biggest change"], ["price_desc", "price, high to low"], ["price_asc", "price, low to high"]],
@@ -780,6 +801,10 @@
       indexes: [["era", "newest era"], ["era_old", "oldest era"], ["change30", "30-day change"], ["start", "change since start"], ["level", "level"]],
       index: [["signal", "rank"], ["price_asc", "price, low to high"], ["change", "biggest change"]],
       set_values: [["cost", "full set cost"], ["release", "release date, newest"], ["release_old", "release date, oldest"], ["avg", "average card"], ["top_share", "top hit share"], ["depth", "depth"], ["name", "name"]],
+      films: RANK_SORTS,
+      inks: RANK_SORTS,
+      film: [["signal", "price, high to low"], ["price_asc", "price, low to high"], ["change", "biggest change"]],
+      ink: [["signal", "price, high to low"], ["price_asc", "price, low to high"], ["change", "biggest change"]],
       sets: [["strength", "strength"], ["trend", "90-day trend"], ["release", "release date, newest"], ["release_old", "release date, oldest"], ["avg30", "30-day average"], ["avg90", "90-day average"], ["items", "most items"], ["name", "name"]],
     };
     const sortKind = (list) => (list.track ? "track" : SORTS[list.key] ? list.key : "market");
@@ -811,6 +836,11 @@
       setFilter: params.get("filter") || "all",
       availableFilters: [],
       species: params.get("q") || "",
+      // Lorcana: the film or ink a Film / Ink page shows (?name=), and the Film / Ink menus on
+      // card lists (?film=, ?ink=), which filter in the browser (lorcanaAttrs).
+      lorcanaName: params.get("name") || "",
+      film: params.get("film") || "",
+      ink: params.get("ink") || "",
       era: params.get("era") || "",
       productType: params.get("type") || "",
       budget: Math.max(5, Math.min(20000, Number(params.get("budget")) || (params.get("list") === "graded_budget" ? 250 : 150))),
@@ -860,7 +890,11 @@
     // Market Stats (indexes, mood, track record, releases are built for Pokemon only).
     const POKEMON_ONLY_LISTS = new Set(["sealed_deals", "budget", "graded_budget", "species",
       "indexes", "index", "set_values", "mood", "track_record", "releases"]);
-    const listAvailable = (key) => !(isLorcana() && POKEMON_ONLY_LISTS.has(key));
+    // Views only Lorcana has (lorcana: true in app_common.js): Research → Films and Inks.
+    const LORCANA_ONLY_LISTS = new Set(LISTS.filter((l) => l.lorcana).map((l) => l.key));
+    const listAvailable = (key) => !(isLorcana() ? POKEMON_ONLY_LISTS.has(key) : LORCANA_ONLY_LISTS.has(key));
+    // A link to a view this game doesn't have (?list=films without Lorcana) opens the default.
+    if (!listAvailable(state.list)) { state.list = DEFAULT_LIST; listPinned = false; }
     // Lorcana card images are our own copies from Lorcast (/lorcana/images/<productId>.avif,
     // admin-only); a card Lorcast has no image for falls back to TCGplayer's (see the error
     // listener below).
@@ -868,10 +902,39 @@
     // productIds we have an image for (/lorcana/images.json), loaded before the first Lorcana
     // view; other cards use TCGplayer's image, so no request is made for a missing file.
     let lorcanaImageIds = null;
+    // Everything Lorcana mode needs before its first view: images and the film/ink map.
+    const loadLorcanaData = () => Promise.all([loadLorcanaImageIds(), loadLorcanaAttrs()]);
     async function loadLorcanaImageIds() {
       if (lorcanaImageIds) return;
       try { lorcanaImageIds = new Set((await getJson("/lorcana/images.json")).ids || []); }
       catch (_err) { lorcanaImageIds = new Set(); }  // not an admin, or offline: TCGplayer images
+    }
+    // Film, inks and tier per Lorcana productId (/lorcana/attributes.json, admin-only), for the
+    // Film and Ink menus on card lists. Loaded with the image list; empty if it can't load.
+    let lorcanaAttrs = null;
+    async function loadLorcanaAttrs() {
+      if (lorcanaAttrs) return;
+      try { lorcanaAttrs = (await getJson("/lorcana/attributes.json")).cards || {}; }
+      catch (_err) { lorcanaAttrs = {}; }
+    }
+    // Ink rows that aren't an ink; the same names as DUAL_INK / NO_INK in lorcana_routes.py.
+    const INK_NAMES = ["Amber", "Amethyst", "Emerald", "Ruby", "Sapphire", "Steel", "Dual-ink", "No ink"];
+    // Does this card pass the Film and Ink menus? A two-ink card matches either of its inks
+    // and Dual-ink; products without attributes (sealed) never match a chosen film or ink.
+    // A film's or ink's own page ignores its own menu (hidden there).
+    function passesLorcanaFilters(row) {
+      const wantFilm = state.list === "film" ? "" : state.film;
+      const wantInk = state.list === "ink" ? "" : state.ink;
+      if (!isLorcana() || (!wantFilm && !wantInk)) return true;
+      const attrs = lorcanaAttrs?.[String(row.productId)];
+      if (!attrs) return false;
+      const [film, inks] = attrs;
+      if (wantFilm && film !== wantFilm) return false;
+      if (wantInk) {
+        const list = inks ? inks.split(";") : [];
+        if (wantInk === "Dual-ink" ? list.length < 2 : wantInk === "No ink" ? list.length : !list.includes(wantInk)) return false;
+      }
+      return true;
     }
     function cardImage(productId, imageUrl) {
       if (!isLorcana() || !productId || !lorcanaImageIds?.has(Number(productId))) return imageUrl || "";
@@ -909,6 +972,9 @@
         if (state.setFilter !== "all") url.searchParams.set("filter", state.setFilter);
       }
       if (state.list === "species" && state.species) url.searchParams.set("q", state.species);
+      if ((state.list === "film" || state.list === "ink") && state.lorcanaName) url.searchParams.set("name", state.lorcanaName);
+      if (isLorcana() && state.film) url.searchParams.set("film", state.film);
+      if (isLorcana() && state.ink) url.searchParams.set("ink", state.ink);
       if (state.list === "sets" && state.era) url.searchParams.set("era", state.era);
       if (state.list === "index") {
         url.searchParams.set("index", state.indexKey);
@@ -978,7 +1044,8 @@
       if (state.list === "set") state.list = "sets";
       if (state.list === "index") state.list = "indexes";
       if (state.list === "set" && state.setFrom === "set_values") state.list = "set_values";
-      if (isLorcana()) loadLorcanaImageIds().then(afterScopeChange); else afterScopeChange();
+      if (!isLorcana()) { state.film = ""; state.ink = ""; }
+      if (isLorcana()) loadLorcanaData().then(afterScopeChange); else afterScopeChange();
     });
     $("kindSwitch").addEventListener("click", (event) => {
       const button = event.target.closest("button[data-kind]");
@@ -1185,6 +1252,12 @@
       state.setFilter = "all";
       openList("set");
     }
+    // One film's or ink's cards (Lorcana), from a Films / Inks row; Back returns to the table.
+    function openLorcanaGroup(key, name) {
+      pushDrillEntry();
+      state.lorcanaName = name;
+      openList(key);
+    }
     // Which nav item to highlight for views that aren't listed themselves.
     function navOwner() {
       const list = currentList();
@@ -1259,6 +1332,8 @@
       if (list.key === "sets") return fetchSets();
       if (list.key === "set") return fetchSetCards();
       if (list.key === "species") return fetchSpecies();
+      if (list.key === "films" || list.key === "inks") return fetchRankings(list.key);
+      if (list.key === "film" || list.key === "ink") return fetchLorcanaCards(list);
       if (list.key === "sealed_deals") return fetchSealedDeals();
       if (isBudgetList(list.key)) return fetchBudget(list);
       if (list.key === "indexes") return fetchIndexes();
@@ -1291,6 +1366,18 @@
     function fetchSets() {
       return cached(`sets:${state.market}`, () => getJson(`/group_signals?limit=1000&category_id=${categoryId()}`).then(rowObjects));
     }
+    // Research → Films / Inks rows (Lorcana): one per film or ink, ranked like Sets.
+    function fetchRankings(key) {
+      const by = key === "films" ? "film" : "ink";
+      return cached(`rankings:${by}`, () => getJson(`/lorcana/rankings?by=${by}`).then(rowObjects));
+    }
+    // One film's or ink's cards (Lorcana), priciest first, drawn like a set's card list.
+    function fetchLorcanaCards(list) {
+      const by = list.key;
+      return cached(`lorcana_cards:${by}:${state.lorcanaName}`, () =>
+        getJson(`/lorcana/cards?${new URLSearchParams({ by, name: state.lorcanaName })}`)
+          .then((payload) => rowObjects(payload).map((raw) => normalizeRow(raw, list))));
+    }
     // One set's cards (or sealed products), optionally narrowed by a rarity filter.
     function fetchSetCards() {
       const filter = state.kind === "sealed" ? "all" : state.setFilter;
@@ -1301,6 +1388,7 @@
         const payload = await getJson(`/group_products?${query}`);
         const rows = rowObjects(payload).map((raw) => normalizeRow(raw, list));
         rows.availableFilters = payload.available_filters || [];
+        rows.filterLabels = payload.filter_labels || {};  // Lorcana sets bring their own menu
         if (!state.groupName && rows[0]) state.groupName = rows[0].set;
         return rows;
       });
@@ -1467,9 +1555,11 @@
       if (list.key === "index" && !indexTabsFor(state.indexKey).includes(state.indexTab)) state.indexTab = indexTabsFor(state.indexKey)[0];
       const indexInfo = list.key === "index" && state.indexTab !== "cards";
       const insight = INSIGHT_VIEWS.includes(list.key);
-      const view = ["sets", "indexes", "guide", "set_values"].includes(list.key) ? list.key : indexInfo || insight ? "guide" : "cards";
+      const view = ["sets", "indexes", "guide", "set_values"].includes(list.key) ? list.key
+        : list.key === "films" || list.key === "inks" ? "rankings" : indexInfo || insight ? "guide" : "cards";
       const isSets = view === "sets";
       $("setsTable").hidden = view !== "sets";
+      $("rankTable").hidden = view !== "rankings";
       $("indexesTable").hidden = view !== "indexes";
       $("guideView").hidden = view !== "guide";
       $("cardsTable").hidden = view !== "cards";
@@ -1496,6 +1586,7 @@
       $("speciesInput").hidden = list.key !== "species";
       if (list.key === "species") $("speciesInput").value = state.species;
       $("setFilter").hidden = list.key !== "set" || state.kind === "sealed";
+      renderLorcanaFilters(list, view);
       $("eraFilter").hidden = !isSets && view !== "set_values";
       $("typeFilter").hidden = list.key !== "sealed_deals";
       const budgetView = isBudgetList(list.key);
@@ -1521,15 +1612,17 @@
       $("kindSwitch").hidden = Boolean(list.kindless);
       $("extraHeader").hidden = !list.extra;
       $("extraHeader").textContent = list.extra || "";
-      ["minPriceInput", "maxPriceInput"].forEach((id) => { $(id).hidden = isSets || view === "indexes" || view === "set_values" || budgetView; });
-      $("filterInput").placeholder = view === "set_values" ? "Filter sets by name or era" : view === "indexes" ? "Filter indexes by name" : isSets ? "Filter sets by name or era" : list.key === "set" ? "Filter this set by name or number" : "Filter this list by name or set";
+      ["minPriceInput", "maxPriceInput"].forEach((id) => { $(id).hidden = isSets || view === "rankings" || view === "indexes" || view === "set_values" || budgetView; });
+      $("filterInput").placeholder = view === "set_values" ? "Filter sets by name or era" : view === "indexes" ? "Filter indexes by name" : isSets ? "Filter sets by name or era" : view === "rankings" ? `Filter ${list.label.toLowerCase()} by name` : list.key === "set" ? "Filter this set by name or number" : "Filter this list by name or set";
       if (list.key === "set") describeSet();
+      if (list.key === "film" || list.key === "ink") describeLorcanaGroup(list);
       if (setChart) drawSetChart(state.groupId);
       $("trackSummary").hidden = true;
       $("listCount").textContent = "";
       $("listLoading").hidden = false;
       syncUrl();
       if (isSets) return loadSets(seq);
+      if (view === "rankings") return loadRankings(list, seq);
       if (view === "indexes") return loadIndexes(seq);
       if (view === "set_values") return loadSetValues(seq);
       if (indexInfo) return loadIndexInfo(seq);
@@ -1539,7 +1632,7 @@
         const rows = await fetchList(list);
         if (seq !== listRequestSeq) return;
         state.rows = rows;
-        if (list.key === "set") renderSetFilter(rows.availableFilters || []);
+        if (list.key === "set") renderSetFilter(rows.availableFilters || [], rows.filterLabels);
         if (list.key === "sealed_deals") renderTypeFilter(rows);
         if (list.key === "index") describeIndex(rows.payload);
         if (budgetView) { state.budgetMeta = rows.meta; if (list.key === "budget") renderBudgetRarity(rows.meta?.available_rarity_filters || []); renderBudgetSource(); renderBudgetPresets(); }
@@ -1577,6 +1670,7 @@
     // Redraw the current view from rows already loaded (after a filter or sort change).
     const rerender = () => {
       if (state.list === "sets") renderSets();
+      else if (state.list === "films" || state.list === "inks") renderRankings();
       else if (state.list === "set_values") renderSetValues();
       else if (state.list === "indexes") renderIndexes();
       else if (state.list !== "guide") renderResults();
@@ -1682,6 +1776,94 @@
       syncUrl();
       rerender();
     });
+    // ---------- Lorcana: Research → Films / Inks ----------
+    // A table like Sets: one row per film or ink, ranked by the same breadth score, with the
+    // most valuable printing as its top card. Click a row for its cards.
+    async function loadRankings(list, seq) {
+      state.rows = [];
+      $("resultsBody").replaceChildren();
+      $("rankNameHeader").textContent = list.key === "films" ? "Film" : "Ink";
+      try {
+        const rows = await fetchList(list);
+        if (seq !== listRequestSeq) return;
+        state.rankRows = rows;
+        renderRankings();
+      } catch (_err) {
+        if (seq !== listRequestSeq) return;
+        state.rankRows = [];
+        renderRankings(`${list.label} couldn't load. Try again in a moment.`);
+      } finally {
+        if (seq === listRequestSeq) $("listLoading").hidden = true;
+      }
+    }
+    function renderRankings(errorText) {
+      const list = currentList();
+      const all = state.rankRows || [];
+      const text = $("filterInput").value.trim().toLowerCase();
+      let rows = all.filter((r) => !text || String(r.name).toLowerCase().includes(text));
+      const num = (v) => (v !== null && Number.isFinite(Number(v)) ? Number(v) : -Infinity);
+      const sort = $("sortSelect").value;
+      const field = { strength: "breadth_score", avg30: "avg_30d_pct", avg90: "avg_90d_pct", cards: "card_count" }[sort];
+      rows = sort === "name" ? [...rows].sort((a, b) => String(a.name).localeCompare(String(b.name)))
+        : [...rows].sort((a, b) => num(b[field]) - num(a[field]));
+      const noun = list.key === "films" ? "films" : "inks";
+      $("listCount").textContent = all.length ? `${rows.length}${rows.length !== all.length ? ` of ${all.length}` : ""} ${noun}` : "";
+      const bar = (value) => el("div", { class: "bar-cell" },
+        el("span", { class: "num", text: Number.isFinite(Number(value)) && value !== null ? `${Math.round(value)}%` : "—" }),
+        el("span", { class: "bar" }, el("i", { style: `width:${Math.max(0, Math.min(100, Number(value) || 0))}%` })));
+      const openKey = list.key === "films" ? "film" : "ink";
+      $("rankBody").replaceChildren(...rows.map((r) => {
+        const tr = el("tr", {},
+          el("td", {}, el("div", { class: "card-name", text: r.name, title: r.name })),
+          el("td", { class: "right num", text: String(r.card_count ?? "—"), title: `${r.item_count ?? 0} printings` }),
+          el("td", { class: "right" }, changePill(Number(r.avg_30d_pct ?? NaN))),
+          el("td", { class: "right" }, changePill(Number(r.avg_90d_pct ?? NaN))),
+          el("td", { class: "right" }, bar(r.pct_above_sma30)),
+          el("td", {}, el("div", { class: "card-name", text: r.top_name || "—", title: r.top_name || "" }),
+            el("div", { class: "card-meta", text: [money(r.top_price), r.top_subTypeName, r.top_rarity !== "None" && r.top_rarity].filter(Boolean).join(" · ") })));
+        tr.addEventListener("click", () => openLorcanaGroup(openKey, r.name));
+        return tr;
+      }));
+      const empty = $("resultsEmpty");
+      empty.hidden = rows.length > 0;
+      if (!rows.length) empty.replaceChildren(el("h3", { text: errorText ? "Couldn't load" : `No ${noun} match` }), el("div", { text: errorText || "Clear the filter to see them all." }));
+    }
+    // Title and summary for one film's or ink's cards, from its Films / Inks row.
+    async function describeLorcanaGroup(list) {
+      const name = state.lorcanaName;
+      $("listTitle").textContent = name || list.label;
+      $("listDesc").textContent = list.key === "ink" && name === "Dual-ink" ? "Cards with two inks."
+        : list.key === "ink" && name === "No ink" ? "Cards without an ink: some promos and Illumineer's Quest cards." : "";
+      try {
+        const info = (await fetchRankings(list.key === "film" ? "films" : "inks")).find((r) => r.name === name);
+        if (!info || state.list !== list.key || state.lorcanaName !== name) return;
+        const parts = [`${info.card_count} cards`, `${info.item_count} printings`];
+        if (Number.isFinite(Number(info.avg_30d_pct))) parts.push(`average 30-day change ${pct(Number(info.avg_30d_pct))}`);
+        if (Number.isFinite(Number(info.pct_above_sma30))) parts.push(`${Math.round(info.pct_above_sma30)}% above their 30-day average`);
+        const lead = $("listDesc").textContent;
+        $("listDesc").textContent = [lead, parts.join(" · ")].filter(Boolean).join(" ");
+      } catch (_err) { /* the title is enough */ }
+    }
+    // Film and Ink menus on Lorcana card lists (not sealed, not the budget views). Each film or
+    // ink page hides its own menu: Frozen's page has no use for the Film menu.
+    function renderLorcanaFilters(list, view) {
+      const show = isLorcana() && view === "cards" && !isBudgetList(list.key) && (list.kindless || state.kind !== "sealed");
+      const films = [...new Set(Object.values(lorcanaAttrs || {}).map((a) => a[0]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      const fill = (id, names, allLabel, value) => {
+        const select = $(id);
+        select.replaceChildren(el("option", { value: "", text: allLabel }), ...names.map((n) => el("option", { value: n, text: n })));
+        select.value = names.includes(value) ? value : "";
+      };
+      fill("filmFilter", films, "All films", state.film);
+      fill("inkFilter", INK_NAMES, "All inks", state.ink);
+      $("filmFilter").hidden = !show || list.key === "film";
+      $("inkFilter").hidden = !show || list.key === "ink";
+    }
+    ["filmFilter", "inkFilter"].forEach((id) => $(id).addEventListener("change", () => {
+      state[id === "filmFilter" ? "film" : "ink"] = $(id).value;
+      syncUrl();
+      rerender();
+    }));
     // Title and one-line summary for a set's card list, from the Sets (and Set values) data.
     async function describeSet() {
       const groupId = state.groupId;
@@ -1708,10 +1890,12 @@
       } catch (_err) { /* title stays as-is */ }
     }
     // "Which cards" menu for a set: only filters the API says this set has.
-    function renderSetFilter(available) {
+    // A Lorcana set's menu (tiers, then single rarities) comes with its labels from the API.
+    function renderSetFilter(available, apiLabels = {}) {
       const select = $("setFilter");
-      const ids = ["all", ...available.filter((id) => id !== "all" && SET_FILTER_LABELS[id])];
-      select.replaceChildren(...ids.map((id) => el("option", { value: id, text: SET_FILTER_LABELS[id] })));
+      const labels = { ...SET_FILTER_LABELS, ...apiLabels };
+      const ids = ["all", ...available.filter((id) => id !== "all" && labels[id])];
+      select.replaceChildren(...ids.map((id) => el("option", { value: id, text: labels[id] })));
       select.value = ids.includes(state.setFilter) ? state.setFilter : "all";
     }
     $("setFilter").addEventListener("change", () => {
@@ -2218,6 +2402,7 @@
       let rows = state.rows.filter((row) => {
         if (sealedType && row.raw.productType !== sealedType) return false;
         if (text && !`${row.name} ${row.set} ${row.number}`.toLowerCase().includes(text)) return false;
+        if (!passesLorcanaFilters(row)) return false;
         if (Number.isFinite(min) && !(row.price >= min)) return false;
         if (Number.isFinite(max) && !(row.price <= max)) return false;
         return true;
@@ -2660,6 +2845,7 @@
     function leaveLorcana() {
       if (!isLorcana()) return;
       state.market = "EN";
+      state.film = ""; state.ink = "";
       if (!listAvailable(state.list)) state.list = DEFAULT_LIST;
       afterScopeChange();
     }
@@ -2674,7 +2860,7 @@
         ownerSignedIn = true;
         $("lorcanaMarket").hidden = false;
         if (state.list === "indexes") loadList({ keepSelection: true });  // add the admin-only graded indexes
-        loadLorcanaImageIds();  // ready before the Lorcana button is pressed
+        loadLorcanaData();  // ready before the Lorcana button is pressed
         if (state.selected) $("tcgLink").href = tcgplayerUrl(state.selected);  // relink the open card
         showReviewTab();
       } catch (_err) { leaveLorcana(); /* signed out or offline: links keep the affiliate wrapper */ }
@@ -2746,7 +2932,7 @@
       if (state.fullCard && !params.has("card")) return setFullCard(false);
       // Back or Forward between a list and a set or index: show the view the address names.
       const key = params.get("list") || DEFAULT_LIST;
-      if (key === state.list && !["set", "index"].includes(key)) return;
+      if (key === state.list && !["set", "index", "film", "ink"].includes(key)) return;
       if (!LISTS.some((l) => l.key === key)) return;
       if (key === "set") {
         const groupId = Number(params.get("set")) || state.groupId;
@@ -2760,6 +2946,7 @@
         state.indexTab = params.get("tab") || "cards";
       }
       if (key === "sets" || key === "set_values") state.era = params.get("era") || "";
+      if (key === "film" || key === "ink") state.lorcanaName = params.get("name") || state.lorcanaName;
       openList(key);
     });
     // Double-clicking a card's picture opens its full page (the first click already selected it).
@@ -3248,7 +3435,7 @@
     const tagsReady = loadSyncedTags();
     checkOwner();
     // Opened on Lorcana (?market=LOR): know which images exist before drawing any card.
-    (isLorcana() ? loadLorcanaImageIds() : Promise.resolve()).then(() => { loadCounts(); loadList(); });
+    (isLorcana() ? loadLorcanaData() : Promise.resolve()).then(() => { loadCounts(); loadList(); });
   })();
   </script>
 </body>
