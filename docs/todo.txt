@@ -45,6 +45,13 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-14 Lorcana prices for 2026-11-14 and 11-15 filled from the archives (owner's OK):
+  `extract_category_from_archives.py --category-id 71 --start-date 2026-11-14 --end-date
+  2026-11-15`, rehearsed first on copies; both days now hold all 21 Lorcana sets in
+  `data/extracted/`. The loader adds any day not yet in the table, so the next nightly run loads
+  them. 2026-09-07 and 09-08 stay empty (empty archive files).
+- 2026-12-14 Lorcana mode is purple on desktop and phone (owner's request): all colours go
+  through CSS variables, swapped by `<html data-game="lorcana">`; Pokemon unchanged.
 - 2026-12-14 Lorcana Phase 1 finished (branch `feature/lorcana-phase1`, not merged yet).
   Research → Films and Inks ranked like Sets, each row opening its cards; two-ink cards count
   under both inks plus a Dual-ink row, and No ink for promos and quest cards; Film and Ink menus on
@@ -1831,12 +1838,9 @@ only; Scrydex (paid) and PriceCharting graded are out of scope.
   Completed) once the owner has looked through it and added any notes from the planned
   look-through. Admin-only, so the preview script (no sign-in) can't show it: check on the live
   site after `deploy/update_market.sh`, or with a stand-in admin as the branch was tested.
-- [next] Lorcana prices are missing for 2026-11-14 and 11-15 (the nights between Phase 0 and the
-  nightly run picking Lorcana up). Both days are archived (`data/tcgcsv_archive/2026-11-1{4,5}/
-  tcgcsv-*-71.tar.gz` and `data/raw/prices-2026-11-1{4,5}.ppmd.7z`): run
-  `extract_category_from_archives.py --category-id 71` (runbook "Lorcana market"), then the
-  loader. Writes live data, so ask the owner first. 2026-09-07 and 09-08 stay empty (empty
-  archive files, as for Pokemon).
+- [next] Check on 2026-12-15 that the nightly run loaded Lorcana for 2026-11-14 and 11-15 (files
+  filled 2026-12-14, see Recently Completed): `SELECT date, count(*) FROM lorcana_prices_named
+  WHERE date BETWEEN '2026-11-13' AND '2026-11-16' GROUP BY 1` should give four days.
 - [planned] Phase 1: a weekly `fetch_lorcast_images.py` run for new sets (only missing images are
   fetched; card lists cached 7 days). Until then, run it by hand after a set releases.
 - [planned] Phase 2: Lorcana 100, Chase and Sealed indexes; Sealed Deals after the pack
