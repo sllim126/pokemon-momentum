@@ -1849,6 +1849,12 @@
         el("h3", { text: title }),
         intro ? el("p", { text: intro }) : null,
         items.length ? el("dl", {}, ...items.flatMap(([term, text]) => [el("dt", { text: term }), el("dd", { text })])) : null);
+      // Lorcana mode has its own guide (lorcanaGuide in app_common.js), plus the phone's feedback line.
+      if (isLorcana()) {
+        const parts = lorcanaGuide(section, "Tap", true);
+        parts.splice(-1, 0, section("Feedback", "Found something wrong? Tell us in the #bug-reports channel on our Discord (Menu → Help)."));  // before the fine print
+        return $("guideView").replaceChildren(...parts);
+      }
       $("guideView").replaceChildren(
         section("Checking a card", "Search for the card in front of you (Check, at the bottom left). Type the seller's asking price and pick To keep or To resell: you get a verdict, and counter-offers at 95% down to 70% of the asking price, each rated."),
         section("Where the prices come from", "Every price is the TCGplayer market price, collected once a night. Lists compare today's price with the last 30, 90 and 180 days. Prices are missing from September 16 to October 7, 2026."),

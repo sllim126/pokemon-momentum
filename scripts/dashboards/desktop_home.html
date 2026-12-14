@@ -2340,6 +2340,8 @@
         el("h3", { text: title }),
         intro ? el("p", { text: intro }) : null,
         items.length ? el("dl", {}, ...items.flatMap(([term, text]) => [el("dt", { text: term }), el("dd", { text })])) : null);
+      // Lorcana mode has its own guide (lorcanaGuide in app_common.js).
+      if (isLorcana()) return guide.replaceChildren(...lorcanaGuide(section, "Click"));
       guide.replaceChildren(
         section("Where the prices come from", "Every price is the TCGplayer market price, collected once a night. Lists compare today's price with the last 30, 90 and 180 days. Prices are missing from September 16 to October 7, 2026, so lists that need a week of steady readings will be thin until mid-October."),
         // Credit for the free data source the nightly prices come through (owner, 2026-10-23).

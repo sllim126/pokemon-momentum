@@ -124,7 +124,8 @@ in `images/logos/small/`, through `setLogoImg` in `app_common.js`).
   from `/lorcana/cards`). Lorcana card lists get Film and Ink menus (`?film=`, `?ink=`) that
   filter in the browser from `/lorcana/attributes.json` (`passesLorcanaFilters()`); a two-ink
   card matches either ink and "Dual-ink". A Lorcana set's "Which cards" menu is the Lorcana
-  tiers, then single rarities, with labels from the API (`filter_labels`).
+  tiers, then single rarities, with labels from the API (`filter_labels`). Learn shows the Lorcana guide
+  (`lorcanaGuide()` in `app_common.js`, shared with the phone) instead of the Pokemon one.
 - **Hidden buttons need `.btn[hidden]`.** `.btn` sets `display: flex`, which beats the `hidden`
   attribute; the rule `.btn[hidden] { display: none; }` makes `hidden` work. Before it was added
   (2026-11-14), "Our TCGplayer store" showed on every card, linking nowhere for unlisted ones.

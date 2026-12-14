@@ -125,6 +125,47 @@ function hotTag(row, list) {
   return tag;
 }
 
+// ---------- Lorcana "How it works" (Lorcana mode, admin-only; added 2026-12-14) ----------
+// Both apps show this in place of the Pokemon guide while Lorcana is on screen, so it is
+// written once here. `section(title, intro, items)` is the app's own section builder; tapWord
+// is "Click" (desktop) or "Tap" (phone); phone adds the Deal Checker entry. The rarity groups
+// follow scripts/common/lorcana_rarity.py and docs/lorcana_market_plan.md: change them together.
+function lorcanaGuide(section, tapWord, phone = false) {
+  return [
+    section("Lorcana mode", "Disney Lorcana prices, for signed-in admins only while we try it out. The lists and checks work as they do for Pokémon; what's different is below."),
+    section("Where the prices come from", "Every price is the TCGplayer market price for English Lorcana cards, collected once a night through TCGCSV, with history back to February 2024 (September 7 and 8, 2026 are missing). Card pictures come from Lorcast and are kept on our server; a card Lorcast doesn't have shows TCGplayer's picture."),
+    el("section", {},
+      el("h3", { text: "Thanks to TCGCSV" }),
+      el("p", {}, "The nightly TCGplayer prices reach us through TCGCSV, a free service run by one person that much of the card-price community relies on. If this site helps you, you can support them by shopping on TCGplayer through ",
+        el("a", { href: "https://cpt.tcgcsv.com/", target: "_blank", rel: "noopener sponsored", text: "cpt.tcgcsv.com ↗" }),
+        ". They earn a small commission at no extra cost to you.")),
+    section("Printings", "Each printing is tracked on its own: Normal, Cold Foil and, on some cards, Holofoil. The foil copy is often worth far more than the Normal one, so check which printing is in front of you."),
+    section("Rarity groups", "A set's “Which cards” menu offers these groups first, then each rarity on its own.", [
+      ["Chase", "Enchanted, Iconic and Epic: the cards collectors chase."],
+      ["Legendary and Super Rare", "The next step down."],
+      ["Rare and below", "Rare, Uncommon and Common."],
+      ["Promos", "Promo cards, including a few TCGplayer lists without a rarity."],
+      ["Illumineer's Quest", "Cards from the Illumineer's Quest sets, kept on their own."],
+    ]),
+    section("Research", "", [
+      ["Sets", `Every set ranked by how broadly its cards are rising. ${tapWord} a set to see its cards, then narrow to a rarity group.`],
+      ["Films", `Every Disney film ranked the same way, with its most valuable card. ${tapWord} a film to see all its cards.`],
+      ["Inks", "The six inks ranked the same way. A two-ink card counts under both of its inks and under Dual-ink; cards without an ink (some promos and Illumineer's Quest cards) are under No ink."],
+      ["Film and Ink menus", "Card lists have both, so you can see, say, only Frozen cards among the Top Movers."],
+    ]),
+    section("Market lists (Discover)", `Each list is a different way a card's price can be moving. ${tapWord} any card to see its chart and the checks below.`, GUIDE_MARKET_LISTS),
+    section("Checks on every card", "", [
+      ...(phone ? [["Is it a good buy?", "Type the seller's asking price and pick To keep or To resell for a verdict, as for Pokémon."]] : []),
+      ["6-Month Hold", "Would buying today and selling in six months make money after fees? It adds TCGplayer's cut (about 13.25% + $0.30) and shipping, then looks at the trend and every past six-month stretch."],
+      ["Targets", "Your own buy-below and sell-above prices. Saved cards show when they reach them."],
+      ["Stats", "The 30-day average, the low and high for the chart range, and printing details."],
+    ]),
+    section("Pokémon only, for now", "Sealed Deals, the budget builders, Market Stats (indexes, market mood, track record, releases) and graded prices aren't in Lorcana mode. Lorcana indexes and sealed deals are planned."),
+    section("About these prices", "The market price is not a Near Mint price: it follows whichever condition sells most. Use it as one guide among several: check recent sold listings and the card itself before you buy or sell."),
+    el("p", { class: "fine", text: "Disney Lorcana names, characters and card art belong to Disney and Ravensburger. Poke6s Market Watch is independent and not published, endorsed or approved by them. Market data for research only, not financial advice." }),
+  ];
+}
+
 // ---------- "How it works" entries shared word for word ([term, text]) ----------
 // The rest of each guide differs on purpose (Click vs Tap, phone-only Check and Feedback
 // sections, shorter phone wording) and stays in each app's renderGuide().

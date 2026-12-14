@@ -45,6 +45,15 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-14 Lorcana Phase 1 finished (branch `feature/lorcana-phase1`, not merged yet).
+  Research → Films and Inks ranked like Sets, each row opening its cards; two-ink cards count
+  under both inks plus a Dual-ink row, and No ink for promos and quest cards; Film and Ink menus on
+  Lorcana card lists; Lorcana rarity menu on a set (tiers, then single rarities; the Pokemon menu's
+  "rare" also caught Super Rare); the phone app's admin-only Lorcana mode (search and Deal Checker
+  included, graded prices and store link left out); a Lorcana guide in Learn on both apps. New
+  admin-only routes in `lorcana_routes.py`. Checked headless at 1920x1080, 1366x768, phone 390 and
+  1180 wide as a stand-in admin: no page scroll, no console errors (except the stand-in's own
+  /tracking/tags 401).
 - 2026-12-14 Lorcana: closed the old Phase 1 item "game chosen by host name". The owner chose an
   admin-only Lorcana switch in the desktop app instead (2026-11-14), and its parts (Discover,
   Research → Sets, card page, Track, footer credit and Disney/Ravensburger disclaimer) were built
@@ -1818,23 +1827,16 @@ Plan: `docs/lorcana_market_plan.md`. Research only (no store or listings), Engli
 until the owner decides on a public address. No new costs: TCGCSV/TCGplayer data and images
 only; Scrydex (paid) and PriceCharting graded are out of scope.
 
-- [in progress] Finish Phase 1, branch `feature/lorcana-phase1` (started 2026-12-14, a day
-  ahead of the Wednesday plan; owner's look-through notes still to come and fold in).
-  Owner's decisions (2026-12-14):
-  - Research → Films and Inks are ranked tables like Sets; click a row for its cards.
-  - A two-ink card counts under each of its inks, and there is also a "Dual-ink" row; promos
-    and quest cards without an ink get a "No ink" row.
-  - A set's rarity menu lists the five tiers from `lorcana_rarity.py` first, then each rarity
-    the set has.
-  - The phone's home search and Deal Checker work for Lorcana (`/search` already does).
-  Parts, in order:
-  1. Server: admin-only `/lorcana/attributes.json` (film, inks, tier per product) and the
-     Films / Inks ranking; Lorcana tier and rarity filters in `/group_products` for category 71.
-  2. Desktop: Films and Inks views, Film and Ink menus on card lists, the Lorcana rarity menu.
-  3. Phone app: admin-only Lorcana market button, the same parts as the desktop.
-  4. Learn: Lorcana text in Lorcana mode (desktop and phone).
-  Where it stopped: parts 1-3 done and checked (desktop 1920x1080 and 1366x768, phone 390 and
-  1180 wide, headless, as a stand-in admin); part 4 (Learn) next.
+- [waiting] Merge `feature/lorcana-phase1` (Phase 1 finished 2026-12-14, see Recently
+  Completed) once the owner has looked through it and added any notes from the planned
+  look-through. Admin-only, so the preview script (no sign-in) can't show it: check on the live
+  site after `deploy/update_market.sh`, or with a stand-in admin as the branch was tested.
+- [next] Lorcana prices are missing for 2026-11-14 and 11-15 (the nights between Phase 0 and the
+  nightly run picking Lorcana up). Both days are archived (`data/tcgcsv_archive/2026-11-1{4,5}/
+  tcgcsv-*-71.tar.gz` and `data/raw/prices-2026-11-1{4,5}.ppmd.7z`): run
+  `extract_category_from_archives.py --category-id 71` (runbook "Lorcana market"), then the
+  loader. Writes live data, so ask the owner first. 2026-09-07 and 09-08 stay empty (empty
+  archive files, as for Pokemon).
 - [planned] Phase 1: a weekly `fetch_lorcast_images.py` run for new sets (only missing images are
   fetched; card lists cached 7 days). Until then, run it by hand after a set releases.
 - [planned] Phase 2: Lorcana 100, Chase and Sealed indexes; Sealed Deals after the pack
