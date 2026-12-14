@@ -20,6 +20,8 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 
 from scripts.common.card_nicknames import expand_nickname
+from scripts.common import lorcana_rarity
+from scripts.common.category_config import LORCANA_CATEGORY_ID
 from scripts.dashboards.query_support import (
     build_metadata_cte,
     category_config,
@@ -1350,6 +1352,17 @@ def group_products(
     """
     cols, rows = q(sql)
     available_filters = ["all"]
-    if product_kind != "sealed":
-        rows, available_filters = _filter_browse_set_rows(cols, rows, filters)
+    if product_kind == "sealed":
+        return {"columns": cols, "rows": rows, "available_filters": available_filters}
+    if category.category_id == LORCANA_CATEGORY_ID:
+        # Lorcana rarities don't fit the Pokemon menu ("rare" would also catch Super Rare), so a
+        # Lorcana set gets its own menu (scripts/common/lorcana_rarity.py); the labels ride
+        # along because the pages hold only the Pokemon labels.
+        row_dicts = [dict(zip(cols, row)) for row in rows]
+        kept, available_filters = lorcana_rarity.filter_set_rows(row_dicts, filters)
+        labels = lorcana_rarity.set_filter_labels()
+        return {"columns": cols, "rows": [tuple(r[c] for c in cols) for r in kept],
+                "available_filters": available_filters,
+                "filter_labels": {fid: labels[fid] for fid in available_filters if fid in labels}}
+    rows, available_filters = _filter_browse_set_rows(cols, rows, filters)
     return {"columns": cols, "rows": rows, "available_filters": available_filters}
