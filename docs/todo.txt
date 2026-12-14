@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-14 (market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-14 (deploy switch-over done; Lorcana Phase 1 set for Dec 16; market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-14 Switched over: main merged and pushed (bc54d88), MARKET_CODE_DIR and
+  STOREFRONT_CODE_DIR added to .env, first `deploy/update_market.sh` run (site checked on
+  127.0.0.1 and market.poke6s.com), the two crontab lines moved to the clone, and the owner
+  installed the new systemd units (all four ExecStart lines now in ~/poke6s-market).
 - 2026-12-14 The market site runs from its own clone (branch `deploy/market-clone`). Before,
   market.poke6s.com ran straight from /opt/pokemon-momentum, so whichever branch a session had
   checked out there was live. Now: `~/poke6s-market` holds `main` only; `deploy/update_market.sh
@@ -161,8 +165,8 @@ Recently Completed
   every priced "Pokemon Chinese ..." card in DuckDB `pricecharting_chinese_prices` (by
   PriceCharting id; about 4,800 a day, 105 sets, many Poké Ball / Master Ball cards). Each run
   fills in saved days missing from the table, so the first night (Dec 14, 02:00 UTC) loads
-  Oct 9 onward, about 2 extra minutes. [next] Check the Dec 14 nightly log for "filled in 59
-  earlier day(s)". Sales are thin (often 1-5), so filter on sales_volume before using a price.
+  Oct 9 onward, about 2 extra minutes. Checked 2026-12-14: the
+  Dec 14 log says "filled in 59 earlier day(s)". Sales are thin (often 1-5), so filter on sales_volume before using a price.
 - 2026-12-12 December blog posts all drafted. Japanese post live Dec 12 (first line changed to
   match its title, owner); Pokémon tax post scheduled Dec 15 (Dec 11 prices; trainer filter fixed,
   67 trainer SIRs not 43). Refreshed to Dec 11: 30th Celebration (now uses the Dec 5-11 median
@@ -681,14 +685,6 @@ Recently Completed
 High Priority
 -------------
 
-- [in progress] Switch the live market site to its clone (2026-12-14, branch `deploy/market-clone`;
-  runbook "Deploying the market site"). Built and tested; the switch needs, in order: merge the
-  branch to main; add `MARKET_CODE_DIR=/home/adam/poke6s-market` and
-  `STOREFRONT_CODE_DIR=/home/adam/poke6s-store/storefront` to `.env`; `deploy/update_market.sh`;
-  the owner runs `sudo cp deploy/systemd/*.service /etc/systemd/system/ && sudo systemctl
-  daemon-reload` (from the clone); update the two crontab lines to match `deploy/crontab.txt`.
-  Until the units are installed, the nightly job runs /opt's job script, whose plain
-  `docker-compose up` puts /opt's code back live when /opt is on a branch older than this change.
 - [planned] Host scripts from the clone (phase 2 of the above). Host-side Python still runs from
   /opt's checkout: scripts/monitoring/run_job.py and collect_status.py, notify_discord.py,
   post_weekly_discord.py, announce_articles_discord.py, update_market_dns.py,
@@ -1816,13 +1812,9 @@ Plan: `docs/lorcana_market_plan.md`. Research only (no store or listings), Engli
 until the owner decides on a public address. No new costs: TCGCSV/TCGplayer data and images
 only; Scrydex (paid) and PriceCharting graded are out of scope.
 
-- [waiting] Go-live: Phase 0 (2026-11-14) and Phase 1 with the admin-only gate (2026-11-15)
-  are on `main`. Lorcana starts the first night `/opt/pokemon-momentum` runs code that includes
-  them (on 2026-11-15 that folder was still on `feature/homelab-machines`, another session's
-  branch, which doesn't yet).
-  Watch that night's Discord summary for the Lorcana line; the run is about 4 minutes longer.
-  If the code was off for a while first, run `extract_category_from_archives.py --category-id 71`
-  to fill the gap from the collect-only tarballs (runbook "Lorcana market").
+- [next] Finish Phase 1 on Wednesday 2026-12-16 (owner, 2026-12-14), in its own chat. The owner
+  is looking through Lorcana mode first and will bring notes. (Go-live is done: the nightly
+  update has loaded Lorcana every night since November.)
 - [planned] Phase 1: film and ink filters in Lorcana mode (Research by film / ink, list filters),
   reading `lorcana_card_attributes`; Lorcana rarity filters in a set's card list (the set
   filter menu offers Pokemon rarities today, so it's hidden for nothing yet: check it).
