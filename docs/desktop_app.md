@@ -126,6 +126,11 @@ in `images/logos/small/`, through `setLogoImg` in `app_common.js`).
   card matches either ink and "Dual-ink". A Lorcana set's "Which cards" menu is the Lorcana
   tiers, then single rarities, with labels from the API (`filter_labels`). Learn shows the Lorcana guide
   (`lorcanaGuide()` in `app_common.js`, shared with the phone) instead of the Pokemon one.
+  Lorcana mode is purple (owner, 2026-12-14): `<html data-game="lorcana">` (set by a one-line
+  head script for `market=LOR` links, then by `renderSwitches()`) switches the colour variables
+  to the `:root[data-game="lorcana"]` block. Every colour goes through those variables, including
+  the chart SVG (style properties, not attributes) and the shared header (`site_shell.js`, whose
+  fallbacks keep other pages blue), so add new colours as variables too.
 - **Hidden buttons need `.btn[hidden]`.** `.btn` sets `display: flex`, which beats the `hidden`
   attribute; the rule `.btn[hidden] { display: none; }` makes `hidden` work. Before it was added
   (2026-11-14), "Our TCGplayer store" showed on every card, linking nowhere for unlisted ones.

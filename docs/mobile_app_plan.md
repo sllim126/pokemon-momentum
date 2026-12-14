@@ -56,7 +56,8 @@ phone the site is a quick "is this a good deal?" tool at a card table, not a res
   gains Films and Inks (view `rankings`, ink rows with colour swatches), card lists get Film and
   Ink menus, a set gets the Lorcana rarity menu, cards use our Lorcast images, the card screen
   has no Graded prices or store link, and the footer names Disney and Ravensburger. Search and
-  the Deal Checker work as for Pokemon (owner, 2026-12-14).
+  the Deal Checker work as for Pokemon (owner, 2026-12-14). Lorcana mode is purple, as on desktop
+  (`:root[data-game="lorcana"]`; see `docs/desktop_app.md`).
 
 ## Stages
 
