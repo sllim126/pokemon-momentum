@@ -37,6 +37,7 @@ Last reviewed: 2026-12-13.
 - Short lists of numbers beat long paragraphs of them. Round sensibly ($372, −17%, about 1,000).
 - Tables work (pipe tables; right-align number columns with `|---:|`) and suit side-by-side
   comparisons. Keep them to about five short columns: on a phone a wider table scrolls sideways.
+  On a computer posts are 1000px wide, which fits every table so far without scrolling.
 - Say what the data is, once, in a short note: the source (TCGplayer market price), the
   date range, what was included. Readers trust the post more when they can see the method.
   Start the paragraph with `> ` and it shows as a note box, set apart from the post (the
