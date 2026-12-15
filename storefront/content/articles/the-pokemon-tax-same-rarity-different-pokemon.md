@@ -60,9 +60,19 @@ Even small Illustration Rares get it. In Stellar Crown, [Squirtle](tcgplayer:567
 
 ## Trainers pay negative tax
 
-The Special Illustration Rares of trainers (the human characters) usually sell for less than the Pokémon around them: typically **about 60%** of their set's typical Special Illustration Rare. Out of 67 of them, only nine sell above their set's typical card, and just five sell well above it: [Perrin](tcgplayer:550264) ($124, nearly 5 times Twilight Masquerade's typical card), Iono, Miriam and Carmine (the waifu tax, more on that below), and Morty's Conviction (a Gengar premium).
+Trainers (the human characters) usually sell for less than the Pokémon around them. A trainer's Special Illustration Rare typically sells for **about 60%** of its set's typical Special Illustration Rare. Out of 67 of them, only nine sell above their set's typical card, and just five sell well above it:
 
-That's the opposite of Japan, where trainer cards often sell for several times the English price (see [Which Pokémon Cards Sell for More in Japanese?](/articles/which-pokemon-cards-sell-for-more-in-japanese)). Collectors call it the waifu tax: full-art cards of popular female trainers like Iono, Miriam and Lisia that sell for far more in Japanese. That one deserves its own post, and it's coming.
+| Card | Set | Price | Times the set's typical card |
+|---|---|---:|---:|
+| [Perrin](tcgplayer:550264) | Twilight Masquerade | $124 | 4.7 |
+| [Iono](tcgplayer:497689) | Paldea Evolved | $42 | 2.6 |
+| [Miriam](tcgplayer:487061) | Scarlet & Violet | $16 | 1.7 |
+| [Morty's Conviction](tcgplayer:542932) | Temporal Forces | $52 | 1.5 |
+| [Carmine](tcgplayer:550261) | Twilight Masquerade | $41 | 1.5 |
+
+Four of the five are women. Collectors call that the waifu tax: they pay extra for full-art cards of popular female trainers. The one man on the list, Morty, is riding a different premium: the Gengar on his card.
+
+The waifu tax is much bigger in Japan, where trainer cards often sell for several times the English price (see [Which Pokémon Cards Sell for More in Japanese?](/articles/which-pokemon-cards-sell-for-more-in-japanese)). How much more the girls cost, in English and in Japanese, gets its own post on January 5.
 
 ## Popular Pokémon, plus good art
 
