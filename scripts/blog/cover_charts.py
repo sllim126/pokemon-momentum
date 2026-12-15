@@ -12,7 +12,8 @@ title. Covers are cropped to 16:9 from the top (store.css .article-img), so thes
 
 - booster-box-per-card: "Best Booster Box Deal" (prices of 2026-12-06, from the post).
 - pokemon-tax-prismatic: "The Pokémon Tax", every Prismatic Evolutions Special Illustration
-  Rare on 2026-12-11, read from prices_db.duckdb.
+  Rare on TAX_DATE, read from prices_db.duckdb. Change TAX_DATE when the post's prices are
+  refreshed, so the cover matches the text.
 
 Run inside the app container (the folder must exist first):
 
@@ -30,6 +31,7 @@ import matplotlib.pyplot as plt
 BG, TEXT, MUTED, FAINT, GRID = "#0e1828", "#eaf1ff", "#93a6c8", "#6f82a6", "#1d2a40"
 EN, JP, REST = "#4096f0", "#d95926", "#3a4a66"
 OUT = "/app/.chart_tmp/"
+TAX_DATE = "2026-12-13"  # same date as the Pokémon tax post's prices
 plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": TEXT, "axes.labelcolor": MUTED,
                      "xtick.color": MUTED, "ytick.color": TEXT, "font.size": 20})
 
@@ -68,9 +70,10 @@ def pokemon_tax_prismatic():
         """select regexp_replace(p.name, '\\s*-\\s*\\d+/\\d+.*$', ''), max(n.marketPrice)
            from pokemon_products p join pokemon_prices_named n using (productId)
            where p.groupId = 23821 and p.rarity = 'Special Illustration Rare'
-             and n.date = '2026-12-11' and n.marketPrice > 0
-           group by p.productId, p.name order by 2 desc""").fetchall()
-    fig, ax = canvas("Every Prismatic Evolutions Special Illustration Rare, same pull rate. TCGplayer, Dec 11, 2026.")
+             and n.date = ? and n.marketPrice > 0
+           group by p.productId, p.name order by 2 desc""", [TAX_DATE]).fetchall()
+    day = f"{int(TAX_DATE[8:])}"; month = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][int(TAX_DATE[5:7]) - 1]
+    fig, ax = canvas(f"Every Prismatic Evolutions Special Illustration Rare, same pull rate. TCGplayer, {month} {day}, {TAX_DATE[:4]}.")
     fig.subplots_adjust(left=0.06, right=0.97, top=0.93, bottom=0.12)
     for x, (name, v) in enumerate(rows):
         ax.bar(x, v, width=0.8, color=JP if x == 0 else EN, edgecolor=BG, linewidth=2)
