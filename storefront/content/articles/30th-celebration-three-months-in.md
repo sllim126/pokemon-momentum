@@ -32,7 +32,9 @@ draft: true
 
 The mini tins and the big collection boxes fell hardest. Every one of the ten mini tins is now between $21 and $25, less than half what they sold for at launch.
 
-One thing went *up*: the 2-pack blister, from $51 at release to $69. The ex tins held their price until early December, then dropped in a week: the [Sylveon ex](tcgplayer:704149) tin from about $73 to $37, the [Greninja ex](tcgplayer:704150) tin from $57 to $38. That's because the tins only came out on December 4 ([Pokémon's December release list](https://www.pokemon.com/us/news/check-out-every-pokemon-tcg-product-release-for-december-2026)). Until then, people were paying pre-order prices on speculation. Once the tins were on store shelves, the price fell the very next day.
+One thing went *up*: the 2-pack blister, from $51 at release to $69.
+
+The ex tins come in two versions. The square retail tin, with five packs, has been in stores since September and has slid slowly, from about $60 in its second week to $46 (Sylveon ex) and $50 (Greninja ex). The international tin, with four packs, only came out on December 4 ([Pokémon's December release list](https://www.pokemon.com/us/news/check-out-every-pokemon-tcg-product-release-for-december-2026)). Until then, people were paying pre-order prices on speculation: in late November the four-pack [Sylveon ex](tcgplayer:704149) tin sold for about $73, more than the five-pack one, and the [Greninja ex](tcgplayer:704150) tin for $58, the same as the five-pack one. Once the tins were on store shelves, the price fell the very next day. Now they're $37 and $38, about what their four packs are worth plus a little for the promo card.
 
 Apart from the tins, the fall has mostly stopped. Since late November the booster bundle has barely moved, the ETB has crept back up (from about $111 to $123), and the top cards are a little up. The packs are still slipping, from about $9.50 to $8.25.
 
