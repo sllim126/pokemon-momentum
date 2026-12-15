@@ -1,6 +1,6 @@
 ---
 title: Do Pokémon Card Prices Dip After Christmas?
-date: 2026-12-26
+date: 2026-12-27
 description: Sealed prices didn't dip after Christmas in 2024 or 2025. Single cards slipped a little, about as much as in any other two weeks, and were climbing again by mid-January.
 author: Adam Mills
 categories: Market Talk
