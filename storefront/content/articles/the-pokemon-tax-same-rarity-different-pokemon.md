@@ -29,7 +29,11 @@ In a typical set, the most expensive card of a rarity sells for about **12 times
 
 The top card is often the only big one. In Phantasmal Flames, Mega Charizard X ex is $533, and the next most expensive Special Illustration Rare is $16.
 
-[[market 610516 610527 662184 662222 567429 567431]]
+[[market 610516 610527]]
+
+[[market 662184 662222]]
+
+[[market 567429 567431]]
 
 ## Who pays the tax
 
