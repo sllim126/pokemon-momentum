@@ -81,5 +81,5 @@ The Pokémon isn't everything. The most expensive Illustration Rare in all 24 se
 ## What that means for you
 
 - **Opening packs for value?** A set's value is often in one or two cards. If you don't pull those, the rest of the same rarity can be worth very little.
-- **Collecting for the art?** The tax works in your favour. The Special Illustration Rares of less famous Pokémon and trainers often cost a fraction of the headliners, for the same quality of art.
+- **Collecting for the art?** The tax works in your favour. The Special Illustration Rares of less famous Pokémon and trainers often cost a fraction of the headliners, for the same rarity of art.
 - **Buying a set's chase card?** You're paying for the Pokémon as much as the card. Charizard, Pikachu, Mew, Umbreon and the first 151 have held that premium set after set.
