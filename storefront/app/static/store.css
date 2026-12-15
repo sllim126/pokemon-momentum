@@ -187,8 +187,10 @@ main section { margin-top: 32px; }
 .set-list a:hover { border-color: var(--accent); }
 .text-page { max-width: 72ch; }
 /* Blog posts are wider than other text pages (owner, 2026-12-15): at 72ch their tables needed a
-   sideways scroll bar. 1000px fits every post's tables with no scroll at 1920 and 1366 wide. */
-.text-page.article { max-width: 1000px; }
+   sideways scroll bar on a computer. On wider screens table cells may also wrap, so a table only
+   scrolls sideways on a phone. */
+.text-page.article { max-width: 1200px; }
+@media (min-width: 900px) { .article-body th, .article-body td { white-space: normal; } }
 .text-page h2 { margin-top: 28px; }
 .text-page p, .text-page li { color: #c9d6ee; }
 .draft-note { background: rgba(245, 185, 74, 0.12); border: 1px solid rgba(245, 185, 74, 0.4); color: var(--warn); padding: 8px 12px; border-radius: 8px; font-size: 0.9rem; }
