@@ -7,7 +7,7 @@ categories: Market Talk
 tags: Pokémon TCG, 30th Celebration, Sealed, TCG Market Analysis, Japanese Pokémon Cards
 cover: 
 old_path: 
-draft: true
+draft: false
 ---
 30th Celebration came out on September 16, the big anniversary set, and for its first couple of weeks it sold for a lot more than it does now. Three months later, it's a different picture.
 
