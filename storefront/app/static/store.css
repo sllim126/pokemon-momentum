@@ -295,6 +295,14 @@ main section { margin-top: 32px; }
   }
 }
 .market-boxes-cards { grid-template-columns: repeat(auto-fill, minmax(200px, 260px)); }
+/* Card rows of 3, 5 or 6 also go three to a row (3, 3+2, 3+3), now that posts are wide enough
+   for four (owner, 2026-12-15). */
+@media (min-width: 700px) {
+  .market-boxes-cards:has(> .market-box:nth-child(3)):not(:has(> .market-box:nth-child(4))),
+  .market-boxes-cards:has(> .market-box:nth-child(5)):not(:has(> .market-box:nth-child(7))) {
+    grid-template-columns: repeat(3, minmax(200px, 260px));
+  }
+}
 .article-body .market-boxes-cards .market-box img { aspect-ratio: 63 / 88; object-fit: cover; background: var(--panel-2); }
 .market-box-pic { display: block; }
 .market-box-pic:hover img { opacity: 0.88; }
