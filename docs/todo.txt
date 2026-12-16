@@ -45,6 +45,11 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-16 Lorcana Phase 1 is live: `feature/lorcana-phase1` merged (09b8f50), pushed and
+  deployed (`deploy/update_market.sh`, 4d9faf5 -> 09b8f50, "Pages answer"). Checked live: the
+  /lorcana/* routes answer 401 and category 71 data 404 without an admin sign-in; Pokemon pages
+  unchanged. The nightly run loaded the filled Lorcana days: 2026-11-13 to 11-16 hold 6,816-6,819
+  prices each.
 - 2026-12-14 Lorcana prices for 2026-11-14 and 11-15 filled from the archives (owner's OK):
   `extract_category_from_archives.py --category-id 71 --start-date 2026-11-14 --end-date
   2026-11-15`, rehearsed first on copies; both days now hold all 21 Lorcana sets in
@@ -1837,13 +1842,6 @@ Plan: `docs/lorcana_market_plan.md`. Research only (no store or listings), Engli
 until the owner decides on a public address. No new costs: TCGCSV/TCGplayer data and images
 only; Scrydex (paid) and PriceCharting graded are out of scope.
 
-- [waiting] Merge `feature/lorcana-phase1` (Phase 1 finished 2026-12-14, see Recently
-  Completed) once the owner has looked through it and added any notes from the planned
-  look-through. Admin-only, so the preview script (no sign-in) can't show it: check on the live
-  site after `deploy/update_market.sh`, or with a stand-in admin as the branch was tested.
-- [next] Check on 2026-12-15 that the nightly run loaded Lorcana for 2026-11-14 and 11-15 (files
-  filled 2026-12-14, see Recently Completed): `SELECT date, count(*) FROM lorcana_prices_named
-  WHERE date BETWEEN '2026-11-13' AND '2026-11-16' GROUP BY 1` should give four days.
 - [planned] Phase 1: a weekly `fetch_lorcast_images.py` run for new sets (only missing images are
   fetched; card lists cached 7 days). Until then, run it by hand after a set releases.
 - [planned] Phase 2: Lorcana 100, Chase and Sealed indexes; Sealed Deals after the pack
