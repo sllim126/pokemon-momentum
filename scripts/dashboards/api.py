@@ -111,6 +111,7 @@ from scripts.dashboards.market_indexes import (
 )
 # Bug reports and review notes (feedback_routes.py; moved 2026-12-12).
 from scripts.dashboards.feedback_routes import router as feedback_router
+from scripts.dashboards.lorcana_routes import router as lorcana_router
 # Sign-in, admin checks and saved lists (tracking_routes.py; moved 2026-12-12).
 from scripts.dashboards.tracking_routes import router as tracking_router
 from scripts.dashboards.tracking_routes import (
@@ -740,6 +741,11 @@ app.include_router(market_indexes_router)
 
 # Sign-in, accounts and saved tags/views: /tracking/* and /account/* (tracking_routes.py).
 app.include_router(tracking_router)
+
+
+# Lorcana mode's film / ink data, admin-only: /lorcana/attributes.json, /lorcana/rankings
+# (lorcana_routes.py). The Lorcana image routes are above, next to the other file routes.
+app.include_router(lorcana_router)
 
 
 # Bug reports and the owner's review notes: /bug_reports, /bug-reports, /m-next/review-*

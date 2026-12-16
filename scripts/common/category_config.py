@@ -111,6 +111,10 @@ class CategoryConfig:
         return f"{self.slug}_screener_snapshot.csv"
 
 
+# TCGplayer's category id for Disney Lorcana, for code that treats Lorcana differently.
+LORCANA_CATEGORY_ID = 71
+
+
 def get_category_config(category_id: int) -> CategoryConfig:
     """Resolve known categories to friendly names and stable storage prefixes."""
     if category_id == 3:

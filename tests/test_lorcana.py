@@ -294,5 +294,94 @@ class InternalCategoryGateTests(unittest.TestCase):
         self.assertNotEqual(response.content, b'{"detail":"Not Found"}')
 
 
+class LorcanaSetFilterTests(unittest.TestCase):
+    """A Lorcana set's "Which cards" menu: tiers first, then single rarities the set has."""
+
+    ROWS = [{"rarity": r} for r in ("Common", "Super Rare", "Enchanted", "Epic", "None", None)]
+
+    def test_menu_lists_only_what_the_set_has_tiers_first(self):
+        from scripts.common import lorcana_rarity
+        _rows, available = lorcana_rarity.filter_set_rows(self.ROWS, None)
+        self.assertEqual(available, ["all", "tier_chase", "tier_high", "tier_base", "tier_promo",
+                                     "rarity_enchanted", "rarity_epic", "rarity_super_rare", "rarity_common"])
+
+    def test_tier_and_single_rarity_filters(self):
+        from scripts.common import lorcana_rarity
+        chase, _ = lorcana_rarity.filter_set_rows(self.ROWS, "tier_chase")
+        self.assertEqual([r["rarity"] for r in chase], ["Enchanted", "Epic"])
+        # "Rare" must not catch "Super Rare", the reason Pokemon's menu can't be reused.
+        rare, _ = lorcana_rarity.filter_set_rows([{"rarity": "Rare"}, {"rarity": "Super Rare"}], "rarity_rare")
+        self.assertEqual(rare, [{"rarity": "Rare"}])
+        both, _ = lorcana_rarity.filter_set_rows(self.ROWS, "rarity_epic|tier_base")
+        self.assertEqual([r["rarity"] for r in both], ["Common", "Epic"])
+
+    def test_all_unknown_or_empty_keeps_every_row(self):
+        from scripts.common import lorcana_rarity
+        for filters in (None, "", "all", "hits", "ultra_rare"):
+            rows, _ = lorcana_rarity.filter_set_rows(self.ROWS, filters)
+            self.assertEqual(rows, self.ROWS, filters)
+
+    def test_every_menu_id_has_a_label(self):
+        from scripts.common import lorcana_rarity
+        labels = lorcana_rarity.set_filter_labels()
+        self.assertEqual(list(labels)[:5], [f"tier_{t}" for t in lorcana_rarity.LORCANA_RARITY_TIERS])
+        self.assertTrue(all(labels.values()))
+
+
+class LorcanaFilmInkRouteTests(unittest.TestCase):
+    """/lorcana/attributes.json and /lorcana/rankings: admin-only; ink rows as the owner chose."""
+
+    @classmethod
+    def setUpClass(cls):
+        from fastapi.testclient import TestClient
+        from scripts.dashboards import api
+        cls.client = TestClient(api.app)
+
+    def test_need_a_sign_in(self):
+        for path in ("/lorcana/attributes.json", "/lorcana/rankings?by=film", "/lorcana/rankings?by=ink",
+                     "/lorcana/cards?by=film&name=Frozen"):
+            self.assertEqual(self.client.get(path).status_code, 401, path)
+
+    def test_rankings_reject_other_groupings(self):
+        from unittest.mock import patch
+        from scripts.dashboards import lorcana_routes
+        with patch.object(lorcana_routes, "require_admin_user", new=lambda **_: None):
+            self.assertEqual(self.client.get("/lorcana/rankings?by=rarity").status_code, 422)
+
+    def _rank(self, by):
+        """Run the rankings SQL on a tiny in-memory database."""
+        from unittest.mock import patch
+        from scripts.dashboards import lorcana_routes
+        con = duckdb.connect()
+        con.execute("""CREATE TABLE attrs AS SELECT * FROM (VALUES
+            (1, 'Frozen', 'Amethyst;Sapphire'), (2, 'Frozen', 'Amber'), (3, 'Aladdin', NULL))
+            t(productId, property, inks)""")
+        con.execute("""CREATE TABLE signals AS SELECT * FROM (VALUES
+            (DATE '2026-12-13', 71, 1, 'Elsa', 'Normal', 'Rare', 10.0, 5.0, 5.0, 9.0, 0),
+            (DATE '2026-12-13', 71, 1, 'Elsa', 'Cold Foil', 'Rare', 40.0, 10.0, 10.0, 30.0, 1),
+            (DATE '2026-12-13', 71, 2, 'Anna', 'Normal', 'Common', 1.0, -5.0, -5.0, 2.0, 0),
+            (DATE '2026-12-13', 71, 3, 'Lore Cards', 'Normal', 'Quest', 3.0, 0.0, 0.0, NULL, 0))
+            t(latest_date, categoryId, productId, productName, subTypeName, rarity, latest_price,
+              roc_30d_pct, roc_90d_pct, sma_30, breakout_90d_flag)""")
+        with patch.object(lorcana_routes, "_attributes_source", return_value="attrs"), \
+                patch.object(lorcana_routes, "product_signal_from", return_value="signals"):
+            cur = con.execute(lorcana_routes._rankings_sql(by))
+        cols = [d[0] for d in cur.description]
+        return {row[cols.index("name")]: dict(zip(cols, row)) for row in cur.fetchall()}
+
+    def test_film_rows(self):
+        rows = self._rank("film")
+        self.assertEqual(set(rows), {"Frozen", "Aladdin"})
+        self.assertEqual((rows["Frozen"]["item_count"], rows["Frozen"]["card_count"]), (3, 2))
+        self.assertEqual((rows["Frozen"]["top_name"], rows["Frozen"]["top_subTypeName"]), ("Elsa", "Cold Foil"))
+
+    def test_two_ink_cards_count_under_each_ink_and_dual(self):
+        rows = self._rank("ink")
+        self.assertEqual(set(rows), {"Amethyst", "Sapphire", "Amber", "Dual-ink", "No ink"})
+        for name in ("Amethyst", "Sapphire", "Dual-ink"):
+            self.assertEqual(rows[name]["card_count"], 1, name)
+        self.assertEqual(rows["No ink"]["top_name"], "Lore Cards")
+
+
 if __name__ == "__main__":
     unittest.main()

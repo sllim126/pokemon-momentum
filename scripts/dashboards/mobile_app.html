@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <!-- Lorcana links get their colours before the first paint (no blue flash); the app's
+       renderSwitches() keeps data-game in step after that. -->
+  <script>if (/[?&]market=LOR(&|$)/.test(location.search)) document.documentElement.dataset.game = "lorcana";</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#08111d" />
   <title>Poke6s Market Watch</title>
@@ -20,6 +23,8 @@
       --faint: #6f82a6;
       --accent: #4da3ff;
       --accent-soft: rgba(77, 163, 255, 0.16);
+      --accent-rgb: 77, 163, 255;
+      --line-rgb: 136, 162, 205;
       --good: #3ddc97;
       --good-soft: rgba(61, 220, 151, 0.14);
       --bad: #ff7d7d;
@@ -31,6 +36,27 @@
       --safe-l: env(safe-area-inset-left, 0px);
       --safe-r: env(safe-area-inset-right, 0px);
       --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+    /* Lorcana mode's colours (owner, 2026-12-14): purple in place of the Pokemon blue. Set on
+       <html data-game="lorcana"> by the head script and renderSwitches(); every colour on the
+       page goes through these variables (accent and line colours via --accent-rgb / --line-rgb). */
+    :root[data-game="lorcana"] {
+      --bg: #110b1c;
+      --panel: #1a1229;
+      --panel-2: #231838;
+      --panel-3: #140e22;
+      --line-rgb: 178, 150, 214;
+      --line: rgba(178, 150, 214, 0.16);
+      --line-strong: rgba(178, 150, 214, 0.3);
+      --text: #f3edff;
+      --muted: #b3a3cf;
+      --faint: #8a7aa8;
+      --accent: #b07cff;
+      --accent-rgb: 176, 124, 255;
+      --accent-soft: rgba(176, 124, 255, 0.18);
+      --shell-bg: #0b0714;
+      --header-rgb: 17, 11, 28;
+      --nav-text: #cdbfe6;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -58,10 +84,10 @@
     /* Poke6s family bar (step 9a): the same Shop / Market strip as poke6s.com, the store admin and
        the market's other pages (site_shell.js holds the master copy of these rules). */
     .ps-family { display: flex; align-items: center; gap: 2px; padding: 3px calc(12px + var(--safe-r)) 3px calc(12px + var(--safe-l));
-      flex: 0 0 auto; background: #050b14; border-bottom: 1px solid rgba(136, 162, 205, 0.16);
+      flex: 0 0 auto; background: #050b14; border-bottom: 1px solid rgba(var(--line-rgb), 0.16);
       font: 600 12.5px/1.4 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
     .ps-family a { color: #93a6c8; text-decoration: none; padding: 3px 10px; border-radius: 999px; }
-    .ps-family a[aria-current="page"] { color: #eaf1ff; background: rgba(77, 163, 255, 0.16); }
+    .ps-family a[aria-current="page"] { color: #eaf1ff; background: rgba(var(--accent-rgb), 0.16); }
 
 
     .top {
@@ -138,8 +164,13 @@
     }
     .switch { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; padding: 3px; background: var(--panel); flex: 0 0 auto; }
     .switch button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; color: var(--muted); font-weight: 600; font-size: 14px; }
-    .switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px rgba(77, 163, 255, 0.45); }
+    .switch button[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.45); }
     .freshness { margin-left: auto; color: var(--faint); font-size: 12px; white-space: nowrap; padding-left: 8px; }
+    /* With the admin-only Lorcana button there are five buttons: tighter on narrow phones so
+       Singles/Sealed still fit beside the markets. */
+    @media (max-width: 479px) {
+      .scope:has(#lorcanaMarket:not([hidden])) .switch button { padding: 6px 8px; }
+    }
 
     /* ---------- panes ----------
        Under 700px: one pane (the list, or the card on its own screen).
@@ -276,7 +307,7 @@
     .card-price strong { font-size: 28px; font-variant-numeric: tabular-nums; }
     .windows { display: flex; gap: 6px; margin: 16px 0 6px; }
     .windows button { flex: 1; min-height: 38px; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; color: var(--muted); font-weight: 600; }
-    .windows button[aria-pressed="true"] { color: var(--text); background: var(--accent-soft); border-color: rgba(77, 163, 255, 0.45); }
+    .windows button[aria-pressed="true"] { color: var(--text); background: var(--accent-soft); border-color: rgba(var(--accent-rgb), 0.45); }
     .chart { position: relative; height: 210px; touch-action: pan-y; }
     .chart svg { width: 100%; height: 100%; display: block; }
     .chart .tip { position: absolute; transform: translate(-50%, -130%); background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: 8px; padding: 3px 8px; font-size: 12px; white-space: nowrap; pointer-events: none; }
@@ -290,7 +321,7 @@
     /* Save to a list (step 1.2): the four lists as toggles under the buttons. */
     .save-panel { margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); display: grid; gap: 6px; }
     .save-panel button { min-height: 44px; display: flex; justify-content: space-between; align-items: center; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; }
-    .save-panel button[aria-pressed="true"] { border-color: rgba(77, 163, 255, 0.55); background: var(--accent-soft); }
+    .save-panel button[aria-pressed="true"] { border-color: rgba(var(--accent-rgb), 0.55); background: var(--accent-soft); }
     .save-panel button span:last-child { color: var(--faint); font-size: 13px; }
     .save-panel button[aria-pressed="true"] span:last-child { color: var(--accent); font-weight: 700; }
     .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
@@ -321,7 +352,7 @@
       width: 100%;
       height: 54px;
       border-radius: 14px;
-      border: 1px solid rgba(77, 163, 255, 0.55);
+      border: 1px solid rgba(var(--accent-rgb), 0.55);
       background: var(--panel);
       padding: 0 16px;
       font-size: 17px;
@@ -339,13 +370,13 @@
     /* ---------- deal box ---------- */
     .printings { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
     .printings button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; color: var(--muted); }
-    .printings button[aria-pressed="true"] { color: var(--text); border-color: rgba(77, 163, 255, 0.55); background: var(--accent-soft); }
+    .printings button[aria-pressed="true"] { color: var(--text); border-color: rgba(var(--accent-rgb), 0.55); background: var(--accent-soft); }
     .trust { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
     .trust.thin { color: var(--warn); }
     .deal { margin-top: 16px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--panel); padding: 14px; }
     .deal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .deal-head h3 { margin: 0; font-size: 16px; }
-    .ask { display: flex; align-items: center; margin-top: 12px; border: 1px solid rgba(77, 163, 255, 0.55); border-radius: 12px; background: var(--panel-3); padding: 0 14px; }
+    .ask { display: flex; align-items: center; margin-top: 12px; border: 1px solid rgba(var(--accent-rgb), 0.55); border-radius: 12px; background: var(--panel-3); padding: 0 14px; }
     .ask span { font-size: 22px; color: var(--muted); }
     .ask input { flex: 1; min-width: 0; height: 54px; border: 0; background: none; font-size: 24px; font-weight: 700; padding-left: 6px; outline: none; }
     .ask input::placeholder { color: var(--faint); font-weight: 500; font-size: 18px; }
@@ -570,6 +601,8 @@
     <div class="switch" id="marketSwitch" role="group" aria-label="Market">
       <button type="button" data-market="EN">English</button>
       <button type="button" data-market="JP">Japanese</button>
+      <!-- Admin-only while Lorcana is internal (docs/lorcana_market_plan.md); shown by enableOwnerReviewNotes(). -->
+      <button type="button" data-market="LOR" id="lorcanaMarket" hidden>Lorcana</button>
     </div>
     <div class="switch" id="kindSwitch" role="group" aria-label="Product type">
       <button type="button" data-kind="singles">Singles</button>
@@ -653,6 +686,8 @@
       <div class="tools tools-2" id="tools2" hidden>
         <select id="eraSelect" aria-label="Era" hidden></select>
         <select id="setFilter" aria-label="Which cards" hidden></select>
+        <select id="filmSelect" aria-label="Film" hidden></select>
+        <select id="inkSelect" aria-label="Ink" hidden></select>
         <select id="typeSelect" aria-label="Product type" hidden></select>
       </div>
       <div class="swapped" id="swapped" hidden></div>
@@ -702,7 +737,7 @@
     <button type="button" data-tab="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>Menu</button>
   </nav>
 
-  <script src="/app-common.js?v=20261214"></script>
+  <script src="/app-common.js?v=20261214b"></script>
   <script>
     /*
      * Poke6s Market Watch, new mobile app (preview at /m-next). Plan, stages and the inventory of
@@ -743,13 +778,18 @@
     const LISTS = appLists([
       "top_movers", "confirmed_uptrends", "sma30_holds", "early_uptrends", "under_the_radar", "breakouts",
       "good_buys", "small_dips", "set_dips",
-      "sets", "set", "species", "indexes", "set_values", "mood", "track_record", "releases", "index",
+      "sets", "set", "species", "films", "film", "inks", "ink", "indexes", "set_values", "mood", "track_record", "releases", "index",
       "sealed_deals", "budget", "graded_budget", "guide",
       "track_all", "track_owned", "track_watchlist", "track_favorite", "track_research",
     ], {
       sets: { view: "sets" },
       set: { parent: "sets", price: "latest_price", change: "", changeLabel: "" },
       species: { price: "latest_price", change: "", changeLabel: "" },
+      // Lorcana only: Research → Films / Inks (view "rankings"), each row opening its cards.
+      films: { view: "rankings" },
+      inks: { view: "rankings" },
+      film: { parent: "films", price: "latest_price", change: "roc_90d_pct", changeLabel: "90 days" },
+      ink: { parent: "inks", price: "latest_price", change: "roc_90d_pct", changeLabel: "90 days" },
       indexes: { view: "indexes" },
       set_values: { view: "set_values" },
       mood: { view: "insight" },
@@ -767,6 +807,10 @@
       set: [["signal", "Card number"], ["price_desc", "Price, high to low"], ["price_asc", "Price, low to high"]],
       species: [["price_desc", "Price, high to low"], ["price_asc", "Price, low to high"], ["signal", "Set"]],
       index: [["signal", "Rank"], ["price_desc", "Price, high to low"], ["price_asc", "Price, low to high"]],
+      films: [["strength", "Strength"], ["avg30", "30-day change"], ["cards", "Most cards"], ["name", "Name"]],
+      inks: [["strength", "Strength"], ["avg30", "30-day change"], ["cards", "Most cards"], ["name", "Name"]],
+      film: [["signal", "Price, high to low"], ["price_asc", "Price, low to high"], ["change", "Biggest change"]],
+      ink: [["signal", "Price, high to low"], ["price_asc", "Price, low to high"], ["change", "Biggest change"]],
       sets: [["strength", "Strength"], ["release", "Newest release"], ["avg30", "30-day change"], ["items", "Most items"], ["name", "Name"]],
       indexes: [["era", "Newest era"], ["change30", "30-day change"], ["start", "Since start"]],
       set_values: [["cost", "Full set cost"], ["release", "Newest release"], ["avg", "Average card"], ["top_share", "Top hit share"], ["name", "Name"]],
@@ -801,7 +845,8 @@
     const params = new URLSearchParams(location.search);
     const state = {
       user: null,  // the signed-in account (/tracking/session), or null
-      market: params.get("market") === "JP" ? "JP" : "EN",
+      // LOR (Lorcana) is admin-only: enableOwnerReviewNotes() falls back to EN for anyone else.
+      market: ["JP", "LOR"].includes(params.get("market")) ? params.get("market") : "EN",
       kind: params.get("kind") === "sealed" ? "sealed" : "singles",
       // "check" is the home screen (Check a card); the rest are LISTS keys.
       // Old phone-page links used ?tab= with the same keys (e.g. /mobile?tab=top_movers).
@@ -818,6 +863,11 @@
       setFrom: params.get("from") === "stats" ? "set_values" : "sets",
       species: params.get("q") || "",
       era: params.get("era") || "",
+      // Lorcana: the film or ink a Film / Ink page shows (?name=), and the Film / Ink menus on
+      // card lists (?film=, ?ink=), as on desktop.
+      lorcanaName: params.get("name") || "",
+      film: params.get("film") || "",
+      ink: params.get("ink") || "",
       indexKey: params.get("index") || "",
       // Sealed Deals and Budget Builder (step 1.5); same link parameters as desktop.
       productType: params.get("type") || "",
@@ -847,7 +897,59 @@
     const $ = (id) => document.getElementById(id);
     const twoPane = window.matchMedia("(min-width: 700px)");
     const railMenu = window.matchMedia("(min-width: 1100px)");
-    const categoryId = () => (state.market === "JP" ? 85 : 3);
+    const categoryId = () => ({ JP: 85, LOR: 71 }[state.market] || 3);
+    const isLorcana = () => state.market === "LOR";
+    const MARKET_NAMES = { EN: "English", JP: "Japanese", LOR: "Lorcana" };
+    // Views for one game only, as on desktop: Pokemon's pack deals, budget builders, Pokémon
+    // lookup and Market Stats; Lorcana's Films and Inks (lorcana: true in app_common.js).
+    const POKEMON_ONLY_LISTS = new Set(["sealed_deals", "budget", "graded_budget", "species",
+      "indexes", "index", "set_values", "mood", "track_record", "releases"]);
+    const LORCANA_ONLY_LISTS = new Set(LISTS.filter((l) => l.lorcana).map((l) => l.key));
+    const listAvailable = (key) => !(isLorcana() ? POKEMON_ONLY_LISTS.has(key) : LORCANA_ONLY_LISTS.has(key));
+    if (state.list !== "check" && !listAvailable(state.list)) state.list = "check";
+    // Lorcana card images are our Lorcast copies (/lorcana/images/<productId>.avif, admin-only),
+    // for productIds /lorcana/images.json lists; others, or one that fails, use TCGplayer's.
+    let lorcanaImageIds = null;
+    let lorcanaAttrs = null;  // productId → [film, inks, tier] (/lorcana/attributes.json)
+    const lorcanaFallbackImages = new Map();
+    async function loadLorcanaData() {
+      const load = async (path, pick) => { try { return pick(await getJson(path)); } catch (_err) { return null; } };
+      if (!lorcanaImageIds) lorcanaImageIds = new Set((await load("/lorcana/images.json", (d) => d.ids)) || []);
+      if (!lorcanaAttrs) lorcanaAttrs = (await load("/lorcana/attributes.json", (d) => d.cards)) || {};
+    }
+    function cardImage(productId, imageUrl) {
+      if (!isLorcana() || !productId || !lorcanaImageIds?.has(Number(productId))) return imageUrl || "";
+      const src = `/lorcana/images/${productId}.avif`;
+      lorcanaFallbackImages.set(src, imageUrl || "");
+      return src;
+    }
+    document.addEventListener("error", (event) => {
+      const img = event.target;
+      if (!(img instanceof HTMLImageElement)) return;
+      const path = new URL(img.src, location.href).pathname;
+      const fallback = lorcanaFallbackImages.get(path);
+      if (fallback !== undefined) {
+        lorcanaFallbackImages.delete(path);  // try the fallback once
+        if (fallback) img.src = fallback; else img.style.visibility = "hidden";
+      }
+    }, true);
+    const INK_NAMES = ["Amber", "Amethyst", "Emerald", "Ruby", "Sapphire", "Steel", "Dual-ink", "No ink"];
+    // Swatch colours for the Inks rows (close to each ink's colour on the cards).
+    const INK_COLOURS = { Amber: "#f2b53a", Amethyst: "#9a5fc7", Emerald: "#3fa66a", Ruby: "#d2484f",
+      Sapphire: "#3d8fd6", Steel: "#9aa6b2", "Dual-ink": "#c9d3e0", "No ink": "#5b6677" };
+    // The Film and Ink menus (same rules as desktop): a two-ink card matches either ink and
+    // Dual-ink; a film's or ink's own page ignores its own menu; sealed products never match.
+    function passesLorcanaFilters(row) {
+      const wantFilm = state.list === "film" ? "" : state.film;
+      const wantInk = state.list === "ink" ? "" : state.ink;
+      if (!isLorcana() || (!wantFilm && !wantInk)) return true;
+      const attrs = lorcanaAttrs?.[String(row.productId)];
+      if (!attrs) return false;
+      const inks = attrs[1] ? attrs[1].split(";") : [];
+      if (wantFilm && attrs[0] !== wantFilm) return false;
+      if (wantInk && (wantInk === "Dual-ink" ? inks.length < 2 : wantInk === "No ink" ? inks.length : !inks.includes(wantInk))) return false;
+      return true;
+    }
     const productKind = () => (state.kind === "sealed" ? "sealed" : "card");
     const currentList = () => LISTS.find((l) => l.key === state.list);
     const changePill = (value, label) => el("span", {
@@ -908,21 +1010,31 @@
     async function enableOwnerReviewNotes() {
       try {
         const response = await fetch("/tracking/session");
-        if (!response.ok) return;
+        if (!response.ok) return leaveLorcana();
         const payload = await response.json();
         state.user = payload.user || null;
         renderMenu();
         // Signed in: the top-bar button becomes "Account" (same page, sign-out lives there).
         $("accountLabel").textContent = "Account";
         $("accountBtn").setAttribute("aria-label", "Account");
-        if (!payload.user?.is_admin) return;
+        if (!payload.user?.is_admin) return leaveLorcana();
         ownerSignedIn = true;  // TCGplayer links drawn from now on skip the affiliate wrapper
+        $("lorcanaMarket").hidden = false;
+        loadLorcanaData();  // ready before the Lorcana button is pressed
         if (currentList()?.view === "indexes") loadList();  // add the admin-only graded indexes
         const draft = readStore(REVIEW_DRAFT_KEY, {});
         $("reviewNoteTitle").value = draft.title || "";
         $("reviewDetails").value = draft.details || "";
         $("reviewTab").hidden = false;
-      } catch (_err) { /* Signed out or offline: leave the owner tool hidden. */ }
+      } catch (_err) { leaveLorcana(); /* Signed out or offline: leave the owner tool hidden. */ }
+    }
+    // Not an admin but the address asked for Lorcana (?market=LOR): show English instead.
+    function leaveLorcana() {
+      if (!isLorcana()) return;
+      state.market = "EN";
+      state.film = ""; state.ink = "";
+      if (state.list !== "check" && !listAvailable(state.list)) state.list = "check";
+      afterScopeChange();
     }
     $("reviewTab").addEventListener("click", openReviewSheet);
     $("reviewClose").addEventListener("click", closeReviewSheet);
@@ -975,7 +1087,7 @@
         set: raw.groupName || "",
         number: raw.number || "",
         rarity: raw.rarity || "",
-        imageUrl: raw.imageUrl || "",
+        imageUrl: cardImage(raw.productId, raw.imageUrl),
         productKind: raw.productKind || productKind(),
         price: Number.isFinite(price) ? price : null,
         change: change === null || change === undefined || change === "" ? NaN : Number(change),
@@ -996,6 +1108,9 @@
         if (state.setFrom === "set_values") url.searchParams.set("from", "stats");
       }
       if (state.list === "species" && state.species) url.searchParams.set("q", state.species);
+      if ((state.list === "film" || state.list === "ink") && state.lorcanaName) url.searchParams.set("name", state.lorcanaName);
+      if (isLorcana() && state.film) url.searchParams.set("film", state.film);
+      if (isLorcana() && state.ink) url.searchParams.set("ink", state.ink);
       if ((state.list === "sets" || state.list === "set_values") && state.era) url.searchParams.set("era", state.era);
       if (state.list === "index") url.searchParams.set("index", state.indexKey);
       if (state.list === "sealed_deals" && state.productType) url.searchParams.set("type", state.productType);
@@ -1071,7 +1186,7 @@
       if (!tab) return;
       if (tab === "menu") return openMenu();
       const key = tab === "check" ? "check" : tab === "mine" ? "track_all" : readStore(DISCOVER_KEY, DEFAULT_DISCOVER_LIST);
-      openList(LISTS.some((l) => l.key === key) || key === "check" ? key : DEFAULT_DISCOVER_LIST);
+      openList(key === "check" || (LISTS.some((l) => l.key === key) && listAvailable(key)) ? key : DEFAULT_DISCOVER_LIST);
       $("listPane")?.scrollTo?.(0, 0);
     });
     $("scrim").addEventListener("click", () => goBackFrom("menu"));
@@ -1088,7 +1203,7 @@
       const nodes = [el("h4", { text: "At the table" }), check];
       for (const group of groups) {
         nodes.push(el("h4", { text: group }));
-        for (const list of LISTS.filter((l) => l.group === group && !l.hidden)) {
+        for (const list of LISTS.filter((l) => l.group === group && !l.hidden && listAvailable(l.key))) {
           const button = el("button", { type: "button", "data-list": list.key, "aria-current": String(list.key === menuKey()) },
             el("span", { text: list.label }), el("span", { class: "count", "data-count": list.key }));
           button.addEventListener("click", () => {
@@ -1118,7 +1233,7 @@
     // Card counts next to each list, loaded in the background (shares the list cache).
     // Research views have no count.
     function loadCounts() {
-      for (const list of LISTS.filter((l) => !l.research && !l.buy && !l.learn)) {
+      for (const list of LISTS.filter((l) => !l.research && !l.buy && !l.learn && listAvailable(l.key))) {
         const node = document.querySelector(`[data-count="${list.key}"]`);
         if (node) node.textContent = "";
         fetchList(list).then((rows) => {
@@ -1129,7 +1244,28 @@
     }
 
     // ---------- scope switches ----------
+    // Footer notice for the game on screen. Pokemon's is in the HTML; Lorcana's names Disney and
+    // Ravensburger and credits TCGCSV and Lorcast (same wording as desktop's LEGAL.lorcana).
+    const LORCANA_LEGAL = {
+      long: "Research tool, not financial advice. Disney Lorcana names, characters and card art belong to Disney and Ravensburger; Poke6s Market Watch is independent and not published, endorsed or approved by them. Prices from TCGplayer via TCGCSV, card images from Lorcast; prices are a guide, not a guarantee. TCGplayer links are affiliate links.",
+      short: "Not financial advice. Disney Lorcana belongs to Disney and Ravensburger; we're not endorsed by them. Prices: TCGplayer via TCGCSV (affiliate links); images: Lorcast.",
+      title: "Poke6s Market Watch is a research tool, not financial or pricing advice. Disney Lorcana and its names, characters, logos and card art belong to Disney and Ravensburger. Poke6s Market Watch is independent and is not published, endorsed or specifically approved by Disney or Ravensburger. Market prices from TCGplayer through TCGCSV (tcgcsv.com); card images from Lorcast (lorcast.com). TCGplayer links are affiliate links.",
+    };
+    let pokemonLegal = null;
+    function renderLegal() {
+      const footer = document.querySelector("footer.legal");
+      if (!pokemonLegal) pokemonLegal = { long: footer.querySelector(".long").textContent, short: footer.querySelector(".short").textContent, title: footer.title };
+      const legal = isLorcana() ? LORCANA_LEGAL : pokemonLegal;
+      footer.querySelector(".long").textContent = legal.long;
+      footer.querySelector(".short").textContent = legal.short;
+      footer.title = legal.title;
+    }
     function renderSwitches() {
+      renderLegal();
+      // Lorcana's purple colours (the :root[data-game="lorcana"] block in the styles), and the
+      // phone's browser bar in the matching background colour.
+      document.documentElement.dataset.game = isLorcana() ? "lorcana" : "pokemon";
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", isLorcana() ? "#110b1c" : "#08111d");
       document.querySelectorAll("#marketSwitch button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.market === state.market)));
       document.querySelectorAll("#kindSwitch button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === state.kind)));
     }
@@ -1138,7 +1274,9 @@
       if (!button || button.dataset.market === state.market) return;
       state.market = button.dataset.market;
       state.era = "";
-      afterScopeChange({ marketChanged: true });
+      if (!isLorcana()) { state.film = ""; state.ink = ""; }
+      if (isLorcana()) loadLorcanaData().then(() => afterScopeChange({ marketChanged: true }));
+      else afterScopeChange({ marketChanged: true });
     });
     $("kindSwitch").addEventListener("click", (event) => {
       const button = event.target.closest("button[data-kind]");
@@ -1155,7 +1293,9 @@
       loadFreshness();
       loadCounts();
       // Sets and indexes belong to one market: a market change goes back to the list of them.
+      // A view the new game doesn't have (Films in Pokemon, Sealed Deals in Lorcana) goes to Discover.
       const parent = parentOf(currentList());
+      if (state.list !== "check" && (!listAvailable(state.list) || (parent && !listAvailable(parent)))) return openList(DEFAULT_DISCOVER_LIST);
       if (marketChanged && parent) return openList(parent);
       loadList();
     }
@@ -1287,6 +1427,15 @@
       if (list.key === "sets") return fetchSets();
       if (list.key === "set") return fetchSetCards();
       if (list.key === "species") return fetchSpecies();
+      if (list.key === "films" || list.key === "inks") {
+        const by = list.key === "films" ? "film" : "ink";
+        return cached(`rankings:${by}`, () => getJson(`/lorcana/rankings?by=${by}`).then(rowObjects));
+      }
+      if (list.key === "film" || list.key === "ink") {
+        return cached(`lorcana_cards:${list.key}:${state.lorcanaName}`, () =>
+          getJson(`/lorcana/cards?${new URLSearchParams({ by: list.key, name: state.lorcanaName })}`)
+            .then((payload) => rowObjects(payload).map((raw) => normalizeRow(raw, list))));
+      }
       if (list.key === "indexes") return fetchIndexes();
       if (list.key === "set_values") return fetchSetValues();
       if (INSIGHT_VIEWS.includes(list.key)) return Promise.resolve([]);
@@ -1354,6 +1503,7 @@
         const payload = await getJson(`/group_products?${query}`);
         const rows = rowObjects(payload).map((raw) => normalizeRow(raw, list));
         rows.availableFilters = payload.available_filters || [];
+        rows.filterLabels = payload.filter_labels || {};  // Lorcana sets bring their own menu
         return rows;
       });
     }
@@ -1435,6 +1585,23 @@
                 () => openIndex(r.key));
             })];
           });
+      }
+      if (list.view === "rankings") {
+        // Research → Films / Inks (Lorcana): one row per film or ink, its top card in the detail line.
+        const field = { strength: "breadth_score", avg30: "avg_30d_pct", cards: "card_count" }[sort];
+        const rows = state.rows.filter((r) => !text || String(r.name).toLowerCase().includes(text));
+        if (sort === "name") rows.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+        else rows.sort((a, b) => numOr(b[field]) - numOr(a[field]));
+        const openKey = list.key === "films" ? "film" : "ink";
+        // Badge: an ink's colour, or a film's initials ("JB" for The Jungle Book).
+        const badge = (name) => (INK_COLOURS[name]
+          ? el("span", { class: "logo-ph", style: `background:${INK_COLOURS[name]};color:#0b1220`, text: name === "Dual-ink" ? "2" : name === "No ink" ? "–" : name[0] })
+          : el("span", { class: "logo-ph", text: String(name).replace(/^The /, "").split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() }));
+        return rows.map((r) => infoRow(badge(r.name), r.name,
+          [`${r.card_count} cards`, r.top_name ? `top: ${r.top_name} ${money(Number(r.top_price))}` : ""].filter(Boolean).join(" · "),
+          [changePill(Number(r.avg_30d_pct ?? NaN), "30d"),
+           el("span", { class: "sub", text: Number.isFinite(Number(r.pct_above_sma30)) && r.pct_above_sma30 !== null ? `${Math.round(r.pct_above_sma30)}% rising` : "" })],
+          () => { state.lorcanaName = r.name; openChild(openKey); }));
       }
       let rows = state.rows.filter((r) => (!state.era || r.generation === state.era) && (!text || `${r.groupName} ${r.generation || ""}`.toLowerCase().includes(text)));
       if (sort === "name") rows.sort((a, b) => String(a.groupName).localeCompare(String(b.groupName)));
@@ -1522,13 +1689,34 @@
       $("eraSelect").replaceChildren(el("option", { value: "", text: "All eras" }), ...eras.map((era) => el("option", { value: era, text: `${era} (${counts[era]})` })));
       $("eraSelect").value = state.era;
     }
-    function renderSetFilter(available) {
-      const ids = ["all", ...available.filter((id) => id !== "all" && SET_FILTER_LABELS[id])];
-      $("setFilter").replaceChildren(...ids.map((id) => el("option", { value: id, text: SET_FILTER_LABELS[id] })));
+    // A Lorcana set's menu (tiers, then single rarities) comes with its labels from the API.
+    function renderSetFilter(available, apiLabels = {}) {
+      const labels = { ...SET_FILTER_LABELS, ...apiLabels };
+      const ids = ["all", ...available.filter((id) => id !== "all" && labels[id])];
+      $("setFilter").replaceChildren(...ids.map((id) => el("option", { value: id, text: labels[id] })));
       $("setFilter").value = ids.includes(state.setFilter) ? state.setFilter : "all";
     }
     $("eraSelect").addEventListener("change", () => { state.era = $("eraSelect").value; syncUrl(); renderRows(); });
     $("setFilter").addEventListener("change", () => { state.setFilter = $("setFilter").value; loadList(); });
+    ["filmSelect", "inkSelect"].forEach((id) => $(id).addEventListener("change", () => {
+      state[id === "filmSelect" ? "film" : "ink"] = $(id).value;
+      syncUrl();
+      renderRows();
+    }));
+    // Film and Ink menus on Lorcana card lists (not sealed, not budget views); a film's or
+    // ink's own page hides its own menu.
+    function renderLorcanaSelects(list) {
+      const show = isLorcana() && !list.view && !list.track && !isBudgetList(list.key) && (list.kindless || state.kind !== "sealed");
+      const films = [...new Set(Object.values(lorcanaAttrs || {}).map((a) => a[0]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      const fill = (id, names, allLabel, value) => {
+        $(id).replaceChildren(el("option", { value: "", text: allLabel }), ...names.map((n) => el("option", { value: n, text: n })));
+        $(id).value = names.includes(value) ? value : "";
+      };
+      fill("filmSelect", films, "All films", state.film);
+      fill("inkSelect", INK_NAMES, "All inks", state.ink);
+      $("filmSelect").hidden = !show || list.key === "film";
+      $("inkSelect").hidden = !show || list.key === "ink";
+    }
     let speciesTimer = null;
     $("speciesInput").addEventListener("input", () => {
       clearTimeout(speciesTimer);
@@ -1691,6 +1879,12 @@
         el("h3", { text: title }),
         intro ? el("p", { text: intro }) : null,
         items.length ? el("dl", {}, ...items.flatMap(([term, text]) => [el("dt", { text: term }), el("dd", { text })])) : null);
+      // Lorcana mode has its own guide (lorcanaGuide in app_common.js), plus the phone's feedback line.
+      if (isLorcana()) {
+        const parts = lorcanaGuide(section, "Tap", true);
+        parts.splice(-1, 0, section("Feedback", "Found something wrong? Tell us in the #bug-reports channel on our Discord (Menu → Help)."));  // before the fine print
+        return $("guideView").replaceChildren(...parts);
+      }
       $("guideView").replaceChildren(
         section("Checking a card", "Search for the card in front of you (Check, at the bottom left). Type the seller's asking price and pick To keep or To resell: you get a verdict, and counter-offers at 95% down to 70% of the asking price, each rated."),
         section("Where the prices come from", "Every price is the TCGplayer market price, collected once a night. Lists compare today's price with the last 30, 90 and 180 days. Prices are missing from September 16 to October 7, 2026."),
@@ -1786,7 +1980,7 @@
       const list = currentList();
       if (!list.track && !list.hidden) writeStore(DISCOVER_KEY, list.key);
       renderTabbar();
-      $("listTitle").firstChild.textContent = `${list.key === "set" ? state.groupName || "Set" : list.label} `;
+      $("listTitle").firstChild.textContent = `${list.key === "set" ? state.groupName || "Set" : list.key === "film" || list.key === "ink" ? state.lorcanaName || list.label : list.label} `;
       $("trackSummary").hidden = true;
       // Controls each view uses; the sort menu has its own choices per kind of view.
       const parent = parentOf(list);
@@ -1808,7 +2002,8 @@
       $("eraSelect").hidden = !["sets", "set_values"].includes(list.key);
       $("setFilter").hidden = list.key !== "set" || state.kind === "sealed";
       $("typeSelect").hidden = list.key !== "sealed_deals";
-      $("tools2").hidden = $("eraSelect").hidden && $("setFilter").hidden && $("typeSelect").hidden;
+      renderLorcanaSelects(list);
+      $("tools2").hidden = ["eraSelect", "setFilter", "typeSelect", "filmSelect", "inkSelect"].every((id) => $(id).hidden);
       $("budgetBox").hidden = !isBudgetList(list.key);
       $("tools1").hidden = isBudgetList(list.key) || list.key === "guide" || list.view === "insight";
       if (isBudgetList(list.key) && state.budgetFor !== list.key) {
@@ -1826,7 +2021,7 @@
       $("suggest").hidden = true;
       renderSwapped();
       if (isBudgetList(list.key)) renderBudgetControls();
-      $("filterInput").placeholder = list.view === "indexes" ? "Filter indexes" : list.view ? "Filter sets by name or era" : list.key === "set" ? "Filter by name or number" : "Filter by name or set";
+      $("filterInput").placeholder = list.view === "indexes" ? "Filter indexes" : list.view === "rankings" ? `Filter ${list.label.toLowerCase()}` : list.view ? "Filter sets by name or era" : list.key === "set" ? "Filter by name or number" : "Filter by name or set";
       const sorts = SORTS[sortKind(list)];
       const keep = sorts.some(([v]) => v === $("sortSelect").value) ? $("sortSelect").value : sorts[0][0];
       $("sortSelect").replaceChildren(...sorts.map(([v, label]) => el("option", { value: v, text: label })));
@@ -1857,7 +2052,7 @@
         if (seq !== listSeq) return;
         state.rows = rows;
         if (list.view === "sets" || list.view === "set_values") renderEraSelect(rows);
-        if (list.key === "set") renderSetFilter(rows.availableFilters || []);
+        if (list.key === "set") renderSetFilter(rows.availableFilters || [], rows.filterLabels);
         if (list.key === "index") describeIndex(rows.payload, seq);
         if (list.key === "sealed_deals") renderTypeSelect(rows);
         if (isBudgetList(list.key)) { state.budgetMeta = rows.meta; renderBudgetControls(); }
@@ -1890,11 +2085,11 @@
     }
     // ---------- home: check a card ----------
     function renderHome() {
-      $("homeHint").textContent = `${state.market === "JP" ? "Japanese" : "English"} ${state.kind === "sealed" ? "sealed products" : "singles"}. Switch above to search the others.`;
+      $("homeHint").textContent = `${MARKET_NAMES[state.market]} ${state.kind === "sealed" ? "sealed products" : "singles"}. Switch above to search the others.`;
       const recent = readStore(RECENT_KEY, []).filter((c) => c.market === state.market);
       $("recentWrap").hidden = !recent.length;
       $("recentRows").replaceChildren(...recent.map((c) => cardRow(c, () => selectCard(c, { open: true }))));
-      $("browseLinks").replaceChildren(...LISTS.slice(0, 9).map((l) => {
+      $("browseLinks").replaceChildren(...LISTS.slice(0, 9).filter((l) => listAvailable(l.key)).map((l) => {
         const button = el("button", { type: "button", text: l.label });
         button.addEventListener("click", () => openList(l.key));
         return button;
@@ -1957,6 +2152,7 @@
     function visibleRows() {
       const query = $("filterInput").value.trim().toLowerCase();
       let rows = query ? state.rows.filter((r) => `${r.name} ${r.set} ${r.number}`.toLowerCase().includes(query)) : [...state.rows];
+      rows = rows.filter(passesLorcanaFilters);
       if (state.list === "sealed_deals" && state.productType) rows = rows.filter((r) => r.raw.productType === state.productType);
       const sort = $("sortSelect").value;
       const num = (v) => (Number.isFinite(v) ? v : -Infinity);
@@ -1976,7 +2172,7 @@
       if (list.view === "guide" || list.view === "insight") return;
       if (list.view) {
         const items = researchRows(list);
-        const noun = list.view === "indexes" ? "indexes" : "sets";
+        const noun = list.view === "indexes" ? "indexes" : list.view === "rankings" ? list.label.toLowerCase() : "sets";
         const shown = items.filter((item) => !item.classList.contains("group-head")).length;  // not the section heads
         $("listCount").textContent = state.rows.length ? `${shown}${shown !== state.rows.length ? ` of ${state.rows.length}` : ""} ${noun}` : "";
         $("rows").replaceChildren(...(items.length ? items : [el("li", { class: "note", text: state.rows.length ? "Nothing matches. Clear the filter or pick All eras." : "Couldn't load this view. Try again in a moment." })]));
@@ -1988,7 +2184,7 @@
       if (list.track) renderTrackSummary();
       if (!rows.length) {
         const empty = list.track
-          ? `Nothing saved here yet for ${state.market === "JP" ? "Japanese" : "English"} ${state.kind === "sealed" ? "sealed" : "singles"}. Open any card and tap ♡ Save.${syncedTags ? "" : " Saves stay on this phone until you sign in (Menu → Account)."}`
+          ? `Nothing saved here yet for ${MARKET_NAMES[state.market]} ${state.kind === "sealed" ? "sealed" : "singles"}. Open any card and tap ♡ Save.${syncedTags ? "" : " Saves stay on this phone until you sign in (Menu → Account)."}`
           : list.key === "species" ? `No ${state.kind === "sealed" ? "sealed products" : "cards"} found for "${state.species}". Check the spelling, or switch Singles/Sealed above.`
           : list.key === "set" ? "Nothing in this set for that choice. Try All cards, or Singles/Sealed above."
           : list.key === "budget" ? `No picks fit ${money(state.budget)} right now. Try a larger budget, more cards per set, or All premium.`
@@ -2245,8 +2441,9 @@
         el("div", { class: "caption", id: "chartCaption" }),
         el("div", { class: "section-title", text: "Hold for 6 months?" }),
         el("div", { id: "hold" }, el("div", { class: "caption", text: "Working it out…" })),
-        el("div", { class: "section-title", text: "Graded prices" }),
-        el("div", { id: "graded" }, el("div", { class: "caption", text: "Loading graded prices…" })),
+        // Graded prices are Pokemon-only (PriceCharting's permission covers Pokemon).
+        isLorcana() ? null : el("div", { class: "section-title", text: "Graded prices" }),
+        isLorcana() ? null : el("div", { id: "graded" }, el("div", { class: "caption", text: "Loading graded prices…" })),
         targetsSection(card),
         el("details", { class: "more" }, el("summary", { text: "Stats for this chart range" }), el("div", { class: "stat-grid", id: "statsGrid" })),
         el("div", { class: "actions" },
@@ -2259,8 +2456,7 @@
       loadChart(card, seq);
       loadDetails(card, seq);
       loadHold(seq);
-      loadGraded(card, seq);
-      loadStoreLink(card, seq);
+      if (!isLorcana()) { loadGraded(card, seq); loadStoreLink(card, seq); }
     }
 
     // ---------- Deal Checker ----------
@@ -2631,14 +2827,14 @@
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
       svg.innerHTML = `
-        <defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4da3ff" stop-opacity="0.28"/><stop offset="1" stop-color="#4da3ff" stop-opacity="0"/></linearGradient></defs>
-        ${ticks.map((v) => `<line x1="${pad.l}" x2="${width - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(136,162,205,0.12)"/><text x="${pad.l - 6}" y="${y(v) + 4}" fill="#6f82a6" font-size="11" text-anchor="end">${v >= 100 ? Math.round(v) : v.toFixed(2)}</text>`).join("")}
-        ${dateTicks.map((p, i) => `<text x="${x(p.date)}" y="${height - 4}" fill="#6f82a6" font-size="11" text-anchor="${["start", "middle", "end"][i]}">${new Date(`${p.date}T00:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}</text>`).join("")}
+        <defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--accent)" stop-opacity="0.28"/><stop offset="1" style="stop-color:var(--accent)" stop-opacity="0"/></linearGradient></defs>
+        ${ticks.map((v) => `<line x1="${pad.l}" x2="${width - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(var(--line-rgb), 0.12)"/><text x="${pad.l - 6}" y="${y(v) + 4}" style="fill:var(--faint)" font-size="11" text-anchor="end">${v >= 100 ? Math.round(v) : v.toFixed(2)}</text>`).join("")}
+        ${dateTicks.map((p, i) => `<text x="${x(p.date)}" y="${height - 4}" style="fill:var(--faint)" font-size="11" text-anchor="${["start", "middle", "end"][i]}">${new Date(`${p.date}T00:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" })}</text>`).join("")}
         <path d="${area}" fill="url(#fill)"/>
-        <path d="${path("sma30")}" fill="none" stroke="#93a6c8" stroke-width="1.2" stroke-dasharray="4 3"/>
-        <path d="${path("price")}" fill="none" stroke="#4da3ff" stroke-width="2"/>
+        <path d="${path("sma30")}" fill="none" style="stroke:var(--muted)" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <path d="${path("price")}" fill="none" style="stroke:var(--accent)" stroke-width="2"/>
         <line class="cursor" y1="${pad.t}" y2="${height - pad.b}" stroke="rgba(234,241,255,0.35)" visibility="hidden"/>
-        <circle class="dot" r="4" fill="#4da3ff" stroke="#08111d" stroke-width="2" visibility="hidden"/>`;
+        <circle class="dot" r="4" style="fill:var(--accent);stroke:var(--bg)" stroke-width="2" visibility="hidden"/>`;
       const tip = el("div", { class: "tip", hidden: true });
       container.append(svg, tip);
       const show = (event) => {
@@ -2685,8 +2881,9 @@
     renderCard();
     loadFreshness();
     tagsReady = loadSyncedTags();  // My lists wait for the account's saves when signed in
-    loadList();
-    loadCounts();
+    // A Lorcana link loads the images and film/ink map first (enableOwnerReviewNotes() moves
+    // anyone who isn't an admin back to English).
+    (isLorcana() ? loadLorcanaData() : Promise.resolve()).then(() => { loadList(); loadCounts(); });
     enableOwnerReviewNotes();
   </script>
 </body>

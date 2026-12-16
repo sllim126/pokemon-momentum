@@ -1,6 +1,6 @@
 # Lorcana Market Plan (working name "Lorcana6s")
 
-Last reviewed: 2026-11-15 (Phase 1 desktop mode and gate merged)
+Last reviewed: 2026-12-14 (Phase 1 finished: films, inks, rarity menu, phone, Learn)
 
 A Disney Lorcana version of the Pokemon market research site: prices, movers, set and card
 history, indexes and saved lists. **Research only.** No store, listings, buying or
@@ -140,8 +140,16 @@ app has a third market button, "Lorcana", for a signed-in admin. It reuses Disco
 mover and dip lists), Research → Sets, the card page (chart, 6-Month Hold, Targets, Stats) and
 the saved lists, with our Lorcast images. Left out for Lorcana: Sealed Deals, budget builders,
 the Pokemon search, Market Stats and the Graded tab. Details: `docs/desktop_app.md`, "Rules
-worth knowing". Not yet: film and ink filters (the data is in `lorcana_card_attributes`), the
-phone app, and Lorcana text in Learn.
+worth knowing".
+
+Finished 2026-12-14 (owner's choices that day): Research → Films and Inks, ranked like Sets
+(`/lorcana/rankings`; a row opens its cards from `/lorcana/cards`); a two-ink card counts under
+each of its inks and under a "Dual-ink" row, and cards without an ink are under "No ink"; Film
+and Ink menus on every Lorcana card list (`/lorcana/attributes.json`, filtered in the browser);
+a set's rarity menu lists the tiers below, then each rarity the set has; the phone app has the
+same admin-only Lorcana mode, with search and the Deal Checker working as for Pokemon; and Learn
+shows a Lorcana guide in Lorcana mode (`lorcanaGuide()` in `app_common.js`). All three routes are
+admin-only (`scripts/dashboards/lorcana_routes.py`).
 - The game is chosen by host name, or by a `game` setting for LAN testing, rather than
   separate copies of each page. Pokemon stays the default, and `market.poke6s.com` must
   stay exactly as it is.

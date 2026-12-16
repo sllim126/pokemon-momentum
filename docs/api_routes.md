@@ -83,7 +83,7 @@ The public routes below are public for Pokemon (3 and 85) only until a game is p
 | `/product_picker` | pickers | One page of the catalogue |
 | `/universe` | desktop app | The tradable card list for a market |
 | `/groups` | pickers | Sets with active products |
-| `/group_products` | Browse a Set | Every card in one set with prices and signals |
+| `/group_products` | Browse a Set | Every card in one set with prices and signals. `filters` narrows by rarity; for Lorcana (`category_id=71`) the menu is the Lorcana tiers and rarities (`lorcana_rarity.py`) and the answer adds `filter_labels` |
 | `/browse_species` | Browse a Pokémon | Every print of one Pokémon |
 | `/group_signals`, `/group_series` | Set Strength, set charts | Set-level signals and a set's price series (`since_release=true` starts at the set's release date) |
 | `/group_sparklines` | Desktop Sets view, 90-day trend column | Every set's 90-day equal-weight index in one call (about 15 points each; sets released inside the window start at release); cached until the next night's prices |
@@ -144,3 +144,6 @@ In `scripts/dashboards/feedback_routes.py`, with the `/bug-reports` admin page.
 | --- | --- | --- |
 | `/lorcana/images.json` | admin | `{ids: [...]}`: the productIds that have a Lorcana image, so the desktop app only asks for images that exist |
 | `/lorcana/images/{product_id}.avif` | admin | Lorcana card image downloaded from Lorcast (`data/lorcana_images/large/`); 404 when there is none, so pages use TCGplayer's image. Admin-only while Lorcana is internal (`docs/lorcana_market_plan.md`) |
+| `/lorcana/attributes.json` | admin | `{fields, cards: {productId: [film, inks, tier]}}` from `lorcana_card_attributes`; the apps filter Lorcana card lists by film and ink with it (`lorcana_routes.py`) |
+| `/lorcana/rankings?by=film\|ink` | admin | Research → Films / Inks: one row per film or ink ranked by the Sets breadth score, with its top card. A two-ink card counts under each ink, plus "Dual-ink" and "No ink" rows (`lorcana_routes.py`) |
+| `/lorcana/cards?by=film\|ink&name=` | admin | One film's or ink's cards (every printing, priciest first) with the same fields as `/group_products`, for the page a Films / Inks row opens (`lorcana_routes.py`) |

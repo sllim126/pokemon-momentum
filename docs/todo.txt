@@ -45,6 +45,26 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-14 Lorcana prices for 2026-11-14 and 11-15 filled from the archives (owner's OK):
+  `extract_category_from_archives.py --category-id 71 --start-date 2026-11-14 --end-date
+  2026-11-15`, rehearsed first on copies; both days now hold all 21 Lorcana sets in
+  `data/extracted/`. The loader adds any day not yet in the table, so the next nightly run loads
+  them. 2026-09-07 and 09-08 stay empty (empty archive files).
+- 2026-12-14 Lorcana mode is purple on desktop and phone (owner's request): all colours go
+  through CSS variables, swapped by `<html data-game="lorcana">`; Pokemon unchanged.
+- 2026-12-14 Lorcana Phase 1 finished (branch `feature/lorcana-phase1`, not merged yet).
+  Research → Films and Inks ranked like Sets, each row opening its cards; two-ink cards count
+  under both inks plus a Dual-ink row, and No ink for promos and quest cards; Film and Ink menus on
+  Lorcana card lists; Lorcana rarity menu on a set (tiers, then single rarities; the Pokemon menu's
+  "rare" also caught Super Rare); the phone app's admin-only Lorcana mode (search and Deal Checker
+  included, graded prices and store link left out); a Lorcana guide in Learn on both apps. New
+  admin-only routes in `lorcana_routes.py`. Checked headless at 1920x1080, 1366x768, phone 390 and
+  1180 wide as a stand-in admin: no page scroll, no console errors (except the stand-in's own
+  /tracking/tags 401).
+- 2026-12-14 Lorcana: closed the old Phase 1 item "game chosen by host name". The owner chose an
+  admin-only Lorcana switch in the desktop app instead (2026-11-14), and its parts (Discover,
+  Research → Sets, card page, Track, footer credit and Disney/Ravensburger disclaimer) were built
+  then. Lorcana prices load nightly (checked: 2024-02-08 to 2026-12-13, 1,036 days).
 - 2026-12-14 Host scripts from the clones (phase 2 of the deploy change). Cron and the job
   scripts no longer run any code from /opt: market jobs and host Python from ~/poke6s-market,
   the nightly repricing and store backup from ~/poke6s-store (with explicit data paths), all
@@ -1817,18 +1837,15 @@ Plan: `docs/lorcana_market_plan.md`. Research only (no store or listings), Engli
 until the owner decides on a public address. No new costs: TCGCSV/TCGplayer data and images
 only; Scrydex (paid) and PriceCharting graded are out of scope.
 
-- [next] Finish Phase 1 on Wednesday 2026-12-16 (owner, 2026-12-14), in its own chat. The owner
-  is looking through Lorcana mode first and will bring notes. (Go-live is done: the nightly
-  update has loaded Lorcana every night since November.)
-- [planned] Phase 1: film and ink filters in Lorcana mode (Research by film / ink, list filters),
-  reading `lorcana_card_attributes`; Lorcana rarity filters in a set's card list (the set
-  filter menu offers Pokemon rarities today, so it's hidden for nothing yet: check it).
-- [planned] Phase 1: Lorcana mode in the phone app (`mobile_app.html`), after the desktop.
+- [waiting] Merge `feature/lorcana-phase1` (Phase 1 finished 2026-12-14, see Recently
+  Completed) once the owner has looked through it and added any notes from the planned
+  look-through. Admin-only, so the preview script (no sign-in) can't show it: check on the live
+  site after `deploy/update_market.sh`, or with a stand-in admin as the branch was tested.
+- [next] Check on 2026-12-15 that the nightly run loaded Lorcana for 2026-11-14 and 11-15 (files
+  filled 2026-12-14, see Recently Completed): `SELECT date, count(*) FROM lorcana_prices_named
+  WHERE date BETWEEN '2026-11-13' AND '2026-11-16' GROUP BY 1` should give four days.
 - [planned] Phase 1: a weekly `fetch_lorcast_images.py` run for new sets (only missing images are
   fetched; card lists cached 7 days). Until then, run it by hand after a set releases.
-- [planned] Phase 1: game chosen by host name (Pokemon stays the default and unchanged);
-  Discover, Research by set / franchise (`Property`) / ink, card page, Track; desktop first;
-  footer credit and "not endorsed by Disney or Ravensburger" disclaimer.
 - [planned] Phase 2: Lorcana 100, Chase and Sealed indexes; Sealed Deals after the pack
   counts in the plan are checked against product pages.
 - [waiting] Phase 3: publishing includes removing 71 from `INTERNAL_CATEGORY_IDS` in `api.py`.
