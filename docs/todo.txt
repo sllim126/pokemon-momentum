@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-14 (host scripts run from the clones; market privacy section and terms drafted; deploy switch-over done; Lorcana Phase 1 set for Dec 16; market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-17 (market privacy section and terms live; Search Console access; host scripts run from the clones; deploy switch-over done; Lorcana Phase 1 set for Dec 16; market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-14 Privacy and terms for the market site are live (owner read and approved them).
+  poke6s.com/privacy has a "Poke6s Market" section, poke6s.com/market-terms is new, and the
+  market site's phone and desktop footers link to it. The market container's log is capped at
+  2 x 5 MB (about a week), as the privacy text says.
 - 2026-12-16 Lorcana Phase 1 is live: `feature/lorcana-phase1` merged (09b8f50), pushed and
   deployed (`deploy/update_market.sh`, 4d9faf5 -> 09b8f50, "Pages answer"). Checked live: the
   /lorcana/* routes answer 401 and category 71 data 404 without an admin sign-in; Pokemon pages
@@ -1297,15 +1301,12 @@ Market Site: Lists, Research and Data
   (502 calls); /list_counts 2.5-6 s when its 10-minute cache is empty (runs after the list is
   shown, so it delays only the menu counts); /group_series and /group_products median about
   1.4-1.7 s. Everything else the apps load on start answers in under 1 s; page HTML in 25 ms.
-- [waiting] Privacy and terms for the market site (owner, 2026-12-14: one shared privacy page).
-  On main, not live: poke6s.com/privacy gained a "Poke6s Market" section (saved lists, Feedback
-  form, PSA lookups, visit counts, server logs, TCGplayer affiliate cookies, no Cloudflare), and
-  a new poke6s.com/market-terms page (research not advice, data sources, affiliate links,
-  accounts, fair use / no scraping, no guarantee, trademarks). The phone and desktop footers'
-  Terms link now goes to market-terms; the market container's log is capped at 2 x 5 MB
-  (about a week), as the privacy text says. Waiting on the owner to read the wording, then
-  `deploy/update_storefront.sh` first (so the link works), then `deploy/update_market.sh`.
-  Add Disney / Ravensburger to market-terms when Lorcana goes public.
+- [waiting] Add Disney / Ravensburger to poke6s.com/market-terms when Lorcana goes public
+  (it is admin-only today).
+- [owner] Google Search Console refuses our monitoring account (HTTP 403, seen since before
+  2026-12-14, still there 2026-12-17), so the search numbers in Grafana are not updating. In
+  Search Console, open poke6s.com, then Settings -> Users and permissions, and add the
+  monitoring service account again as a Restricted user.
 - [idea] Releases page: each product type's "typical cheapest window" after release, from the
   price history (owner, 2026-11-09). First look on 2026-11-09 (English, sets since Feb 2024,
   median vs the first two weeks): booster boxes are cheapest in months 1-2 (-3.5% at month 1,
