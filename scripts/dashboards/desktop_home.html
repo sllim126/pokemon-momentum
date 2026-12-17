@@ -775,7 +775,7 @@
      *   pokemon-momentum-tracking-token  sign-in token; when present, lists sync via /tracking/tags
      *
      * Server endpoints: the market list routes (/top_movers, ...), /search, /universe,
-     *   /health, /series, /sparkline_batch, /hold_check, /graded_prices, /store_link,
+     *   /health, /series, /sparklines, /hold_check, /graded_prices, /store_link,
      *   /group_signals, /group_products, /group_series, /set_baskets, /browse_species,
      *   /index-overview-data, /sealed_deals, /budget_builder, /tracking/*.
      */
@@ -2774,24 +2774,27 @@
 
     // ---------- sparklines ----------
     const sparkCache = new Map();
-    // Fetch 90-day sparklines in batches of 50 for rows not cached yet, draw them, and for
-    // views without an API change figure, fill the change column from the same data.
+    // Fetch 90-day sparklines in batches of 50 for rows not cached yet, and draw each batch as it
+    // arrives. A batch that fails is left out; the others still load.
     async function hydrateSparklines(rows) {
       const scope = categoryId();
       const missing = rows.filter((r) => !sparkCache.has(`${scope}:${r.key}`));
+      drawSparklines(scope);
       for (let i = 0; i < missing.length; i += 50) {
-        const chunk = missing.slice(i, i + 50);
+        const params = new URLSearchParams({ category_id: scope, days: 90 });
+        for (const r of missing.slice(i, i + 50)) params.append("item", `${r.productId}||${r.subTypeName || ""}`);
         try {
-          const data = await getJson(`/sparkline_batch?category_id=${scope}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ items: chunk.map((r) => ({ productId: r.productId, subTypeName: r.subTypeName })), days: 90 }),
-          });
+          const data = await getJson(`/sparklines?${params}`);
           for (const [key, values] of Object.entries(data.items || {})) sparkCache.set(`${scope}:${key}`, values);
         } catch (_err) {
-          break;
+          continue;
         }
+        drawSparklines(scope);
       }
+    }
+    // Draw the fetched sparklines on the page, and for views without an API change figure fill
+    // the change column from the same data.
+    function drawSparklines(scope) {
       document.querySelectorAll("[data-spark]").forEach((node) => {
         const values = sparkCache.get(`${scope}:${node.dataset.spark}`);
         if (values && values.length > 1 && !node.firstChild) node.appendChild(sparkSvg(values));

@@ -835,7 +835,7 @@ What it does:
   - `/index-overview-data` (market indexes, served from nightly snapshots)
   - `/hold_check` (6-month profit check after fees and shipping)
   - `/graded_prices` (PriceCharting graded prices and history)
-  - `/sparkline_batch` (many trend lines in one request)
+  - `/sparklines` (many trend lines in one request; `/sparkline_batch` is its old POST form)
   - `/store_link` (whether a product is listed and in stock on poke6s.com: reads data/storefront/store.db read-only)
   - `/tracking/...`
 

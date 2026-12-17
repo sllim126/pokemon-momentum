@@ -383,7 +383,7 @@ PUBLIC_DATA_CACHE_SECONDS = 600
 PUBLIC_DATA_PATHS = frozenset({
     "/health", "/categories", "/universe", "/groups", "/search", "/store_link",
     "/series", "/hold_check", "/graded_prices", "/card_details", "/index-overview-data",
-    "/browse_species", "/group_products", "/group_signals", "/group_series", "/group_sparklines", "/set_baskets",
+    "/browse_species", "/group_products", "/group_signals", "/group_series", "/group_sparklines", "/sparklines", "/set_baskets",
     "/product_signals", "/sealed_deals", "/budget_builder", "/list_counts",
     "/top_movers", "/confirmed_uptrends", "/sma30_holds", "/early_uptrends",
     "/under_the_radar", "/breakouts", "/good_buys", "/set_dips", "/small_dips", "/time_to_buy",
@@ -771,8 +771,8 @@ app.include_router(budget_builders_router)
 
 
 # Set, card and sealed data: /group_signals, /group_series, /group_sparklines, /set_baskets,
-# /sealed_deals, /series, /card_details, /hold_check, /graded_prices, /sparkline_batch
-# (market_data_routes.py).
+# /sealed_deals, /series, /card_details, /hold_check, /graded_prices, /sparklines,
+# /sparkline_batch (market_data_routes.py).
 app.include_router(market_data_routes_router)
 
 
