@@ -1290,9 +1290,16 @@ Required before checkout goes live:
 Market Site: Lists, Research and Data
 -------------------------------------
 
-- [planned] Search is the slowest route people type into: median 1.8 s, 95th percentile 3.5 s
-  on the server over 7 days (Prometheus, http_request_duration_seconds, 2026-12-14). Find
-  where catalog_routes.search spends it.
+- [in progress] Search speed (branch `perf/search-index`, finished and tested 2026-12-17, not
+  merged or live yet). Every search parsed the products and sets CSVs and classified all 45,000
+  products, twice. Now `scripts/dashboards/search_index.py` prepares that once per market in
+  memory and rebuilds it when the data changes. On the live data, 503 searches old vs new:
+  normal searches about 1,140 -> 77 ms (same results and order, except which tied rows make a
+  500-row cut), typos about 2,200 -> 480 ms, slowest 3 s. Typo searches now compare every
+  candidate instead of an arbitrary 2,000, put the closest whole title first, and no longer
+  show code cards. After going live, check the /search times in Prometheus again (they were
+  median 1.8 s, 95th percentile 3.5 s on 2026-12-14). Possible next step: the typo comparison
+  is plain Python (difflib) and is what's left of the time.
 - [planned] Phone Sealed Deals shows all 1,487 rows at once. On a first load only the ~35
   pictures on screen load (lazy), but after a reload in an emulated iPhone 1,464 TCGplayer
   pictures (27 MB) loaded. Check on a real phone; if it holds, render rows in pages.

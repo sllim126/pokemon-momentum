@@ -63,6 +63,7 @@ from fastapi import Cookie, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from scripts.dashboards import search_index
 from scripts.dashboards.query_support import (
     category_config,
     health_snapshot_from,
@@ -829,11 +830,17 @@ app.include_router(insights_routes_router)
 
 
 def _startup_jobs() -> None:
-    """After a (re)start: record the day's Track record picks and warm the mood fallback.
+    """After a (re)start: prepare the search tables, record the day's Track record picks and warm
+    the mood fallback.
 
     The nightly update restarts the site, so this runs once per new price date. Skipped under
     tests and when PM_SKIP_STARTUP_JOBS is set.
     """
+    for cid in INSIGHT_CATEGORIES:
+        try:
+            search_index.warm(cid)   # first: it is quick, and visitors notice it most
+        except Exception as exc:
+            print(f"Search tables: warm-up failed (category {cid}): {exc}", flush=True)
     for cid in INSIGHT_CATEGORIES:
         try:
             record_daily_picks(cid)
