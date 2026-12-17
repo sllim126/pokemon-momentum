@@ -14,6 +14,8 @@ title. Covers are cropped to 16:9 from the top (store.css .article-img), so thes
 - pokemon-tax-prismatic: "The Pokémon Tax", every Prismatic Evolutions Special Illustration
   Rare on TAX_DATE, read from prices_db.duckdb. Change TAX_DATE when the post's prices are
   refreshed, so the cover matches the text.
+- surging-sparks-etb: a graph inside "What Happens When a Set Goes Out of Print?" (not a cover),
+  the Elite Trainer Box from release day to OOP_DATE, read from prices_db.duckdb.
 
 Run inside the app container (the folder must exist first):
 
@@ -32,6 +34,7 @@ BG, TEXT, MUTED, FAINT, GRID = "#0e1828", "#eaf1ff", "#93a6c8", "#6f82a6", "#1d2
 EN, JP, REST = "#4096f0", "#d95926", "#3a4a66"
 OUT = "/app/.chart_tmp/"
 TAX_DATE = "2026-12-13"  # same date as the Pokémon tax post's prices
+OOP_DATE = "2026-12-16"  # last day in the out of print post's Surging Sparks graph
 plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": TEXT, "axes.labelcolor": MUTED,
                      "xtick.color": MUTED, "ytick.color": TEXT, "font.size": 20})
 
@@ -86,6 +89,36 @@ def pokemon_tax_prismatic():
     fig.savefig(OUT + "pokemon-tax-prismatic.png", facecolor=BG); plt.close(fig)
 
 
+def surging_sparks_etb():
+    """Line of the Surging Sparks ETB's daily price, labelled at its turning points."""
+    import datetime as dt
+    con = duckdb.connect("/app/data/processed/prices_db.duckdb", read_only=True)
+    rows = con.execute(
+        """select date, max(marketPrice) from pokemon_prices_named
+           where productId = 565630 and marketPrice > 0 and date between '2024-11-08' and ?
+           group by 1 order by 1""", [OOP_DATE]).fetchall()
+    end = dt.date.fromisoformat(OOP_DATE)
+    fig, ax = canvas(f"Surging Sparks Elite Trainer Box, release day to {end:%b} {end.day}, {end.year}. TCGplayer market price.")
+    fig.subplots_adjust(left=0.08, right=0.91, top=0.93, bottom=0.15)
+    ax.plot([d for d, _ in rows], [v for _, v in rows], color=EN, linewidth=3)
+    first_top = max((x for x in rows if x[0] < dt.date(2025, 9, 1)), key=lambda x: x[1])
+    dip = min((x for x in rows if first_top[0] < x[0] < dt.date(2026, 4, 1)), key=lambda x: x[1])
+    second_top = max((x for x in rows if x[0] > dip[0]), key=lambda x: x[1])
+    for (d, v), label, offset, ha in ((rows[0], "Release", (14, -26), "left"), (first_top, "", (0, 16), "center"),
+                                      (dip, "", (0, -32), "center"), (second_top, "", (0, 16), "center"),
+                                      (rows[-1], "", (14, -6), "left")):
+        ax.plot([d], [v], "o", color=EN, markersize=11, markeredgecolor=BG, markeredgewidth=2)
+        ax.annotate(f"{label} ${v:,.0f}".strip(), (d, v), xytext=offset, textcoords="offset points",
+                    ha=ha, fontsize=22, fontweight="bold", color=TEXT)
+        print("surging-sparks-etb", d, round(v, 2))
+    ax.set_ylim(0, 165); ax.set_yticks([50, 100, 150]); ax.set_yticklabels(["$50", "$100", "$150"], color=MUTED)
+    ax.grid(axis="y", color=GRID, linewidth=1.5); ax.set_axisbelow(True)
+    ticks = [dt.date(2024, 11, 1), dt.date(2025, 5, 1), dt.date(2025, 11, 1), dt.date(2026, 5, 1), dt.date(2026, 11, 1)]
+    ax.set_xticks(ticks); ax.set_xticklabels([f"{t:%b %Y}" for t in ticks])
+    fig.savefig(OUT + "surging-sparks-etb.png", facecolor=BG); plt.close(fig)
+
+
 if __name__ == "__main__":
     booster_box_per_card()
     pokemon_tax_prismatic()
+    surging_sparks_etb()
