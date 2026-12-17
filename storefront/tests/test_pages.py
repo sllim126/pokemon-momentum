@@ -98,6 +98,12 @@ def test_text_pages(client):
     assert client.get("/no-such-page").status_code == 404
 
 
+def test_google_search_console_verification_file(client):
+    page = client.get("/google04e2105f76ea881d.html")
+    assert page.status_code == 200
+    assert page.text == "google-site-verification: google04e2105f76ea881d.html"
+
+
 def test_not_indexed_before_launch(client):
     response = client.get("/")
     assert response.headers["X-Robots-Tag"] == "noindex, nofollow"
