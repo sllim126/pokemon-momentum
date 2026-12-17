@@ -1311,10 +1311,12 @@ Market Site: Lists, Research and Data
   1.4-1.7 s. Everything else the apps load on start answers in under 1 s; page HTML in 25 ms.
 - [waiting] Add Disney / Ravensburger to poke6s.com/market-terms when Lorcana goes public
   (it is admin-only today).
-- [owner] Google Search Console refuses our monitoring account (HTTP 403, seen since before
-  2026-12-14, still there 2026-12-17), so the search numbers in Grafana are not updating. In
-  Search Console, open poke6s.com, then Settings -> Users and permissions, and add the
-  monitoring service account again as a Restricted user.
+- [owner] Google Search Console refuses our monitoring account (HTTP 403, still there
+  2026-12-17), so the search numbers in Grafana are not updating. poke6s.com was no longer
+  verified there. Since 2026-12-17 the store serves Google's verification file
+  (poke6s.com/google04e2105f76ea881d.html; keep it, Google re-checks). Left for the owner: press
+  Verify, then Settings -> Users and permissions -> add the monitoring service account
+  (the client_email in its key file) as a Restricted user.
 - [idea] Releases page: each product type's "typical cheapest window" after release, from the
   price history (owner, 2026-11-09). First look on 2026-11-09 (English, sets since Feb 2024,
   median vs the first two weeks): booster boxes are cheapest in months 1-2 (-3.5% at month 1,

@@ -57,6 +57,10 @@ ARTICLES_DIR = STOREFRONT_DIR / "content" / "articles"
 BINDERS_DIR = STOREFRONT_DIR / "content" / "binders"
 MEDIA_NAME = re.compile(r"^[a-z0-9-]+$")
 RECONCILE_EVERY_SECONDS = 15 * 60
+# Proves to Google Search Console that poke6s.com is the owner's (2026-12-17). Google re-checks it,
+# so it has to stay: without it Search Console, and the search numbers in Grafana, lose access.
+# Not a secret: it is meant to be public.
+GOOGLE_VERIFICATION_FILE = "google04e2105f76ea881d.html"
 # Checkout attempts per visitor per hour. Each attempt holds stock for 30 minutes.
 CHECKOUTS_PER_HOUR = 10
 # What one visitor may hold at once in unpaid checkouts (security review 2026-11-11, item 10):
@@ -363,6 +367,10 @@ def create_app(settings: Settings | None = None, articles_dir: Path | None = Non
     @app.get("/robots.txt", response_class=PlainTextResponse)
     def robots():
         return seo.robots_txt(settings)
+
+    @app.get(f"/{GOOGLE_VERIFICATION_FILE}", response_class=HTMLResponse)
+    def google_verification():
+        return f"google-site-verification: {GOOGLE_VERIFICATION_FILE}"
 
     @app.get("/sitemap.xml")
     def sitemap():
