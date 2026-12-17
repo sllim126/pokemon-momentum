@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-17 (market privacy section and terms live; Search Console access; host scripts run from the clones; deploy switch-over done; Lorcana Phase 1 set for Dec 16; market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-17 (search speed; market privacy section and terms live; Search Console access; host scripts run from the clones; deploy switch-over done; Lorcana Phase 1 set for Dec 16; market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,13 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-17 Search is fast (`perf/search-index`). Every search parsed the products and sets CSVs
+  and classified all 45,000 products, twice. `scripts/dashboards/search_index.py` now prepares
+  that once per market in memory and rebuilds it when the data changes. On the live data, 503
+  searches old vs new: normal searches about 1,140 -> 77 ms (same results and order, except
+  which tied rows make a 500-row cut), typos about 2,200 -> 480 ms. Typo searches now compare
+  every candidate instead of an arbitrary 2,000, put the closest whole title first, and no
+  longer show code cards.
 - 2026-12-14 Privacy and terms for the market site are live (owner read and approved them).
   poke6s.com/privacy has a "Poke6s Market" section, poke6s.com/market-terms is new, and the
   market site's phone and desktop footers link to it. The market container's log is capped at
@@ -1290,9 +1297,10 @@ Required before checkout goes live:
 Market Site: Lists, Research and Data
 -------------------------------------
 
-- [planned] Search is the slowest route people type into: median 1.8 s, 95th percentile 3.5 s
-  on the server over 7 days (Prometheus, http_request_duration_seconds, 2026-12-14). Find
-  where catalog_routes.search spends it.
+- [next] Check the /search times in Prometheus a few days after the 2026-12-17 speed-up (before:
+  median 1.8 s, 95th percentile 3.5 s over 7 days).
+- [idea] Typo searches still take about 0.5 s, 3 s at worst: the comparison is plain Python
+  (difflib in catalog_routes.search) and is what's left of the time.
 - [planned] Phone Sealed Deals shows all 1,487 rows at once. On a first load only the ~35
   pictures on screen load (lazy), but after a reload in an emulated iPhone 1,464 TCGplayer
   pictures (27 MB) loaded. Check on a real phone; if it holds, render rows in pages.

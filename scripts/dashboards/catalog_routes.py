@@ -22,6 +22,7 @@ from fastapi import APIRouter, HTTPException
 from scripts.common.card_nicknames import expand_nickname
 from scripts.common import lorcana_rarity
 from scripts.common.category_config import LORCANA_CATEGORY_ID
+from scripts.dashboards import search_index
 from scripts.dashboards.query_support import (
     build_metadata_cte,
     category_config,
@@ -609,6 +610,9 @@ def search(query: str, limit: int = 12, category_id: int = 3):
     A collector nickname ("moonbreon") is searched as the card it means
     (scripts/common/card_nicknames.py); the response then carries `nickname` with the
     original text so the page can say what was searched.
+
+    The rows come from the prepared tables in search_index.py (products, sets, catalog_sets),
+    whose *_lc (lower case) and *_fold (also without punctuation) columns are compared here.
     """
     term = " ".join(str(query or "").strip().split())
     nickname = None
@@ -628,13 +632,6 @@ def search(query: str, limit: int = 12, category_id: int = 3):
             return ""
         return re.sub(r"(.)\1+", r"\1", value)
 
-    def fold_expr(expr: str) -> str:
-        return (
-            "lower("
-            f"replace(replace(replace(replace(replace(replace(replace({expr}, '''', ''), '’', ''), ' ', ''), '-', ''), '.', ''), ':', ''), '/', '')"
-            ")"
-        )
-
     def fuzzy_prefixes(normalized_term: str) -> list[str]:
         if not normalized_term:
             return []
@@ -652,49 +649,23 @@ def search(query: str, limit: int = 12, category_id: int = 3):
         """Search fallback for typos: products whose name, set or number contains a 2-4 letter prefix of the term.
 
         The rows are then scored with fuzzy_row_score; terms under 3 characters return nothing.
+        All of them: until 2026-12-17 only the first 2,000 were looked at, in no useful order, so
+        a typo could miss the card it meant.
         """
         if len(normalized_term) < 3:
             return []
-        category = category_config(category_id)
-        product_signal_source = product_signal_from(category.category_id)
-        metadata_cte = build_metadata_cte(category.category_id, include_classification=True, cte_name="metadata")
         prefixes = fuzzy_prefixes(normalized_term)
         if not prefixes:
             return []
-        product_fold_expr = fold_expr(
-            "CONCAT_WS(' ', COALESCE(m.productName, ''), COALESCE(m.groupName, ''), "
-            "COALESCE(m.groupAbbreviation, ''), COALESCE(m.number, ''), COALESCE(ap.subTypeName, ''))"
-        )
-        prefix_filter = " OR ".join(
-            f"{product_fold_expr} LIKE '%{prefix}%'"
-            for prefix in prefixes
-        )
+        prefix_filter = " OR ".join(f"all_fold LIKE '%{prefix}%'" for prefix in prefixes)
         sql = f"""
-        WITH
-        {metadata_cte}
         SELECT
-          ap.productId,
-          ap.subTypeName,
-          ap.groupId,
-          m.groupName,
-          m.groupAbbreviation,
-          m.productName,
-          m.imageUrl,
-          m.rarity,
-          m.number,
-          m.productClass,
-          m.productKind,
-          ap.latest_price,
-          ap.latest_date
-        FROM {product_signal_source} ap
-        LEFT JOIN metadata m
-          ON m.productId = ap.productId
-         AND m.groupId = ap.groupId
+          productId, subTypeName, groupId, groupName, groupAbbreviation, productName, imageUrl,
+          rarity, number, productClass, productKind, latest_price, latest_date
+        FROM products
         WHERE {prefix_filter}
-          AND COALESCE(m.productKind, '') <> 'excluded'
-        LIMIT 2000
         """
-        cols, rows = q(sql)
+        cols, rows = search_index.query(category.category_id, sql)
         items = [dict(zip(cols, row)) for row in rows]
         return items
 
@@ -702,32 +673,22 @@ def search(query: str, limit: int = 12, category_id: int = 3):
         """Search fallback for typos in set names: sets whose name or abbreviation contains a prefix of the term."""
         if len(normalized_term) < 3:
             return []
-        category = category_config(category_id)
         prefixes = fuzzy_prefixes(normalized_term)
         if not prefixes:
             return []
-        group_fold_expr = fold_expr("CONCAT_WS(' ', COALESCE(g.name, ''), COALESCE(g.abbreviation, ''))")
-        prefix_filter = " OR ".join(
-            f"{group_fold_expr} LIKE '%{prefix}%'"
-            for prefix in prefixes
-        )
+        prefix_filter = " OR ".join(f"all_fold LIKE '%{prefix}%'" for prefix in prefixes)
         sql = f"""
-        SELECT
-          g.groupId,
-          COALESCE(g.name, 'Unknown Group') AS groupName,
-          COALESCE(g.abbreviation, '') AS groupAbbreviation
-        FROM {groups_from(category.category_id)} g
+        SELECT groupId, groupName, groupAbbreviation
+        FROM catalog_sets
         WHERE {prefix_filter}
         LIMIT 800
         """
-        cols, rows = q(sql)
+        cols, rows = search_index.query(category.category_id, sql)
         return [dict(zip(cols, row)) for row in rows]
 
     safe_term = term.replace("'", "''")
     limit = max(1, min(limit, 500))
     category = category_config(category_id)
-    product_signal_source = product_signal_from(category.category_id)
-    metadata_cte = build_metadata_cte(category.category_id, include_classification=True, cte_name="metadata")
     normalized_term = "".join(ch.lower() for ch in term if ch.isalnum())
     safe_normalized_term = normalized_term.replace("'", "''")
     raw_tokens = [token for token in re.split(r"\s+", term.lower()) if token]
@@ -771,58 +732,12 @@ def search(query: str, limit: int = 12, category_id: int = 3):
         ]
         return "(" + " OR ".join(clauses) + ")"
 
-    product_token_match_expr = _all_token_matches(
-        "lower(CONCAT_WS(' ', COALESCE(m.productName, ''), COALESCE(m.groupName, ''), COALESCE(m.groupAbbreviation, ''), COALESCE(m.number, ''), COALESCE(ap.subTypeName, '')))",
-        fold_expr("CONCAT_WS(' ', COALESCE(m.productName, ''), COALESCE(m.groupName, ''), COALESCE(m.groupAbbreviation, ''), COALESCE(m.number, ''), COALESCE(ap.subTypeName, ''))"),
-    )
-    group_token_match_expr = _all_token_matches(
-        "lower(CONCAT_WS(' ', COALESCE(g.name, ''), COALESCE(g.abbreviation, '')))",
-        fold_expr("CONCAT_WS(' ', COALESCE(g.name, ''), COALESCE(g.abbreviation, ''))"),
-    )
-    product_name_token_expr = _any_token_matches(
-        "lower(COALESCE(m.productName, ''))",
-        fold_expr("COALESCE(m.productName, '')"),
-    )
-    product_group_token_expr = _any_token_matches(
-        "lower(COALESCE(m.groupName, ''))",
-        fold_expr("COALESCE(m.groupName, '')"),
-        set_field=True,
-    )
-    product_group_abbrev_token_expr = _any_token_matches(
-        "lower(COALESCE(m.groupAbbreviation, ''))",
-        fold_expr("COALESCE(m.groupAbbreviation, '')"),
-        set_field=True,
-    )
-    product_number_token_expr = _any_token_matches(
-        "lower(COALESCE(m.number, ''))",
-        fold_expr("COALESCE(m.number, '')"),
-    )
-    product_subtype_token_expr = _any_token_matches(
-        "lower(COALESCE(ap.subTypeName, ''))",
-        fold_expr("COALESCE(ap.subTypeName, '')"),
-    )
-    group_name_token_expr = _any_token_matches(
-        "lower(COALESCE(g.name, ''))",
-        fold_expr("COALESCE(g.name, '')"),
-    )
-    group_abbrev_token_expr = _any_token_matches(
-        "lower(COALESCE(g.abbreviation, ''))",
-        fold_expr("COALESCE(g.abbreviation, '')"),
-    )
-    product_name_raw_expr = "lower(COALESCE(m.productName, ''))"
-    product_name_normalized_expr = fold_expr("COALESCE(m.productName, '')")
-    product_group_raw_expr = "lower(COALESCE(m.groupName, ''))"
-    product_group_normalized_expr = fold_expr("COALESCE(m.groupName, '')")
-    product_group_abbrev_raw_expr = "lower(COALESCE(m.groupAbbreviation, ''))"
-    product_group_abbrev_normalized_expr = fold_expr("COALESCE(m.groupAbbreviation, '')")
-    product_number_raw_expr = "lower(COALESCE(m.number, ''))"
-    product_number_normalized_expr = fold_expr("COALESCE(m.number, '')")
-    product_subtype_raw_expr = "lower(COALESCE(ap.subTypeName, ''))"
-    product_subtype_normalized_expr = fold_expr("COALESCE(ap.subTypeName, '')")
-    group_name_raw_expr = "lower(COALESCE(g.name, ''))"
-    group_name_normalized_expr = fold_expr("COALESCE(g.name, '')")
-    group_abbrev_raw_expr = "lower(COALESCE(g.abbreviation, ''))"
-    group_abbrev_normalized_expr = fold_expr("COALESCE(g.abbreviation, '')")
+    product_token_match_expr = _all_token_matches("p.all_lc", "p.all_fold")
+    group_token_match_expr = _all_token_matches("CONCAT_WS(' ', s.name_lc, s.code_lc)", "CONCAT(s.name_fold, s.code_fold)")
+    product_name_token_expr = _any_token_matches("p.name_lc", "p.name_fold")
+    product_group_token_expr = _any_token_matches("p.set_lc", "p.set_fold", set_field=True)
+    product_group_abbrev_token_expr = _any_token_matches("p.code_lc", "p.code_fold", set_field=True)
+    group_name_token_expr = _any_token_matches("s.name_lc", "s.name_fold")
     # A number in the search ("charizard 199", "charizard 4/102") most likely means the card
     # number. Folding drops spaces and slashes, so on the name it matched the wrong cards:
     # "Charizard - 1/99 (Cracked Ice Holo)" folds to "charizard199..." and outranked
@@ -835,111 +750,100 @@ def search(query: str, limit: int = 12, category_id: int = 3):
     # - ties go to the non-promo printing (ORDER BY below).
     card_number_tokens = sorted({int(token.split("/", 1)[0]) for token in card_number_words})
     card_number_score_expr = " + ".join(
-        f"CASE WHEN TRY_CAST(regexp_extract(COALESCE(m.number, ''), '^0*(\\d+)', 1) AS BIGINT) = {number} "
+        f"CASE WHEN TRY_CAST(regexp_extract(COALESCE(p.number, ''), '^0*(\\d+)', 1) AS BIGINT) = {number} "
         f"THEN {CARD_NUMBER_MATCH_BONUS} ELSE 0 END"
         for number in card_number_tokens
     ) or "0"
     folded_name_rules = "FALSE" if card_number_tokens else "TRUE"
     product_token_score_expr = " + ".join(
         [
-            f"CASE WHEN {_raw_or_normalized_like(product_name_raw_expr, product_name_normalized_expr, raw_token, normalized_token)} THEN 70 ELSE 0 END"
+            f"CASE WHEN {_raw_or_normalized_like('p.name_lc', 'p.name_fold', raw_token, normalized_token)} THEN 70 ELSE 0 END"
             for raw_token, normalized_token in zip(raw_tokens, normalized_tokens)
             if raw_token not in card_number_words
         ]
         + [
-            f"CASE WHEN {_set_token_like(product_group_raw_expr, product_group_normalized_expr, raw_token, normalized_token)} THEN 55 ELSE 0 END"
+            f"CASE WHEN {_set_token_like('p.set_lc', 'p.set_fold', raw_token, normalized_token)} THEN 55 ELSE 0 END"
             for raw_token, normalized_token in zip(raw_tokens, normalized_tokens)
         ]
         + [
-            f"CASE WHEN {_set_token_like(product_group_abbrev_raw_expr, product_group_abbrev_normalized_expr, raw_token, normalized_token)} THEN 62 ELSE 0 END"
+            f"CASE WHEN {_set_token_like('p.code_lc', 'p.code_fold', raw_token, normalized_token)} THEN 62 ELSE 0 END"
             for raw_token, normalized_token in zip(raw_tokens, normalized_tokens)
         ]
         + [
-            f"CASE WHEN {_raw_or_normalized_like(product_number_raw_expr, product_number_normalized_expr, raw_token, normalized_token)} THEN 45 ELSE 0 END"
+            f"CASE WHEN {_raw_or_normalized_like('p.number_lc', 'p.number_fold', raw_token, normalized_token)} THEN 45 ELSE 0 END"
             for raw_token, normalized_token in zip(raw_tokens, normalized_tokens)
         ]
         + [
-            f"CASE WHEN {_raw_or_normalized_like(product_subtype_raw_expr, product_subtype_normalized_expr, raw_token, normalized_token)} THEN 30 ELSE 0 END"
+            f"CASE WHEN {_raw_or_normalized_like('p.printing_lc', 'p.printing_fold', raw_token, normalized_token)} THEN 30 ELSE 0 END"
             for raw_token, normalized_token in zip(raw_tokens, normalized_tokens)
         ]
     ) or "0"
     group_token_score_expr = " + ".join(
         [
-            f"CASE WHEN {_raw_or_normalized_like(group_name_raw_expr, group_name_normalized_expr, raw_token, normalized_token)} THEN 60 ELSE 0 END"
+            f"CASE WHEN {_raw_or_normalized_like('s.name_lc', 's.name_fold', raw_token, normalized_token)} THEN 60 ELSE 0 END"
             for raw_token, normalized_token in zip(raw_tokens, normalized_tokens)
         ]
         + [
-            f"CASE WHEN {_raw_or_normalized_like(group_abbrev_raw_expr, group_abbrev_normalized_expr, raw_token, normalized_token)} THEN 42 ELSE 0 END"
+            f"CASE WHEN {_raw_or_normalized_like('s.code_lc', 's.code_fold', raw_token, normalized_token)} THEN 42 ELSE 0 END"
             for raw_token, normalized_token in zip(raw_tokens, normalized_tokens)
         ]
     ) or "0"
 
+    # Which rows match at all; used for the results and for the total.
+    product_filter = f"""(
+        p.name_lc LIKE '%' || lower('{safe_term}') || '%'
+        OR p.name_fold LIKE '%' || lower('{safe_normalized_term}') || '%'
+        OR p.number_lc LIKE '%' || lower('{safe_term}') || '%'
+        OR p.number_fold LIKE '%' || lower('{safe_normalized_term}') || '%'
+        OR p.set_lc LIKE '%' || lower('{safe_term}') || '%'
+        OR p.printing_lc LIKE '%' || lower('{safe_term}') || '%'
+        OR {product_token_match_expr}
+      )"""
+    group_filter = f"""(
+        s.name_lc LIKE '%' || lower('{safe_term}') || '%'
+        OR s.name_fold LIKE '%' || lower('{safe_normalized_term}') || '%'
+        OR s.code_lc LIKE '%' || lower('{safe_term}') || '%'
+        OR s.code_fold LIKE '%' || lower('{safe_normalized_term}') || '%'
+        OR {group_token_match_expr}
+      )"""
+
     sql = f"""
-    WITH active_products AS (
-      SELECT
-        productId,
-        subTypeName,
-        groupId,
-        latest_price,
-        latest_date
-      FROM {product_signal_source}
-    ),
-    active_groups AS (
-      SELECT
-        groupId,
-        COUNT(DISTINCT productId) AS productCount
-      FROM {product_signal_source}
-      GROUP BY groupId
-    ),
-    {metadata_cte},
-    product_matches AS (
+    WITH product_matches AS (
       SELECT
         'product' AS kind,
         0 AS set_focus_rank,
-        m.productName AS title,
-        CONCAT_WS(' | ', m.groupName, NULLIF(m.number, ''), NULLIF(ap.subTypeName, '')) AS meta,
-        ap.productId,
-        ap.subTypeName,
-        ap.groupId,
-        m.groupName,
-        m.groupAbbreviation,
-        m.productName,
-        m.imageUrl,
-        m.rarity,
-        m.number,
-        m.productClass,
-        m.productKind,
-        ap.latest_price,
-        ap.latest_date,
+        p.productName AS title,
+        CONCAT_WS(' | ', p.groupName, NULLIF(p.number, ''), NULLIF(p.subTypeName, '')) AS meta,
+        p.productId,
+        p.subTypeName,
+        p.groupId,
+        p.groupName,
+        p.groupAbbreviation,
+        p.productName,
+        p.imageUrl,
+        p.rarity,
+        p.number,
+        p.productClass,
+        p.productKind,
+        p.latest_price,
+        p.latest_date,
         CASE
           WHEN {product_token_match_expr} AND {product_name_token_expr} AND ({product_group_token_expr} OR {product_group_abbrev_token_expr}) THEN 470
-          WHEN {folded_name_rules} AND {product_name_normalized_expr} = lower('{safe_normalized_term}') THEN 520
-          WHEN {product_number_normalized_expr} = lower('{safe_normalized_term}') THEN 500
-          WHEN lower(m.productName) = lower('{safe_term}') THEN 400
-          WHEN lower(m.number) = lower('{safe_term}') THEN 340
-          WHEN {folded_name_rules} AND {product_name_normalized_expr} LIKE lower('{safe_normalized_term}') || '%' THEN 330
-          WHEN lower(m.productName) LIKE lower('{safe_term}') || '%' THEN 300
-          WHEN lower(m.number) LIKE lower('{safe_term}') || '%' THEN 260
-          WHEN lower(m.productName) LIKE '%' || lower('{safe_term}') || '%' THEN 220
-          WHEN lower(m.groupName) LIKE lower('{safe_term}') || '%' THEN 180
-          WHEN lower(m.groupName) LIKE '%' || lower('{safe_term}') || '%' THEN 150
-          WHEN lower(COALESCE(ap.subTypeName, '')) LIKE '%' || lower('{safe_term}') || '%' THEN 140
+          WHEN {folded_name_rules} AND p.name_fold = lower('{safe_normalized_term}') THEN 520
+          WHEN p.number_fold = lower('{safe_normalized_term}') THEN 500
+          WHEN p.name_lc = lower('{safe_term}') THEN 400
+          WHEN p.number_lc = lower('{safe_term}') THEN 340
+          WHEN {folded_name_rules} AND p.name_fold LIKE lower('{safe_normalized_term}') || '%' THEN 330
+          WHEN p.name_lc LIKE lower('{safe_term}') || '%' THEN 300
+          WHEN p.number_lc LIKE lower('{safe_term}') || '%' THEN 260
+          WHEN p.name_lc LIKE '%' || lower('{safe_term}') || '%' THEN 220
+          WHEN p.set_lc LIKE lower('{safe_term}') || '%' THEN 180
+          WHEN p.set_lc LIKE '%' || lower('{safe_term}') || '%' THEN 150
+          WHEN p.printing_lc LIKE '%' || lower('{safe_term}') || '%' THEN 140
           ELSE 0
         END + ({product_token_score_expr}) + ({card_number_score_expr}) AS score
-      FROM active_products ap
-      LEFT JOIN metadata m
-        ON m.productId = ap.productId
-       AND m.groupId = ap.groupId
-      WHERE (
-        lower(COALESCE(m.productName, '')) LIKE '%' || lower('{safe_term}') || '%'
-        OR {product_name_normalized_expr} LIKE '%' || lower('{safe_normalized_term}') || '%'
-        OR lower(COALESCE(m.number, '')) LIKE '%' || lower('{safe_term}') || '%'
-        OR {product_number_normalized_expr} LIKE '%' || lower('{safe_normalized_term}') || '%'
-        OR lower(COALESCE(m.groupName, '')) LIKE '%' || lower('{safe_term}') || '%'
-        OR lower(COALESCE(ap.subTypeName, '')) LIKE '%' || lower('{safe_term}') || '%'
-        OR {product_token_match_expr}
-      )
-        AND COALESCE(m.productKind, '') <> 'excluded'
+      FROM products p
+      WHERE {product_filter}
     ),
     group_matches AS (
       SELECT
@@ -950,13 +854,13 @@ def search(query: str, limit: int = 12, category_id: int = 3):
           WHEN {group_token_match_expr} THEN 1
           ELSE 0
         END AS set_focus_rank,
-        COALESCE(g.name, 'Unknown Group') AS title,
-        CONCAT(CAST(ag.productCount AS VARCHAR), ' tracked products') AS meta,
+        s.groupName AS title,
+        CONCAT(CAST(s.productCount AS VARCHAR), ' tracked products') AS meta,
         NULL AS productId,
         '' AS subTypeName,
-        ag.groupId,
-        COALESCE(g.name, 'Unknown Group') AS groupName,
-        COALESCE(g.abbreviation, '') AS groupAbbreviation,
+        s.groupId,
+        s.groupName,
+        s.groupAbbreviation,
         NULL AS productName,
         NULL AS imageUrl,
         NULL AS rarity,
@@ -967,26 +871,18 @@ def search(query: str, limit: int = 12, category_id: int = 3):
         NULL AS latest_date,
         CASE
           WHEN {group_token_match_expr} AND {group_name_token_expr} THEN 300
-          WHEN {group_name_normalized_expr} = lower('{safe_normalized_term}') THEN 560
-          WHEN {group_abbrev_normalized_expr} = lower('{safe_normalized_term}') THEN 540
-          WHEN lower(COALESCE(g.name, '')) = lower('{safe_term}') THEN 360
-          WHEN lower(COALESCE(g.abbreviation, '')) = lower('{safe_term}') THEN 340
-          WHEN {group_name_normalized_expr} LIKE lower('{safe_normalized_term}') || '%' THEN 320
-          WHEN lower(COALESCE(g.name, '')) LIKE lower('{safe_term}') || '%' THEN 280
-          WHEN lower(COALESCE(g.name, '')) LIKE '%' || lower('{safe_term}') || '%' THEN 200
-          WHEN lower(COALESCE(g.abbreviation, '')) LIKE '%' || lower('{safe_term}') || '%' THEN 180
+          WHEN s.name_fold = lower('{safe_normalized_term}') THEN 560
+          WHEN s.code_fold = lower('{safe_normalized_term}') THEN 540
+          WHEN s.name_lc = lower('{safe_term}') THEN 360
+          WHEN s.code_lc = lower('{safe_term}') THEN 340
+          WHEN s.name_fold LIKE lower('{safe_normalized_term}') || '%' THEN 320
+          WHEN s.name_lc LIKE lower('{safe_term}') || '%' THEN 280
+          WHEN s.name_lc LIKE '%' || lower('{safe_term}') || '%' THEN 200
+          WHEN s.code_lc LIKE '%' || lower('{safe_term}') || '%' THEN 180
           ELSE 0
         END + ({group_token_score_expr}) AS score
-      FROM active_groups ag
-      LEFT JOIN {groups_from(category.category_id)} g
-        ON g.groupId = ag.groupId
-      WHERE (
-        lower(COALESCE(g.name, '')) LIKE '%' || lower('{safe_term}') || '%'
-        OR {group_name_normalized_expr} LIKE '%' || lower('{safe_normalized_term}') || '%'
-        OR lower(COALESCE(g.abbreviation, '')) LIKE '%' || lower('{safe_term}') || '%'
-        OR {group_abbrev_normalized_expr} LIKE '%' || lower('{safe_normalized_term}') || '%'
-        OR {group_token_match_expr}
-      )
+      FROM sets s
+      WHERE {group_filter}
     ),
     scored AS (
       SELECT * FROM group_matches
@@ -996,67 +892,18 @@ def search(query: str, limit: int = 12, category_id: int = 3):
     SELECT *
     FROM scored
     WHERE score > 0
-    -- On a tie, the main printing before a promo (rarity Promo, or a promo/jumbo set).
+    -- On a tie, the main printing before a promo (rarity Promo, or a promo/jumbo set). The last
+    -- three only make the order the same every time (a card's printings share name and score).
     ORDER BY set_focus_rank DESC, score DESC, kind ASC,
       CASE WHEN rarity = 'Promo' OR regexp_matches(lower(COALESCE(groupName, '')), 'promo|jumbo') THEN 1 ELSE 0 END,
-      lower(title) ASC
+      lower(title) ASC, groupId, productId, subTypeName
     LIMIT {limit}
     """
-    cols, rows = q(sql)
-    count_sql = f"""
-    WITH active_products AS (
-      SELECT
-        productId,
-        subTypeName,
-        groupId
-      FROM {product_signal_source}
-    ),
-    active_groups AS (
-      SELECT
-        groupId,
-        COUNT(DISTINCT productId) AS productCount
-      FROM {product_signal_source}
-      GROUP BY groupId
-    ),
-    {metadata_cte},
-    product_matches AS (
-      SELECT 1 AS marker
-      FROM active_products ap
-      LEFT JOIN metadata m
-        ON m.productId = ap.productId
-       AND m.groupId = ap.groupId
-      WHERE (
-        lower(COALESCE(m.productName, '')) LIKE '%' || lower('{safe_term}') || '%'
-        OR {product_name_normalized_expr} LIKE '%' || lower('{safe_normalized_term}') || '%'
-        OR lower(COALESCE(m.number, '')) LIKE '%' || lower('{safe_term}') || '%'
-        OR {product_number_normalized_expr} LIKE '%' || lower('{safe_normalized_term}') || '%'
-        OR lower(COALESCE(m.groupName, '')) LIKE '%' || lower('{safe_term}') || '%'
-        OR lower(COALESCE(ap.subTypeName, '')) LIKE '%' || lower('{safe_term}') || '%'
-        OR {product_token_match_expr}
-      )
-        AND COALESCE(m.productKind, '') <> 'excluded'
-    ),
-    group_matches AS (
-      SELECT 1 AS marker
-      FROM active_groups ag
-      LEFT JOIN {groups_from(category.category_id)} g
-        ON g.groupId = ag.groupId
-      WHERE (
-        lower(COALESCE(g.name, '')) LIKE '%' || lower('{safe_term}') || '%'
-        OR {group_name_normalized_expr} LIKE '%' || lower('{safe_normalized_term}') || '%'
-        OR lower(COALESCE(g.abbreviation, '')) LIKE '%' || lower('{safe_term}') || '%'
-        OR {group_abbrev_normalized_expr} LIKE '%' || lower('{safe_normalized_term}') || '%'
-        OR {group_token_match_expr}
-      )
-    )
-    SELECT COUNT(*)
-    FROM (
-      SELECT * FROM group_matches
-      UNION ALL
-      SELECT * FROM product_matches
-    )
-    """
-    _, count_rows = q(count_sql)
+    cols, rows = search_index.query(category.category_id, sql)
+    _, count_rows = search_index.query(category.category_id, f"""
+    SELECT (SELECT COUNT(*) FROM products p WHERE {product_filter})
+         + (SELECT COUNT(*) FROM sets s WHERE {group_filter})
+    """)
     total_count = int(count_rows[0][0]) if count_rows else 0
     items = [dict(zip(cols, row)) for row in rows]
     used_fuzzy = False
@@ -1078,26 +925,30 @@ def search(query: str, limit: int = 12, category_id: int = 3):
                 if _normalize_search_text(token)
             ]
 
-        def fuzzy_row_score(needle_variants: set[str], *values: str) -> float:
-            """Best similarity (0-1, difflib ratio) between any variant of the search term and any word of the given fields. Used to rank fuzzy matches."""
-            tokens: list[str] = []
-            for value in values:
-                tokens.extend(token_candidates(value))
-                normalized_value = _normalize_search_text(value)
-                if normalized_value:
-                    tokens.append(normalized_value)
+        # Names, set names and printings repeat across thousands of rows: each distinct text is
+        # scored once and remembered here.
+        text_scores: dict[str, float] = {}
+
+        def fuzzy_text_score(needle_variants: set[str], text: str) -> float:
+            """Best similarity (0-1) between any variant of the search term and the text or any word of it."""
+            if text in text_scores:
+                return text_scores[text]
             best = 0.0
-            for needle in needle_variants:
-                for token in tokens:
-                    if not token:
+            for token in {*token_candidates(text), _normalize_search_text(text)}:
+                for needle in needle_variants:
+                    if not token or not needle:
                         continue
                     if needle in token:
                         best = max(best, 0.98)
-                        continue
-                    score = fuzzy_score(needle, token)
-                    if score > best:
-                        best = score
+                    # ratio() is never above this length-only bound, so skip pairs that can't win.
+                    elif 2 * min(len(needle), len(token)) / (len(needle) + len(token)) > best:
+                        best = max(best, fuzzy_score(needle, token))
+            text_scores[text] = best
             return best
+
+        def fuzzy_row_score(needle_variants: set[str], *values: str) -> float:
+            """Best similarity (0-1, difflib ratio) between any variant of the search term and any word of the given fields. Used to rank fuzzy matches."""
+            return max(fuzzy_text_score(needle_variants, value) for value in values)
 
         for row in fuzzy_groups:
             score = fuzzy_row_score(
@@ -1168,7 +1019,23 @@ def search(query: str, limit: int = 12, category_id: int = 3):
                 }
             )
         if scored:
-            scored.sort(key=lambda item: (-float(item.get("score") or 0), item.get("kind", ""), str(item.get("title") or "")))
+            scored.sort(key=lambda item: -float(item["score"]))
+            # Scores tie a lot (every title with the word "Pikachu" scores the same for "pikachoo"),
+            # so ties go to the title closest to the search as a whole: plain "Pikachu" cards before
+            # "Detective Pikachu", and the set Evolving Skies before its cards for "evolving skyes".
+            # Only rows that can still make the cut are compared.
+            lowest_shown = scored[:limit][-1]["score"]
+            scored = [item for item in scored if item["score"] >= lowest_shown]
+            title_closeness = {
+                title: max(fuzzy_score(needle, _normalize_search_text(title)) for needle in normalized_variants)
+                for title in {str(item.get("title") or "") for item in scored}
+            }
+            scored.sort(key=lambda item: (
+                -float(item["score"]),
+                -title_closeness[str(item.get("title") or "")],
+                item["kind"] != "set",
+                str(item.get("title") or ""),
+            ))
             items = scored[:limit]
             total_count = len(items)
             used_fuzzy = True

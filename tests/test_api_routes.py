@@ -997,30 +997,22 @@ class ApiRouteTests(unittest.TestCase):
         self.assertEqual(response.json()["total_count"], 0)
 
     def test_search_sql_supports_card_and_set_token_queries(self):
-        with patch.object(catalog_routes, "q", return_value=(["kind"], [])) as q_mock, patch.object(
-            catalog_routes, "product_signal_from", return_value="product_signal_snapshot"
-        ), patch.object(catalog_routes, "build_metadata_cte", return_value="metadata AS (SELECT 1)"), patch.object(
-            catalog_routes, "groups_from", return_value="groups_source"
-        ), patch.object(catalog_routes, "category_config", return_value=catalog_routes.category_config(3)):
+        with patch.object(catalog_routes.search_index, "query", return_value=(["kind"], [])) as q_mock:
             catalog_routes.search(query="zekrom brilliant stars", limit=12, category_id=3)
 
-        sql = "\n".join(call.args[0] for call in q_mock.call_args_list)
+        sql = "\n".join(call.args[1] for call in q_mock.call_args_list)
         self.assertIn("zekrom", sql.lower())
         self.assertIn("brilliant", sql.lower())
-        self.assertIn("COALESCE(m.productName", sql)
-        self.assertIn("COALESCE(m.groupName", sql)
+        self.assertIn("p.name_lc LIKE", sql)
+        self.assertIn("p.set_lc LIKE", sql)
         self.assertIn("AND", sql)
 
     def test_search_sql_supports_set_code_tokens_on_product_matches(self):
-        with patch.object(catalog_routes, "q", return_value=(["kind"], [])) as q_mock, patch.object(
-            catalog_routes, "product_signal_from", return_value="product_signal_snapshot"
-        ), patch.object(catalog_routes, "build_metadata_cte", return_value="metadata AS (SELECT 1)"), patch.object(
-            catalog_routes, "groups_from", return_value="groups_source"
-        ), patch.object(catalog_routes, "category_config", return_value=catalog_routes.category_config(3)):
+        with patch.object(catalog_routes.search_index, "query", return_value=(["kind"], [])) as q_mock:
             catalog_routes.search(query="zekrom jtg", limit=12, category_id=3)
 
-        sql = "\n".join(call.args[0] for call in q_mock.call_args_list)
-        self.assertIn("COALESCE(m.groupAbbreviation", sql)
+        sql = "\n".join(call.args[1] for call in q_mock.call_args_list)
+        self.assertIn("p.code_lc LIKE", sql)
         self.assertIn("jtg", sql.lower())
 
     def test_universe_sql_can_filter_specific_product_and_subtype(self):
