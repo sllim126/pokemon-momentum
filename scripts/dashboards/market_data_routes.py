@@ -7,7 +7,7 @@ Moved out of api.py unchanged on 2026-12-13 (api.py split, stage 7); api.py regi
 - Cards: /series (price history; snapshot_history adds the weekly long history),
   /card_details (the full card page, with price_records' highs, lows and yearly changes),
   /hold_check (6-Month Hold, from hold_check.py), /graded_prices (PriceCharting's graded
-  prices, each linked to its PriceCharting page), /sparkline_batch (small charts for lists).
+  prices, each linked to its PriceCharting page), /sparklines (small charts for lists; /sparkline_batch is its old POST form).
 - /sealed_deals: sealed products priced against their loose packs; the pack counts, mixes and
   hand overrides it uses are in sealed_packs.py.
 
@@ -22,7 +22,7 @@ import re
 from datetime import date, timedelta
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 
 from scripts.common.pricecharting import PRODUCT_URL as PRICECHARTING_PRODUCT_URL
 from scripts.common.selling_costs import CHANNELS, DEFAULT_CHANNEL
@@ -1016,57 +1016,70 @@ def graded_prices(productId: int, subTypeName: str):
     }
 
 
-@router.post("/sparkline_batch")
-def sparkline_batch(payload: dict, category_id: int = 3):
-    """Return minimal rolling close-price series for many products in a single request."""
-    raw_items = payload.get("items") or []
-    days = max(7, min(int(payload.get("days", 90) or 90), 365))
-    if not isinstance(raw_items, list) or not raw_items:
+SPARKLINE_BATCH_LIMIT = 50  # products per request; desktop_home.html asks in chunks of this size
+
+
+def _sparkline_rows(pairs: list, days: int, category_id: int) -> dict:
+    """{"days", "items"}: the last `days` prices of each (product id, printing) pair, by row key
+    ("<productId>||<printing>"). Pairs with an unreadable id are skipped, unknown ones are empty."""
+    days = max(7, min(int(days or 90), 365))
+    items: dict[str, list] = {}
+    filters = []
+    for product_id, sub_type_name in pairs[:SPARKLINE_BATCH_LIMIT]:
+        try:
+            product_id = int(product_id)
+        except (TypeError, ValueError):
+            continue
+        sub_type_name = str(sub_type_name or "")
+        key = f"{product_id}||{sub_type_name}"
+        if key in items:
+            continue
+        items[key] = []
+        safe_sub_type = sub_type_name.replace("'", "''")
+        filters.append(f"(productId = {product_id} AND subTypeName = '{safe_sub_type}')")
+    if not filters:
         return {"days": days, "items": {}}
 
     category = category_config(category_id)
-    requested = []
-    seen = set()
-    for item in raw_items[:50]:
-      try:
-          product_id = int(item.get("productId"))
-      except (TypeError, ValueError):
-          continue
-      sub_type_name = str(item.get("subTypeName") or "")
-      dedupe_key = (product_id, sub_type_name)
-      if dedupe_key in seen:
-          continue
-      seen.add(dedupe_key)
-      requested.append(dedupe_key)
-
-    if not requested:
-        return {"days": days, "items": {}}
-
-    filters = []
-    key_map = {}
-    for product_id, sub_type_name in requested:
-        safe_sub_type = sub_type_name.replace("'", "''")
-        filters.append(f"(productId = {product_id} AND subTypeName = '{safe_sub_type}')")
-        key_map[f"{product_id}||{sub_type_name}"] = []
-
-    sql = f"""
+    source = sparkline_snapshot_from(category.category_id)
+    _, rows = q(f"""
     SELECT
       productId,
       subTypeName,
       prices_json
-    FROM {sparkline_snapshot_from(category.category_id)}
+    FROM {source}
     WHERE categoryId = {category.category_id}
-      AND latest_date = (SELECT MAX(latest_date) FROM {sparkline_snapshot_from(category.category_id)})
+      AND latest_date = (SELECT MAX(latest_date) FROM {source})
       AND ({' OR '.join(filters)})
-    """
-    _, rows = q(sql)
+    """)
     for product_id, sub_type_name, prices_json in rows:
         try:
             values = json.loads(prices_json or "[]")
         except json.JSONDecodeError:
             values = []
-        key_map[f"{product_id}||{sub_type_name}"] = values[-days:]
-    return {"days": days, "items": key_map}
+        items[f"{product_id}||{sub_type_name}"] = values[-days:]
+    return {"days": days, "items": items}
+
+
+@router.get("/sparklines")
+def sparklines(item: list[str] = Query(default=[]), days: int = 90, category_id: int = 3):
+    """Small price series for a list's rows: ?item=<productId>||<printing>, up to 50 times.
+
+    A GET on purpose (2026-12-17). As a POST (/sparkline_batch), about a third of the calls died
+    with a 400 after 10-45 seconds: the request arrived but its body never did, while the same
+    visitors' GETs all worked. A GET has no body to lose, and browsers can reuse the answer.
+    """
+    return _sparkline_rows([row_key.partition("||")[::2] for row_key in item], days, category_id)
+
+
+@router.post("/sparkline_batch")
+def sparkline_batch(payload: dict, category_id: int = 3):
+    """The old POST form of /sparklines, kept for pages that were open before 2026-12-17."""
+    raw_items = payload.get("items") or []
+    if not isinstance(raw_items, list):
+        raw_items = []
+    pairs = [(i.get("productId"), i.get("subTypeName")) for i in raw_items if isinstance(i, dict)]
+    return _sparkline_rows(pairs, payload.get("days", 90), category_id)
 
 
 def price_records(history: list) -> dict:

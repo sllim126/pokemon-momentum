@@ -92,7 +92,7 @@ and low, 1/3/5-year change). Searching a
 collector nickname ("moonbreon") shows a note above the results.
 
 Other endpoints: `/search` (top search box), `/universe` (opening a card from a link),
-`/health` ("Prices as of"), `/series` (price chart), `/sparkline_batch` (trend column),
+`/health` ("Prices as of"), `/series` (price chart), `/sparklines` (trend column),
 `/hold_check`, `/graded_prices`, `/card_details` (full card page), `/store_link`, `/set-logos.json` (which sets have a logo; the Sets view then shows the small copies
 in `images/logos/small/`, through `setLogoImg` in `app_common.js`).
 
