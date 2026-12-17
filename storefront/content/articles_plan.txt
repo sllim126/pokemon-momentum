@@ -3,7 +3,7 @@
 # and drops a line by itself once an article with that date exists in content/articles/.
 # Edit when the schedule changes (docs/blog_guide.md). Lines starting with # are ignored.
 2026-12-22 | The Biggest Single-Card Movers of 2026
-2026-12-26 | Do Prices Dip After Christmas?
+2026-12-27 | Do Prices Dip After Christmas?
 2026-12-29 | Sealed in 2026
 2026-12-31 | 2026 in Pokémon Cards
 2027-01-03 | Got Pokémon Cards for Christmas? What They're Worth and How to Spot a Fake

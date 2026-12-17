@@ -787,6 +787,10 @@ High Priority
   - [next] On 2027-01-05, when the Waifu Tax post publishes: link it from the Pokémon tax post
     (end of the trainer section: "gets its own post on January 5"). Not linked before then: a
     draft's direct URL shows the unfinished draft.
+  - [next] After-Christmas dip post, moved to Dec 27 (owner, 2026-12-15) so it can use this
+    year's Christmas Day (and if it's in by then, Dec 26) prices. On the morning of Dec 27: refresh
+    the numbers and turn the "As of December 11" section into what Christmas 2026 actually did,
+    compared with Dec 11 like 2024 and 2025. Then "publish it".
   - [next] Waifu basket (owner, 2026-12-14): the owner buys the Japanese cards listed in the
     Jan 5 post's "Putting my money where my mouth is" section (10 girls ~$133, 6 boys ~$34, Dec
     6-12 prices) the week of Dec 14 and brings the transactions. Then fill in the $__ cells
@@ -811,7 +815,7 @@ High Priority
     collection (back from April); Jan 17 top deck costs (gameplay 1, Limitless decklists priced
     with our data); Jan 22 Chinese card prices (back from April; PriceCharting history from
     mid-Oct 2026); Jan 24 card conditions explained (lead-in to the condition review); Jan 26
-    did prices dip after Christmas (follow-up to Dec 26); Jan 31 sets leaving print in 2027;
+    did prices dip after Christmas (follow-up to Dec 27); Jan 31 sets leaving print in 2027;
     Feb 7 cheapest decks that can win (gameplay 2); Feb 14 Valentine's couple cards under $10;
     Feb 21 do promos hold value; Feb 28 what bulk is worth; Mar 7 what rotation does to prices
     (gameplay 3); Mar 14 is Pikachu always the priciest; Mar 21 shipping a card safely and
@@ -929,7 +933,7 @@ High Priority
     (scheduled) · Dec 8 Best booster box deal, English and Japanese · Dec 10 Stocking stuffers under $10
     (scheduled) · Dec 12 Cards that sell for more in Japanese · Dec 15 The Pokémon tax (same
     rarity, different Pokémon; links to the Dec 12 post) · Dec 17 30th Celebration, three months in · Dec 19
-    What happens when a set goes out of print · Dec 22 Biggest single-card movers of 2026 · Dec 26 Do prices
+    What happens when a set goes out of print · Dec 22 Biggest single-card movers of 2026 · Dec 27 Do prices
     dip after Christmas? · Dec 29 Sealed in 2026 · Dec 31 2026 in Pokémon cards.
 - [owner] Barcodes (UPC/JAN) on the store's products: 0 of 47 have one, so the Google feed says
   `identifier_exists` no. Google matches products better with a GTIN; add each one on the
