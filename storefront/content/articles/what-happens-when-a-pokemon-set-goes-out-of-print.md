@@ -79,7 +79,7 @@ So, to answer the question: what happens?
 
 So what does cause more than a blip?
 
-## The thing that does move prices: a reprint
+## A reprint
 
 A reprint is the opposite, and it shows up fast. Destined Rivals (May 2025) was one of the hardest sets to find for a year. In the summer of 2026, [news of a reprint](https://cardgroove.com/blog/destined-rivals-reprints-august-2026) spread, and reprinted Elite Trainer Boxes turned up at Walmart:
 
