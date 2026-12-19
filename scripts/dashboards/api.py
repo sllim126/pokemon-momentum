@@ -771,8 +771,8 @@ app.include_router(budget_builders_router)
 
 
 # Set, card and sealed data: /group_signals, /group_series, /group_sparklines, /set_baskets,
-# /sealed_deals, /series, /card_details, /hold_check, /graded_prices, /sparklines,
-# /sparkline_batch (market_data_routes.py).
+# /sealed_deals, /series, /card_details, /hold_check, /graded_prices, /sparklines
+# (market_data_routes.py).
 app.include_router(market_data_routes_router)
 
 

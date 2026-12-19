@@ -17,7 +17,7 @@ public at market.poke6s.com), including the route files in `scripts/dashboards/`
 - `budget_builders.py`: `/budget_builder`, `/graded_budget_builder`;
 - `market_data_routes.py`: set, card and sealed data (`/group_signals`, `/group_series`,
   `/group_sparklines`, `/set_baskets`, `/sealed_deals`, `/series`, `/card_details`,
-  `/hold_check`, `/graded_prices`, `/sparklines`, `/sparkline_batch`);
+  `/hold_check`, `/graded_prices`, `/sparklines`);
 - `market_indexes.py`: `/index-overview-data`;
 - `insights_routes.py`: `/market_mood`, `/track_record`, `/releases`.
 
@@ -95,8 +95,7 @@ The public routes below are public for Pokemon (3 and 85) only until a game is p
 | `/track_record` | Market Stats > Track record | How each Discover list's daily top 25 (and the Budget Builder's default picks) did after 7, 14 and 30 days, next to all singles $5+ over the same days, a by-price split (under / over $40) with after-fees results (13% of the sale), and the latest picks at least 7 days old (so each has a result). Picks are recorded when the site starts (`record_daily_picks`, tracking database `list_pick_history`); rules in `scripts/dashboards/pick_tracker.py` |
 | `/releases` | Market Stats > Releases | Sets released in the last `days` (default 120) with card count, singles total, top card and average 7/30-day move; upcoming sets from TCGCSV (listed with a later date) and `scripts/common/upcoming_sets.json` (hand-kept, marked confirmed or reported) |
 | `/hold_check` | 6-Month Hold | Whether buying today could sell at a profit after a horizon |
-| `/sparklines?item=<productId>\|\|<printing>&item=...` | desktop lists, trend column | The last 90 days of prices for up to 50 products at once. A GET since 2026-12-17: as a POST about a third of the calls lost their body on the way and failed |
-| `/sparkline_batch` (POST) | pages opened before 2026-12-17 | Old form of `/sparklines`; delete once Grafana shows no calls |
+| `/sparklines?item=<productId>\|\|<printing>&item=...` | desktop lists, trend column | The last 90 days of prices for up to 50 products at once. A GET since 2026-12-17: as a POST about a third of the calls lost their body on the way and failed. The old POST `/sparkline_batch` was deleted 2026-12-19 |
 | `/store_link` | card page | The Poke6s store listing for a product, when in stock |
 | `/list_counts` | desktop menu | How many rows each list has (market lists for `product_kind`, Sets, Set values, Sealed Deals); computed once per 10 minutes |
 | `/sealed_deals` | Sealed Deals | Sealed products with pack counts and price per pack |

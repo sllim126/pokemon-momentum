@@ -1,4 +1,4 @@
-"""The small price charts in lists: GET /sparklines and its old POST form /sparkline_batch."""
+"""The small price charts in lists: GET /sparklines."""
 
 import unittest
 from unittest import mock
@@ -49,10 +49,9 @@ class SparklineTests(unittest.TestCase):
         self.assertEqual(self.get().json()["items"], {})
         self.assertEqual(self.get("x||Normal", "").json()["items"], {})
 
-    def test_the_old_post_form_gives_the_same_answer(self):
-        items = [{"productId": 1, "subTypeName": "Holofoil"}, {"productId": 2, "subTypeName": "Collector's Foil"}]
-        old = self.client.post("/sparkline_batch", json={"items": items, "days": 90})
-        self.assertEqual(old.json(), self.get("1||Holofoil", "2||Collector's Foil").json())
+    def test_the_old_post_form_is_gone(self):
+        # Deleted 2026-12-19 once Prometheus showed no calls for a day.
+        self.assertIn(self.client.post("/sparkline_batch", json={"items": []}).status_code, (404, 405))
 
 
 if __name__ == "__main__":

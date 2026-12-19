@@ -1,6 +1,6 @@
 """Sparkline snapshot: the last 365 days of prices for every printing, as one JSON list.
 
-Lets the trend lines in tables (/sparkline_batch) load without scanning price history.
+Lets the trend lines in tables (/sparklines) load without scanning price history.
 """
 
 import argparse
