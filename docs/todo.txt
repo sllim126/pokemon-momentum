@@ -45,6 +45,38 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-19 Black Friday on TCGplayer finished (owner): unsold cards stay listed (steady sales
+  since, lower volume). Whether to list the held higher-priced cards or sell them locally is in the
+  business to-do (poke6s-books), not here.
+- 2026-12-19 Art-form post: the two other binder-cover artists never replied; closed (owner). Only
+  Saku's cover is used, with credit.
+- 2026-12-19 Phone app stage 1 (1.1 Deal Checker, 1.2 card view, 1.3 My lists, 1.4 Research,
+  1.5 Buy and Learn) and stage 2 layouts accepted by the owner after seven weeks of daily use.
+- 2026-12-19 Deleted the Nov 5 pre-cleanup database copy (13 GB) and data/backups/retired_2026-11-05
+  (2.2 GB), owner's OK; six weeks without needing them.
+- 2026-12-19 Removed from this list (owner): home-lab environment items don't belong in the website
+  todo (PBS guest backups, UniFi access points, DMARC, the Tailscale Grafana address); Grafana alerts to Discord: no.
+- 2026-12-19 Home-lab environment items (12) moved out of this list (owner): they belong with
+  ISI-Knowledge, through the Grafana handover.
+- 2026-12-19 Store ideas reviewed (owner): side-loading holders, bulk lots by set and the two
+  products not on the store moved to the business to-do (poke6s-books); admin over Tailscale and
+  bulk on TCGplayer dropped; photos under 600 px folded into the "find real pictures" task.
+- 2026-12-19 Market and future ideas reviewed (owner): Discord stat command and keyboard shortcuts
+  dropped; four small fixes moved from idea to planned (1366 px clip, FastAPI start-up warning,
+  Monday refresh stopping the site, tags/merge 500); shared LISTS merged into the shared frontend
+  code item; the tcgquant and pokepastor review notes moved to docs/private/ as reference.
+- 2026-12-19 Todo review, closed as done or replaced:
+  - TCGCSV Discord #development notes (read to 2026-11-16) archived to docs/private/ (owner).
+  - Visitors dashboard counts poke6s.com's real visitors (300-860 a day since it went public on 2026-11-11).
+  - First-load speed re-checked after real use (load-time check 2026-12-14; search and trend lines fixed 2026-12-17).
+  - Seeding TCGCSV archive torrents: running since 2026-11-02 (see the torrents item).
+  - TCGCSV product list ships inside every torrent since 2026-11-17.
+  - Old "mobile interface testing" item: replaced by the new phone app's own checks.
+  - Contact address decision recorded: admin@poke6s.com stays (help@ needs only an alias and STOREFRONT_CONTACT_EMAIL).
+- 2026-12-19 Search speed checked in Prometheus two days after the 2026-12-17 change: median
+  1.8 s -> 0.1 s, 95th percentile 3.5 s -> 2.0 s.
+- 2026-12-19 Todo tidy: removed finished blog items (Part 2 links to the art-form post; the
+  Japanese premium post went live Dec 12 and 30th Celebration Dec 17, now with a cover chart).
 - 2026-12-19 "The Biggest Single-Card Movers of 2026" approved and scheduled for Dec 22: Dec 5-18
   prices, owner's notes, Jan/July/Dec columns, $5/$10/$20 table. The S&P 500 comparison became its
   own Jan 7 draft.
@@ -745,57 +777,14 @@ Recently Completed
 High Priority
 -------------
 
-- [in progress] Black Friday on TCGplayer (Cyber Weekend 9 AM New York Nov 28 to 11 PM New York
-  Dec 1; buyers get 10% store credit). Live 2026-11-27: the TCGplayer store now lists only 73
-  SKUs (76 cards, every one $1 or more), priced at market +5% with My Store Price equal to the
-  marketplace price (the Pro store channel rejects imports without it). How it got there:
-  - The owner pulled the sale cards from the binder with a checklist artifact (found, missing,
-    keep, condition, add-a-card) and added cards that weren't on the list. SKUs for new cards came
-    from a full-catalog Pricing export ("My Inventory Only" unchecked).
-  - Kept back (data/black_friday/hold_101826.csv, 28 rows): cards still climbing (Ditto Delta,
-    Vulpix EX, Haunter, Bulbasaur SM198, Mawile EX, Garchomp C LV.X, Fossil Researcher, Darkrai
-    DP52, Dedenne LT RH, Jigglypuff XY RH), cards below cost after fees (owner never sells at a
-    loss) and two unidentified Fire Energies.
-  - Everything else (2,267 SKUs, 6,800 bulk cards, English, Japanese and Magic) was set to 0 with
-    an "Add to Quantity" import. The owner is not relisting the bulk (2026-11-27); the restore
-    file data/black_friday/restore_bulk_after_sale_2026-12-02.csv exists only as a record.
-  Files (not committed): data/black_friday/black_friday_upload_2026-11-27.csv (63 rows),
-  black_friday_reprice_existing_2026-11-27.csv (10 older listings), remove_bulk_for_sale_2026-11-27.csv.
-  TCGplayer import notes: imports land in Staged, then "Move To Live"; quantity changes only
-  through "Add to Quantity" (negative removes; "Total Quantity" is ignored); a staged import
-  can stack on an earlier staged one, so check +/- Qty before moving live.
-  Next: [owner] ship orders as they come and pull sold cards from the binder; no MassPrice run
-  (Charmeleon Delta is priced by hand above market, keep it out of any rule). After Dec 1,
-  decide what to do with unsold cards and record the weekend's sales in the books.
 - [next] Blog posts, 2–3 a week to the end of 2026 (owner, 2026-11-20). Draft each one a few
   days ahead from fresh data as `draft: true`, no images unless asked; the owner proofreads
   and adds their own voice before it goes live (set `draft: false` + the date to schedule it).
   Graded prices from PriceCharting must link back to PriceCharting. Swap a topic if the data
   turns out boring.
   - "Master Sets, Part 2" published 2026-11-21 (charts re-rendered without titles).
-  - [next] On or after Dec 4, once "Master Sets Have Become an Art Form" is live: add a link to
-    it at the end of Part 2 (not before: a scheduled post's page says "Scheduled" to readers).
   - How to write and publish one (any agent): `docs/blog_guide.md`.
-  - [waiting] Art-form post: owner asked three binder-cover artists on Instagram for permission
-    to show their covers (2026-11-25; the post goes out Dec 4 either way). Card Binder Ideas' gallery is linked, but its covers belong
-    to the collectors who made them, so nothing is copied without the artist's written OK; then
-    store the picture (git-ignored) and credit the artist with a link to their post.
-    2026-11-26: Saku (@saku.vault) said yes; their Jirachi cover is in the post with a credit
-    line (image cropped from their own Instagram post, not Card Binder Ideas' watermarked copy).
-    Two invites still open.
-  - [next] 30th Celebration post (`30th-celebration-three-months-in.md`, Dec 17,
-    moved from Dec 10 on 2026-12-02 so it lands at the full three-month mark): drafted 2026-11-26
-    from Nov 25 prices on `blog/30th-celebration-three-months`. Refresh every number before it
-    goes live. Owner's "why it fell" reasons and the RGB Mew description are in (2026-11-27);
-    owner is reviewing the text.
-  - [next] Japanese premium post (`which-pokemon-cards-sell-for-more-in-japanese.md`, Dec 12,
-    moved from Dec 10 on 2026-12-09):
-    drafted 2026-11-30 from Nov 29 prices, on main as a draft. English SV/Mega sets matched to
-    their Japanese source sets (SIR↔SAR, IR↔AR by name; the set map is in the chat only, so
-    rebuild it from group release dates when refreshing). Refresh every number before it goes
-    live (re-run the matching: 224 SIR pairs now, not 226). Owner wrote the "Why?" section; gold
-    cards, PSA's English Mega Hyper Rare grading halt (2026-11-25) and a top-10 table added 2026-12-02.
-  - [next] Before each December draft goes live (17, 19, 22, 26, 29, 31): refresh its numbers,
+  - [next] Before each remaining December draft goes live (27, 29, 31): refresh its numbers,
     then "publish it". The 2026 movers draft's +7% (Jan 1-14 vs Dec 5-18 medians) and the year
     review's +13% (mid-month snapshot) measure singles differently; make them match when refreshing.
   - [watching] Market price boxes: scripts/build_storefront_market_reference.py used to read
@@ -1003,7 +992,7 @@ High Priority
 - [owner] Sell to Poke6s pages (live 2026-12-01, see Recently Completed): check whether Utah's
   secondhand-dealer law (buying used goods from the public) covers trading cards and needs seller
   ID or records. Test requests of both kinds sent and answered 2026-12-01 (owner).
-- [in progress] TCGCSV archive torrents (owner, 2026-11-02): 2024 and 2025 posted in the TCGCSV
+- [watching] TCGCSV archive torrents (owner, 2026-11-02): 2024 and 2025 posted in the TCGCSV
   Discord's #useful-shares on 2026-11-02 (CptSpaceToaster OK'd it; take them down if he ever
   asks), seeding from the owner's qBittorrent (runbook "TCGCSV archive torrents"). Outside
   download confirmed after the UniFi port forward (TCP/UDP 2191 to the seeder) was fixed.
@@ -1020,11 +1009,6 @@ High Priority
   Crontab line installed 2026-11-25. First run 2026-12-02 failed at 0%: qBittorrent adds
   torrents stopped; fixed the same day (the job checks and starts them), and November was
   published and emailed. [owner] Paste the emailed post into #useful-shares.
-- [owner] PBS: four guests haven't been backed up in 43 to 85 days (2026-11-09): 122
-  Linux-MInt, 112 SophosXG, 115 YNAB, 113 Windows-11-1. Add them to the nightly threeTB job, or
-  accept it (the "Stalest backup" tile stays red until then). Also decide whether to prune the
-  20 backup groups of deleted or retyped guests, mostly in sixTB, and delete the unused
-  admin@pbs!Grafana token (it has no permissions).
 
 Storefront (poke6s.com)
 -----------------------
@@ -1037,8 +1021,6 @@ Tunnel; the domain remains registered after the Squarespace website plan ended.
 - [owner] Google Business Profile ("Poke6s, llc"): confirm the business details (Google's
   "Action Required" email, 2026-10-22: hours, phone, website https://poke6s.com) and add a few
   photos (sealed stock, packing). The review request emails are built (Recently Completed).
-- [idea] Show the Google star rating on poke6s.com once there are a few reviews (from the
-  profile, not a paid widget).
 - [done 2026-11-11, not needed: the new store launched catalog-only] Owner, before 2026-11-14: domain forwarding stopgap (plan decision D5) (the Squarespace
   website plan is cancelled, ending 2026-11-14, confirmed 2026-10-31); no final products export needed (owner, 2026-11-05: no new products; the
   2026-10-31 export is the last). Products, orders and customers/subscribers were exported 2026-10-31; page text, blog
@@ -1147,9 +1129,6 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
     the store / move into the admin / retire, plus what one domain does to sign-in, links and
     search ranking (old URLs need redirects). Decide this before step 9b: on one domain, one
     account is much simpler.
-  - [idea] The admin is home-network only. Tailscale is already on the server, so reaching it
-    away from home later would need only binding it to the Tailscale address too and allowing
-    that range in refuse_reason(). Not without the owner asking.
 - [in progress] Phase 5, Poke6s binders (plan "Phase 5": done-when list and the owner's
   decisions of 2026-12-04). Branch `storefront/phase5-binders`, worktree
   /home/adam/worktrees/phase5-binders. Merged and deployed to poke6s.com 2026-12-04 (fbcb684), with
@@ -1209,9 +1188,6 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
   Not needed to finish Phase 5.
 - [idea] Binder accessories after Phase 5 (owner, 2026-12-04: not in this phase): era-code spine
   tags or keychains, custom zipper pulls, a deep storage shelf that fits 12-pocket binders.
-- [idea] Photos still under 600 px: H24 Poke Ball tin (500) and Knock Out Tyranitar/Vivillon (588)
-  are TCGplayer's largest; hidden JP-151-BOX, JP-SHINY-BOX (475) and ENG-MEGA-PACK (646) have no
-  TCGplayer ID. Replace with own photos when handy (admin product page -> Photos).
 - [waiting] Phase 6, video and voice (plan "Phase 6"). YouTube videos as companions to articles
   (owner, 2026-11-30): each video goes near
   the top of its matching post, and the YouTube description links back to the post. Build when the
@@ -1244,38 +1220,18 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
   links only the penny sleeves (owner, 2026-12-09).
 - [idea] Supplier calculator: show the most you can pay to break even and to hit the target
   margin.
-- [idea] Side-loading rigid holders as a store accessory (owner, 2026-12-04/05). A'class (Japan)
-  "UV Cut Side Loader": rigid PVC, opens on the long side, UV-blocking, 10 per pack. Regular
-  (inside 68 x 93 mm) holds a sleeved Pokemon card; Mini (inside 63.5 x 91 mm) holds small cards
-  such as KPDH. Use: inside toploader binders, the opening faces the pocket's closed side, so the
-  card is fully enclosed. No US brand found (BCW and Ultra Pro make none); US resale is about
-  $20 per 10 Mini and $34 per 10 Regular. Steps: measure the Mini on hand (outside size and
-  thickness) and check it in the toploader binders; ask the Japan supplier for a few packs of
-  both sizes as a test; landed cost before pricing. A logo version from a Chinese factory
-  (about 1,000-piece minimum, maybe a new mould) only if the test sells, and only with the
-  owner's OK on the cost.
 - [idea] Storefront: a shelf / box / binder-page location for each stock item, to find it
   quickly when it sells.
-- [idea] Tighten DMARC from p=none to p=quarantine once a few weeks of mail all pass.
 - [idea] Live parcel tracking on the order page (owner, 2026-11-12): show the carrier's latest
   status ("In transit, Salt Lake City") instead of only linking out. USPS, UPS and FedEx each
   have a free developer API (USPS: developers.usps.com, OAuth client; UPS and FedEx: developer
   accounts with keys), so it's three integrations, keys in .env, and a cache so pages don't call
   the carriers on every view. Worth it once there's order volume. Today the email and order
   page link to the carrier's own tracking page.
-- [idea] Contact address stays admin@poke6s.com (owner, 2026-11-12: help@ or admin@ both fine).
-  To switch to help@: add it as an alias in Microsoft 365, set STOREFRONT_CONTACT_EMAIL.
 - [watching] Binder Art Maker (poke6s.com/binder-art since 2026-11-20; on the market site from
   2026-10-21). Fix bug reports as they come in.
   Ideas if visitors ask: upload their own logo or text; a card-back design. Japanese set logos
   aren't in images/logos yet.
-- [idea] Bulk lots of "known" cards by set (owner, 2026-12-01), in place of the retired
-  ENG-BORING-PACK: list lots of named bulk cards from specific sets (for example "20 Paldea
-  Evolved commons and uncommons"), so buyers know what they get. Decide lot sizes, which sets,
-  and whether they sell on poke6s.com, TCGplayer or both.
-- [idea] Bulk on TCGplayer (owner, 2026-10-19): bulk wasn't selling at market prices. On
-  2026-11-27 the owner took all bulk off TCGplayer and will not relist it; if it comes back, look
-  at selling it as lots rather than singles.
 
 Store review 2026-11-11 (for the owner to go through tonight). Whole storefront, public and
 backend; market site not included. How to reproduce each one: docs/private/security_review_2026-11-11.md
@@ -1306,7 +1262,6 @@ Live now:
       ~$103 market; averaging all three would break even at about $98.99.
     - Mega Charizard (ENG-MCHARIZARDex-PC) shown 2026-11-19 at $195.99 once the owner confirmed
       it is the Mega Charizard X ex Premium Collection in the books.
-  - [idea] Not on the store at all: Prismatic Evolutions bundle (1), Treasure chest tin (1).
   - Packs kept off the store on purpose (owner keeps one complete art set of each): Phantasmal
     Flames, Mega Evolution, Journey Together, Pitch Black, Chaos Rising (4 each), plus one
     Destined Rivals and one Perfect Order set. Silver Tempest packs aren't an art set; all loose.
@@ -1346,16 +1301,17 @@ Required before checkout goes live:
 Market Site: Lists, Research and Data
 -------------------------------------
 
-- [next] Check the /search times in Prometheus a few days after the 2026-12-17 speed-up (before:
-  median 1.8 s, 95th percentile 3.5 s over 7 days).
 - [idea] Typo searches still take about 0.5 s, 3 s at worst: the comparison is plain Python
   (difflib in catalog_routes.search) and is what's left of the time.
 - [waiting] Phone home screen: the owner saw the 2nd "Recently checked" row blank on their phone
   (2026-12-19). Not reproduced in an emulated iPhone (Chromium); every save path stores a name.
   Parked until someone else reports it; then get a screenshot and the card it opens.
-- [idea] Other slow spots from the same 7 days: /list_counts 2.5-6 s when its 10-minute cache is empty (runs after the list is
+- [idea] Slow spots (2026-12-17): /list_counts 2.5-6 s when its 10-minute cache is empty (runs after the list is
   shown, so it delays only the menu counts); /group_series and /group_products median about
   1.4-1.7 s. Everything else the apps load on start answers in under 1 s; page HTML in 25 ms.
+  - From 2026-11: Sealed Deals takes ~0.5 s (it works out pack prices for every
+    sealed product per request; could be a nightly snapshot), Set Strength ~0.12 s, and Under
+    the Radar ~3 s while the feed is short after the data gap (ends on its own).
 - [waiting] Add Disney / Ravensburger to poke6s.com/market-terms when Lorcana goes public
   (it is admin-only today).
 - [idea] Releases page: each product type's "typical cheapest window" after release, from the
@@ -1368,7 +1324,7 @@ Market Site: Lists, Research and Data
   2026-11-09).
 - [idea] Japanese indexes for older eras (only jp_pokemon100 and jp_sv100 exist).
 - [idea] An "Overheated / watch for exit" list: cards that rose too far, too fast.
-- [idea] Simplified Chinese cards as a third market, via the PikaQian API
+- [idea] Later (PriceCharting already gives Chinese prices since 2026-12-13): Simplified Chinese cards as a third market, via the PikaQian API
   (https://pikaqian.com/docs/). Owner, 2026-11-09: keep in mind; Chinese product is slowly
   getting easier to buy and more popular in the US. Checked 2026-11-09: 60+ Simplified Chinese
   sets (Sun & Moon to Mega Evolution), 13,000+ cards; prices from eBay sales of the Chinese
@@ -1379,7 +1335,7 @@ Market Site: Lists, Research and Data
   display rights aren't stated on the docs or pricing pages.
 - [idea] Track record: also record the Japanese lists' Budget Builder and the Graded Budget
   Builder (scored on PriceCharting history). Only raw English budget picks are scored today.
-- [idea] Desktop card column at 1366 px: when a card has "Our TCGplayer store", the action bar
+- [planned] Desktop card column at 1366 px: when a card has "Our TCGplayer store", the action bar
   is wider than the column and "Full data" is clipped (seen 2026-11-06, also on main).
 - [planned] Track record: a downloadable CSV of every scored pick (date, list, card, entry and
   day-30 price, return, after-fees return), free to reuse with credit. Owner agreed 2026-11-07;
@@ -1391,9 +1347,9 @@ Market Site: Lists, Research and Data
 - [planned] Track record: "how much of the move comes early", the share of a pick's 30-day move
   already made by day 7 and day 14. Needs scored picks first (from 2026-12-05). Owner agreed
   2026-11-07.
-- [idea] FastAPI warns that `@app.on_event("startup")` (api.py, Track record start-up job) is
+- [planned] FastAPI warns that `@app.on_event("startup")` (api.py, Track record start-up job) is
   deprecated; moving to a lifespan handler means passing it when `app` is created.
-- [idea] Market site: the Monday 11:00 UTC placeholder refresh
+- [planned] Market site: the Monday 11:00 UTC placeholder refresh
   (run_metadata_placeholder_refresh_host.sh) still stops the site while it writes; it could use
   the same copy and swap as the nightly update. A friendly "updating, back in a minute" page
   for the rare stops (deploys, restarts) would need a Caddy change on 192.168.1.30, which is
@@ -1401,18 +1357,25 @@ Market Site: Lists, Research and Data
 - [done 2026-11-20] Host `.venv` rebuilt on Python 3.14 (the system Python had moved from
   3.12): requirements.txt plus playwright 1.63.0, beautifulsoup4, pillow, pyyaml, psutil;
   DuckDB stays 1.5.4. Screenshot checks work again. The old one was deleted the same day.
-- [planned] Touchscreen and iPad pass (owner, 2026-10-21; the Nov 1 date passed, no new date). Use the
+- [planned] Touchscreen, iPad and user testing pass (owner, 2026-10-21; the Nov 1 date passed, no new date). Use the
   desktop app and the desktop pages on an iPad (1024 and 1180 px wide, portrait and landscape)
   and a touchscreen laptop: things that only work on hover (tooltips, menus, chart readouts),
   tap targets under ~40 px, drag and pinch (Binder Art preview, charts), and whether iPads
   should get the desktop app or the mobile page (today they get mobile; see "iPad: a
   dedicated analysis layout" under Parked). Write each finding here as its own item.
   Done so far: iPad-portrait widths fold the list menu into a "Lists" button (2026-10-22).
-- [in progress] Graded Budget Builder (Beta), live 2026-11-05 on desktop and phone (owner: "just
-  for fun, not advice"). PriceCharting history starts 2026-10-09 (22 days on 2026-11-05), so the
-  trend window is under 30 days until mid-November. Next: review the picks once a full month of
-  history exists; maybe BGS/CGC/SGC 10s (columns exist); drop "(Beta)" when the owner is happy.
-  Rules: every price links to PriceCharting; never assume higher grade = higher price.
+  - User testing (merged in 2026-12-19): Touch
+    laptops get the desktop app (phones and tablets get the mobile page), and several things there
+    rely on a mouse: double-click a picture for the full card page (the "Full data" button is the
+    touch alternative), hover-only details (loose-pack breakdown on Sealed Deals, cross date on
+    Consistent Movers, set-value tips). Ask a few Discord members to try set tasks ("find a card's
+    graded price", "compare a box with loose packs") and note where they get stuck. Open question
+    from the same chat: should browser Back also step through lists and sets (today only the full
+    card page adds a history entry)? Decide after testing.
+- [next] Graded Budget Builder: drop "(Beta)" from its name on desktop and phone (owner,
+  2026-12-19; live since 2026-11-05, PriceCharting history now over two months). Keep "just for
+  fun, not advice". Maybe later: BGS/CGC/SGC 10s (columns exist). Rules: every price links to
+  PriceCharting; never assume higher grade = higher price.
 - [planned] Graded market indexes (admin-only, built 2026-12-03 on branch
   `feature/graded-index`, see Recently Completed): owner to look them over (Market Stats →
   Indexes, "Graded (admin only)" at the bottom, signed in), then decide whether to publish
@@ -1428,20 +1391,9 @@ Market Site: Lists, Research and Data
   rule doesn't explain (one-off big moves or reshuffle days?). Look when there's time.
 - [idea] Save each list's cards every night (a small table), so the next rule change can be
   judged on how the listed cards actually moved, not just on today's data.
-- [planned] Speed follow-ups: Sealed Deals takes ~0.5 s (it works out pack prices for every
-  sealed product per request; could be a nightly snapshot), Set Strength ~0.12 s, and Under
-  the Radar ~3 s while the feed is short after the data gap (ends on its own).
 - [planned] Move the desktop app's browser checks into the repository. Playwright scripts
   were written during development but only lived in a temporary folder; add them under
   `tests/` with instructions for running them.
-- [idea] User testing of the desktop app, including touch screens (owner, 2026-10-21). Touch
-  laptops get the desktop app (phones and tablets get the mobile page), and several things there
-  rely on a mouse: double-click a picture for the full card page (the "Full data" button is the
-  touch alternative), hover-only details (loose-pack breakdown on Sealed Deals, cross date on
-  Consistent Movers, set-value tips). Ask a few Discord members to try set tasks ("find a card's
-  graded price", "compare a box with loose packs") and note where they get stuck. Open question
-  from the same chat: should browser Back also step through lists and sets (today only the full
-  card page adds a history entry)? Decide after testing.
 - [idea] Weekly Discord posts follow-ups: Japanese picks too; group Whole-set Dips by set; skip
   odd-sale spikes once the odd-sale cleanup exists (today the spotlight needs 6+ price changes
   and under +100% in 30 days, and skips sealed product and Energy cards).
@@ -1474,7 +1426,8 @@ Mobile App
 New mobile app (owner, 2026-10-21). Plan: `docs/mobile_app_plan.md`. The phone site now uses
 `scripts/dashboards/mobile_app.html` at `/`, `/mobile` and `/m-next`, in the desktop app's look,
 fluid from phone portrait to tablet landscape. Stages: 1 rebuild (steps 1.1-1.6), 2 bigger
-screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
+screens, 3 refine, 4 camera/OCR. Stages 1 and 2 are done (owner, 2026-12-19); camera/OCR
+is not built yet ("Card scanning" below).
 
 - Owner decisions (2026-10-24/25, details in `docs/mobile_app_plan.md`): public feedback stays
   on Discord while the owner has private in-app review notes; no Alerts & Targets for now; Time
@@ -1482,45 +1435,8 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
   unless called earlier. **Switched early on 2026-10-31** (owner): phones get the app at `/`,
   `/mobile` and `/dashboard`; the old page was deleted after a backup tag. Steps 1.2-1.5 are
   live and await the owner checks below.
-- [waiting] Owner: try `/m-next` on the phone in portrait and landscape after each step; decide
-  iPad routing during stage 2.
-- [in progress] 1.1 Framework and Deal Checker (2026-10-21/22): "Check a card" home screen
-  (big search, recently checked on this phone), Deal Checker on the card screen (asking price,
-  To keep / To resell, verdict, "pay up to", spike / falling / few-sales warnings, other
-  printings), chart, 6-Month Hold for the typed price, TCGplayer link; menu with the nine
-  Discover lists; phone Back closes the card and the menu. Rules in
-  `docs/mobile_app_plan.md`. Checked with Playwright on iPhone 13 Pro Max and iPad Pro 11.
-  Waiting on the owner's phone check (owner said 2026-10-22 that the first version didn't
-  answer "is this a good buy?"; this one leads with that).
-- [waiting] 1.2 Rest of the card view, built 2026-10-31 and live: Graded prices (PriceCharting,
-  linked back), Your targets and Stats (collapsible), Save to a list (same storage and account
-  sync as desktop; a test keeps the keys equal), Our store button. Checked on iPhone 13 Pro
-  Max and iPad Pro 11 landscape. Waiting on the owner's phone check.
-- [waiting] 1.3 My lists, sign-in and tab bar, built 2026-10-31 and live: All saved, Buy List,
-  Watchlist, Favorites, Needs Review (same lists as desktop, from /tracking/items/resolve) with
-  a market-value / target summary and target badges; the menu's Account section shows who is
-  signed in (Google sign-in on the Account page merges this phone's saves); phones in portrait
-  get a bottom tab bar (Check / Discover / My lists / Menu), hidden on the card screen and from
-  700 px. Checked on iPhone 13 Pro Max, iPhone SE, phone landscape and iPad Pro 11. Waiting on
-  the owner's phone check.
-- [waiting] 1.4 Research, built 2026-10-31 and live: Sets (filter, era, sort; set logos) → one
-  set (whole-set chart since release, rarity filter, cards), Pokémon (type a name: every
-  printing), Market Stats with Indexes → one index (chart, its cards) and Set values (full set
-  cost, top hit) → one set. A set or index has its own history entry, so the phone's Back
-  returns to the list; links use desktop's parameters (set=, filter=, q=, era=, index=). Old
-  `?tab=group_products&group_id=` / `browse_species` / `group_signals` links open these views,
-  so phones never get dashboard.html now. Waiting on the owner's phone check.
 - [idea] 1.4 follow-up: header search results for a set (if search ever returns sets) should
   open the set view; today search returns products only.
-- [waiting] 1.5 Buy and Learn, built 2026-10-31 and live: Sealed Deals (vs loose packs, product
-  type filter, price per pack), Budget Builder (presets, amount, cards, per set, rarity, "I have
-  this, swap it", spent/left summary), How it works (phone wording). Pokémon gets name
-  suggestions. Waiting on the owner's phone check.
-- [planned] Stage 2: tune two-pane layouts for phone landscape (fold the scope bar into the
-  header to save height) and tablets; decide iPad routing.
-- [idea] Share the list definitions (LISTS) between desktop_home.html and mobile_app.html in
-  one script file, so a new list only needs adding once. Today they are copied; a test
-  (`test_new_mobile_app_lists_match_desktop_lists`) checks the phone keys exist on desktop.
 - [planned] Phone app conveniences the old phone page had (owner, 2026-10-27; confirmed
   2026-11-09). Copy the behaviour from `mobile_dashboard.html` in git tag
   `backup/before-mobile-cleanup-2026-10-31`:
@@ -1529,13 +1445,11 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
     the old page pulled down);
   - Quick Buy Targets: the 95% / 90% / ... / 60% of market ladder next to the Deal Checker's
     "pay up to".
-- [parked] Phone charts: the desktop's five date labels and January 1 year lines (desktop
-  2026-11-05, `drawChart` in desktop_home.html). Owner: hold off on the phone for now.
-- [planned] Mobile interface testing (owner, 2026-10-21): now part of the new mobile app
-  (see "New mobile app" above). Test `/m-next` on real phones after each step instead of the
-  old `/mobile`, which is being replaced; known old-page issues are under "Parked: Mobile
-  and Admin".
-- [planned] Card scanning (owner, 2026-10-21; was "Camera / photo card lookup" under Deferred):
+- [planned] Phone charts: the desktop's five date labels and January 1 year lines (desktop
+  2026-11-05, `drawChart` in desktop_home.html). Owner, 2026-12-19: yes, add them (without
+  years the long ranges are just scribbles: "All" shows Feb 10 · Nov 25 · Dec 18).
+- [planned] Card scanning (owner, 2026-10-21; was "Camera / photo card lookup" under Deferred; not
+  built yet as of 2026-12-19):
   take a photo or use the camera to identify a card and open it in the app. Agree the approach
   with the owner before building. Likely first version: read the collector number (e.g.
   "123/191") and the name at the bottom of the card with OCR in the browser (tesseract.js is
@@ -1550,43 +1464,6 @@ TCGCSV
 - [idea] Switch the daily price fetch (~1,900 per-group requests) to TCGCSV's one archive file
   per day, which is lighter on TCGCSV, and retire the other-games collector then (step 5 of the
   closed offsite-copy plan, 2026-10-19). Confirm with TCGCSV first.
-- [planned] TCGCSV product list inside the torrents (owner, 2026-11-11 and 11-17): binaryalias
-  asked for it; CptSpaceToaster said go ahead; the owner promised it "in the next monthly
-  archive". Done in the builder 2026-11-17: every new torrent carries
-  `tcgcsv-products-<date>.tar.xz` (~32 MB) from the catalogue crawl, plus a README section. The
-  2026 Jan-Oct torrent has it. Keep the crawl's monthly refresh going so each month's copy is fresh.
-- [waiting] TCGCSV Discord #development, read up to 2026-11-16 (owner's screenshots,
-  2026-11-17). What matters to us:
-  - CptSpaceToaster's hosting costs are real: 120M+ requests and 10 TB+ a month, and the
-    archive's return added ~80 GB on day one (~$200/month if sustained). He bans people who
-    pull the whole archive more than once; "download each archive file once" is the rule. We
-    do exactly that, and the torrents take load off him.
-  - Decided 2026-11-17: keep our downloads as they are (no switch); help through torrents instead.
-    Was: switch our daily prices to the one archive file a day (step 5 of the
-    archive plan above)? It would replace ~1,900 per-group requests a night with 1. Catch: the
-    archive file appears later than the per-group files (the Nov 14 and 15 files arrived by
-    Nov 16 21:30 UTC), so the site's prices would run about a day behind. Not started.
-  - Owner decision: support TCGCSV on Patreon (patreon.com/TCGCSV, from $1/month; a new cost,
-    so the owner's call). Free alternative: his affiliate link,
-    `https://partner.tcgplayer.com/tcgcsv?u=<URL-encoded TCGplayer product URL>` or the short
-    `https://cpt.tcgcsv.com/{code}`. Our TCGplayer links carry our own affiliate code, so only
-    use his where we don't already earn (e.g. a "data from TCGCSV" credit link).
-  - He may add a `tcgcsv_affiliate_url` field to product JSON (alongside `url`, never replacing
-    it). If it shows up, our product parsing should ignore unknown fields (it does today).
-  - "Market price" covers every condition (new cards ~NM/LP, old cards ~MP/HP/Damaged). The
-    site already says so (desktop "About these prices" and the legal footer); nothing to do.
-  - Pikaqian (https://pikaqian.com/docs/) was recommended on 2026-11-05 as a faster, more
-    accurate Pokemon set-list source. [idea] Look at it (terms, cost) before building more
-    set-metadata cleanup of our own.
-  Next read: from 2026-11-16 (JerryTap, 12:42 PM).
-- [idea] Help TCGCSV by seeding a torrent of the price archive (owner offered in the TCGCSV
-  Discord #development, 2026-10-19; CptSpaceToaster can't torrent and said "hopefully some
-  enterprising folks" would). Archive is about 1 GB, all categories, prices only. Before
-  committing: get CptSpaceToaster's OK on terms (TCGCSV shares TCGplayer data with TCGplayer's
-  permission; a mirror should stay within that), check upload caps on the home connection, and
-  note the home IP can change after outages. Our own daily TCGCSV load is ~1,900 requests
-  (Pokemon 220 + Japanese 461 groups, Magic 456, Yu-Gi-Oh 658, One Piece 87, Lorcana 21), well
-  under the 10,000/day limit in the new usage guidelines.
 
 Home Lab and Grafana
 --------------------
@@ -1598,39 +1475,11 @@ runbook section "Monitoring".
   2026-11-09 in the private ISI-Knowledge repo (scripts/monitoring/today/); the owner runs its
   install.sh (sudo: Infinity plugin, a 127.0.0.1-only feed service, a cron line). Chat review
   steps: AGENTS.md, "Reviewing past chats".
-- [parked] PBS disk /dev/sdc (WD Blue 6 TB, serial WD-WX21DA5FN43K) is failing: 2,100 pending
-  and 152 uncorrectable sectors (2026-11-09; unchanged 2026-11-10). Owner, 2026-11-11: known and
-  ignored on purpose. Its pool isn't used and holds nothing needed; backups and other machines
-  are not at risk. It just hasn't been pulled yet. Its red row in Grafana's SMART table is expected.
-- [owner] Updates, checked 2026-11-14: PBS (.72) 205 waiting (about 58 from Debian security,
-  52 from Proxmox); Slowheim (.187) 47; OMV 0; this host 0 (2 held back: VS Code, Tailscale) but
-  it needs a reboot: it runs kernel 5.15.0-143 while 6.8.0-149 and a new libc6 are installed.
-  Rebooting this host stops the sites, the store and Grafana for a few minutes. The Proxmox
-  nodes are unknown: the read-only token can't list updates (Proxmox wants Sys.Modify for that;
-  don't grant it). Check them in the Proxmox UI (node > Updates).
-- [idea] An "Updates" table on Home lab: Servers, one row per machine (updates waiting, security
-  updates, reboot needed). The data is already collected for PBS, OMV and this host, and
-  Slowheim's own Prometheus has it. The Proxmox nodes need node-exporter first (see below).
-- [idea] SMART for the three Proxmox nodes: they don't run node-exporter yet. Install it
-  (apt), add them to nodes.yml, then run the SMART installer on each.
-- [idea] Internet speed test once a day (one small container), if wanted.
-- [idea] Slowheim: /opt/valheim-private/server.log isn't in logrotate (7 MB since 2026-09-22).
-- [waiting] Slowheim's disk is 93% full (3.9 GB free of 56 GB, 2026-11-09). Most of it is the
-  rolling world snapshots (19 GB, /opt/valheim-backups/rolling/; pruning works, but they grow
-  with the world). Owner to choose: grow the VM disk in Proxmox, or keep fewer hourly
-  snapshots (168 -> 72 frees about 6.5 GB). The Slowheim dashboard's Disk used gauge shows it.
-- [idea] OMV ran at 88% CPU and 83% memory on 2026-11-06 (worth a look).
 - [idea] Grafana loads the dashboards straight from this working checkout, so switching the
   checkout to a branch without `deploy/monitoring/grafana/homelab/` (anything older than
   2026-11-05) makes the Home lab dashboards vanish until switched back. Consider having
   install.sh copy the JSON to /var/lib/grafana/dashboards/ instead, as the private ISI
   dashboards already do.
-- [waiting] Owner: two UniFi access points are offline (2026-11-05): Garage/patio U6-Lite
-  (192.168.1.10) and Living room U6-Lite (192.168.1.14). This is UniFi's Wi-Fi "warning". The
-  VPN area shows "error" (no VPN server running?). Expected, or worth a look?
-- [idea] Physical disk health on the Home lab: Proxmox cluster dashboard: the Proxmox API lists every disk's
-  SMART verdict and wear (all fine on 2026-11-05; two hardware RAID volumes show UNKNOWN).
-  The collector could read it with the existing token.
 - [planned] AIOS Experiments row (Overview, collapsed, placeholders only; 2026-11-05). Keep the
   placeholders disconnected and unchanged until the registry and feed exist. Planned design
   (owner, 2026-11-05):
@@ -1642,22 +1491,11 @@ runbook section "Monitoring".
     then exposed or synced to Grafana read-only.
   - Never create a second registry on the Grafana server.
   Implementation pending: the registry, the feed generator, and the read-only path to Grafana.
-- [idea] Node-exporter on the Proxmox hosts (192.168.1.73, .74, .75) and the backup server
-  (PBS, 192.168.1.72) for temperatures, fans and per-disk activity; add them to
-  deploy/monitoring/nodes.yml. PBS could also be read through its API like Proxmox.
-- [planned] When the storefront goes public on poke6s.com, check the Visitors dashboard counts
-  its real visitors (the X-Forwarded-For path will differ if it runs behind Cloudflare Tunnel:
-  trust CF-Connecting-IP there).
 - [next] Scale the dashboards down after the owner has used them for a while (which tiles matter).
-- [waiting] Alerts: send Grafana alerts (site down, job failed or overdue, disk over 90%, price
-  data over 3 days old) to Discord? Needs a channel and its own webhook (not #bug-reports).
-- [waiting] Canvas "last download" tile: the data lives on another server with separate access;
-  the owner adds it later.
-- [waiting] `grafana.tail6217f2.ts.net` (Tailscale serve) forwards to port 8086, where nothing
-  listens; Grafana is on 3000. Point it at 3000?
-- [idea] PlexVault (192.168.1.155): password changed by the owner (2026-11-19). It is still
-  written inline in /etc/fstab, which every user on this server can read; moving it to a
-  root-only credentials file like /etc/samba/synology-backup.cred would hide it (needs sudo).
+- [waiting] Hand Grafana and the home-lab monitoring over to ISI-Knowledge (owner, 2026-12-19:
+  a Codex chat there owns it; prompt handed over 2026-12-19, in docs/private/). Once that is live, remove the Grafana items above from this
+  list. The home-lab environment items were moved out on 2026-12-19 (they went into the
+  handover prompt).
 
 Desktop App Follow-up
 ---------------------
@@ -1749,25 +1587,19 @@ Active Queue
   Tins, 610741 Costco Evolving Skies ETB and Tin, 549339 Gyarados 043/193 Cosmos Holo, 664138
   Hydrapple Cosmos Holo, 567093 JP Charizard ex 139/108, 615352 JP Rainbow Energy (Pokemon VS).
   The other 53 show a stand-in until then (scripts/dashboards/product_image_standins.csv).
+  - Store photos still under 600 px (merged in 2026-12-19): H24 Poke Ball tin (500) and Knock Out Tyranitar/Vivillon (588)
+    are TCGplayer's largest; hidden JP-151-BOX, JP-SHINY-BOX (475) and ENG-MEGA-PACK (646) have no
+    TCGplayer ID. Replace with own photos when handy (admin product page -> Photos).
 - [planned] Performance review (2026-11-05): the design is sound (nightly snapshot tables, one
   shared read-only DuckDB connection; phone pages answer in 5-95 ms). Fix 1 (dead tables) is
   done, see Recently Completed. Still to do:
-  1. Delete `data/backups/prices_db_before_cleanup_2026-11-05.duckdb` (13.9 GB) and
-     `data/backups/retired_2026-11-05/` (2.2 GB) once the site and nightly have run well
-     without them for a week or two (~2026-11-19).
   2. Graded Budget Builder takes ~0.9 s on every load: it recomputes 30-day trends over 1.2M
      PriceCharting rows per request. Build a small daily snapshot after the PriceCharting
      download (target ~50 ms), like the other snapshots.
   3. `/top_movers` takes ~1 s on the first request after a restart (~35 ms when cached). Warm
      it at start-up or snapshot it. Minor.
-  4. `scripts/dashboards/api.py` is 8,567 lines with 112 routes. Split it by area (store,
-     research, budget, indexes) when working in each area. For people reviewing it; it isn't
-     a speed problem.
-  5. The "named" export (`join_prices_to_names.py`, nightly step "Rebuild joined price/name
-     export") rebuilds `pokemon_prices_named` / `pokemon_jp_prices_named` (56M rows) and 5.4 GB
-     of CSV every night (~95 s + ~17 s), and nothing reads them: no route, page or later
-     step (validate_pipeline only checks they exist). Ask the owner, then drop the step or make
-     it opt-in.
+  (4, splitting api.py, finished 2026-12-13. 5, dropping the nightly "named" export, is off:
+  the blog drafts query pokemon_prices_named, see docs/blog_guide.md.)
 - [planned] Storefront code comments: `storefront/` has ~200 functions without docstrings (42
   of them 15+ lines, e.g. `app/importer.py`, `app/orders.py`, `app/main.py`). Document them
   in the storefront work, using the same rule as the 2026-11-05 review: a header per file,
@@ -1788,6 +1620,9 @@ Active Queue
   constants, formatting and pack-price helpers). Next: the near-identical API and tracking code
   (getJson, cached, the fetch* helpers, saved tags and targets sync, tcgplayerUrl), which read
   each app's state and need small signature changes first; then the chart drawing.
+  - Also (merged in 2026-12-19): Share the list definitions (LISTS) between desktop_home.html and mobile_app.html in
+    one script file, so a new list only needs adding once. Today they are copied; a test
+    (`test_new_mobile_app_lists_match_desktop_lists`) checks the phone keys exist on desktop.
 - [planned] Product classification: verify the product-kind rebuild now that broad `other`
   classifications default to sealed instead of cards.
 - [done 2026-12-13] Split `scripts/dashboards/api.py` into domain modules (code review item 2;
@@ -1805,7 +1640,7 @@ Active Queue
   7. [done 2026-12-13] Set, card and sealed data -> `market_data_routes.py`; Market mood,
      Track record and Releases -> `insights_routes.py`. api.py is 854 lines.
   (PSA lookup already lives in `psa_service.py`.)
-- [idea] `POST /tracking/tags/merge` answers 500 when an item lacks `category_id`, `product_id`,
+- [planned] `POST /tracking/tags/merge` answers 500 when an item lacks `category_id`, `product_id`,
   `sub_type_name` or `tag` (tracking_store.merge_tags reads them with item[...]); the apps always
   send all four, so only hand-made requests hit it. Should answer 400. Found 2026-12-12.
 
@@ -1876,9 +1711,11 @@ Active Queue
     `SVP213`-`SVP215`, see `checklists_sv/svp_compare_report.md`) and missing MEP staff
     variants plus Pitch Black prerelease rows `MEP082`-`MEP085`
     (`checklists_sv/mep_compare_report.md`).
-  - [waiting] Repo hygiene: commit or ignore generated `TCG Placeholders/output*` and
-    `checklists_*`; remove or ignore nested `TCG Placeholders/.git`, `.agents` and
-    `tools/__pycache__`.
+  - [planned] Repo hygiene (owner, 2026-12-19: they don't need to be on git, nobody has
+    downloaded them; low priority): stop tracking the generated `TCG Placeholders/output*` and
+    `checklists_*` (git rm --cached + .gitignore, files stay on disk); remove or ignore the nested
+    `TCG Placeholders/.git`, `.agents` and `tools/__pycache__`. Check first that the store's
+    Placeholder Library reads them from the folder, not from git.
   - [planned] Add a repo script or Make target for regeneration so it doesn't live only in
     the folder README.
   - [planned] Review the print hubs, checklist pages and review workspace again; decide
@@ -1886,10 +1723,6 @@ Active Queue
 
 - [planned] Expand set rarity / variant filters (now under Research → Sets and Market Stats).
 - [planned] Fix remaining generation grouping mistakes when a set lands in the wrong era.
-- [planned] Discord: alerts and bug reports are in place; a key-stat lookup command is the
-  remaining idea.
-- [planned] Re-check first-load speed after real usage of the desktop app.
-- [idea] Keyboard shortcuts beyond up/down row stepping, if they clearly help.
 
 Lorcana Market (research site, internal first)
 ----------------------------------------------
@@ -1969,37 +1802,6 @@ Needs Decisions
 Future Ideas
 ------------
 
-- [idea] Ideas from tcgquant.com (reviewed 2026-11-20). A paid sealed-investing site (Pokemon
-  and One Piece, about 150 sealed products; free tier plus Premium at $12.99/month or
-  $124.99/year). Data: TCGplayer prices plus eBay listings and sold prices, and grading
-  population counts (PSA, BGS, CGC, TAG). What it has that we don't, roughly most useful first:
-  1. Portfolio with cost basis: what you paid, profit/loss, return, a value chart; CSV import.
-     Our Track lists (Buy List, Watchlist, Favorites) save items but not what was paid.
-  2. Sell targets: an exit price per holding, how far the market is from it, "target hit".
-  3. Daily alert email, sent only when something changed (holdings, watchlist, targets).
-     Discord alerts too.
-  4. Pack EV: expected value per pack and per box from card prices and pull rates. Needs pull
-     rates per set (no free source in our data yet).
-  5. Supply and demand score per sealed product (listings down, sales up, days of stock
-     left). Needs listing counts and sales speed, which TCGCSV doesn't give; their eBay data
-     would need eBay's API (free, but has terms to check). Our sales_volume counts could cover
-     the demand side.
-  6. Offer sheet: price a whole collection at a percentage of market for a buyer, without
-     showing your cost; TCGplayer and eBay sold links for checking.
-  7. Smaller: a CAGR (yearly return) calculator and two-product compare; a "destruction
-     tracker" estimating sealed product opened, from graded population counts.
-  What we have that it doesn't: everything free; Japanese prices; market indexes by era;
-  graded prices from PriceCharting with linkbacks; budget builders (raw and graded); every
-  card, not only 150 sealed products; collector tools (placeholders, binder art); our own store
-  linked from the product. Their track-record page (462 backtested signals, hit rate, average
-  gain) matches our Market Stats -> Track record. If we ever charge, their price points are a
-  reference. Owner to pick which to plan.
-- [idea] Ideas from pokepastor.com (reviewed 2026-11-17; the owner's early inspiration). A
-  one-person Pokemon shop on SortSwift (a paid hosted storefront), mostly singles; ours is
-  sealed only (owner), so its singles tools (condition per card, set/rarity filters) don't
-  apply. Poke6s already links Discord, YouTube, Instagram and the rest in the store footer.
-  Taken forward: trust lines and reviews (next item). Parked unless buying restarts: "sell to
-  us" pages (collection form with photos; bulk count form).
 - [waiting] Trust lines and Google reviews on poke6s.com (owner liked it, 2026-11-17).
   (1) Short trust lines near the buy button and in the footer, e.g. "selling since <year>",
   how sealed product is packed, ships in 1 business day from Utah; needs the owner's facts.
@@ -2007,8 +1809,9 @@ Future Ideas
   ships (or a separate follow-up email). Needs a Google Business Profile (free; a home
   business can hide its address and show a service area) and its "ask for reviews" link.
   Ask everyone, never only happy customers, and never offer anything for a review (Google's
-  rules and the FTC's 2024 fake-review rule). (3) Later, show the rating on the site (a
-  reviews page or a line in the footer), from the Business Profile, not a paid widget.
+  rules and the FTC's 2024 fake-review rule). (3) Later, once there are a few reviews, show
+  the star rating on the site (a reviews page or a line in the footer), from the Business
+  Profile, not a paid widget (merged in from a separate idea, 2026-12-19).
 - [done 2026-11-25] One Poke6s account (owner chose option 1, 2026-11-23): stages 1 (sign-in and
   My orders), 2 (wishlist) and 3 (support) done. [idea] Later: back-in-stock emails from the
   wishlist. Stage 3 as planned, support: email (mailto with the order number), Discord ("might
