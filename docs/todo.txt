@@ -61,6 +61,10 @@ Recently Completed
 - 2026-12-19 Store ideas reviewed (owner): side-loading holders, bulk lots by set and the two
   products not on the store moved to the business to-do (poke6s-books); admin over Tailscale and
   bulk on TCGplayer dropped; photos under 600 px folded into the "find real pictures" task.
+- 2026-12-19 Market and future ideas reviewed (owner): Discord stat command and keyboard shortcuts
+  dropped; four small fixes moved from idea to planned (1366 px clip, FastAPI start-up warning,
+  Monday refresh stopping the site, tags/merge 500); shared LISTS merged into the shared frontend
+  code item; the tcgquant and pokepastor review notes moved to docs/private/ as reference.
 - 2026-12-19 Todo review, closed as done or replaced:
   - TCGCSV Discord #development notes (read to 2026-11-16) archived to docs/private/ (owner).
   - Visitors dashboard counts poke6s.com's real visitors (300-860 a day since it went public on 2026-11-11).
@@ -1303,7 +1307,7 @@ Market Site: Lists, Research and Data
   2026-11-09).
 - [idea] Japanese indexes for older eras (only jp_pokemon100 and jp_sv100 exist).
 - [idea] An "Overheated / watch for exit" list: cards that rose too far, too fast.
-- [idea] Simplified Chinese cards as a third market, via the PikaQian API
+- [idea] Later (PriceCharting already gives Chinese prices since 2026-12-13): Simplified Chinese cards as a third market, via the PikaQian API
   (https://pikaqian.com/docs/). Owner, 2026-11-09: keep in mind; Chinese product is slowly
   getting easier to buy and more popular in the US. Checked 2026-11-09: 60+ Simplified Chinese
   sets (Sun & Moon to Mega Evolution), 13,000+ cards; prices from eBay sales of the Chinese
@@ -1314,7 +1318,7 @@ Market Site: Lists, Research and Data
   display rights aren't stated on the docs or pricing pages.
 - [idea] Track record: also record the Japanese lists' Budget Builder and the Graded Budget
   Builder (scored on PriceCharting history). Only raw English budget picks are scored today.
-- [idea] Desktop card column at 1366 px: when a card has "Our TCGplayer store", the action bar
+- [planned] Desktop card column at 1366 px: when a card has "Our TCGplayer store", the action bar
   is wider than the column and "Full data" is clipped (seen 2026-11-06, also on main).
 - [planned] Track record: a downloadable CSV of every scored pick (date, list, card, entry and
   day-30 price, return, after-fees return), free to reuse with credit. Owner agreed 2026-11-07;
@@ -1326,9 +1330,9 @@ Market Site: Lists, Research and Data
 - [planned] Track record: "how much of the move comes early", the share of a pick's 30-day move
   already made by day 7 and day 14. Needs scored picks first (from 2026-12-05). Owner agreed
   2026-11-07.
-- [idea] FastAPI warns that `@app.on_event("startup")` (api.py, Track record start-up job) is
+- [planned] FastAPI warns that `@app.on_event("startup")` (api.py, Track record start-up job) is
   deprecated; moving to a lifespan handler means passing it when `app` is created.
-- [idea] Market site: the Monday 11:00 UTC placeholder refresh
+- [planned] Market site: the Monday 11:00 UTC placeholder refresh
   (run_metadata_placeholder_refresh_host.sh) still stops the site while it writes; it could use
   the same copy and swap as the nightly update. A friendly "updating, back in a minute" page
   for the rare stops (deploys, restarts) would need a Caddy change on 192.168.1.30, which is
@@ -1416,9 +1420,6 @@ is not built yet ("Card scanning" below).
   live and await the owner checks below.
 - [idea] 1.4 follow-up: header search results for a set (if search ever returns sets) should
   open the set view; today search returns products only.
-- [idea] Share the list definitions (LISTS) between desktop_home.html and mobile_app.html in
-  one script file, so a new list only needs adding once. Today they are copied; a test
-  (`test_new_mobile_app_lists_match_desktop_lists`) checks the phone keys exist on desktop.
 - [planned] Phone app conveniences the old phone page had (owner, 2026-10-27; confirmed
   2026-11-09). Copy the behaviour from `mobile_dashboard.html` in git tag
   `backup/before-mobile-cleanup-2026-10-31`:
@@ -1602,6 +1603,9 @@ Active Queue
   constants, formatting and pack-price helpers). Next: the near-identical API and tracking code
   (getJson, cached, the fetch* helpers, saved tags and targets sync, tcgplayerUrl), which read
   each app's state and need small signature changes first; then the chart drawing.
+  - Also (merged in 2026-12-19): Share the list definitions (LISTS) between desktop_home.html and mobile_app.html in
+    one script file, so a new list only needs adding once. Today they are copied; a test
+    (`test_new_mobile_app_lists_match_desktop_lists`) checks the phone keys exist on desktop.
 - [planned] Product classification: verify the product-kind rebuild now that broad `other`
   classifications default to sealed instead of cards.
 - [done 2026-12-13] Split `scripts/dashboards/api.py` into domain modules (code review item 2;
@@ -1619,7 +1623,7 @@ Active Queue
   7. [done 2026-12-13] Set, card and sealed data -> `market_data_routes.py`; Market mood,
      Track record and Releases -> `insights_routes.py`. api.py is 854 lines.
   (PSA lookup already lives in `psa_service.py`.)
-- [idea] `POST /tracking/tags/merge` answers 500 when an item lacks `category_id`, `product_id`,
+- [planned] `POST /tracking/tags/merge` answers 500 when an item lacks `category_id`, `product_id`,
   `sub_type_name` or `tag` (tracking_store.merge_tags reads them with item[...]); the apps always
   send all four, so only hand-made requests hit it. Should answer 400. Found 2026-12-12.
 
@@ -1702,8 +1706,6 @@ Active Queue
 
 - [planned] Expand set rarity / variant filters (now under Research → Sets and Market Stats).
 - [planned] Fix remaining generation grouping mistakes when a set lands in the wrong era.
-- [idea] Discord: a key-stat lookup command (alerts and bug reports are in place).
-- [idea] Keyboard shortcuts beyond up/down row stepping, if they clearly help.
 
 Lorcana Market (research site, internal first)
 ----------------------------------------------
@@ -1783,37 +1785,6 @@ Needs Decisions
 Future Ideas
 ------------
 
-- [idea] Ideas from tcgquant.com (reviewed 2026-11-20). A paid sealed-investing site (Pokemon
-  and One Piece, about 150 sealed products; free tier plus Premium at $12.99/month or
-  $124.99/year). Data: TCGplayer prices plus eBay listings and sold prices, and grading
-  population counts (PSA, BGS, CGC, TAG). What it has that we don't, roughly most useful first:
-  1. Portfolio with cost basis: what you paid, profit/loss, return, a value chart; CSV import.
-     Our Track lists (Buy List, Watchlist, Favorites) save items but not what was paid.
-  2. Sell targets: an exit price per holding, how far the market is from it, "target hit".
-  3. Daily alert email, sent only when something changed (holdings, watchlist, targets).
-     Discord alerts too.
-  4. Pack EV: expected value per pack and per box from card prices and pull rates. Needs pull
-     rates per set (no free source in our data yet).
-  5. Supply and demand score per sealed product (listings down, sales up, days of stock
-     left). Needs listing counts and sales speed, which TCGCSV doesn't give; their eBay data
-     would need eBay's API (free, but has terms to check). Our sales_volume counts could cover
-     the demand side.
-  6. Offer sheet: price a whole collection at a percentage of market for a buyer, without
-     showing your cost; TCGplayer and eBay sold links for checking.
-  7. Smaller: a CAGR (yearly return) calculator and two-product compare; a "destruction
-     tracker" estimating sealed product opened, from graded population counts.
-  What we have that it doesn't: everything free; Japanese prices; market indexes by era;
-  graded prices from PriceCharting with linkbacks; budget builders (raw and graded); every
-  card, not only 150 sealed products; collector tools (placeholders, binder art); our own store
-  linked from the product. Their track-record page (462 backtested signals, hit rate, average
-  gain) matches our Market Stats -> Track record. If we ever charge, their price points are a
-  reference. Owner to pick which to plan.
-- [idea] Ideas from pokepastor.com (reviewed 2026-11-17; the owner's early inspiration). A
-  one-person Pokemon shop on SortSwift (a paid hosted storefront), mostly singles; ours is
-  sealed only (owner), so its singles tools (condition per card, set/rarity filters) don't
-  apply. Poke6s already links Discord, YouTube, Instagram and the rest in the store footer.
-  Taken forward: trust lines and reviews (next item). Parked unless buying restarts: "sell to
-  us" pages (collection form with photos; bulk count form).
 - [waiting] Trust lines and Google reviews on poke6s.com (owner liked it, 2026-11-17).
   (1) Short trust lines near the buy button and in the footer, e.g. "selling since <year>",
   how sealed product is packed, ships in 1 business day from Utah; needs the owner's facts.
