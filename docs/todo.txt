@@ -45,6 +45,11 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-19 Black Friday on TCGplayer finished (owner): unsold cards stay listed (steady sales
+  since, lower volume). Whether to list the held higher-priced cards or sell them locally is in the
+  business to-do (poke6s-books), not here.
+- 2026-12-19 Art-form post: the two other binder-cover artists never replied; closed (owner). Only
+  Saku's cover is used, with credit.
 - 2026-12-19 Todo review, closed as done or replaced:
   - Visitors dashboard counts poke6s.com's real visitors (300-860 a day since it went public on 2026-11-11).
   - First-load speed re-checked after real use (load-time check 2026-12-14; search and trend lines fixed 2026-12-17).
@@ -756,28 +761,6 @@ Recently Completed
 High Priority
 -------------
 
-- [in progress] Black Friday on TCGplayer (Cyber Weekend 9 AM New York Nov 28 to 11 PM New York
-  Dec 1; buyers get 10% store credit). Live 2026-11-27: the TCGplayer store now lists only 73
-  SKUs (76 cards, every one $1 or more), priced at market +5% with My Store Price equal to the
-  marketplace price (the Pro store channel rejects imports without it). How it got there:
-  - The owner pulled the sale cards from the binder with a checklist artifact (found, missing,
-    keep, condition, add-a-card) and added cards that weren't on the list. SKUs for new cards came
-    from a full-catalog Pricing export ("My Inventory Only" unchecked).
-  - Kept back (data/black_friday/hold_101826.csv, 28 rows): cards still climbing (Ditto Delta,
-    Vulpix EX, Haunter, Bulbasaur SM198, Mawile EX, Garchomp C LV.X, Fossil Researcher, Darkrai
-    DP52, Dedenne LT RH, Jigglypuff XY RH), cards below cost after fees (owner never sells at a
-    loss) and two unidentified Fire Energies.
-  - Everything else (2,267 SKUs, 6,800 bulk cards, English, Japanese and Magic) was set to 0 with
-    an "Add to Quantity" import. The owner is not relisting the bulk (2026-11-27); the restore
-    file data/black_friday/restore_bulk_after_sale_2026-12-02.csv exists only as a record.
-  Files (not committed): data/black_friday/black_friday_upload_2026-11-27.csv (63 rows),
-  black_friday_reprice_existing_2026-11-27.csv (10 older listings), remove_bulk_for_sale_2026-11-27.csv.
-  TCGplayer import notes: imports land in Staged, then "Move To Live"; quantity changes only
-  through "Add to Quantity" (negative removes; "Total Quantity" is ignored); a staged import
-  can stack on an earlier staged one, so check +/- Qty before moving live.
-  Next: [owner] ship orders as they come and pull sold cards from the binder; no MassPrice run
-  (Charmeleon Delta is priced by hand above market, keep it out of any rule). After Dec 1,
-  decide what to do with unsold cards and record the weekend's sales in the books.
 - [next] Blog posts, 2–3 a week to the end of 2026 (owner, 2026-11-20). Draft each one a few
   days ahead from fresh data as `draft: true`, no images unless asked; the owner proofreads
   and adds their own voice before it goes live (set `draft: false` + the date to schedule it).
@@ -785,13 +768,6 @@ High Priority
   turns out boring.
   - "Master Sets, Part 2" published 2026-11-21 (charts re-rendered without titles).
   - How to write and publish one (any agent): `docs/blog_guide.md`.
-  - [waiting] Art-form post: owner asked three binder-cover artists on Instagram for permission
-    to show their covers (2026-11-25; the post goes out Dec 4 either way). Card Binder Ideas' gallery is linked, but its covers belong
-    to the collectors who made them, so nothing is copied without the artist's written OK; then
-    store the picture (git-ignored) and credit the artist with a link to their post.
-    2026-11-26: Saku (@saku.vault) said yes; their Jirachi cover is in the post with a credit
-    line (image cropped from their own Instagram post, not Card Binder Ideas' watermarked copy).
-    Two invites still open.
   - [next] Before each remaining December draft goes live (27, 29, 31): refresh its numbers,
     then "publish it". The 2026 movers draft's +7% (Jan 1-14 vs Dec 5-18 medians) and the year
     review's +13% (mid-month snapshot) measure singles differently; make them match when refreshing.
