@@ -45,6 +45,13 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-19 Todo review, closed as done or replaced:
+  - Visitors dashboard counts poke6s.com's real visitors (300-860 a day since it went public on 2026-11-11).
+  - First-load speed re-checked after real use (load-time check 2026-12-14; search and trend lines fixed 2026-12-17).
+  - Seeding TCGCSV archive torrents: running since 2026-11-02 (see the torrents item).
+  - TCGCSV product list ships inside every torrent since 2026-11-17.
+  - Old "mobile interface testing" item: replaced by the new phone app's own checks.
+  - Contact address decision recorded: admin@poke6s.com stays (help@ needs only an alias and STOREFRONT_CONTACT_EMAIL).
 - 2026-12-19 Search speed checked in Prometheus two days after the 2026-12-17 change: median
   1.8 s -> 0.1 s, 95th percentile 3.5 s -> 2.0 s.
 - 2026-12-19 Todo tidy: removed finished blog items (Part 2 links to the art-form post; the
@@ -976,7 +983,7 @@ High Priority
 - [owner] Sell to Poke6s pages (live 2026-12-01, see Recently Completed): check whether Utah's
   secondhand-dealer law (buying used goods from the public) covers trading cards and needs seller
   ID or records. Test requests of both kinds sent and answered 2026-12-01 (owner).
-- [in progress] TCGCSV archive torrents (owner, 2026-11-02): 2024 and 2025 posted in the TCGCSV
+- [watching] TCGCSV archive torrents (owner, 2026-11-02): 2024 and 2025 posted in the TCGCSV
   Discord's #useful-shares on 2026-11-02 (CptSpaceToaster OK'd it; take them down if he ever
   asks), seeding from the owner's qBittorrent (runbook "TCGCSV archive torrents"). Outside
   download confirmed after the UniFi port forward (TCP/UDP 2191 to the seeder) was fixed.
@@ -1236,8 +1243,6 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
   accounts with keys), so it's three integrations, keys in .env, and a cache so pages don't call
   the carriers on every view. Worth it once there's order volume. Today the email and order
   page link to the carrier's own tracking page.
-- [idea] Contact address stays admin@poke6s.com (owner, 2026-11-12: help@ or admin@ both fine).
-  To switch to help@: add it as an alias in Microsoft 365, set STOREFRONT_CONTACT_EMAIL.
 - [watching] Binder Art Maker (poke6s.com/binder-art since 2026-11-20; on the market site from
   2026-10-21). Fix bug reports as they come in.
   Ideas if visitors ask: upload their own logo or text; a card-back design. Japanese set logos
@@ -1324,9 +1329,12 @@ Market Site: Lists, Research and Data
 - [waiting] Phone home screen: the owner saw the 2nd "Recently checked" row blank on their phone
   (2026-12-19). Not reproduced in an emulated iPhone (Chromium); every save path stores a name.
   Parked until someone else reports it; then get a screenshot and the card it opens.
-- [idea] Other slow spots from the same 7 days: /list_counts 2.5-6 s when its 10-minute cache is empty (runs after the list is
+- [idea] Slow spots (2026-12-17): /list_counts 2.5-6 s when its 10-minute cache is empty (runs after the list is
   shown, so it delays only the menu counts); /group_series and /group_products median about
   1.4-1.7 s. Everything else the apps load on start answers in under 1 s; page HTML in 25 ms.
+  - From 2026-11: Sealed Deals takes ~0.5 s (it works out pack prices for every
+    sealed product per request; could be a nightly snapshot), Set Strength ~0.12 s, and Under
+    the Radar ~3 s while the feed is short after the data gap (ends on its own).
 - [waiting] Add Disney / Ravensburger to poke6s.com/market-terms when Lorcana goes public
   (it is admin-only today).
 - [idea] Releases page: each product type's "typical cheapest window" after release, from the
@@ -1399,9 +1407,6 @@ Market Site: Lists, Research and Data
   rule doesn't explain (one-off big moves or reshuffle days?). Look when there's time.
 - [idea] Save each list's cards every night (a small table), so the next rule change can be
   judged on how the listed cards actually moved, not just on today's data.
-- [planned] Speed follow-ups: Sealed Deals takes ~0.5 s (it works out pack prices for every
-  sealed product per request; could be a nightly snapshot), Set Strength ~0.12 s, and Under
-  the Radar ~3 s while the feed is short after the data gap (ends on its own).
 - [planned] Move the desktop app's browser checks into the repository. Playwright scripts
   were written during development but only lived in a temporary folder; add them under
   `tests/` with instructions for running them.
@@ -1453,8 +1458,6 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
   unless called earlier. **Switched early on 2026-10-31** (owner): phones get the app at `/`,
   `/mobile` and `/dashboard`; the old page was deleted after a backup tag. Steps 1.2-1.5 are
   live and await the owner checks below.
-- [waiting] Owner: try `/m-next` on the phone in portrait and landscape after each step; decide
-  iPad routing during stage 2.
 - [in progress] 1.1 Framework and Deal Checker (2026-10-21/22): "Check a card" home screen
   (big search, recently checked on this phone), Deal Checker on the card screen (asking price,
   To keep / To resell, verdict, "pay up to", spike / falling / few-sales warnings, other
@@ -1488,7 +1491,8 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
   this, swap it", spent/left summary), How it works (phone wording). Pokémon gets name
   suggestions. Waiting on the owner's phone check.
 - [planned] Stage 2: tune two-pane layouts for phone landscape (fold the scope bar into the
-  header to save height) and tablets; decide iPad routing.
+  header to save height) and tablets; decide iPad routing (owner tries it on the phone in
+  portrait and landscape).
 - [idea] Share the list definitions (LISTS) between desktop_home.html and mobile_app.html in
   one script file, so a new list only needs adding once. Today they are copied; a test
   (`test_new_mobile_app_lists_match_desktop_lists`) checks the phone keys exist on desktop.
@@ -1502,10 +1506,6 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
     "pay up to".
 - [parked] Phone charts: the desktop's five date labels and January 1 year lines (desktop
   2026-11-05, `drawChart` in desktop_home.html). Owner: hold off on the phone for now.
-- [planned] Mobile interface testing (owner, 2026-10-21): now part of the new mobile app
-  (see "New mobile app" above). Test `/m-next` on real phones after each step instead of the
-  old `/mobile`, which is being replaced; known old-page issues are under "Parked: Mobile
-  and Admin".
 - [planned] Card scanning (owner, 2026-10-21; was "Camera / photo card lookup" under Deferred):
   take a photo or use the camera to identify a card and open it in the app. Agree the approach
   with the owner before building. Likely first version: read the collector number (e.g.
@@ -1521,11 +1521,6 @@ TCGCSV
 - [idea] Switch the daily price fetch (~1,900 per-group requests) to TCGCSV's one archive file
   per day, which is lighter on TCGCSV, and retire the other-games collector then (step 5 of the
   closed offsite-copy plan, 2026-10-19). Confirm with TCGCSV first.
-- [planned] TCGCSV product list inside the torrents (owner, 2026-11-11 and 11-17): binaryalias
-  asked for it; CptSpaceToaster said go ahead; the owner promised it "in the next monthly
-  archive". Done in the builder 2026-11-17: every new torrent carries
-  `tcgcsv-products-<date>.tar.xz` (~32 MB) from the catalogue crawl, plus a README section. The
-  2026 Jan-Oct torrent has it. Keep the crawl's monthly refresh going so each month's copy is fresh.
 - [waiting] TCGCSV Discord #development, read up to 2026-11-16 (owner's screenshots,
   2026-11-17). What matters to us:
   - CptSpaceToaster's hosting costs are real: 120M+ requests and 10 TB+ a month, and the
@@ -1550,14 +1545,6 @@ TCGCSV
     accurate Pokemon set-list source. [idea] Look at it (terms, cost) before building more
     set-metadata cleanup of our own.
   Next read: from 2026-11-16 (JerryTap, 12:42 PM).
-- [idea] Help TCGCSV by seeding a torrent of the price archive (owner offered in the TCGCSV
-  Discord #development, 2026-10-19; CptSpaceToaster can't torrent and said "hopefully some
-  enterprising folks" would). Archive is about 1 GB, all categories, prices only. Before
-  committing: get CptSpaceToaster's OK on terms (TCGCSV shares TCGplayer data with TCGplayer's
-  permission; a mirror should stay within that), check upload caps on the home connection, and
-  note the home IP can change after outages. Our own daily TCGCSV load is ~1,900 requests
-  (Pokemon 220 + Japanese 461 groups, Magic 456, Yu-Gi-Oh 658, One Piece 87, Lorcana 21), well
-  under the 10,000/day limit in the new usage guidelines.
 
 Home Lab and Grafana
 --------------------
@@ -1616,9 +1603,6 @@ runbook section "Monitoring".
 - [idea] Node-exporter on the Proxmox hosts (192.168.1.73, .74, .75) and the backup server
   (PBS, 192.168.1.72) for temperatures, fans and per-disk activity; add them to
   deploy/monitoring/nodes.yml. PBS could also be read through its API like Proxmox.
-- [planned] When the storefront goes public on poke6s.com, check the Visitors dashboard counts
-  its real visitors (the X-Forwarded-For path will differ if it runs behind Cloudflare Tunnel:
-  trust CF-Connecting-IP there).
 - [next] Scale the dashboards down after the owner has used them for a while (which tiles matter).
 - [waiting] Alerts: send Grafana alerts (site down, job failed or overdue, disk over 90%, price
   data over 3 days old) to Discord? Needs a channel and its own webhook (not #bug-reports).
@@ -1731,14 +1715,8 @@ Active Queue
      download (target ~50 ms), like the other snapshots.
   3. `/top_movers` takes ~1 s on the first request after a restart (~35 ms when cached). Warm
      it at start-up or snapshot it. Minor.
-  4. `scripts/dashboards/api.py` is 8,567 lines with 112 routes. Split it by area (store,
-     research, budget, indexes) when working in each area. For people reviewing it; it isn't
-     a speed problem.
-  5. The "named" export (`join_prices_to_names.py`, nightly step "Rebuild joined price/name
-     export") rebuilds `pokemon_prices_named` / `pokemon_jp_prices_named` (56M rows) and 5.4 GB
-     of CSV every night (~95 s + ~17 s), and nothing reads them: no route, page or later
-     step (validate_pipeline only checks they exist). Ask the owner, then drop the step or make
-     it opt-in.
+  (4, splitting api.py, finished 2026-12-13. 5, dropping the nightly "named" export, is off:
+  the blog drafts query pokemon_prices_named, see docs/blog_guide.md.)
 - [planned] Storefront code comments: `storefront/` has ~200 functions without docstrings (42
   of them 15+ lines, e.g. `app/importer.py`, `app/orders.py`, `app/main.py`). Document them
   in the storefront work, using the same rule as the 2026-11-05 review: a header per file,
@@ -1857,9 +1835,7 @@ Active Queue
 
 - [planned] Expand set rarity / variant filters (now under Research → Sets and Market Stats).
 - [planned] Fix remaining generation grouping mistakes when a set lands in the wrong era.
-- [planned] Discord: alerts and bug reports are in place; a key-stat lookup command is the
-  remaining idea.
-- [planned] Re-check first-load speed after real usage of the desktop app.
+- [idea] Discord: a key-stat lookup command (alerts and bug reports are in place).
 - [idea] Keyboard shortcuts beyond up/down row stepping, if they clearly help.
 
 Lorcana Market (research site, internal first)
