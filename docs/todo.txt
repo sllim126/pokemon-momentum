@@ -56,6 +56,8 @@ Recently Completed
   (2.2 GB), owner's OK; six weeks without needing them.
 - 2026-12-19 Removed from this list (owner): home-lab environment items don't belong in the website
   todo (PBS guest backups, UniFi access points, DMARC, the Tailscale Grafana address); Grafana alerts to Discord: no.
+- 2026-12-19 Home-lab environment items (12) moved out of this list (owner): they belong with
+  ISI-Knowledge, through the Grafana handover.
 - 2026-12-19 Todo review, closed as done or replaced:
   - TCGCSV Discord #development notes (read to 2026-11-16) archived to docs/private/ (owner).
   - Visitors dashboard counts poke6s.com's real visitors (300-860 a day since it went public on 2026-11-11).
@@ -1478,36 +1480,11 @@ runbook section "Monitoring".
   2026-11-09 in the private ISI-Knowledge repo (scripts/monitoring/today/); the owner runs its
   install.sh (sudo: Infinity plugin, a 127.0.0.1-only feed service, a cron line). Chat review
   steps: AGENTS.md, "Reviewing past chats".
-- [parked] PBS disk /dev/sdc (WD Blue 6 TB, serial WD-WX21DA5FN43K) is failing: 2,100 pending
-  and 152 uncorrectable sectors (2026-11-09; unchanged 2026-11-10). Owner, 2026-11-11: known and
-  ignored on purpose. Its pool isn't used and holds nothing needed; backups and other machines
-  are not at risk. It just hasn't been pulled yet. Its red row in Grafana's SMART table is expected.
-- [owner] Updates, checked 2026-11-14: PBS (.72) 205 waiting (about 58 from Debian security,
-  52 from Proxmox); Slowheim (.187) 47; OMV 0; this host 0 (2 held back: VS Code, Tailscale) but
-  it needs a reboot: it runs kernel 5.15.0-143 while 6.8.0-149 and a new libc6 are installed.
-  Rebooting this host stops the sites, the store and Grafana for a few minutes. The Proxmox
-  nodes are unknown: the read-only token can't list updates (Proxmox wants Sys.Modify for that;
-  don't grant it). Check them in the Proxmox UI (node > Updates).
-- [idea] An "Updates" table on Home lab: Servers, one row per machine (updates waiting, security
-  updates, reboot needed). The data is already collected for PBS, OMV and this host, and
-  Slowheim's own Prometheus has it. The Proxmox nodes need node-exporter first (see below).
-- [idea] SMART for the three Proxmox nodes: they don't run node-exporter yet. Install it
-  (apt), add them to nodes.yml, then run the SMART installer on each.
-- [idea] Internet speed test once a day (one small container), if wanted.
-- [idea] Slowheim: /opt/valheim-private/server.log isn't in logrotate (7 MB since 2026-09-22).
-- [waiting] Slowheim's disk is 93% full (3.9 GB free of 56 GB, 2026-11-09). Most of it is the
-  rolling world snapshots (19 GB, /opt/valheim-backups/rolling/; pruning works, but they grow
-  with the world). Owner to choose: grow the VM disk in Proxmox, or keep fewer hourly
-  snapshots (168 -> 72 frees about 6.5 GB). The Slowheim dashboard's Disk used gauge shows it.
-- [idea] OMV ran at 88% CPU and 83% memory on 2026-11-06 (worth a look).
 - [idea] Grafana loads the dashboards straight from this working checkout, so switching the
   checkout to a branch without `deploy/monitoring/grafana/homelab/` (anything older than
   2026-11-05) makes the Home lab dashboards vanish until switched back. Consider having
   install.sh copy the JSON to /var/lib/grafana/dashboards/ instead, as the private ISI
   dashboards already do.
-- [idea] Physical disk health on the Home lab: Proxmox cluster dashboard: the Proxmox API lists every disk's
-  SMART verdict and wear (all fine on 2026-11-05; two hardware RAID volumes show UNKNOWN).
-  The collector could read it with the existing token.
 - [planned] AIOS Experiments row (Overview, collapsed, placeholders only; 2026-11-05). Keep the
   placeholders disconnected and unchanged until the registry and feed exist. Planned design
   (owner, 2026-11-05):
@@ -1519,15 +1496,11 @@ runbook section "Monitoring".
     then exposed or synced to Grafana read-only.
   - Never create a second registry on the Grafana server.
   Implementation pending: the registry, the feed generator, and the read-only path to Grafana.
-- [idea] Node-exporter on the Proxmox hosts (192.168.1.73, .74, .75) and the backup server
-  (PBS, 192.168.1.72) for temperatures, fans and per-disk activity; add them to
-  deploy/monitoring/nodes.yml. PBS could also be read through its API like Proxmox.
 - [next] Scale the dashboards down after the owner has used them for a while (which tiles matter).
-- [waiting] Canvas "last download" tile: the data lives on another server with separate access;
-  the owner adds it later.
-- [idea] PlexVault (192.168.1.155): password changed by the owner (2026-11-19). It is still
-  written inline in /etc/fstab, which every user on this server can read; moving it to a
-  root-only credentials file like /etc/samba/synology-backup.cred would hide it (needs sudo).
+- [waiting] Hand Grafana and the home-lab monitoring over to ISI-Knowledge (owner, 2026-12-19:
+  a Codex chat there will own it). Once that is live, remove the Grafana items above from this
+  list. The home-lab environment items were moved out on 2026-12-19 (they went into the
+  handover prompt).
 
 Desktop App Follow-up
 ---------------------
