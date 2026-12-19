@@ -11,7 +11,7 @@ draft: true
 ---
 Almost every card went up in the first half of this year, and the whole market hit its "all-time high" in June/July. However, the cards that went up the most in 2026 were mostly "out of print" ones. Cards from the 2023 and 2024 sets (early Scarlet & Violet) had a **good** year. The more recent sets, and nearly every card released in 2026, actually ended down.
 
-> Prices are TCGplayer market prices. To keep one odd sale from setting a price, each one is the middle (median) price over two weeks: January 1–14, June 24–July 7 and December 5–18, 2026. Only cards worth $20 or more at the start are counted, from the Scarlet & Violet and Mega Evolution sets (2023 to now). Older cards are left out: many sell only a few times a month, so one strange sale can make a card look like it rose 4,000%. Card names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.
+> Prices are TCGplayer market prices. To keep one odd sale from setting a price, each one is the middle (median) price over two weeks: January 1–14, June 24–July 7 and December 5–18, 2026. Only cards worth $20 or more at the start are counted, from the Scarlet & Violet and Mega Evolution sets (2023 to now). Older cards are left out: one strange sale can make a card look like it rose 4,000%. Card names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.
 
 ## The winners
 
@@ -25,7 +25,7 @@ Count cheaper cards and the year looks a lot better:
 | $10 | 390 | 65% | +14% |
 | $20 | 212 | 57% | +7% |
 
-Cheaper cards sell less often, so their prices jump around more. The rest of this post sticks to the $20+ cards.
+Part of that is just the math: a $1 rise is 20% on a $5 card and 5% on a $20 card. The rest of this post sticks to the $20+ cards.
 
 The biggest moves up, **by percentage**:
 
