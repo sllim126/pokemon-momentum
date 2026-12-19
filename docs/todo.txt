@@ -50,6 +50,8 @@ Recently Completed
   business to-do (poke6s-books), not here.
 - 2026-12-19 Art-form post: the two other binder-cover artists never replied; closed (owner). Only
   Saku's cover is used, with credit.
+- 2026-12-19 Phone app stage 1 (1.1 Deal Checker, 1.2 card view, 1.3 My lists, 1.4 Research,
+  1.5 Buy and Learn) and stage 2 layouts accepted by the owner after seven weeks of daily use.
 - 2026-12-19 Todo review, closed as done or replaced:
   - Visitors dashboard counts poke6s.com's real visitors (300-860 a day since it went public on 2026-11-11).
   - First-load speed re-checked after real use (load-time check 2026-12-14; search and trend lines fixed 2026-12-17).
@@ -1426,7 +1428,8 @@ Mobile App
 New mobile app (owner, 2026-10-21). Plan: `docs/mobile_app_plan.md`. The phone site now uses
 `scripts/dashboards/mobile_app.html` at `/`, `/mobile` and `/m-next`, in the desktop app's look,
 fluid from phone portrait to tablet landscape. Stages: 1 rebuild (steps 1.1-1.6), 2 bigger
-screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
+screens, 3 refine, 4 camera/OCR. Stages 1 and 2 are done (owner, 2026-12-19); camera/OCR
+is not built yet ("Card scanning" below).
 
 - Owner decisions (2026-10-24/25, details in `docs/mobile_app_plan.md`): public feedback stays
   on Discord while the owner has private in-app review notes; no Alerts & Targets for now; Time
@@ -1434,41 +1437,8 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
   unless called earlier. **Switched early on 2026-10-31** (owner): phones get the app at `/`,
   `/mobile` and `/dashboard`; the old page was deleted after a backup tag. Steps 1.2-1.5 are
   live and await the owner checks below.
-- [in progress] 1.1 Framework and Deal Checker (2026-10-21/22): "Check a card" home screen
-  (big search, recently checked on this phone), Deal Checker on the card screen (asking price,
-  To keep / To resell, verdict, "pay up to", spike / falling / few-sales warnings, other
-  printings), chart, 6-Month Hold for the typed price, TCGplayer link; menu with the nine
-  Discover lists; phone Back closes the card and the menu. Rules in
-  `docs/mobile_app_plan.md`. Checked with Playwright on iPhone 13 Pro Max and iPad Pro 11.
-  Waiting on the owner's phone check (owner said 2026-10-22 that the first version didn't
-  answer "is this a good buy?"; this one leads with that).
-- [waiting] 1.2 Rest of the card view, built 2026-10-31 and live: Graded prices (PriceCharting,
-  linked back), Your targets and Stats (collapsible), Save to a list (same storage and account
-  sync as desktop; a test keeps the keys equal), Our store button. Checked on iPhone 13 Pro
-  Max and iPad Pro 11 landscape. Waiting on the owner's phone check.
-- [waiting] 1.3 My lists, sign-in and tab bar, built 2026-10-31 and live: All saved, Buy List,
-  Watchlist, Favorites, Needs Review (same lists as desktop, from /tracking/items/resolve) with
-  a market-value / target summary and target badges; the menu's Account section shows who is
-  signed in (Google sign-in on the Account page merges this phone's saves); phones in portrait
-  get a bottom tab bar (Check / Discover / My lists / Menu), hidden on the card screen and from
-  700 px. Checked on iPhone 13 Pro Max, iPhone SE, phone landscape and iPad Pro 11. Waiting on
-  the owner's phone check.
-- [waiting] 1.4 Research, built 2026-10-31 and live: Sets (filter, era, sort; set logos) → one
-  set (whole-set chart since release, rarity filter, cards), Pokémon (type a name: every
-  printing), Market Stats with Indexes → one index (chart, its cards) and Set values (full set
-  cost, top hit) → one set. A set or index has its own history entry, so the phone's Back
-  returns to the list; links use desktop's parameters (set=, filter=, q=, era=, index=). Old
-  `?tab=group_products&group_id=` / `browse_species` / `group_signals` links open these views,
-  so phones never get dashboard.html now. Waiting on the owner's phone check.
 - [idea] 1.4 follow-up: header search results for a set (if search ever returns sets) should
   open the set view; today search returns products only.
-- [waiting] 1.5 Buy and Learn, built 2026-10-31 and live: Sealed Deals (vs loose packs, product
-  type filter, price per pack), Budget Builder (presets, amount, cards, per set, rarity, "I have
-  this, swap it", spent/left summary), How it works (phone wording). Pokémon gets name
-  suggestions. Waiting on the owner's phone check.
-- [planned] Stage 2: tune two-pane layouts for phone landscape (fold the scope bar into the
-  header to save height) and tablets; decide iPad routing (owner tries it on the phone in
-  portrait and landscape).
 - [idea] Share the list definitions (LISTS) between desktop_home.html and mobile_app.html in
   one script file, so a new list only needs adding once. Today they are copied; a test
   (`test_new_mobile_app_lists_match_desktop_lists`) checks the phone keys exist on desktop.
@@ -1482,7 +1452,8 @@ screens, 3 refine, 4 camera/OCR. Stage 1 is live; its owner checks remain below.
     "pay up to".
 - [parked] Phone charts: the desktop's five date labels and January 1 year lines (desktop
   2026-11-05, `drawChart` in desktop_home.html). Owner: hold off on the phone for now.
-- [planned] Card scanning (owner, 2026-10-21; was "Camera / photo card lookup" under Deferred):
+- [planned] Card scanning (owner, 2026-10-21; was "Camera / photo card lookup" under Deferred; not
+  built yet as of 2026-12-19):
   take a photo or use the camera to identify a card and open it in the app. Agree the approach
   with the owner before building. Likely first version: read the collector number (e.g.
   "123/191") and the name at the bottom of the card with OCR in the browser (tesseract.js is
