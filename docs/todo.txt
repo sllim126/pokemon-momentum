@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-17 (trend lines load with a GET; search speed; market privacy section and terms live; Search Console access; host scripts run from the clones; deploy switch-over done; Lorcana Phase 1 set for Dec 16; market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2026-12-19 (old trend-line route deleted; phone Sealed Deals checked; trend lines load with a GET; search speed; market privacy section and terms live; Search Console access; host scripts run from the clones; deploy switch-over done; Lorcana Phase 1 set for Dec 16; market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-19 Deleted the old POST /sparkline_batch. Prometheus: 114, then 69, then 0 calls per
+  12 hours after the switch to GET /sparklines, which had no failures in two days.
+- 2026-12-19 Phone Sealed Deals pictures: the owner checked on a real phone. The first load takes
+  a few seconds and a reload is noticeably quicker, so no paging is needed for now.
 - 2026-12-17 Trend lines in desktop lists load with a GET (`perf/sparklines`). /sparkline_batch was
   not slow (0.1 s): 436 of 1,208 calls in 7 days failed with a 400 after waiting up to 45 s for a
   POST body that never came, so those visits got no trend lines. Who sends them is not known (bots
@@ -1311,13 +1315,9 @@ Market Site: Lists, Research and Data
   median 1.8 s, 95th percentile 3.5 s over 7 days).
 - [idea] Typo searches still take about 0.5 s, 3 s at worst: the comparison is plain Python
   (difflib in catalog_routes.search) and is what's left of the time.
-- [planned] Phone Sealed Deals shows all 1,487 rows at once. On a first load only the ~35
-  pictures on screen load (lazy), but after a reload in an emulated iPhone 1,464 TCGplayer
-  pictures (27 MB) loaded. Check on a real phone; if it holds, render rows in pages.
-  Found 2026-12-14.
-- [next] A day or two after 2026-12-17: check in Prometheus that 400s on the trend lines stopped
-  (http_requests_total, routes /sparklines and /sparkline_batch). Once /sparkline_batch gets no
-  calls, delete it.
+- [waiting] Phone home screen: the owner saw the 2nd "Recently checked" row blank on their phone
+  (2026-12-19). Not reproduced in an emulated iPhone (Chromium); every save path stores a name.
+  Parked until someone else reports it; then get a screenshot and the card it opens.
 - [idea] Other slow spots from the same 7 days: /list_counts 2.5-6 s when its 10-minute cache is empty (runs after the list is
   shown, so it delays only the menu counts); /group_series and /group_products median about
   1.4-1.7 s. Everything else the apps load on start answers in under 1 s; page HTML in 25 ms.

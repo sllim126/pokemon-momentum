@@ -58,7 +58,7 @@ Recent Data/Serving Changes (March 2026)
   writes to a copy in data/processed_next/ and renames it over the live file at the end
   (operator_runbook.txt, "Nightly update: copy and swap"); manual writes still need the
   website stopped.
-- `/sparkline_batch` now reads prebuilt sparkline payloads instead of rebuilding tiny chart history live.
+- The list trend lines (`/sparklines`; `/sparkline_batch` before 2026-12-17) read prebuilt sparkline payloads instead of rebuilding tiny chart history live.
 - `/universe` now reads from the product signal snapshot instead of scanning raw price history.
 - the dashboard still applies client-side y-axis rules on top of `/series` so repriced windows
   can focus on the current visible price regime without losing SMA context
@@ -835,7 +835,7 @@ What it does:
   - `/index-overview-data` (market indexes, served from nightly snapshots)
   - `/hold_check` (6-month profit check after fees and shipping)
   - `/graded_prices` (PriceCharting graded prices and history)
-  - `/sparklines` (many trend lines in one request; `/sparkline_batch` is its old POST form)
+  - `/sparklines` (many trend lines in one request)
   - `/store_link` (whether a product is listed and in stock on poke6s.com: reads data/storefront/store.db read-only)
   - `/tracking/...`
 

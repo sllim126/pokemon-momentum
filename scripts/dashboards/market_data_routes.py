@@ -7,7 +7,7 @@ Moved out of api.py unchanged on 2026-12-13 (api.py split, stage 7); api.py regi
 - Cards: /series (price history; snapshot_history adds the weekly long history),
   /card_details (the full card page, with price_records' highs, lows and yearly changes),
   /hold_check (6-Month Hold, from hold_check.py), /graded_prices (PriceCharting's graded
-  prices, each linked to its PriceCharting page), /sparklines (small charts for lists; /sparkline_batch is its old POST form).
+  prices, each linked to its PriceCharting page), /sparklines (small charts for lists).
 - /sealed_deals: sealed products priced against their loose packs; the pack counts, mixes and
   hand overrides it uses are in sealed_packs.py.
 
@@ -1065,21 +1065,11 @@ def _sparkline_rows(pairs: list, days: int, category_id: int) -> dict:
 def sparklines(item: list[str] = Query(default=[]), days: int = 90, category_id: int = 3):
     """Small price series for a list's rows: ?item=<productId>||<printing>, up to 50 times.
 
-    A GET on purpose (2026-12-17). As a POST (/sparkline_batch), about a third of the calls died
+    A GET on purpose (2026-12-17). As a POST (/sparkline_batch, deleted 2026-12-19), about a third of the calls died
     with a 400 after 10-45 seconds: the request arrived but its body never did, while the same
     visitors' GETs all worked. A GET has no body to lose, and browsers can reuse the answer.
     """
     return _sparkline_rows([row_key.partition("||")[::2] for row_key in item], days, category_id)
-
-
-@router.post("/sparkline_batch")
-def sparkline_batch(payload: dict, category_id: int = 3):
-    """The old POST form of /sparklines, kept for pages that were open before 2026-12-17."""
-    raw_items = payload.get("items") or []
-    if not isinstance(raw_items, list):
-        raw_items = []
-    pairs = [(i.get("productId"), i.get("subTypeName")) for i in raw_items if isinstance(i, dict)]
-    return _sparkline_rows(pairs, payload.get("days", 90), category_id)
 
 
 def price_records(history: list) -> dict:
