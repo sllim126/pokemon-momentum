@@ -793,7 +793,7 @@ High Priority
     live (re-run the matching: 224 SIR pairs now, not 226). Owner wrote the "Why?" section; gold
     cards, PSA's English Mega Hyper Rare grading halt (2026-11-25) and a top-10 table added 2026-12-02.
   - [next] Before each December draft goes live (17, 19, 22, 26, 29, 31): refresh its numbers,
-    then "publish it". The 2026 movers draft's +6% (Jan 1-14 vs Dec 1-11 medians) and the year
+    then "publish it". The 2026 movers draft's +7% (Jan 1-14 vs Dec 5-18 medians) and the year
     review's +13% (mid-month snapshot) measure singles differently; make them match when refreshing.
   - [watching] Market price boxes: scripts/build_storefront_market_reference.py used to read
     articles from the /opt checkout, so while /opt was on another branch the nightly build dropped
@@ -812,6 +812,19 @@ High Priority
   - [next] On 2027-01-05, when the Waifu Tax post publishes: link it from the Pokémon tax post
     (end of the trainer section: "gets its own post on January 5"). Not linked before then: a
     draft's direct URL shows the unfinished draft.
+  - [next] Dec 22 movers post refreshed to Dec 5-18 prices with the owner's notes (2026-12-19,
+    `blog/movers-sp500`): Jan/July/Dec columns, $5/$10/$20 cut-off table, new closing section.
+    Owner proofreads.
+  - [next] "Are Pokémon Cards ACTUALLY Better Than the S&P 500?" (owner, 2026-12-19), split out of
+    the movers post: `are-pokemon-cards-actually-better-than-the-sp-500.md`, draft, date Jan 7
+    provisional (January was full). Answers the Yahoo Finance/BeInCrypto Aug 13 story (cards ~28%
+    vs S&P ~13% YTD); month-by-month table, fees catch, cut-off table. Before it goes live: use the
+    S&P 500's full-year 2026 close and refresh the card numbers. Once it's live, link it from the
+    movers post's winners section (owner asked for that link).
+  - [waiting] Sister post on the gold Mega Hyper Rares' graded prices (owner, 2026-12-19): the
+    owner pulls the longer history from PriceCharting's site by hand. Our PriceCharting data starts
+    2026-10-09; it shows PSA 10s roughly doubling for about a week after PSA's grading halt
+    (Mega Charizard X PSA 10 ~$1,935 Nov 12 -> $4,042 Dec 3 -> $1,978 Dec 17), then falling back.
   - [next] After-Christmas dip post, moved to Dec 27 (owner, 2026-12-15) so it can use this
     year's Christmas Day (and if it's in by then, Dec 26) prices. On the morning of Dec 27: refresh
     the numbers and turn the "As of December 11" section into what Christmas 2026 actually did,
