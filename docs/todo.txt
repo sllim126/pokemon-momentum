@@ -812,12 +812,15 @@ High Priority
   - [next] On 2027-01-05, when the Waifu Tax post publishes: link it from the Pokémon tax post
     (end of the trainer section: "gets its own post on January 5"). Not linked before then: a
     draft's direct URL shows the unfinished draft.
-  - [next] Dec 22 post, retitled "Are Pokémon Cards ACTUALLY Better Than the S&P 500?" (owner,
-    2026-12-19; slug unchanged so links keep working). Refreshed to Dec 5-18 prices on
-    `blog/movers-sp500` with the owner's notes: Jan/July/Dec columns, $5/$10/$20 cut-off table,
-    S&P comparison (Yahoo Finance/BeInCrypto Aug 13 story: cards ~28% vs S&P ~13% YTD), fees
-    catch, new closing section. Owner proofreads. On Dec 22 morning: update the S&P 500 figure
-    (about +2% as of Dec 16) to the latest close.
+  - [next] Dec 22 movers post refreshed to Dec 5-18 prices with the owner's notes (2026-12-19,
+    `blog/movers-sp500`): Jan/July/Dec columns, $5/$10/$20 cut-off table, new closing section.
+    Owner proofreads.
+  - [next] "Are Pokémon Cards ACTUALLY Better Than the S&P 500?" (owner, 2026-12-19), split out of
+    the movers post: `are-pokemon-cards-actually-better-than-the-sp-500.md`, draft, date Jan 7
+    provisional (January was full). Answers the Yahoo Finance/BeInCrypto Aug 13 story (cards ~28%
+    vs S&P ~13% YTD); month-by-month table, fees catch, cut-off table. Before it goes live: use the
+    S&P 500's full-year 2026 close and refresh the card numbers. Once it's live, link it from the
+    movers post's winners section (owner asked for that link).
   - [waiting] Sister post on the gold Mega Hyper Rares' graded prices (owner, 2026-12-19): the
     owner pulls the longer history from PriceCharting's site by hand. Our PriceCharting data starts
     2026-10-09; it shows PSA 10s roughly doubling for about a week after PSA's grading halt

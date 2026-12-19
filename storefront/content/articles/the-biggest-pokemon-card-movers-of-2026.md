@@ -1,7 +1,7 @@
 ---
-title: Are Pokémon Cards ACTUALLY Better Than the S&P 500?
+title: The Biggest Single-Card Movers of 2026
 date: 2026-12-22
-description: In 2026 the typical $20+ card is up 7%, the S&P 500 about 2%. But cards were up 40% in August, and fees eat a 7% gain. The year's biggest movers.
+description: 2026's biggest winners were cards from 2023 and 2024 sets. Almost every card from a 2026 set is now worth less than in its first weeks.
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, Singles, TCG Market Analysis
@@ -9,22 +9,15 @@ cover:
 old_path: 
 draft: true
 ---
-Short answer: this year, yes, but only on paper, and by a lot less than it looked in the summer.
-
 Almost every card went up in the first half of this year, and the whole market hit its "all-time high" in June/July. However, the cards that went up the most in 2026 were mostly "out of print" ones. Cards from the 2023 and 2024 sets (early Scarlet & Violet) had a **good** year. The more recent sets, and nearly every card released in 2026, actually ended down.
 
-> Prices are TCGplayer market prices. To keep one odd sale from setting a price, each one is the middle (median) price over two weeks: January 1–14, June 24–July 7 and December 5–18, 2026. Only cards worth $20 or more at the start are counted, from the Scarlet & Violet and Mega Evolution sets (2023 to now). Older cards are left out: many sell only a few times a month, so one strange sale can make a card look like it rose 4,000%. S&P 500 figures are from market news reports, as of December 16. Card names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.
+> Prices are TCGplayer market prices. To keep one odd sale from setting a price, each one is the middle (median) price over two weeks: January 1–14, June 24–July 7 and December 5–18, 2026. Only cards worth $20 or more at the start are counted, from the Scarlet & Violet and Mega Evolution sets (2023 to now). Older cards are left out: many sell only a few times a month, so one strange sale can make a card look like it rose 4,000%. Card names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.
 
-## So, did cards beat the S&P 500?
+## The winners
 
-Of the 212 cards worth $20 or more in January, 57% of them increased in market value by mid-December. The typical card is up 7%. The S&P 500 is up about 2% for the year (as of December 16), after being up more than 14% in early October.
+Of the 212 cards worth $20 or more in January, 57% of them increased in market value by mid-December. The typical card is up 7%. That's a lot less than in the summer: in August the typical card was up 40% on January.
 
-In August, Yahoo Finance ran a story saying [Pokémon cards outpaced the S&P 500](https://finance.yahoo.com/markets/commodities/articles/pok-mon-cards-outpaced-p-225840276.html): a card index up nearly 28% for the year, against roughly 13% for the S&P. At the time that was true. In August the typical $20+ card here was up 40% on January. Then the second half happened, and most of that gain went away.
-
-Two catches:
-
-- **It's on paper.** Selling a card costs about 13% in fees, plus shipping. A card that's up 7% loses money once you actually sell it. Selling an index fund costs next to nothing.
-- **It depends which cards you count.** The cheaper the card, the better it did this year:
+Count cheaper cards and the year looks a lot better:
 
 | Cards worth at least (January) | Cards | Went up | Typical change |
 |---|---:|---:|---:|
@@ -32,9 +25,7 @@ Two catches:
 | $10 | 390 | 65% | +14% |
 | $20 | 212 | 57% | +7% |
 
-The $5 cards beat the S&P easily, but they're also the cards where fees and shipping take the biggest bite, and their prices jump around more because they sell less often. The rest of this post sticks to the $20+ cards.
-
-## The winners
+Cheaper cards sell less often, so their prices jump around more. The rest of this post sticks to the $20+ cards.
 
 The biggest moves up, **by percentage**:
 
@@ -133,12 +124,12 @@ A lot of cards had a big first half and gave it back. Most peaked between May an
 
 (Peaks are two-week medians too, so they're not one lucky sale.) Mew, Umbreon and Charizard still finished the year up. Mewtwo and Garchomp gave back everything and more.
 
-## So should you buy cards instead of stocks?
+## What that means if you're buying
 
-If you bought in January and haven't sold, you probably beat the S&P this year. If you bought in June, you're probably down (you're not alone). Either way, a 7% gain is gone the moment you pay the fees to sell.
+If you bought in January and haven't sold, you're probably up. If you bought in June, you're probably down (you're not alone).
 
 What I'm taking from this year:
 
 - **New sets drop.** Almost every 2026 card is cheaper now than in its first weeks. Unless you're ripping for fun, there's no rush.
 - **Out-of-print sets climb.** The 2023 and 2024 sets were this year's winners. If the pattern holds, the 2025 sets are next once they stop being printed.
-- **Buy the cards you like.** If they beat the S&P too, great. If you want to watch which cards and sets are moving, the [Poke6s market site](https://market.poke6s.com) tracks it every day.
+- **Buy the cards you like.** If you want to watch which cards and sets are moving, the [Poke6s market site](https://market.poke6s.com) tracks it every day.
