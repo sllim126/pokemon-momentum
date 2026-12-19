@@ -821,6 +821,11 @@ High Priority
     vs S&P ~13% YTD); month-by-month table, fees catch, cut-off table. Before it goes live: use the
     S&P 500's full-year 2026 close and refresh the card numbers. Once it's live, link it from the
     movers post's winners section (owner asked for that link).
+  - [next] S&P 500 post cover chart (owner picked charts, 2026-12-19): cards vs the S&P 500 through
+    2026, both as change since early January, one axis. Needs the S&P's daily closes for the full
+    year: FRED (fredgraph.csv?id=SP500, free) timed out from the server on 2026-12-19 and Stooq
+    sits behind a browser check (not to be worked around); try FRED again in January, or ask the
+    owner. Add a `scripts/blog/` function like movers_charts.py.
   - [waiting] Sister post on the gold Mega Hyper Rares' graded prices (owner, 2026-12-19): the
     owner pulls the longer history from PriceCharting's site by hand. Our PriceCharting data starts
     2026-10-09; it shows PSA 10s roughly doubling for about a week after PSA's grading halt
