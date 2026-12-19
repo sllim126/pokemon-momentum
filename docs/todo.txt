@@ -55,7 +55,7 @@ Recently Completed
 - 2026-12-19 Deleted the Nov 5 pre-cleanup database copy (13 GB) and data/backups/retired_2026-11-05
   (2.2 GB), owner's OK; six weeks without needing them.
 - 2026-12-19 Removed from this list (owner): home-lab environment items don't belong in the website
-  todo (PBS guest backups, UniFi access points, DMARC); Grafana alerts to Discord: no.
+  todo (PBS guest backups, UniFi access points, DMARC, the Tailscale Grafana address); Grafana alerts to Discord: no.
 - 2026-12-19 Todo review, closed as done or replaced:
   - TCGCSV Discord #development notes (read to 2026-11-16) archived to docs/private/ (owner).
   - Visitors dashboard counts poke6s.com's real visitors (300-860 a day since it went public on 2026-11-11).
@@ -1526,8 +1526,6 @@ runbook section "Monitoring".
 - [next] Scale the dashboards down after the owner has used them for a while (which tiles matter).
 - [waiting] Canvas "last download" tile: the data lives on another server with separate access;
   the owner adds it later.
-- [waiting] `grafana.tail6217f2.ts.net` (Tailscale serve) forwards to port 8086, where nothing
-  listens; Grafana is on 3000. Point it at 3000?
 - [idea] PlexVault (192.168.1.155): password changed by the owner (2026-11-19). It is still
   written inline in /etc/fstab, which every user on this server can read; moving it to a
   root-only credentials file like /etc/samba/synology-backup.cred would hide it (needs sudo).
