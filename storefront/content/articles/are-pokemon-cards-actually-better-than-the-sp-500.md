@@ -46,7 +46,7 @@ The cheaper the card, the better it did this year:
 | $10 | 390 | 65% | +14% |
 | $20 | 212 | 57% | +7% |
 
-The $5 cards beat the S&P easily, but they're also the cards where fees and shipping take the biggest bite, and their prices jump around more because they sell less often.
+The $5 cards beat the S&P easily, but they're also the cards where fees and shipping take the biggest bite: the stamp costs the same on a $5 card as on a $500 one. And a $1 rise is 20% on a $5 card but 5% on a $20 card.
 
 And it depends which sets. The best 2023 and 2024 sets were up a third or more (Paldean Fates +53%); in most 2026 sets the typical card lost half its value or more (the details are in [The Biggest Single-Card Movers of 2026](/articles/the-biggest-pokemon-card-movers-of-2026)).
 

@@ -25,7 +25,7 @@ Count cheaper cards and the year looks a lot better:
 | $10 | 390 | 65% | +14% |
 | $20 | 212 | 57% | +7% |
 
-Cheaper cards sell less often, so their prices jump around more. The rest of this post sticks to the $20+ cards.
+Part of that is just the math: a $1 rise is 20% on a $5 card and 5% on a $20 card. The rest of this post sticks to the $20+ cards.
 
 The biggest moves up, **by percentage**:
 
