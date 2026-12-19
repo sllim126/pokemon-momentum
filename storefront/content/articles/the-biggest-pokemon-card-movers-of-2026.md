@@ -5,7 +5,7 @@ description: 2026's biggest winners were cards from 2023 and 2024 sets. Almost e
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, Singles, TCG Market Analysis
-cover: 
+cover: movers-2026-typical-card-11f821cd35
 old_path: 
 draft: false
 ---
@@ -121,6 +121,8 @@ A lot of cards had a big first half and gave it back. Most peaked between May an
 - **[Charizard ex](tcgplayer:517045), 151:** $485 in early June, $299 now
 - **[Team Rocket's Mewtwo ex](tcgplayer:633031), Destined Rivals:** $568 in mid-June, $314 now
 - **[Cynthia's Garchomp ex](tcgplayer:633032), Destined Rivals:** $291 in early June, $149 now
+
+![Five line graphs of 2026 prices. Mew ex peaked at $1,085 and is $737 now; Umbreon ex $1,567, now $1,017; Charizard ex $485, now $299; Team Rocket's Mewtwo ex $568, now $314; Cynthia's Garchomp ex $291, now $149.](/media/1200/movers-2026-peaks-5dfd1430e7.webp)
 
 (Peaks are two-week medians too, so they're not one lucky sale.) Mew, Umbreon and Charizard still finished the year up. Mewtwo and Garchomp gave back everything and more.
 
