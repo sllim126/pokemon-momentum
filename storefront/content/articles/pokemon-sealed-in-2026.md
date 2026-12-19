@@ -39,7 +39,7 @@ The typical ETB, booster bundle and booster box, compared with its January price
 | Booster bundles | +15% | +47% | +56% | +60% | +60% | +63% |
 | Booster boxes | +7% | +12% | +14% | +18% | +15% | +16% |
 
-The climb was spring. Since summer, sealed has mostly sat still. That's the big difference from singles: Mew ex and Umbreon ex lost about a third from their summer peaks (see [The Biggest Single-Card Movers of 2026](/articles/the-biggest-pokemon-card-movers-of-2026)). The typical ETB and booster box are only about 4% below their own highs.
+The climb was spring. Since summer, sealed has mostly sat still. That's the big difference from singles: Mew ex and Umbreon ex lost about a third from their summer peaks (see [Are Pokémon Cards ACTUALLY Better Than the S&P 500?](/articles/the-biggest-pokemon-card-movers-of-2026)). The typical ETB and booster box are only about 4% below their own highs.
 
 ## The big climbers
 
