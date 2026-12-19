@@ -1315,6 +1315,9 @@ Market Site: Lists, Research and Data
   median 1.8 s, 95th percentile 3.5 s over 7 days).
 - [idea] Typo searches still take about 0.5 s, 3 s at worst: the comparison is plain Python
   (difflib in catalog_routes.search) and is what's left of the time.
+- [waiting] Phone home screen: the owner saw the 2nd "Recently checked" row blank on their phone
+  (2026-12-19). Not reproduced in an emulated iPhone (Chromium); every save path stores a name.
+  Parked until someone else reports it; then get a screenshot and the card it opens.
 - [idea] Other slow spots from the same 7 days: /list_counts 2.5-6 s when its 10-minute cache is empty (runs after the list is
   shown, so it delays only the menu counts); /group_series and /group_products median about
   1.4-1.7 s. Everything else the apps load on start answers in under 1 s; page HTML in 25 ms.
