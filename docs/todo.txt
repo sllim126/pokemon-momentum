@@ -1364,11 +1364,10 @@ Market Site: Lists, Research and Data
   should get the desktop app or the mobile page (today they get mobile; see "iPad: a
   dedicated analysis layout" under Parked). Write each finding here as its own item.
   Done so far: iPad-portrait widths fold the list menu into a "Lists" button (2026-10-22).
-- [in progress] Graded Budget Builder (Beta), live 2026-11-05 on desktop and phone (owner: "just
-  for fun, not advice"). PriceCharting history starts 2026-10-09 (22 days on 2026-11-05), so the
-  trend window is under 30 days until mid-November. Next: review the picks once a full month of
-  history exists; maybe BGS/CGC/SGC 10s (columns exist); drop "(Beta)" when the owner is happy.
-  Rules: every price links to PriceCharting; never assume higher grade = higher price.
+- [next] Graded Budget Builder: drop "(Beta)" from its name on desktop and phone (owner,
+  2026-12-19; live since 2026-11-05, PriceCharting history now over two months). Keep "just for
+  fun, not advice". Maybe later: BGS/CGC/SGC 10s (columns exist). Rules: every price links to
+  PriceCharting; never assume higher grade = higher price.
 - [planned] Graded market indexes (admin-only, built 2026-12-03 on branch
   `feature/graded-index`, see Recently Completed): owner to look them over (Market Stats →
   Indexes, "Graded (admin only)" at the bottom, signed in), then decide whether to publish
