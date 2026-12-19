@@ -34,7 +34,7 @@ BG, TEXT, MUTED, FAINT, GRID = "#0e1828", "#eaf1ff", "#93a6c8", "#6f82a6", "#1d2
 EN, JP, REST = "#4096f0", "#d95926", "#3a4a66"
 OUT = "/app/.chart_tmp/"
 TAX_DATE = "2026-12-13"  # same date as the Pokémon tax post's prices
-OOP_DATE = "2026-12-16"  # last day in the out of print post's Surging Sparks graph
+OOP_DATE = "2026-12-18"  # last day in the out of print post's Surging Sparks graph
 plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": TEXT, "axes.labelcolor": MUTED,
                      "xtick.color": MUTED, "ytick.color": TEXT, "font.size": 20})
 
