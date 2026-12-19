@@ -997,8 +997,6 @@ Tunnel; the domain remains registered after the Squarespace website plan ended.
 - [owner] Google Business Profile ("Poke6s, llc"): confirm the business details (Google's
   "Action Required" email, 2026-10-22: hours, phone, website https://poke6s.com) and add a few
   photos (sealed stock, packing). The review request emails are built (Recently Completed).
-- [idea] Show the Google star rating on poke6s.com once there are a few reviews (from the
-  profile, not a paid widget).
 - [done 2026-11-11, not needed: the new store launched catalog-only] Owner, before 2026-11-14: domain forwarding stopgap (plan decision D5) (the Squarespace
   website plan is cancelled, ending 2026-11-14, confirmed 2026-10-31); no final products export needed (owner, 2026-11-05: no new products; the
   2026-10-31 export is the last). Products, orders and customers/subscribers were exported 2026-10-31; page text, blog
@@ -1359,13 +1357,21 @@ Market Site: Lists, Research and Data
 - [done 2026-11-20] Host `.venv` rebuilt on Python 3.14 (the system Python had moved from
   3.12): requirements.txt plus playwright 1.63.0, beautifulsoup4, pillow, pyyaml, psutil;
   DuckDB stays 1.5.4. Screenshot checks work again. The old one was deleted the same day.
-- [planned] Touchscreen and iPad pass (owner, 2026-10-21; the Nov 1 date passed, no new date). Use the
+- [planned] Touchscreen, iPad and user testing pass (owner, 2026-10-21; the Nov 1 date passed, no new date). Use the
   desktop app and the desktop pages on an iPad (1024 and 1180 px wide, portrait and landscape)
   and a touchscreen laptop: things that only work on hover (tooltips, menus, chart readouts),
   tap targets under ~40 px, drag and pinch (Binder Art preview, charts), and whether iPads
   should get the desktop app or the mobile page (today they get mobile; see "iPad: a
   dedicated analysis layout" under Parked). Write each finding here as its own item.
   Done so far: iPad-portrait widths fold the list menu into a "Lists" button (2026-10-22).
+  - User testing (merged in 2026-12-19): Touch
+    laptops get the desktop app (phones and tablets get the mobile page), and several things there
+    rely on a mouse: double-click a picture for the full card page (the "Full data" button is the
+    touch alternative), hover-only details (loose-pack breakdown on Sealed Deals, cross date on
+    Consistent Movers, set-value tips). Ask a few Discord members to try set tasks ("find a card's
+    graded price", "compare a box with loose packs") and note where they get stuck. Open question
+    from the same chat: should browser Back also step through lists and sets (today only the full
+    card page adds a history entry)? Decide after testing.
 - [next] Graded Budget Builder: drop "(Beta)" from its name on desktop and phone (owner,
   2026-12-19; live since 2026-11-05, PriceCharting history now over two months). Keep "just for
   fun, not advice". Maybe later: BGS/CGC/SGC 10s (columns exist). Rules: every price links to
@@ -1388,14 +1394,6 @@ Market Site: Lists, Research and Data
 - [planned] Move the desktop app's browser checks into the repository. Playwright scripts
   were written during development but only lived in a temporary folder; add them under
   `tests/` with instructions for running them.
-- [idea] User testing of the desktop app, including touch screens (owner, 2026-10-21). Touch
-  laptops get the desktop app (phones and tablets get the mobile page), and several things there
-  rely on a mouse: double-click a picture for the full card page (the "Full data" button is the
-  touch alternative), hover-only details (loose-pack breakdown on Sealed Deals, cross date on
-  Consistent Movers, set-value tips). Ask a few Discord members to try set tasks ("find a card's
-  graded price", "compare a box with loose packs") and note where they get stuck. Open question
-  from the same chat: should browser Back also step through lists and sets (today only the full
-  card page adds a history entry)? Decide after testing.
 - [idea] Weekly Discord posts follow-ups: Japanese picks too; group Whole-set Dips by set; skip
   odd-sale spikes once the odd-sale cleanup exists (today the spotlight needs 6+ price changes
   and under +100% in 30 days, and skips sealed product and Energy cards).
@@ -1498,7 +1496,7 @@ runbook section "Monitoring".
   Implementation pending: the registry, the feed generator, and the read-only path to Grafana.
 - [next] Scale the dashboards down after the owner has used them for a while (which tiles matter).
 - [waiting] Hand Grafana and the home-lab monitoring over to ISI-Knowledge (owner, 2026-12-19:
-  a Codex chat there will own it). Once that is live, remove the Grafana items above from this
+  a Codex chat there owns it; prompt handed over 2026-12-19, in docs/private/). Once that is live, remove the Grafana items above from this
   list. The home-lab environment items were moved out on 2026-12-19 (they went into the
   handover prompt).
 
@@ -1841,8 +1839,9 @@ Future Ideas
   ships (or a separate follow-up email). Needs a Google Business Profile (free; a home
   business can hide its address and show a service area) and its "ask for reviews" link.
   Ask everyone, never only happy customers, and never offer anything for a review (Google's
-  rules and the FTC's 2024 fake-review rule). (3) Later, show the rating on the site (a
-  reviews page or a line in the footer), from the Business Profile, not a paid widget.
+  rules and the FTC's 2024 fake-review rule). (3) Later, once there are a few reviews, show
+  the star rating on the site (a reviews page or a line in the footer), from the Business
+  Profile, not a paid widget (merged in from a separate idea, 2026-12-19).
 - [done 2026-11-25] One Poke6s account (owner chose option 1, 2026-11-23): stages 1 (sign-in and
   My orders), 2 (wishlist) and 3 (support) done. [idea] Later: back-in-stock emails from the
   wishlist. Stage 3 as planned, support: email (mailto with the order number), Discord ("might
