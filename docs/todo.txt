@@ -45,6 +45,9 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-19 "The Biggest Single-Card Movers of 2026" approved and scheduled for Dec 22: Dec 5-18
+  prices, owner's notes, Jan/July/Dec columns, $5/$10/$20 table. The S&P 500 comparison became its
+  own Jan 7 draft.
 - 2026-12-19 Deleted the old POST /sparkline_batch. Prometheus: 114, then 69, then 0 calls per
   12 hours after the switch to GET /sparklines, which had no failures in two days.
 - 2026-12-19 Phone Sealed Deals pictures: the owner checked on a real phone. The first load takes
@@ -812,9 +815,6 @@ High Priority
   - [next] On 2027-01-05, when the Waifu Tax post publishes: link it from the Pokémon tax post
     (end of the trainer section: "gets its own post on January 5"). Not linked before then: a
     draft's direct URL shows the unfinished draft.
-  - [next] Dec 22 movers post refreshed to Dec 5-18 prices with the owner's notes (2026-12-19,
-    `blog/movers-sp500`): Jan/July/Dec columns, $5/$10/$20 cut-off table, new closing section.
-    Owner proofreads.
   - [next] "Are Pokémon Cards ACTUALLY Better Than the S&P 500?" (owner, 2026-12-19), split out of
     the movers post: `are-pokemon-cards-actually-better-than-the-sp-500.md`, draft, date Jan 7
     provisional (January was full). Answers the Yahoo Finance/BeInCrypto Aug 13 story (cards ~28%
