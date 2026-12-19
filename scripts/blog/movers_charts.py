@@ -17,7 +17,9 @@ store container, which stores the PNGs as article images):
     docker-compose exec -T pokemon-momentum python - < scripts/blog/movers_charts.py
 
 PNGs land in data/storefront/chart_tmp/; store them with storefront/app/images.store_original,
-then delete chart_tmp.
+then delete chart_tmp from the market container (the files are root's):
+
+    docker-compose exec -T pokemon-momentum rm -rf /app/data/storefront/chart_tmp
 """
 import datetime as dt
 import os
