@@ -5,7 +5,7 @@ description: The 30th Celebration ETB is down a quarter since its second week an
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, 30th Celebration, Sealed, TCG Market Analysis, Japanese Pokémon Cards
-cover: 
+cover: thirtieth-etb-vs-special-sets-f302dd4352
 old_path: 
 draft: false
 ---

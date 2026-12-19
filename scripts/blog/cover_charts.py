@@ -16,14 +16,19 @@ title. Covers are cropped to 16:9 from the top (store.css .article-img), so thes
   refreshed, so the cover matches the text.
 - surging-sparks-etb: a graph inside "What Happens When a Set Goes Out of Print?" (not a cover),
   the Elite Trainer Box from release day to OOP_DATE, read from prices_db.duckdb.
+- thirtieth-etb-vs-special-sets: "30th Celebration, Three Months In". Each recent English special
+  set's Elite Trainer Box, change from its second week to ten weeks in (numbers from the post's
+  table); 30th Celebration in orange, the others muted.
 
-Run inside the app container (the folder must exist first):
+Run inside the market container, naming the charts to draw (none: all of them). The container
+runs the live clone, so feed the script on stdin; it writes to the store's data folder, which the
+store container shares:
 
-    mkdir -p .chart_tmp
-    docker-compose exec -T pokemon-momentum python scripts/blog/cover_charts.py
+    docker-compose exec -T pokemon-momentum python - thirtieth_etb_vs_special_sets < scripts/blog/cover_charts.py
 
-PNGs land in .chart_tmp/; store them with storefront/app/images.store_original, put the returned
-name in the post's `cover:` line, then delete .chart_tmp.
+PNGs land in data/storefront/chart_tmp/; store them with storefront/app/images.store_original, put
+the returned name in the post's `cover:` line, then delete chart_tmp from the market container
+(the files are root's): docker-compose exec -T pokemon-momentum rm -rf /app/data/storefront/chart_tmp
 """
 import duckdb
 import matplotlib
@@ -32,7 +37,7 @@ import matplotlib.pyplot as plt
 
 BG, TEXT, MUTED, FAINT, GRID = "#0e1828", "#eaf1ff", "#93a6c8", "#6f82a6", "#1d2a40"
 EN, JP, REST = "#4096f0", "#d95926", "#3a4a66"
-OUT = "/app/.chart_tmp/"
+OUT = "/app/data/storefront/chart_tmp/"
 TAX_DATE = "2026-12-13"  # same date as the Pokémon tax post's prices
 OOP_DATE = "2026-12-18"  # last day in the out of print post's Surging Sparks graph
 plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": TEXT, "axes.labelcolor": MUTED,
@@ -118,7 +123,28 @@ def surging_sparks_etb():
     fig.savefig(OUT + "surging-sparks-etb.png", facecolor=BG); plt.close(fig)
 
 
+def thirtieth_etb_vs_special_sets():
+    rows = [  # (set, change from second week to ten weeks in, from the post's table)
+        ("Prismatic Evolutions", 34), ("Black Bolt", 2), ("White Flare", -2),
+        ("Ascended Heroes", -2), ("30th Celebration", -30)]
+    fig, ax = canvas("Elite Trainer Box, second week to ten weeks in. TCGplayer market prices.")
+    fig.subplots_adjust(left=0.27, right=0.93, top=0.93, bottom=0.12)
+    ys = range(len(rows))[::-1]
+    for y, (label, v) in zip(ys, rows):
+        ax.barh(y, v, height=0.65, color=JP if label.startswith("30th") else REST, edgecolor=BG, linewidth=2)
+        ax.text(v + (1.5 if v >= 0 else -1.5), y, f"{v:+d}%".replace("-", "\u2212"), va="center", ha="left" if v >= 0 else "right",
+                fontsize=24, fontweight="bold", color=TEXT)
+    ax.axvline(0, color=MUTED, linewidth=1.5)
+    ax.set_yticks(list(ys)); ax.set_yticklabels([r[0] for r in rows], fontsize=22)
+    ax.set_xticks([]); ax.set_xlim(-42, 46)
+    fig.savefig(OUT + "thirtieth-etb-vs-special-sets.png", facecolor=BG); plt.close(fig)
+
+
 if __name__ == "__main__":
-    booster_box_per_card()
-    pokemon_tax_prismatic()
-    surging_sparks_etb()
+    import os
+    import sys
+    os.makedirs(OUT, exist_ok=True)
+    charts = {f.__name__: f for f in (booster_box_per_card, pokemon_tax_prismatic, surging_sparks_etb,
+                                      thirtieth_etb_vs_special_sets)}
+    for name in sys.argv[1:] or charts:
+        charts[name]()
