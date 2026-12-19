@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-19 Search speed checked in Prometheus two days after the 2026-12-17 change: median
+  1.8 s -> 0.1 s, 95th percentile 3.5 s -> 2.0 s.
+- 2026-12-19 Todo tidy: removed finished blog items (Part 2 links to the art-form post; the
+  Japanese premium post went live Dec 12 and 30th Celebration Dec 17, now with a cover chart).
 - 2026-12-19 "The Biggest Single-Card Movers of 2026" approved and scheduled for Dec 22: Dec 5-18
   prices, owner's notes, Jan/July/Dec columns, $5/$10/$20 table. The S&P 500 comparison became its
   own Jan 7 draft.
@@ -773,8 +777,6 @@ High Priority
   Graded prices from PriceCharting must link back to PriceCharting. Swap a topic if the data
   turns out boring.
   - "Master Sets, Part 2" published 2026-11-21 (charts re-rendered without titles).
-  - [next] On or after Dec 4, once "Master Sets Have Become an Art Form" is live: add a link to
-    it at the end of Part 2 (not before: a scheduled post's page says "Scheduled" to readers).
   - How to write and publish one (any agent): `docs/blog_guide.md`.
   - [waiting] Art-form post: owner asked three binder-cover artists on Instagram for permission
     to show their covers (2026-11-25; the post goes out Dec 4 either way). Card Binder Ideas' gallery is linked, but its covers belong
@@ -783,19 +785,7 @@ High Priority
     2026-11-26: Saku (@saku.vault) said yes; their Jirachi cover is in the post with a credit
     line (image cropped from their own Instagram post, not Card Binder Ideas' watermarked copy).
     Two invites still open.
-  - [next] 30th Celebration post (`30th-celebration-three-months-in.md`, Dec 17,
-    moved from Dec 10 on 2026-12-02 so it lands at the full three-month mark): drafted 2026-11-26
-    from Nov 25 prices on `blog/30th-celebration-three-months`. Refresh every number before it
-    goes live. Owner's "why it fell" reasons and the RGB Mew description are in (2026-11-27);
-    owner is reviewing the text.
-  - [next] Japanese premium post (`which-pokemon-cards-sell-for-more-in-japanese.md`, Dec 12,
-    moved from Dec 10 on 2026-12-09):
-    drafted 2026-11-30 from Nov 29 prices, on main as a draft. English SV/Mega sets matched to
-    their Japanese source sets (SIR↔SAR, IR↔AR by name; the set map is in the chat only, so
-    rebuild it from group release dates when refreshing). Refresh every number before it goes
-    live (re-run the matching: 224 SIR pairs now, not 226). Owner wrote the "Why?" section; gold
-    cards, PSA's English Mega Hyper Rare grading halt (2026-11-25) and a top-10 table added 2026-12-02.
-  - [next] Before each December draft goes live (17, 19, 22, 26, 29, 31): refresh its numbers,
+  - [next] Before each remaining December draft goes live (27, 29, 31): refresh its numbers,
     then "publish it". The 2026 movers draft's +7% (Jan 1-14 vs Dec 5-18 medians) and the year
     review's +13% (mid-month snapshot) measure singles differently; make them match when refreshing.
   - [watching] Market price boxes: scripts/build_storefront_market_reference.py used to read
@@ -1329,8 +1319,6 @@ Required before checkout goes live:
 Market Site: Lists, Research and Data
 -------------------------------------
 
-- [next] Check the /search times in Prometheus a few days after the 2026-12-17 speed-up (before:
-  median 1.8 s, 95th percentile 3.5 s over 7 days).
 - [idea] Typo searches still take about 0.5 s, 3 s at worst: the comparison is plain Python
   (difflib in catalog_routes.search) and is what's left of the time.
 - [waiting] Phone home screen: the owner saw the 2nd "Recently checked" row blank on their phone
