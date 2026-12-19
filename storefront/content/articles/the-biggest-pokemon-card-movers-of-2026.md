@@ -7,7 +7,7 @@ categories: Market Talk
 tags: Pokémon TCG, Singles, TCG Market Analysis
 cover: 
 old_path: 
-draft: true
+draft: false
 ---
 Almost every card went up in the first half of this year, and the whole market hit its "all-time high" in June/July. However, the cards that went up the most in 2026 were mostly "out of print" ones. Cards from the 2023 and 2024 sets (early Scarlet & Violet) had a **good** year. The more recent sets, and nearly every card released in 2026, actually ended down.
 
