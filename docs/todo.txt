@@ -52,6 +52,10 @@ Recently Completed
   Saku's cover is used, with credit.
 - 2026-12-19 Phone app stage 1 (1.1 Deal Checker, 1.2 card view, 1.3 My lists, 1.4 Research,
   1.5 Buy and Learn) and stage 2 layouts accepted by the owner after seven weeks of daily use.
+- 2026-12-19 Deleted the Nov 5 pre-cleanup database copy (13 GB) and data/backups/retired_2026-11-05
+  (2.2 GB), owner's OK; six weeks without needing them.
+- 2026-12-19 Removed from this list (owner): home-lab environment items don't belong in the website
+  todo (PBS guest backups, UniFi access points, DMARC); Grafana alerts to Discord: no.
 - 2026-12-19 Todo review, closed as done or replaced:
   - Visitors dashboard counts poke6s.com's real visitors (300-860 a day since it went public on 2026-11-11).
   - First-load speed re-checked after real use (load-time check 2026-12-14; search and trend lines fixed 2026-12-17).
@@ -978,11 +982,6 @@ High Priority
   Crontab line installed 2026-11-25. First run 2026-12-02 failed at 0%: qBittorrent adds
   torrents stopped; fixed the same day (the job checks and starts them), and November was
   published and emailed. [owner] Paste the emailed post into #useful-shares.
-- [owner] PBS: four guests haven't been backed up in 43 to 85 days (2026-11-09): 122
-  Linux-MInt, 112 SophosXG, 115 YNAB, 113 Windows-11-1. Add them to the nightly threeTB job, or
-  accept it (the "Stalest backup" tile stays red until then). Also decide whether to prune the
-  20 backup groups of deleted or retyped guests, mostly in sixTB, and delete the unused
-  admin@pbs!Grafana token (it has no permissions).
 
 Storefront (poke6s.com)
 -----------------------
@@ -1214,7 +1213,6 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
   owner's OK on the cost.
 - [idea] Storefront: a shelf / box / binder-page location for each stock item, to find it
   quickly when it sells.
-- [idea] Tighten DMARC from p=none to p=quarantine once a few weeks of mail all pass.
 - [idea] Live parcel tracking on the order page (owner, 2026-11-12): show the carrier's latest
   status ("In transit, Salt Lake City") instead of only linking out. USPS, UPS and FedEx each
   have a free developer API (USPS: developers.usps.com, OAuth client; UPS and FedEx: developer
@@ -1450,8 +1448,9 @@ is not built yet ("Card scanning" below).
     the old page pulled down);
   - Quick Buy Targets: the 95% / 90% / ... / 60% of market ladder next to the Deal Checker's
     "pay up to".
-- [parked] Phone charts: the desktop's five date labels and January 1 year lines (desktop
-  2026-11-05, `drawChart` in desktop_home.html). Owner: hold off on the phone for now.
+- [planned] Phone charts: the desktop's five date labels and January 1 year lines (desktop
+  2026-11-05, `drawChart` in desktop_home.html). Owner, 2026-12-19: yes, add them (without
+  years the long ranges are just scribbles: "All" shows Feb 10 · Nov 25 · Dec 18).
 - [planned] Card scanning (owner, 2026-10-21; was "Camera / photo card lookup" under Deferred; not
   built yet as of 2026-12-19):
   take a photo or use the camera to identify a card and open it in the app. Agree the approach
@@ -1530,9 +1529,6 @@ runbook section "Monitoring".
   2026-11-05) makes the Home lab dashboards vanish until switched back. Consider having
   install.sh copy the JSON to /var/lib/grafana/dashboards/ instead, as the private ISI
   dashboards already do.
-- [waiting] Owner: two UniFi access points are offline (2026-11-05): Garage/patio U6-Lite
-  (192.168.1.10) and Living room U6-Lite (192.168.1.14). This is UniFi's Wi-Fi "warning". The
-  VPN area shows "error" (no VPN server running?). Expected, or worth a look?
 - [idea] Physical disk health on the Home lab: Proxmox cluster dashboard: the Proxmox API lists every disk's
   SMART verdict and wear (all fine on 2026-11-05; two hardware RAID volumes show UNKNOWN).
   The collector could read it with the existing token.
@@ -1551,8 +1547,6 @@ runbook section "Monitoring".
   (PBS, 192.168.1.72) for temperatures, fans and per-disk activity; add them to
   deploy/monitoring/nodes.yml. PBS could also be read through its API like Proxmox.
 - [next] Scale the dashboards down after the owner has used them for a while (which tiles matter).
-- [waiting] Alerts: send Grafana alerts (site down, job failed or overdue, disk over 90%, price
-  data over 3 days old) to Discord? Needs a channel and its own webhook (not #bug-reports).
 - [waiting] Canvas "last download" tile: the data lives on another server with separate access;
   the owner adds it later.
 - [waiting] `grafana.tail6217f2.ts.net` (Tailscale serve) forwards to port 8086, where nothing
@@ -1654,9 +1648,6 @@ Active Queue
 - [planned] Performance review (2026-11-05): the design is sound (nightly snapshot tables, one
   shared read-only DuckDB connection; phone pages answer in 5-95 ms). Fix 1 (dead tables) is
   done, see Recently Completed. Still to do:
-  1. Delete `data/backups/prices_db_before_cleanup_2026-11-05.duckdb` (13.9 GB) and
-     `data/backups/retired_2026-11-05/` (2.2 GB) once the site and nightly have run well
-     without them for a week or two (~2026-11-19).
   2. Graded Budget Builder takes ~0.9 s on every load: it recomputes 30-day trends over 1.2M
      PriceCharting rows per request. Build a small daily snapshot after the PriceCharting
      download (target ~50 ms), like the other snapshots.
@@ -1772,9 +1763,11 @@ Active Queue
     `SVP213`-`SVP215`, see `checklists_sv/svp_compare_report.md`) and missing MEP staff
     variants plus Pitch Black prerelease rows `MEP082`-`MEP085`
     (`checklists_sv/mep_compare_report.md`).
-  - [waiting] Repo hygiene: commit or ignore generated `TCG Placeholders/output*` and
-    `checklists_*`; remove or ignore nested `TCG Placeholders/.git`, `.agents` and
-    `tools/__pycache__`.
+  - [planned] Repo hygiene (owner, 2026-12-19: they don't need to be on git, nobody has
+    downloaded them; low priority): stop tracking the generated `TCG Placeholders/output*` and
+    `checklists_*` (git rm --cached + .gitignore, files stay on disk); remove or ignore the nested
+    `TCG Placeholders/.git`, `.agents` and `tools/__pycache__`. Check first that the store's
+    Placeholder Library reads them from the folder, not from git.
   - [planned] Add a repo script or Make target for regeneration so it doesn't live only in
     the folder README.
   - [planned] Review the print hubs, checklist pages and review workspace again; decide
