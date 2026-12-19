@@ -160,7 +160,7 @@ in `images/logos/small/`, through `setLogoImg` in `app_common.js`).
   whatever they cost) and `exclude_keys` (owned + seen), so it never repeats a card. When no
   new card is left it clears `budgetSeen` and starts over. Changing the budget or any menu
   clears `budgetSeen` but keeps the kept cards.
-- **Graded Budget Builder (Beta)** (`graded_budget`, desktop and phone, 2026-11-05) shares
+- **Graded Budget Builder** (`graded_budget`, desktop and phone, 2026-11-05; "(Beta)" dropped 2026-12-19) shares
   Budget Builder's controls, Keep and New picks (`isBudgetList`, `pickKey`). It calls
   `/graded_budget_builder`: PriceCharting prices for PSA 10 / grade 9 / grade 8, each grade
   scored on its own history (never assuming a higher grade costs more). Every graded price is

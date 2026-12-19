@@ -189,7 +189,7 @@ Added 2026-10:
 - 6-Month Hold check (break-even after fees and shipping, trend, past track record)
 - Shared site header and five area pages
 - Desktop app with Buy (Sealed Deals with loose-pack comparison, card-art Budget Builder with
-  Keep and New picks, Graded Budget Builder (Beta) from PriceCharting),
+  Keep and New picks, Graded Budget Builder from PriceCharting),
   Discover, Track (saved lists with price targets), Research (Sets, Pokémon, Market Stats)
   and Learn (How it works), plus a legal footer
 - Collector Hub, Placeholder Library and Account restyled on a shared desktop stylesheet

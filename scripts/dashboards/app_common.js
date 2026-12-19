@@ -32,7 +32,7 @@ const LIST_DEFS = [
     desc: "Boxes, ETBs, tins and bundles compared with buying the same booster packs loose. Negative means the sealed product is the cheaper way to get those packs." },
   { key: "budget", group: "Buy", buy: true, kindless: true, label: "Budget Builder", price: "latest_price", change: "roc_30d_pct", changeLabel: "30 days",
     desc: "Don't know what to buy? Pick a budget and get a spread of the strongest actively traded hits that fit it." },
-  { key: "graded_budget", group: "Buy", buy: true, kindless: true, label: "Graded Budget Builder (Beta)", price: "latest_price", change: "roc_window_pct", changeLabel: "trend window",
+  { key: "graded_budget", group: "Buy", buy: true, kindless: true, label: "Graded Budget Builder", price: "latest_price", change: "roc_window_pct", changeLabel: "trend window",
     desc: "New and still being tuned: graded slabs whose PriceCharting prices are climbing, picked to fit a budget. Just for fun, not advice." },
   // Top Movers: a leaderboard to look at, not a buy list (owner, 2026-12-04; backtest in screener_routes.top_movers).
   { key: "top_movers", group: "Rising", label: "Top Movers", price: "p_now", change: "roc_pct", changeLabel: "30 days", hotAt: 60,
@@ -172,7 +172,7 @@ function lorcanaGuide(section, tapWord, phone = false) {
 const GUIDE_BUY = [
   ["Sealed Deals", "Boxes, ETBs, bundles and blisters compared with buying the same booster packs loose. A negative “vs loose packs” means the sealed product is the cheaper way to get those packs. Products whose packs can't all be priced show “—”. Collections often cost more than their packs: they also hold pins, figures, playmats or dice."],
   ["Budget Builder", "Pick a budget and get a spread of the strongest actively traded hits that fit it, at most two per set by default. Already own one? “I have this, swap it” finds a replacement. Like some of them? Keep those, and “New picks” fills the rest of the budget with cards you haven't seen yet. The picks change each day: cards picked on the last few days sit out for a while so others get a turn, and come back if they're still strong."],
-  ["Graded Budget Builder (Beta)", "The same idea for graded slabs: PSA 10s, 9s and 10s, or 8s to 10s, scored on each grade's own PriceCharting price (climbing, steady and selling) with every price linking to PriceCharting. New and still being tuned; just for fun, not advice."],
+  ["Graded Budget Builder", "The same idea for graded slabs: PSA 10s, 9s and 10s, or 8s to 10s, scored on each grade's own PriceCharting price (climbing, steady and selling) with every price linking to PriceCharting. Just for fun, not advice."],
 ];
 const GUIDE_MARKET_LISTS = [
   ["Top Movers", "The biggest steady gains over the last 30 days, with real trading activity."],

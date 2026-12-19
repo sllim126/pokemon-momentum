@@ -5,7 +5,7 @@ Both builders rank cards by price momentum, then fill the visitor's budget from 
 ranking (_select_budget_candidates), with limits per set, per name and per card number.
 
 - Budget Builder: raw cards from the screener snapshot (TCGplayer prices).
-- Graded Budget Builder (beta): graded slabs from PriceCharting's daily prices. Every price
+- Graded Budget Builder: graded slabs from PriceCharting's daily prices. Every price
   shown links to its PriceCharting page (`pc_url`), the condition of the licence. Each grade
   is scored on its own history: a higher grade is never assumed to be worth more.
 
@@ -92,7 +92,7 @@ BUDGET_RARITY_FILTER_OPTIONS = [
 ]
 
 
-# ---------- Graded Budget Builder (beta, 2026-11-05) ----------
+# ---------- Graded Budget Builder (2026-11-05; out of beta 2026-12-19) ----------
 # Budget Builder for graded slabs, from PriceCharting's daily prices (history since 2026-10-09).
 # Each grade is scored on its own price history: a grade is never assumed to be worth more
 # than the one below it (PSA 1s often sell above mid grades). Every price shown must link to
@@ -632,7 +632,7 @@ def graded_budget_builder(
     allow_duplicates: bool = False,
     category_id: int = 3,
 ):
-    """Graded slabs that together fit `budget` (beta). Same rules and Keep / New picks as
+    """Graded slabs that together fit `budget`. Same rules and Keep / New picks as
     /budget_builder; keys are "productId||subType||grade". Picks need a price on PriceCharting's
     latest day and at least three different prices in the trend window. A card is picked at
     one grade at most.
