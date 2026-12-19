@@ -7,7 +7,7 @@ categories: Market Talk
 tags: Pokémon TCG, Sealed, Out of Print, TCG Market Analysis
 cover:
 old_path:
-draft: true
+draft: false
 ---
 Short answer: the price goes up, but not on the day you'd expect. Sealed product hits its lowest price a month or two after release, while stores still have plenty. Then it climbs slowly, for years, as the boxes on shelves run out. The moment Pokémon actually stops printing a set barely shows in the prices. What does show, straight away, is a reprint.
 
