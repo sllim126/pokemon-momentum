@@ -1,9 +1,17 @@
-# Loads the dashboard JSON into two Grafana folders: deploy/monitoring/grafana/dashboards/ →
-# "Pokemon Momentum", deploy/monitoring/grafana/homelab/ → "Home lab" (the Proxmox cluster,
-# the UniFi network and the servers, which serve more than the Pokemon sites).
-# Installed to /etc/grafana/provisioning/dashboards/ by install.sh. Grafana rereads the folders
-# every 30 s; a new provider needs a restart. Edits made in the Grafana UI are not saved back:
-# change build_dashboards.py instead and rerun it (allowUiUpdates lets you experiment).
+# Grafana dashboard provider for the five Pokemon Momentum dashboards (folder "Pokemon Momentum").
+# Installed to /etc/grafana/provisioning/dashboards/pokemon-momentum.yml by
+# deploy/monitoring/switch_dashboard_provider.sh (once) and kept there by install.sh.
+#
+# Grafana reads a copied folder, not a git checkout, so switching branches in a working folder
+# can't change what Grafana shows. deploy/monitoring/install_dashboards.sh fills the folder from
+# the live clone's main; deploy/update_market.sh runs it after every deploy.
+#
+# Pokemon only (2026-12-23). The "Home lab" folder has its own provider file, owned by the
+# owner's private monitoring setup; nothing in this repository installs or changes it.
+#
+# Grafana rereads the folder every 30 s; a changed provider needs a restart. Edits made in the
+# Grafana UI are not saved back: change build_dashboards.py and rerun it (allowUiUpdates lets
+# you experiment).
 apiVersion: 1
 providers:
   - name: pokemon-momentum
@@ -12,11 +20,4 @@ providers:
     allowUiUpdates: true
     updateIntervalSeconds: 30
     options:
-      path: /opt/pokemon-momentum/deploy/monitoring/grafana/dashboards
-  - name: homelab
-    folder: Home lab
-    type: file
-    allowUiUpdates: true
-    updateIntervalSeconds: 30
-    options:
-      path: /opt/pokemon-momentum/deploy/monitoring/grafana/homelab
+      path: /var/lib/grafana/dashboards/pokemon-momentum
