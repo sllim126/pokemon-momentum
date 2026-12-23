@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-23 Grafana reads copied Pokemon dashboards (home-lab hand-over, step 2): the one-time
+  switch ran (owner), the Home lab provider has its own file, install.sh no longer touches the
+  shared data sources or exporter containers, and every market deploy refreshes the dashboards
+  from main. Branch switches in /opt no longer change Grafana.
 - 2026-12-23 Phone charts get dates spaced evenly in time (4 on most phones, 5 on wide screens),
   with years and January 1 lines, as on desktop (owner, 2026-12-19). Old labels went by point
   count and bunched up. Long ranges on desktop and phone now read "Feb '24" (a bare "Feb 24"
@@ -1494,12 +1498,12 @@ runbook section "Monitoring".
 - [next] Scale the dashboards down after the owner has used them for a while (which tiles matter).
 - [waiting] Hand Grafana and the home-lab monitoring over to ISI-Knowledge (owner, 2026-12-19:
   a Codex chat there owns it; prompt handed over 2026-12-19, in docs/private/). Once that is live, remove the Grafana items above from this
-  list. 2026-12-23: their side moved the Home lab dashboards; their step 2 (ours) is on branch
-  `monitoring/pokemon-dashboard-copy` (revised 2026-12-23 after Codex's review), waiting for sign-off: copied
-  Pokemon dashboards refreshed by update_market.sh, a one-time `switch_dashboard_provider.sh`
-  (owner runs it), and install.sh no longer touching the shared data sources or exporter
-  containers. Do NOT run the old install.sh from main until it's merged. Later steps (data
-  sources, exporters, Plex/PBS collector, then removing the home-lab code here) wait for them. The home-lab environment items were moved out on 2026-12-19 (they went into the
+  list. 2026-12-23: their side moved the Home lab dashboards; our step 2 is done (merged df1afbd,
+  reviewed by Codex; the owner ran `switch_dashboard_provider.sh apply` the same evening: Grafana
+  reads the Pokemon dashboards from /var/lib/grafana/dashboards/pokemon-momentum and the Home lab
+  entry has its own homelab.yml). The live clone gets the refresh hook at the next routine
+  `deploy/update_market.sh`. Later steps (data sources, exporters, Plex/PBS collector, then
+  removing the home-lab code here) wait for Codex's side. The home-lab environment items were moved out on 2026-12-19 (they went into the
   handover prompt).
 
 Desktop App Follow-up
