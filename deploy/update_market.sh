@@ -102,4 +102,8 @@ if [ $failed != 0 ]; then
   echo "Some pages failed (above). To go back: deploy/update_market.sh $FROM" >&2
   exit 1
 fi
+# Grafana's Pokemon dashboards come from main too (copied folder; skipped until the one-time
+# switch in deploy/monitoring/switch_dashboard_provider.sh). A failure here doesn't fail the deploy.
+"$MARKET/deploy/monitoring/install_dashboards.sh" "$MARKET/deploy/monitoring/grafana/dashboards" \
+  || echo "WARNING: Grafana dashboards not copied (above); the site itself is deployed." >&2
 echo "Pages answer. To go back: deploy/update_market.sh $FROM"

@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2026-12-14 (Deploying the market site: own clone, deploy and preview scripts, host scripts from the clones; set logo small copies; PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2026-12-23 (Monitoring: copied Pokemon dashboards, the one-time dashboard switch, install.sh leaves shared parts alone; Deploying the market site: own clone, deploy and preview scripts, host scripts from the clones; set logo small copies; PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -99,8 +99,25 @@ Files in the repo: `deploy/monitoring/` (install script, Prometheus scrape jobs,
 provisioning, the dashboard builder and its JSON output) and `scripts/monitoring/`.
 
 Change a dashboard: edit `deploy/monitoring/build_dashboards.py`, then
-`python3 deploy/monitoring/build_dashboards.py`; Grafana picks up the JSON within 30 s.
+`python3 deploy/monitoring/build_dashboards.py` and commit the JSON. Once the dashboard switch
+below has been run, Grafana reads the five Pokemon dashboards from a copied folder,
+`/var/lib/grafana/dashboards/pokemon-momentum`, which `deploy/update_market.sh` refills from
+main after every deploy (`deploy/monitoring/install_dashboards.sh`, no sudo); so a change shows
+in Grafana when it is merged and deployed, and switching branches here changes nothing.
+Before the switch Grafana reads `deploy/monitoring/grafana/dashboards/` in this folder directly.
 Edits made in the Grafana UI are lost at the next rebuild.
+
+Dashboard switch (one time, prepared 2026-12-23 and revised after review, owner runs it from
+a checkout of main): `bash deploy/monitoring/switch_dashboard_provider.sh check` (read-only),
+then `... apply`. It backs up the installed provider file to /var/backups/, copies the five
+dashboards (only if all five check out), stages both new provider files and renames them into
+place, restarts Grafana once and checks that every Pokemon and Home lab dashboard belongs to
+exactly one provider, with no provisioning errors in Grafana's log. A failure or Ctrl-C before
+the restart puts the old file back by itself; a failed check afterwards prints the cause and
+the undo command. `... rollback` (no argument needed) undoes it from any state. Neither needs
+a market deploy or restarts the market site. The steps and checks are in the script's header;
+`tests/test_monitoring_install.py` runs apply, rollback and the failure cases in a temporary
+folder.
 
 Add a job: add it to `JOBS` in `scripts/monitoring/collect_status.py` (with its interval).
 A cron job also needs `/usr/bin/python3 scripts/monitoring/run_job.py <name> -- ` in front of
@@ -113,8 +130,13 @@ removed on its own, so Grafana keeps showing the job's last run until it's gone.
 Install or repair (needs sudo; safe to rerun): `bash deploy/monitoring/install.sh`. It sets
 the text-file folder to group `adam`, keeps the blackbox exporter on localhost, copies the
 scrape jobs to `/etc/prometheus/momentum_scrape.yml` (loaded via `scrape_config_files` in
-`prometheus.yml`, backup kept), installs the Grafana provisioning, sets the home dashboard (only if none is set)
-and starts cAdvisor. The crontab is separate: `crontab deploy/crontab.txt` (compare with
+`prometheus.yml`, backup kept; if an installed copy differs it stops and shows the difference,
+`--prometheus` copies anyway), copies the Pokemon dashboards and keeps their provider (after the
+switch) and sets the home dashboard only if none is set. Since 2026-12-23 it no longer installs
+the Grafana data sources or starts the exporter containers (cAdvisor, pve-exporter, UnPoller,
+snmp-exporter): those are shared and are moving to the owner's private monitoring setup.
+`deploy/monitoring/docker-compose.yml` and `grafana/provisioning/datasources.yml` stay until
+that hand-over is done; the running containers and installed data sources are unchanged. The crontab is separate: `crontab deploy/crontab.txt` (compare with
 `crontab -l` first).
 
 Checks:
