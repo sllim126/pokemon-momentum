@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-23 Phone charts get dates spaced evenly in time (4 on most phones, 5 on wide screens),
+  with years and January 1 lines, as on desktop (owner, 2026-12-19). Old labels went by point
+  count and bunched up. Long ranges on desktop and phone now read "Feb '24" (a bare "Feb 24"
+  looked like a day). Checked at 390 and 360 px on the card, index and 30-day charts.
 - 2026-12-19 Graded Budget Builder out of beta (owner): "(Beta)" dropped from its name on desktop
   and phone, and from the code comments and docs. "Just for fun, not advice" stays. Maybe later:
   BGS/CGC/SGC 10s (the columns exist).
@@ -1444,9 +1448,6 @@ is not built yet ("Card scanning" below).
     the old page pulled down);
   - Quick Buy Targets: the 95% / 90% / ... / 60% of market ladder next to the Deal Checker's
     "pay up to".
-- [planned] Phone charts: the desktop's five date labels and January 1 year lines (desktop
-  2026-11-05, `drawChart` in desktop_home.html). Owner, 2026-12-19: yes, add them (without
-  years the long ranges are just scribbles: "All" shows Feb 10 · Nov 25 · Dec 18).
 - [planned] Card scanning (owner, 2026-10-21; was "Camera / photo card lookup" under Deferred; not
   built yet as of 2026-12-19):
   take a photo or use the camera to identify a card and open it in the app. Agree the approach

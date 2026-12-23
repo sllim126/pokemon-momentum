@@ -3125,7 +3125,12 @@
       const tickCount = width >= 520 ? 5 : 3;
       const longSpan = t1 - t0 > 330 * 86400000;
       const dateTicks = Array.from({ length: tickCount }, (_, i) => new Date(t0 + ((t1 - t0) * i) / (tickCount - 1)).toISOString().slice(0, 10));
-      const tickLabel = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, longSpan ? { month: "short", year: "2-digit", timeZone: "UTC" } : { month: "short", day: "numeric", timeZone: "UTC" });
+      // Long ranges read "Feb '24": a bare "Feb 24" looks like a day of the month.
+      const tickLabel = (iso) => {
+        const d = new Date(`${iso}T00:00:00Z`);
+        const month = d.toLocaleDateString(undefined, { month: "short", timeZone: "UTC" });
+        return longSpan ? `${month} '${iso.slice(2, 4)}` : d.toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+      };
       const yearStarts = [];
       for (let year = new Date(t0).getUTCFullYear() + 1; Date.UTC(year, 0, 1) <= t1; year += 1) yearStarts.push({ date: `${year}-01-01`, year });
       const area = `${path("price")}L${x(points[points.length - 1].date)},${height - pad.b}L${x(points[0].date)},${height - pad.b}Z`;

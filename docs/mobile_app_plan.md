@@ -1,6 +1,6 @@
 # New mobile app: plan
 
-Last reviewed: 2026-12-14 (Lorcana mode)
+Last reviewed: 2026-12-23 (chart dates)
 
 The owner asked on 2026-10-21 for a full rebuild of the phone site: same features as today,
 in the desktop app's look, and a layout that fills any screen from a phone in portrait to a
@@ -84,6 +84,9 @@ asking price), and the browsing lists moved to the menu.
 - Under the card name: how active its price is, and buttons for its other printings
   (Holofoil, Reverse Holofoil, …), so you can check you have the right one.
 - Below: the price chart and the 6-Month Hold for the typed price.
+- Charts (card, index, set and mood): date labels spaced evenly in time (five on a wide chart,
+  four on most phones, three on the narrowest), "Feb '24" style once the range passes about a
+  year, and a faint line at each January 1 (2026-12-23; same rules as the desktop's `drawChart`).
 
 1. **Rebuild the phone site in the new design (fluid from the start).** Steps, each one usable
    on `/m-next` before the next starts:
