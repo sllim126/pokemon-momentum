@@ -1,102 +1,169 @@
 #!/usr/bin/env bash
-# One-time switch (prepared 2026-12-23): Grafana stops reading the Pokemon dashboards from the
-# working checkout (/opt/pokemon-momentum, whatever branch is checked out) and reads a copied
-# folder instead, filled from main by install_dashboards.sh.
+# One-time switch (prepared 2026-12-23, revised after the review the same day): Grafana stops
+# reading the Pokemon dashboards from the working checkout (/opt/pokemon-momentum, whatever
+# branch is checked out) and reads a copied folder instead, filled from main by
+# install_dashboards.sh. Run it as adam from a checkout of main; it uses sudo inside.
 #
-#   deploy/monitoring/switch_dashboard_provider.sh check              # read-only: what's live now
-#   deploy/monitoring/switch_dashboard_provider.sh apply              # the switch (sudo inside)
-#   deploy/monitoring/switch_dashboard_provider.sh rollback <backup>  # undo, with the backup apply printed
+#   deploy/monitoring/switch_dashboard_provider.sh check            # read-only; exit 1 if anything is wrong
+#   deploy/monitoring/switch_dashboard_provider.sh apply            # the switch
+#   deploy/monitoring/switch_dashboard_provider.sh rollback [file]  # undo (default: the backup apply made)
 #
 # Before the switch, /etc/grafana/provisioning/dashboards/pokemon-momentum.yml holds two
 # providers: "pokemon-momentum" (path: the checkout) and "homelab" (the owner's private
-# monitoring, already moved to its own folder). apply, in this order:
-#   1. backs that file up to /var/backups/ (root-only), printing the name;
-#   2. makes /var/lib/grafana/dashboards/pokemon-momentum (adam:grafana, 2750) and copies the
-#      five dashboards into it, stopping unless all five are there;
-#   3. copies the live "homelab" entry, unchanged, into its own file, homelab.yml, read from the
-#      installed file (not from this repository, which could restore an older setting);
-#   4. installs this repository's Pokemon-only provider (grafana/provisioning/dashboards.yml)
-#      as pokemon-momentum.yml;
-#   5. restarts Grafana once and runs the check.
-# Provider names, folders and dashboard UIDs stay the same, so links, Everything and history
-# keep working; Grafana matches dashboards by provider name and UID, not by file.
-# It refuses to run if the installed file doesn't hold exactly those two providers, or if
-# homelab.yml already exists: something changed since this was written, so look first.
+# monitoring, already moved to its own folder). apply:
+#   1. checks the starting point: exactly those two providers, no homelab.yml, no staged files
+#      left from an interrupted run (if there are, it says to run rollback first);
+#   2. backs the file up to /var/backups/ (root-only) and records the name, so rollback
+#      finds it without being told;
+#   3. makes /var/lib/grafana/dashboards/pokemon-momentum (adam:grafana, 2750) and copies the
+#      five dashboards with install_dashboards.sh --strict (checks all five first; changes
+#      nothing if the build is incomplete);
+#   4. stages both new provider files under hidden names Grafana ignores (.<name>.yml.new):
+#      the live "homelab" entry, unchanged, read from the installed file (not from this
+#      repository, which could restore an older setting), and this repository's Pokemon-only
+#      grafana/provisioning/dashboards.yml. It checks that the two staged files together hold
+#      each provider exactly once;
+#   5. renames them into place: pokemon-momentum.yml first, then homelab.yml. Each rename is
+#      atomic. Grafana reads provider files only when it starts, so nothing is live until:
+#   6. one Grafana restart, then the check below, retried for up to 90 s while provisioning
+#      finishes.
+# If a step fails or the run is interrupted (Ctrl-C, a closed terminal) before the restart, a
+# trap puts the backed-up file back and removes the new and staged files: one coherent setup,
+# as before. A hard kill between the two renames (the only gap) leaves pokemon-momentum.yml
+# Pokemon-only and homelab.yml not yet in place, never the Home lab provider twice; apply then
+# refuses and rollback recovers. If the check fails after the restart, nothing is undone
+# automatically: it prints what failed and the rollback command.
 #
-# rollback puts the backed-up combined file back, removes homelab.yml and restarts Grafana. The
-# copied folder is left in place (harmless; nothing reads it after a rollback).
-set -euo pipefail
+# The check (also `check`) fails unless: Grafana answers; each provider name appears in exactly
+# one provider file; each of the five Pokemon dashboard UIDs (from the copied JSON) and each
+# Home lab UID (from the Home lab folder's JSON) is provisioned exactly once, by its own
+# provider; no UID is provisioned twice; and Grafana's log has no provisioning errors since the
+# restart.
+#
+# rollback works from any of these states: it restores the backup as pokemon-momentum.yml,
+# removes homelab.yml and any staged files, restarts Grafana and runs the check. The copied
+# folder is left in place (unused after a rollback).
+set -Eeuo pipefail   # -E: the ERR trap in apply also fires inside functions
+PY3="${SWITCH_TEST_PY3:-/usr/bin/python3}"   # the system Python (has PyYAML and sqlite3), never a project venv
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-PROV_DIR=/etc/grafana/provisioning/dashboards
+# SWITCH_TEST_*: only for tests/test_monitoring_install.py, which runs apply and rollback in a
+# temporary folder (SWITCH_TEST_ROOT in front of every path) with stand-in sudo and systemctl.
+R="${SWITCH_TEST_ROOT:-}"
+PROV_DIR="$R/etc/grafana/provisioning/dashboards"
 LIVE="$PROV_DIR/pokemon-momentum.yml"
 HOMELAB="$PROV_DIR/homelab.yml"
-DEST=/var/lib/grafana/dashboards/pokemon-momentum
-GRAFANA_DB=/var/lib/grafana/grafana.db
-EXPECTED=5   # overview, website, jobs_and_work, visitors, store
+STAGED_LIVE="$PROV_DIR/.pokemon-momentum.yml.new"
+STAGED_HOMELAB="$PROV_DIR/.homelab.yml.new"
+DEST="$R/var/lib/grafana/dashboards/pokemon-momentum"
+HOMELAB_DIR="$R/var/lib/grafana/dashboards/homelab"
+GRAFANA_DB="$R/var/lib/grafana/grafana.db"
+GRAFANA_LOG="$R/var/log/grafana/grafana.log"
+BACKUP_DIR="$R/var/backups"
+LATEST="$BACKUP_DIR/pokemon-momentum-provider-latest"   # holds the newest backup's file name
+DASH_SRC="${SWITCH_TEST_DASH_SRC:-$HERE/grafana/dashboards}"
+PROVIDER_SRC="${SWITCH_TEST_PROVIDER_SRC:-$HERE/grafana/provisioning/dashboards.yml}"
+HEALTH_URL="${SWITCH_TEST_HEALTH_URL:-http://localhost:3000/api/health}"
+VERIFY_TRIES="${SWITCH_TEST_TRIES:-18}" VERIFY_SLEEP="${SWITCH_TEST_SLEEP:-5}"   # 18 x 5 s = 90 s
 
-# Which provider owns each provisioned dashboard (needs sudo to read Grafana's database).
-# Every UID should appear once; the Pokemon five under pokemon-momentum, the Home lab four
-# under homelab.
-show_owners() {
-  sudo sqlite3 -readonly "$GRAFANA_DB" \
-    "SELECT p.name, d.uid, d.title FROM dashboard_provisioning p JOIN dashboard d ON d.id = p.dashboard_id
-     WHERE p.name IN ('pokemon-momentum', 'homelab') ORDER BY p.name, d.title;"
+# The check. Returns 0 if everything is right, 1 (with the reasons) if not.
+verify() {
+  # Errors are counted only from Grafana's latest start; before the switch the Pokemon UIDs come
+  # from this checkout's JSON (the copied folder doesn't exist yet).
+  local since pokemon_src="$DEST"
+  since=$(date -d "$(systemctl show -p ActiveEnterTimestamp --value grafana-server)" +%s)
+  [ -d "$DEST" ] || pokemon_src="$DASH_SRC"
+  sudo "$PY3" "$HERE/check_dashboard_provider.py" "$PROV_DIR" "$pokemon_src" "$HOMELAB_DIR" "$GRAFANA_DB" "$GRAFANA_LOG" "$since" "$HEALTH_URL"
 }
 
-check() {
+# Retry the check while Grafana finishes provisioning after a restart.
+verify_after_restart() {
+  local out
+  for _ in $(seq 1 "$VERIFY_TRIES"); do
+    sleep "$VERIFY_SLEEP"
+    if out=$(verify 2>&1); then echo "$out"; return 0; fi
+  done
+  echo "$out"
+  return 1
+}
+
+restart_grafana() {
+  sudo systemctl restart grafana-server
+  sleep "$((VERIFY_SLEEP > 2 ? 2 : VERIFY_SLEEP))"   # so the check reads the new start time
+}
+
+show_state() {
   echo "== provider files"
-  ls -l "$PROV_DIR"
+  sudo ls -la "$PROV_DIR"
   for f in "$LIVE" "$HOMELAB"; do
-    [ -e "$f" ] && { echo "-- $f"; grep -v '^#' "$f"; }
+    sudo test -e "$f" && { echo "-- $f"; sudo grep -v '^#' "$f"; }
   done
   echo "== copied dashboards"
   ls -l "$DEST" 2>/dev/null || echo "(no $DEST yet)"
-  echo "== Grafana health"
-  curl -s localhost:3000/api/health; echo
-  echo "== provisioned dashboards by provider"
-  show_owners
-  dupes=$(sudo sqlite3 -readonly "$GRAFANA_DB" \
-    "SELECT d.uid FROM dashboard_provisioning p JOIN dashboard d ON d.id = p.dashboard_id GROUP BY d.uid HAVING COUNT(*) > 1;")
-  [ -z "$dupes" ] && echo "No dashboard is owned by two providers." || echo "WARNING: owned twice: $dupes"
-  echo "== Grafana log since the last start (provisioning errors)"
-  sudo journalctl -u grafana-server --since "$(systemctl show -p ActiveEnterTimestamp --value grafana-server)" --no-pager \
-    | grep -i -E 'provision|dashboard' | grep -i -E 'error|fail|warn' || echo "none"
 }
 
-wait_for_grafana() {
-  for _ in $(seq 1 30); do
-    curl -sf localhost:3000/api/health >/dev/null && return 0
-    sleep 2
-  done
-  echo "Grafana did not answer /api/health within 60 s." >&2
-  return 1
+# Put the backed-up combined file back and remove everything apply adds to the provider folder.
+restore_files() {
+  local backup="$1"
+  sudo install -m 644 -o root -g grafana "$backup" "$STAGED_LIVE"
+  sudo mv -f "$STAGED_LIVE" "$LIVE"
+  sudo rm -f "$HOMELAB" "$STAGED_HOMELAB"
 }
 
 case "${1:-}" in
   check)
-    check
+    show_state
+    echo "== check"
+    verify
     ;;
 
   apply)
-    [ -e "$HOMELAB" ] && { echo "$HOMELAB already exists: already switched? Nothing changed." >&2; exit 1; }
-    # The installed file must hold exactly the two providers this was written for.
-    names=$(sudo python3 -c 'import sys, yaml; print(" ".join(sorted(p["name"] for p in yaml.safe_load(open(sys.argv[1]))["providers"])))' "$LIVE")
-    [ "$names" = "homelab pokemon-momentum" ] || { echo "$LIVE holds providers '$names', not 'homelab pokemon-momentum'. Nothing changed." >&2; exit 1; }
+    # 1. starting point. The dashboards are copied from this checkout, so it must be main
+    #    (/opt/pokemon-momentum on main, or the live clone ~/poke6s-market).
+    branch=$(git -C "$HERE" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "?")
+    if [ -z "${SWITCH_TEST_ROOT:-}" ] && [ "$branch" != main ]; then
+      echo "This checkout is on '$branch', not main. Run apply from a checkout of main. Nothing changed." >&2; exit 1
+    fi
+    if sudo test -e "$STAGED_LIVE" || sudo test -e "$STAGED_HOMELAB"; then
+      echo "Staged files from an interrupted run are in $PROV_DIR. Run: $0 rollback" >&2; exit 1
+    fi
+    if sudo test -e "$HOMELAB"; then
+      echo "$HOMELAB already exists: switched already, or interrupted. Run '$0 check'; to undo: $0 rollback" >&2; exit 1
+    fi
+    names=$(sudo "$PY3" -c 'import sys, yaml; print(" ".join(sorted(p["name"] for p in yaml.safe_load(open(sys.argv[1]))["providers"])))' "$LIVE")
+    if [ "$names" != "homelab pokemon-momentum" ]; then
+      echo "$LIVE holds providers '$names', not 'homelab pokemon-momentum'. Nothing changed." >&2
+      [ "$names" = "pokemon-momentum" ] && echo "If an earlier apply was cut off, recover with: $0 rollback" >&2
+      exit 1
+    fi
 
-    backup="/var/backups/pokemon-momentum-provider-before-split-$(date +%Y%m%d%H%M%S).yml"
-    echo "== 1. backup: $backup"
+    # 2. backup
+    backup="$BACKUP_DIR/pokemon-momentum-provider-before-split-$(date +%Y%m%d%H%M%S).yml"
+    echo "== backup: $backup"
     sudo install -m 600 -o root -g root "$LIVE" "$backup"
+    echo "$backup" | sudo tee "$LATEST" >/dev/null
 
-    echo "== 2. copied dashboards: $DEST"
-    sudo install -d -o adam -g grafana -m 2750 "$DEST"
-    "$HERE/install_dashboards.sh"
-    count=$(find "$DEST" -maxdepth 1 -name '*.json' | wc -l)
-    [ "$count" -eq "$EXPECTED" ] || { echo "Expected $EXPECTED dashboards in $DEST, found $count. Providers unchanged." >&2; exit 1; }
+    # From here, any failure or interruption before the restart restores the backup.
+    restarted=0
+    on_fail() {
+      trap - ERR INT TERM HUP
+      echo "apply stopped; restoring $backup." >&2
+      restore_files "$backup"
+      [ $restarted = 1 ] && sudo systemctl restart grafana-server
+      echo "Restored the setup from before apply. Nothing else to do." >&2
+      exit 1
+    }
+    trap on_fail ERR INT TERM HUP
 
-    echo "== 3. Home lab entry, as installed, into $HOMELAB"
+    # 3. copied dashboards (fails before writing anything if the build is incomplete)
+    echo "== copied dashboards: $DEST"
+    sudo install -d -o "$(id -un)" -g grafana -m 2750 "$DEST"
+    GRAFANA_POKEMON_DIR="$DEST" "$HERE/install_dashboards.sh" --strict "$DASH_SRC"
+
+    # 4. stage both provider files
+    echo "== stage provider files"
     tmp=$(mktemp)
-    sudo python3 - "$LIVE" > "$tmp" <<'PY'
+    sudo "$PY3" - "$LIVE" > "$tmp" <<'PY'
 import sys, yaml
 providers = [p for p in yaml.safe_load(open(sys.argv[1]))["providers"] if p["name"] == "homelab"]
 assert len(providers) == 1, providers
@@ -105,36 +172,55 @@ print("# dashboards (deploy/monitoring/switch_dashboard_provider.sh in the Pokem
 print("# entry unchanged. Owned by the owner's private monitoring setup, not the Pokemon repository.")
 print(yaml.safe_dump({"apiVersion": 1, "providers": providers}, sort_keys=False), end="")
 PY
-    sudo install -m 644 -o root -g grafana "$tmp" "$HOMELAB"
+    sudo install -m 644 -o root -g grafana "$tmp" "$STAGED_HOMELAB"
     rm -f "$tmp"
+    sudo install -m 644 -o root -g grafana "$PROVIDER_SRC" "$STAGED_LIVE"
+    sudo "$PY3" - "$STAGED_LIVE" "$STAGED_HOMELAB" <<'PY'
+import sys, yaml
+names = sorted(p["name"] for f in sys.argv[1:] for p in yaml.safe_load(open(f))["providers"])
+assert names == ["homelab", "pokemon-momentum"], names
+PY
 
-    echo "== 4. Pokemon-only provider into $LIVE"
-    sudo install -m 644 -o root -g grafana "$HERE/grafana/provisioning/dashboards.yml" "$LIVE"
+    # 5. into place (Pokemon-only first, so a hard kill between can't leave "homelab" twice)
+    echo "== provider files into place"
+    sudo mv -f "$STAGED_LIVE" "$LIVE"
+    sudo mv -f "$STAGED_HOMELAB" "$HOMELAB"
 
-    echo "== 5. restart Grafana and check"
-    sudo systemctl restart grafana-server
-    wait_for_grafana
-    sleep 5   # let provisioning finish its first pass
-    check
-    echo
-    echo "Switched. Open Grafana and check the five Pokemon Momentum dashboards, the four Home lab"
-    echo "dashboards and Everything. To undo: $0 rollback $backup"
+    # 6. restart and check
+    echo "== restart Grafana and check (up to 90 s)"
+    restarted=1
+    restart_grafana
+    trap - ERR INT TERM HUP
+    if verify_after_restart; then
+      echo
+      echo "Switched. Open Grafana and look at the five Pokemon Momentum dashboards, the Home lab"
+      echo "dashboards and Everything. To undo: $0 rollback"
+    else
+      echo >&2
+      echo "The switch is in place but the check FAILED (above). Look at Grafana, then either fix" >&2
+      echo "the cause and rerun '$0 check', or undo with: $0 rollback" >&2
+      exit 1
+    fi
     ;;
 
   rollback)
-    backup="${2:-}"
-    [ -n "$backup" ] && sudo test -f "$backup" || { echo "Usage: $0 rollback /var/backups/pokemon-momentum-provider-before-split-<time>.yml" >&2; exit 1; }
-    sudo install -m 644 -o root -g grafana "$backup" "$LIVE"
-    sudo rm -f "$HOMELAB"
-    sudo systemctl restart grafana-server
-    wait_for_grafana
-    sleep 5
-    check
-    echo "Rolled back to $backup ($DEST left in place, unused)."
+    backup="${2:-$(sudo cat "$LATEST" 2>/dev/null || true)}"
+    if [ -z "$backup" ] || ! sudo test -f "$backup"; then
+      echo "No backup found. Usage: $0 rollback [/var/backups/pokemon-momentum-provider-before-split-<time>.yml]" >&2; exit 1
+    fi
+    echo "== restore $backup"
+    restore_files "$backup"
+    restart_grafana
+    if verify_after_restart; then
+      echo "Rolled back to $backup ($DEST left in place, unused)."
+    else
+      echo "Rolled back to $backup, but the check FAILED (above): look at Grafana." >&2
+      exit 1
+    fi
     ;;
 
   *)
-    echo "Usage: $0 check | apply | rollback <backup file>" >&2
+    echo "Usage: $0 check | apply | rollback [backup file]" >&2
     exit 2
     ;;
 esac

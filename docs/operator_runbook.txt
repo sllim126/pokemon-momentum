@@ -107,12 +107,17 @@ in Grafana when it is merged and deployed, and switching branches here changes n
 Before the switch Grafana reads `deploy/monitoring/grafana/dashboards/` in this folder directly.
 Edits made in the Grafana UI are lost at the next rebuild.
 
-Dashboard switch (one time, prepared 2026-12-23, owner runs it):
-`bash deploy/monitoring/switch_dashboard_provider.sh check` (read-only), then `... apply`. It
-backs up the installed provider file to /var/backups/, copies the five dashboards, moves the
-Home lab entry, unchanged, into its own provider file, installs the Pokemon-only provider and
-restarts Grafana once, then shows which provider owns each dashboard. `... rollback <backup>`
-undoes it. The steps and checks are in the script's header.
+Dashboard switch (one time, prepared 2026-12-23 and revised after review, owner runs it from
+a checkout of main): `bash deploy/monitoring/switch_dashboard_provider.sh check` (read-only),
+then `... apply`. It backs up the installed provider file to /var/backups/, copies the five
+dashboards (only if all five check out), stages both new provider files and renames them into
+place, restarts Grafana once and checks that every Pokemon and Home lab dashboard belongs to
+exactly one provider, with no provisioning errors in Grafana's log. A failure or Ctrl-C before
+the restart puts the old file back by itself; a failed check afterwards prints the cause and
+the undo command. `... rollback` (no argument needed) undoes it from any state. Neither needs
+a market deploy or restarts the market site. The steps and checks are in the script's header;
+`tests/test_monitoring_install.py` runs apply, rollback and the failure cases in a temporary
+folder.
 
 Add a job: add it to `JOBS` in `scripts/monitoring/collect_status.py` (with its interval).
 A cron job also needs `/usr/bin/python3 scripts/monitoring/run_job.py <name> -- ` in front of

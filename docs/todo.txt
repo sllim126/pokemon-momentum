@@ -1495,7 +1495,7 @@ runbook section "Monitoring".
 - [waiting] Hand Grafana and the home-lab monitoring over to ISI-Knowledge (owner, 2026-12-19:
   a Codex chat there owns it; prompt handed over 2026-12-19, in docs/private/). Once that is live, remove the Grafana items above from this
   list. 2026-12-23: their side moved the Home lab dashboards; their step 2 (ours) is on branch
-  `monitoring/pokemon-dashboard-copy`, waiting for the owner's and Codex's review: copied
+  `monitoring/pokemon-dashboard-copy` (revised 2026-12-23 after Codex's review), waiting for sign-off: copied
   Pokemon dashboards refreshed by update_market.sh, a one-time `switch_dashboard_provider.sh`
   (owner runs it), and install.sh no longer touching the shared data sources or exporter
   containers. Do NOT run the old install.sh from main until it's merged. Later steps (data
