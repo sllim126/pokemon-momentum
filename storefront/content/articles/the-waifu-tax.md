@@ -103,36 +103,35 @@ It even carries over to Pokémon cards with a girl's name on them. The Japanese 
 
 ## Putting my money where my mouth is
 
-If the 2023 pattern repeats, today's cheap Japanese girls are tomorrow's Iono. So I bought them: every female trainer from the 2025 and 2026 sets whose Japanese card costs less than about $35, plus a smaller basket of boys from the same sets to compare against. If the waifu tax is real, the girls should pull ahead.
+If the 2023 pattern repeats, today's cheap Japanese girls are tomorrow's Iono. So on December 24 I bought them: nine female trainers from the 2025 and 2026 sets, every one whose Japanese card cost under about $20. (Hilda, at about $34, was the one that didn't fit the budget.) I didn't buy the boys. They're only there to show what the market did anyway, and our price data tracks them every day, so I'm following them on paper from the same week. If the waifu tax is real, the girls should pull ahead.
 
-**The girls**
-
-| Card (English set) | Japanese, what I paid | English that week |
-|---|---:|---:|
-| [Hilda](tcgplayer:636726) (White Flare) | $__ | $36 |
-| [Dawn](tcgplayer:655891) (Phantasmal Flames) | $__ | $16 |
-| [Acerola's Mischief](tcgplayer:647237) (Mega Evolution) | $__ | $23 |
-| [Zinnia's Trust](tcgplayer:709266) (Delta Reign) | $__ | $29 |
-| [Canari](tcgplayer:665919) (Ascended Heroes) | $__ | $18 |
-| [Iris's Fighting Spirit](tcgplayer:665918) (Ascended Heroes) | $__ | $18 |
-| [Lacey](tcgplayer:602695) (Prismatic Evolutions) | $__ | $17 |
-| [Roxie's Performance](tcgplayer:683770) (Chaos Rising) | $__ | $16 |
-| [Janine's Secret Art](tcgplayer:602692) (Prismatic Evolutions) | $__ | $15 |
-| [Amarys](tcgplayer:602696) (Prismatic Evolutions) | $__ | $11 |
-| **Total** | **$__** | |
-
-**The boys**
+**The girls (bought)**
 
 | Card (English set) | Japanese, what I paid | English that week |
 |---|---:|---:|
-| [Wally's Compassion](tcgplayer:647223) (Mega Evolution) | $__ | $18 |
-| [Surfer](tcgplayer:665920) (Ascended Heroes) | $__ | $15 |
-| [AZ's Tranquility](tcgplayer:683769) (Chaos Rising) | $__ | $19 |
-| [Kieran](tcgplayer:602694) (Prismatic Evolutions) | $__ | $16 |
-| [Crispin](tcgplayer:602691) (Prismatic Evolutions) | $__ | $21 |
-| [Drayton](tcgplayer:602693) (Prismatic Evolutions) | $__ | $11 |
-| **Total** | **$__** | |
+| [Acerola's Mischief](tcgplayer:647237) (Mega Evolution) | $19.62 | $23 |
+| [Dawn](tcgplayer:655891) (Phantasmal Flames) | $15.78 | $17 |
+| [Zinnia's Trust](tcgplayer:709266) (Delta Reign) | $11.45 | $25 |
+| [Iris's Fighting Spirit](tcgplayer:665918) (Ascended Heroes) | $10.65 | $17 |
+| [Canari](tcgplayer:665919) (Ascended Heroes) | $8.85 | $18 |
+| [Lacey](tcgplayer:602695) (Prismatic Evolutions) | $7.12 | $17 |
+| [Roxie's Performance](tcgplayer:683770) (Chaos Rising) | $5.79 | $15 |
+| [Janine's Secret Art](tcgplayer:602692) (Prismatic Evolutions) | $5.20 | $15 |
+| [Amarys](tcgplayer:602696) (Prismatic Evolutions) | $2.41 | $11 |
+| **Total** | **$86.87** | **$158** |
 
-The rules: what counts is what I paid, shipping included, not the market price. Selling costs about 13% in fees plus shipping, so a card has to go up about 20% before it makes any money, and I don't sell anything for less than it cost me. I'll check in at 6 months, 12 months and 2 years, with the real numbers either way.
+**The boys (followed on paper)**
+
+| Card (English set) | Japanese, that week | English that week |
+|---|---:|---:|
+| [Wally's Compassion](tcgplayer:647223) (Mega Evolution) | $7.94 | $17 |
+| [AZ's Tranquility](tcgplayer:683769) (Chaos Rising) | $6.01 | $16 |
+| [Surfer](tcgplayer:665920) (Ascended Heroes) | $5.63 | $15 |
+| [Crispin](tcgplayer:602691) (Prismatic Evolutions) | $4.84 | $22 |
+| [Kieran](tcgplayer:602694) (Prismatic Evolutions) | $4.75 | $16 |
+| [Drayton](tcgplayer:602693) (Prismatic Evolutions) | $3.24 | $11 |
+| **Total** | **$32.41** | **$97** |
+
+The rules: for the girls, what counts is what I paid, with shipping and sales tax, not the market price. I paid about 5% under market (the nine cards' market prices added up to about $92 that week). For the boys it's their market price the same week. Selling costs about 13% in fees plus shipping, so a card has to go up about 20% before it makes any money, and I don't sell anything for less than it cost me. I'll check in at 6 months, 12 months and 2 years, with the real numbers either way: the girls' gain against what I paid, next to the boys' gain against their December 24 price.
 
 > How I compared them: every Special Illustration Rare in the 24 Scarlet & Violet and Mega Evolution sets, paired by name with the Special Art Rare in the Japanese set or sets it came from, using the middle TCGplayer price of December 6–12. Trainers were sorted by the character on the card; four newer characters I couldn't place were left out. Not every card had a Japanese price, so a few counts differ by one or two.
