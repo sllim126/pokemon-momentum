@@ -851,8 +851,8 @@ High Priority
       $167 Dec 18), so its row and "4% for Delta Reign" will change; Pitch Black ETB $77 -> $73, so
       "only three of the big products are at or above their second-week price" probably becomes two.
     - Still no cover.
-  - Waifu basket bought 2026-12-24 (owner): 9 Japanese girls for $86.87 with shipping and tax
-    (Hilda left out, ~$34). The boys are not bought: the post follows them on paper from their
+  - Waifu basket bought 2026-12-24 (owner): 10 Japanese girls for $115.70 with shipping and tax
+    (Hilda added the same night). The boys are not bought: the post follows them on paper from their
     Dec 18-23 prices (owner, 2026-12-24). Post section filled in
     (branch blog/waifu-basket). Before Jan 5, refresh only the price boxes; the basket table stays.
     Check-in posts: [planned] ~2027-07 (6 months), ~2028-01 (12 months), ~2029-01 (2 years),
