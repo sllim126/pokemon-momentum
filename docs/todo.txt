@@ -834,19 +834,9 @@ High Priority
     year's Christmas Day (and if it's in by then, Dec 26) prices. On the morning of Dec 27: refresh
     the numbers and turn the "As of December 11" section into what Christmas 2026 actually did,
     compared with Dec 11 like 2024 and 2025. Then "publish it".
-  - [next] Sealed in 2026 post (Dec 29, `pokemon-sealed-in-2026.md`): review notes (owner and Claude,
-    2026-12-19). Apply them during the Dec 29 refresh, not before:
-    - Match the out of print post (live Dec 19): "the climb tends to come once it goes out of print"
-      -> once stores stop restocking it; that post's answer is that the end of printing barely shows.
-    - "Buying sealed to keep" bullet: this year's biggest climbers (Black Bolt, White Flare,
-      Phantasmal Flames) are 2025 sets still in print, not "out of print, or close to it". The point
-      that holds: they climbed once the first wave was gone, not in their second week.
-    - Destined Rivals ETB "$229 in May": the out of print post says $295 (the May 5 peak; the box
-      line here already uses its $648 peak). Use the peak in both.
-    - Sort "The big climbers" by percentage (Phantasmal Flames ETB +97% and Obsidian Flames bundle
-      +95% sit below White Flare +77%).
-    - "No sign yet of the drop that hit singles": 2024 sets slipped 6-8% since July (out of print
-      post); say a small slip, nothing like singles.
+  - [next] Sealed in 2026 post (Dec 29, `pokemon-sealed-in-2026.md`): review notes applied
+    2026-12-24 (out-of-print wording, "buying to keep" bullet, Destined Rivals ETB $295 peak,
+    climbers sorted by %, the 2024 sets' 6-8% slip). Left for the Dec 29 refresh:
     - Watch in the refresh: Delta Reign booster box fell ~12% in a week ($194 Dec 5 -> $166 Dec 11,
       $167 Dec 18), so its row and "4% for Delta Reign" will change; Pitch Black ETB $77 -> $73, so
       "only three of the big products are at or above their second-week price" probably becomes two.
