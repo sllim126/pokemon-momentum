@@ -851,10 +851,10 @@ High Priority
       $167 Dec 18), so its row and "4% for Delta Reign" will change; Pitch Black ETB $77 -> $73, so
       "only three of the big products are at or above their second-week price" probably becomes two.
     - Still no cover.
-  - [next] Waifu basket (owner, 2026-12-14): the owner buys the Japanese cards listed in the
-    Jan 5 post's "Putting my money where my mouth is" section (10 girls ~$133, 6 boys ~$34, Dec
-    6-12 prices) the week of Dec 14 and brings the transactions. Then fill in the $__ cells
-    (price paid incl. shipping, per card) and the English prices that week, before Jan 5.
+  - Waifu basket bought 2026-12-24 (owner): 10 Japanese girls for $115.70 with shipping and tax
+    (Hilda added the same night). The boys are not bought: the post follows them on paper from their
+    Dec 18-23 prices (owner, 2026-12-24). Post section filled in
+    (branch blog/waifu-basket). Before Jan 5, refresh only the price boxes; the basket table stays.
     Check-in posts: [planned] ~2027-07 (6 months), ~2028-01 (12 months), ~2029-01 (2 years),
     comparing girls vs boys against what was paid (fees ~13% + shipping: ~20% gain to break even).
   - [planned] February-March 2027 posts (owner, 2026-12-14; in articles_plan.txt), two a week:
