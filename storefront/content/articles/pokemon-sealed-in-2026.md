@@ -45,12 +45,12 @@ The climb was spring. Since summer, sealed has mostly sat still. That's the big 
 
 The ones that went up the most, January → December:
 
+- **[Phantasmal Flames ETB](tcgplayer:654136):** $76 → $150 (+97%)
+- **[Obsidian Flames booster bundle](tcgplayer:501263):** $62 → $121 (+95%)
 - **[Black Bolt ETB](tcgplayer:630686):** $84 → $155 (+85%)
 - **[White Flare ETB](tcgplayer:630689):** $81 → $143 (+77%)
-- **[Phantasmal Flames ETB](tcgplayer:654136):** $76 → $150 (+97%)
-- **[Phantasmal Flames booster box](tcgplayer:654137):** $241 → $364 (+51%)
 - **[Surging Sparks ETB](tcgplayer:565630):** $73 → $128 (+76%)
-- **[Obsidian Flames booster bundle](tcgplayer:501263):** $62 → $121 (+95%)
+- **[Phantasmal Flames booster box](tcgplayer:654137):** $241 → $364 (+51%)
 
 Among well-known ETBs, older out-of-print ones made the biggest dollar gains: the [Paldean Fates ETB](tcgplayer:528040) went from $269 to $422, and the [Crown Zenith ETB](tcgplayer:453470) from $221 to $347, its highest price of the year.
 
@@ -61,7 +61,7 @@ Among well-known ETBs, older out-of-print ones made the biggest dollar gains: th
 Only about 1 in 20 sealed products is cheaper than in January. The notable ones are from 2025 sets that had a huge spring and gave it all back:
 
 - **[Destined Rivals booster box](tcgplayer:624679):** $402 in January, **$648** in May, $390 now
-- **[Destined Rivals ETB](tcgplayer:624676):** $137 → $229 in May → $111
+- **[Destined Rivals ETB](tcgplayer:624676):** $137 → $295 in May → $111
 - **[Journey Together booster box](tcgplayer:610931):** $248 → $301 in May → $206
 
 ## The 2026 sets: down from their second week
@@ -79,12 +79,12 @@ New sets went the other way. Their second-week price and their price now:
 
 Across every sealed product from these sets worth $20 or more, the typical one is down: 4% for Delta Reign (five weeks old), 11 to 27% for the rest, and 46% for 30th Celebration. Only three of the big products are at or above their second-week price: Pitch Black's ETB and booster bundle, and the Ascended Heroes booster bundle.
 
-That isn't unusual. A set is still being printed in its first year, so there's plenty of it. The climb tends to come once it goes out of print (see [What Happens When a Pokémon Set Goes Out of Print?](/articles/what-happens-when-a-pokemon-set-goes-out-of-print)). Black Bolt and White Flare sat flat for six months and then nearly doubled.
+That isn't unusual. A set is still being printed in its first year, so there's plenty of it. The climb tends to come once stores stop restocking it, not on the day printing ends, which barely shows in the prices (see [What Happens When a Pokémon Set Goes Out of Print?](/articles/what-happens-when-a-pokemon-set-goes-out-of-print)). Black Bolt and White Flare sat flat for six months and then nearly doubled.
 
 [[market 672394 684444 692939 712094 668496 712102]]
 
 ## What that means for you
 
-- **Already own older sealed?** It had a very good year, and it held through the autumn, when singles didn't. There's no sign yet of the drop that hit singles after the summer.
+- **Already own older sealed?** It had a very good year, and it held through the autumn, when singles didn't. Since the summer, 2024 sets slipped about 6 to 8%: a small dip, nothing like the drop that hit singles.
 - **Buying sealed to open?** The 2026 sets are the cheap ones right now. Most cost less than at launch, Chaos Rising and 30th Celebration most of all.
-- **Buying sealed to keep?** The ones that climbed this year were a year or more old and out of print, or close to it. Buying a new set's booster box in its second week has lost money for every 2026 set so far.
+- **Buying sealed to keep?** This year's biggest climbers, Black Bolt, White Flare and Phantasmal Flames, are 2025 sets still in print. They climbed once the first wave was gone from shelves, not in their second week. Buying a new set's booster box in its second week has lost money for every 2026 set so far.
