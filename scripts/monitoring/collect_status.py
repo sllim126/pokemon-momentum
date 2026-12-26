@@ -102,6 +102,7 @@ JOBS = {
     "market-dns": ("cron", 5 * 60),
     "discord-weekly": ("cron", 7 * DAY),
     "discord-articles": ("cron", DAY),
+    "lorcast-images": ("cron", 7 * DAY),     # Saturdays: new Lorcana card images
 }
 
 TODO_TAGS = ("next", "in progress", "waiting", "planned", "parked", "idea", "watching")

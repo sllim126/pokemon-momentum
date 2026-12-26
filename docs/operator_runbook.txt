@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2026-12-23 (Monitoring: copied Pokemon dashboards, the one-time dashboard switch, install.sh leaves shared parts alone; Deploying the market site: own clone, deploy and preview scripts, host scripts from the clones; set logo small copies; PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2026-12-26 (Lorcana images weekly; Monitoring: copied Pokemon dashboards, the one-time dashboard switch, install.sh leaves shared parts alone; Deploying the market site: own clone, deploy and preview scripts, host scripts from the clones; set logo small copies; PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -25,6 +25,7 @@ crontab changes). Each job is explained further down in this file.
 | Every 15 min | Copy Discord #bug-reports into the review queue | cron: `scripts/utilities/import_discord_bug_reports.py` | `logs/discord_bug_import.log` |
 | Fri 15:00 | Weekly Discord posts | cron: `scripts/utilities/post_weekly_discord.py` | `logs/discord_weekly.log` |
 | Daily 15:05 | Announce newly live blog posts in Discord #general-site-updates (reads the store's sitemap; one message per post; first run only records what's already live) | cron: `scripts/utilities/announce_articles_discord.py` | `logs/discord_articles.log` |
+| Sat 10:00 | Lorcana card images from Lorcast: re-reads the card lists and downloads only the images not saved yet (see "card images" under Lorcana) | cron: `scripts/download/fetch_lorcast_images.py --refresh` | `logs/lorcast_images.log` |
 | Sun 11:00 | Weekly full metadata refresh | `pokemon-momentum-weekly-refresh.timer` | journal |
 | Mon 11:00 | Weekly placeholder-name cleanup (product metadata + snapshot) | `pokemon-momentum-weekly-placeholder-refresh.timer` | journal |
 
@@ -1345,10 +1346,14 @@ No website pages yet (Phase 1).
 - card images: `data/lorcana_images/large/<productId>.avif` (674x940) and `manifest.json`,
   served admin-only at `/lorcana/images/<productId>.avif`,
   from Lorcast (free, no key; owner's choice over Scrydex, whose terms forbid mirroring).
-  3,369 images, 208 MB, downloaded 2026-11-14. Get new cards' images (only what's missing
-  is fetched; card lists are cached for 7 days):
-  `docker-compose run --rm -T pokemon-momentum python scripts/download/fetch_lorcast_images.py`
+  3,369 images, 208 MB, downloaded 2026-11-14. A cron job runs it every Saturday at 10:00 UTC
+  with `--refresh` (see the schedule), so a new set's images arrive within a week of Lorcast
+  adding them; the site reads the folder directly, no restart needed. To run it by hand, for
+  example on a release day (only what's missing is fetched):
+  `docker-compose exec -T pokemon-momentum python scripts/download/fetch_lorcast_images.py --refresh`
   Exit 3 means Lorcast blocked or throttled us: don't retry. The folder is git-ignored.
+  Lorcast has no TCGplayer id for most Illumineer's Quest cards and about half the promos
+  (checked 2026-12-26), so those keep TCGplayer's images; main sets are 96-100% covered.
 
 
 Admin access

@@ -116,6 +116,11 @@ Recently Completed
   poke6s.com/privacy has a "Poke6s Market" section, poke6s.com/market-terms is new, and the
   market site's phone and desktop footers link to it. The market container's log is capped at
   2 x 5 MB (about a week), as the privacy text says.
+- 2026-12-26 Lorcana images refresh weekly (`feature/lorcast-weekly-images`): cron runs
+  `fetch_lorcast_images.py --refresh` on Saturdays at 10:00 UTC as job `lorcast-images`
+  (Grafana expects it every 7 days). A run by hand on 2026-12-26 found nothing new (Lorcast's
+  newest set is still Hyperia City); main sets have 96-100% of their images, while Quest cards
+  and about half the promos have no TCGplayer id on Lorcast and keep TCGplayer's pictures.
 - 2026-12-16 Lorcana Phase 1 is live: `feature/lorcana-phase1` merged (09b8f50), pushed and
   deployed (`deploy/update_market.sh`, 4d9faf5 -> 09b8f50, "Pages answer"). Checked live: the
   /lorcana/* routes answer 401 and category 71 data 404 without an admin sign-in; Pokemon pages
@@ -1730,8 +1735,6 @@ Plan: `docs/lorcana_market_plan.md`. Research only (no store or listings), Engli
 until the owner decides on a public address. No new costs: TCGCSV/TCGplayer data and images
 only; Scrydex (paid) and PriceCharting graded are out of scope.
 
-- [planned] Phase 1: a weekly `fetch_lorcast_images.py` run for new sets (only missing images are
-  fetched; card lists cached 7 days). Until then, run it by hand after a set releases.
 - [planned] Phase 2: Lorcana 100, Chase and Sealed indexes; Sealed Deals after the pack
   counts in the plan are checked against product pages.
 - [waiting] Phase 3: publishing includes removing 71 from `INTERNAL_CATEGORY_IDS` in `api.py`.
