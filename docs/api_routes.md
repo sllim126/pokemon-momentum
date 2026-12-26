@@ -1,6 +1,6 @@
 # Site routes
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-26
 
 Every route served by `scripts/dashboards/api.py` (FastAPI, port 8001 in the container,
 public at market.poke6s.com), including the route files in `scripts/dashboards/` it registers
@@ -122,7 +122,7 @@ In `scripts/dashboards/tracking_routes.py`, except `POST /tracking/items/resolve
 | `GET /account/sign-out` | public | The store's "Sign out" link: ends the shared session and clears the cookie, then back to poke6s.com |
 | `GET /tracking/session`, `DELETE /tracking/session` | signed in | Who is signed in (and whether they're an admin); sign out (here and on poke6s.com) |
 | `POST /tracking/session` | public | Retired username + PIN sign-in; always refuses |
-| `GET/PUT /tracking/tags`, `POST /tracking/tags/merge` | signed in | Saved lists (Buy List, Watchlist, Favorites, Needs Review) |
+| `GET/PUT /tracking/tags`, `POST /tracking/tags/merge` | signed in | Saved lists (Buy List, Watchlist, Favorites, Needs Review). Each tag needs `product_id` and `tag`; a bad one answers 400 and merge saves nothing |
 | `GET/POST /tracking/views`, `DELETE /tracking/views/{view_id}` | signed in | Saved views |
 | `POST /tracking/items/resolve` | public | Turn saved-list rows into display-ready items |
 | `DELETE /tracking/account` | signed in | Delete the account and its saved data |

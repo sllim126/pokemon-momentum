@@ -359,6 +359,35 @@ class ApiRouteTests(unittest.TestCase):
         track = r'\{ key: "(track_[a-z]+)", group: "My lists", track: true, tag: "([a-z]+)"'
         self.assertEqual(len(re.findall(track, common)), 5)
 
+    def test_tag_routes_answer_400_for_bad_items_and_merge_nothing(self):
+        # Found 2026-12-12: POST /tracking/tags/merge answered 500 when an item lacked a field.
+        # Bad items now answer 400 naming the item, and nothing from that request is saved.
+        user = Mock(user_id=4242)
+        with patch.object(tracking_routes, "require_tracking_user", return_value=user):
+            good = {"category_id": 3, "product_id": 101, "sub_type_name": "Holofoil", "tag": "watching"}
+            bad_lists = [
+                [good, {"category_id": 3, "sub_type_name": "Holofoil", "tag": "own"}],  # no product_id
+                [good, {"product_id": 102}],                                            # no tag
+                [good, {"product_id": "abc", "tag": "own"}],                            # not a number
+                [good, {"product_id": 102, "tag": "   "}],                              # blank tag
+                [good, "not an object"],
+            ]
+            for items in bad_lists:
+                response = self.client.post("/tracking/tags/merge", json={"items": items})
+                self.assertEqual(response.status_code, 400, items)
+                self.assertIn("items[1]", response.json()["detail"])
+            self.assertEqual(tracking_store.get_tags_for_user(4242), [])
+
+            # category_id and sub_type_name keep their defaults (3 and ""), as PUT always had.
+            response = self.client.post("/tracking/tags/merge", json={"items": [good, {"product_id": "102", "tag": "own"}]})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["count"], 2)
+            saved = {(t["category_id"], t["product_id"], t["sub_type_name"], t["tag"]) for t in tracking_store.get_tags_for_user(4242)}
+            self.assertEqual(saved, {(3, 101, "Holofoil", "watching"), (3, 102, "", "own")})
+
+            self.assertEqual(self.client.put("/tracking/tags", json={"tag": "own"}).status_code, 400)
+            self.assertEqual(self.client.put("/tracking/tags", json={"product_id": 103, "tag": "own"}).status_code, 200)
+
     def test_deleted_old_pages_still_forward_to_the_app(self):
         # The standalone pages, index pages and area landing pages were deleted 2026-12-12; old
         # links and bookmarks must keep landing in the matching app view, on phones too.
