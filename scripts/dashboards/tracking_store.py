@@ -440,7 +440,8 @@ def set_tag(user_id: int, category_id: int, product_id: int, sub_type_name: str,
 
 def merge_tags(user_id: int, items: list[dict]) -> None:
     """Add many tags at once, keeping any the user already has. Used when tags saved in the browser
-    before sign-in are merged into the account; nothing is removed.
+    before sign-in are merged into the account; nothing is removed. Items must already be
+    checked (tracking_routes._clean_tag_item): each has all four fields.
     """
     ensure_tracking_schema()
     now = utc_now_iso()

@@ -45,6 +45,10 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-26 Tag routes answer 400 for bad items: `POST /tracking/tags/merge` and
+  `PUT /tracking/tags` check each tag first (tracking_routes._clean_tag_item: product_id and
+  non-empty tag required, category_id and sub_type_name keep their defaults 3 and ""), so a
+  missing field no longer answers 500, and a bad item saves nothing from that request.
 - 2026-12-23 Grafana reads copied Pokemon dashboards (home-lab hand-over, step 2): the one-time
   switch ran (owner), the Home lab provider has its own file, install.sh no longer touches the
   shared data sources or exporter containers, and every market deploy refreshes the dashboards
@@ -1650,9 +1654,6 @@ Active Queue
   7. [done 2026-12-13] Set, card and sealed data -> `market_data_routes.py`; Market mood,
      Track record and Releases -> `insights_routes.py`. api.py is 854 lines.
   (PSA lookup already lives in `psa_service.py`.)
-- [planned] `POST /tracking/tags/merge` answers 500 when an item lacks `category_id`, `product_id`,
-  `sub_type_name` or `tag` (tracking_store.merge_tags reads them with item[...]); the apps always
-  send all four, so only hand-made requests hit it. Should answer 400. Found 2026-12-12.
 
 - PSA cert enrichment integration:
   - [planned] Add site-facing uses of the backend PSA cert lookup without making PSA the
