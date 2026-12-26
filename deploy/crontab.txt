@@ -27,6 +27,10 @@ POKEMON_MOMENTUM_HOME=/opt/pokemon-momentum
 30 21 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py archive-backfill -- /home/adam/poke6s-market/scripts/pipeline/run_archive_backfill_host.sh
 0 12 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py tcgcsv-catalogue -- /home/adam/poke6s-market/scripts/pipeline/run_tcgcsv_catalogue_host.sh
 30 1 2-5 * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py monthly-torrent -- /home/adam/poke6s-market/scripts/pipeline/run_monthly_torrent_host.sh
+# Lorcana card images from Lorcast, Saturdays 10:00 UTC (the day after Friday releases): re-reads
+# the card lists (about 25 requests) and downloads only images not saved yet. Exit 3 = Lorcast
+# blocked or throttled us; it waits for next week, no retry.
+0 10 * * 6 cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py lorcast-images -- docker-compose exec -T pokemon-momentum python scripts/download/fetch_lorcast_images.py --refresh >> logs/lorcast_images.log 2>&1
 # Keep market.poke6s.com on the current home IP (needs CLOUDFLARE_DNS_API_TOKEN in .env).
 */5 * * * * cd /opt/pokemon-momentum && /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py market-dns -- /usr/bin/python3 /home/adam/poke6s-market/scripts/utilities/update_market_dns.py >> logs/market_dns.log 2>&1
 # Nightly store backup (storefront/tools/backup_store.py; restore steps in the runbook).
