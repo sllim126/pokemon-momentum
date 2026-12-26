@@ -339,7 +339,7 @@ class LorcanaFilmInkRouteTests(unittest.TestCase):
 
     def test_need_a_sign_in(self):
         for path in ("/lorcana/attributes.json", "/lorcana/rankings?by=film", "/lorcana/rankings?by=ink",
-                     "/lorcana/cards?by=film&name=Frozen"):
+                     "/lorcana/cards?by=film&name=Frozen", "/lorcana/graded_prices?productId=1&subTypeName=Normal"):
             self.assertEqual(self.client.get(path).status_code, 401, path)
 
     def test_rankings_reject_other_groupings(self):
@@ -381,6 +381,39 @@ class LorcanaFilmInkRouteTests(unittest.TestCase):
         for name in ("Amethyst", "Sapphire", "Dual-ink"):
             self.assertEqual(rows[name]["card_count"], 1, name)
         self.assertEqual(rows["No ink"]["top_name"], "Lore Cards")
+
+
+class LorcanaGradedPricesTests(unittest.TestCase):
+    """/lorcana/graded_prices reads Lorcana's own PriceCharting table, privately cached."""
+
+    def test_reads_the_lorcana_table_with_a_link_back(self):
+        from unittest.mock import patch
+        from fastapi.testclient import TestClient
+        from scripts.dashboards import api, lorcana_routes, market_data_routes
+
+        con = duckdb.connect()
+        con.execute("""CREATE TABLE pricecharting_lorcana_prices AS SELECT * FROM (VALUES
+            (DATE '2026-12-26', 7, 'Cold Foil', 55, 'Lorcana Test', 'Elsa [Foil] #1', 'foil',
+             2.0, NULL, NULL, 30.0, NULL, 80.0, 70.0, NULL, NULL, 12, NULL))
+            t(snapshot_date, productId, subTypeName, pc_id, set_name, product_name, printing_tag,
+              ungraded, grade7, grade8, grade9, grade9_5, psa10, bgs10, cgc10, sgc10, sales_volume, release_date)""")
+
+        def fake_q(sql, params=None):
+            cur = con.execute(sql, params or [])
+            return [d[0] for d in cur.description], cur.fetchall()
+
+        seen = []
+        with patch.object(lorcana_routes, "require_admin_user", new=lambda **_: None), \
+                patch.object(market_data_routes, "q", new=fake_q), \
+                patch.object(market_data_routes, "db_has_table", new=lambda name: seen.append(name) or name == "pricecharting_lorcana_prices"):
+            response = TestClient(api.app).get("/lorcana/graded_prices?productId=7&subTypeName=Cold%20Foil")
+        self.assertEqual(seen, ["pricecharting_lorcana_prices"])
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.headers["cache-control"].startswith("private"))
+        data = response.json()
+        self.assertTrue(data["available"])
+        self.assertEqual(data["prices"]["psa10"], 80.0)
+        self.assertEqual(data["url"], "https://www.pricecharting.com/game/55")
 
 
 if __name__ == "__main__":

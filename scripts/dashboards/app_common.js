@@ -158,9 +158,10 @@ function lorcanaGuide(section, tapWord, phone = false) {
       ...(phone ? [["Is it a good buy?", "Type the seller's asking price and pick To keep or To resell for a verdict, as for Pokémon."]] : []),
       ["6-Month Hold", "Would buying today and selling in six months make money after fees? It adds TCGplayer's cut (about 13.25% + $0.30) and shipping, then looks at the trend and every past six-month stretch."],
       ["Targets", "Your own buy-below and sell-above prices. Saved cards show when they reach them."],
+      ["Graded", "PSA, CGC, BGS and SGC prices from PriceCharting, downloaded once a day with their permission (Lorcana since December 26, 2026), each linking back to PriceCharting. PriceCharting's own ungraded price for cheap cards runs well above TCGplayer's, so the ungraded box shows TCGplayer's."],
       ["Stats", "The 30-day average, the low and high for the chart range, and printing details."],
     ]),
-    section("Pokémon only, for now", "Sealed Deals, the budget builders, Market Stats (indexes, market mood, track record, releases) and graded prices aren't in Lorcana mode. Lorcana indexes and sealed deals are planned."),
+    section("Pokémon only, for now", "Sealed Deals, the budget builders and Market Stats (indexes, market mood, track record, releases) aren't in Lorcana mode. Lorcana indexes and sealed deals are planned."),
     section("About these prices", "The market price is not a Near Mint price: it follows whichever condition sells most. Use it as one guide among several: check recent sold listings and the card itself before you buy or sell."),
     el("p", { class: "fine", text: "Disney Lorcana names, characters and card art belong to Disney and Ravensburger. Poke6s Market Watch is independent and not published, endorsed or approved by them. Market data for research only, not financial advice." }),
   ];

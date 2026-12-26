@@ -737,7 +737,7 @@
     <button type="button" data-tab="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>Menu</button>
   </nav>
 
-  <script src="/app-common.js?v=20261214b"></script>
+  <script src="/app-common.js?v=20261226"></script>
   <script>
     /*
      * Poke6s Market Watch, new mobile app (preview at /m-next). Plan, stages and the inventory of
@@ -1247,9 +1247,9 @@
     // Footer notice for the game on screen. Pokemon's is in the HTML; Lorcana's names Disney and
     // Ravensburger and credits TCGCSV and Lorcast (same wording as desktop's LEGAL.lorcana).
     const LORCANA_LEGAL = {
-      long: "Research tool, not financial advice. Disney Lorcana names, characters and card art belong to Disney and Ravensburger; Poke6s Market Watch is independent and not published, endorsed or approved by them. Prices from TCGplayer via TCGCSV, card images from Lorcast; prices are a guide, not a guarantee. TCGplayer links are affiliate links.",
-      short: "Not financial advice. Disney Lorcana belongs to Disney and Ravensburger; we're not endorsed by them. Prices: TCGplayer via TCGCSV (affiliate links); images: Lorcast.",
-      title: "Poke6s Market Watch is a research tool, not financial or pricing advice. Disney Lorcana and its names, characters, logos and card art belong to Disney and Ravensburger. Poke6s Market Watch is independent and is not published, endorsed or specifically approved by Disney or Ravensburger. Market prices from TCGplayer through TCGCSV (tcgcsv.com); card images from Lorcast (lorcast.com). TCGplayer links are affiliate links.",
+      long: "Research tool, not financial advice. Disney Lorcana names, characters and card art belong to Disney and Ravensburger; Poke6s Market Watch is independent and not published, endorsed or approved by them. Prices from TCGplayer via TCGCSV, graded prices from PriceCharting, card images from Lorcast; prices are a guide, not a guarantee. TCGplayer links are affiliate links.",
+      short: "Not financial advice. Disney Lorcana belongs to Disney and Ravensburger; we're not endorsed by them. Prices: TCGplayer via TCGCSV (affiliate links); graded: PriceCharting; images: Lorcast.",
+      title: "Poke6s Market Watch is a research tool, not financial or pricing advice. Disney Lorcana and its names, characters, logos and card art belong to Disney and Ravensburger. Poke6s Market Watch is independent and is not published, endorsed or specifically approved by Disney or Ravensburger. Market prices from TCGplayer through TCGCSV (tcgcsv.com); graded prices from PriceCharting; card images from Lorcast (lorcast.com). TCGplayer links are affiliate links.",
     };
     let pokemonLegal = null;
     function renderLegal() {
@@ -2441,9 +2441,9 @@
         el("div", { class: "caption", id: "chartCaption" }),
         el("div", { class: "section-title", text: "Hold for 6 months?" }),
         el("div", { id: "hold" }, el("div", { class: "caption", text: "Working it out…" })),
-        // Graded prices are Pokemon-only (PriceCharting's permission covers Pokemon).
-        isLorcana() ? null : el("div", { class: "section-title", text: "Graded prices" }),
-        isLorcana() ? null : el("div", { id: "graded" }, el("div", { class: "caption", text: "Loading graded prices…" })),
+        // Graded prices from PriceCharting, both games (Lorcana's from /lorcana/graded_prices).
+        el("div", { class: "section-title", text: "Graded prices" }),
+        el("div", { id: "graded" }, el("div", { class: "caption", text: "Loading graded prices…" })),
         targetsSection(card),
         el("details", { class: "more" }, el("summary", { text: "Stats for this chart range" }), el("div", { class: "stat-grid", id: "statsGrid" })),
         el("div", { class: "actions" },
@@ -2456,7 +2456,8 @@
       loadChart(card, seq);
       loadDetails(card, seq);
       loadHold(seq);
-      if (!isLorcana()) { loadGraded(card, seq); loadStoreLink(card, seq); }
+      loadGraded(card, seq);
+      if (!isLorcana()) loadStoreLink(card, seq);  // nothing Lorcana in our store
     }
 
     // ---------- Deal Checker ----------
@@ -2606,7 +2607,9 @@
     // PriceCharting's own ungraded price goes in the note.
     async function loadGraded(card, seq) {
       try {
-        const data = await getJson(`/graded_prices?${new URLSearchParams({ productId: card.productId, subTypeName: card.subTypeName })}`);
+        // Lorcana's come from their own admin-only route and table (lorcana_routes.py); same answer.
+        const route = isLorcana() ? "/lorcana/graded_prices" : "/graded_prices";
+        const data = await getJson(`${route}?${new URLSearchParams({ productId: card.productId, subTypeName: card.subTypeName })}`);
         if (seq !== cardSeq) return;
         if (!data.available) {
           $("graded").replaceChildren(el("div", { class: "caption", text: "PriceCharting doesn't list graded prices for this printing." }));
