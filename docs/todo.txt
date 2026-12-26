@@ -120,6 +120,12 @@ Recently Completed
   poke6s.com/privacy has a "Poke6s Market" section, poke6s.com/market-terms is new, and the
   market site's phone and desktop footers link to it. The market container's log is capped at
   2 x 5 MB (about a week), as the privacy text says.
+- 2026-12-26 PriceCharting Lorcana graded prices collected nightly
+  (`feature/pricecharting-lorcana`): `fetch_pricecharting.py --game lorcana` in the Lorcana pass
+  downloads PriceCharting's Lorcana CSV into its own table `pricecharting_lorcana_prices`. First
+  day: 6,581 rows, 6,441 of 6,830 Lorcana printings matched (1,387 id-less rows filled from their
+  sibling row); 1,270 with a PSA 10 price. Checked against TCGplayer: matches agree above $1.
+  Grafana watches the Pokemon and Lorcana files separately.
 - 2026-12-26 Lorcana images refresh weekly (`feature/lorcast-weekly-images`): cron runs
   `fetch_lorcast_images.py --refresh` on Saturdays at 10:00 UTC as job `lorcast-images`
   (Grafana expects it every 7 days). A run by hand on 2026-12-26 found nothing new (Lorcast's
@@ -1734,8 +1740,13 @@ Lorcana Market (research site, internal first)
 
 Plan: `docs/lorcana_market_plan.md`. Research only (no store or listings), English, LAN-only
 until the owner decides on a public address. No new costs: TCGCSV/TCGplayer data and images
-only; Scrydex (paid) and PriceCharting graded are out of scope.
+only; Scrydex (paid) is out of scope. PriceCharting graded prices are collected nightly since
+2026-12-26 (owner: PriceCharting OK'd it).
 
+- [planned] Lorcana graded prices on the card page (admin-only), from
+  `pricecharting_lorcana_prices`, each linking back to PriceCharting like the Pokemon Graded
+  tab. History starts 2026-12-26. 20 rows a day stay unmatched (a "[Foil]" row for a card with
+  three printings, or one TCGplayer lists only as Normal).
 - [planned] Phase 2: Lorcana 100, Chase and Sealed indexes; Sealed Deals after the pack
   counts in the plan are checked against product pages.
 - [waiting] Phase 3: publishing includes removing 71 from `INTERNAL_CATEGORY_IDS` in `api.py`.

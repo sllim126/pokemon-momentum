@@ -1,7 +1,7 @@
 Pokemon Momentum Data Flow
 ==========================
 
-Last reviewed: 2026-12-14 (set logo small copies; api.py split: snapshot_history in market_data_routes.py; PriceCharting Chinese cards table; market indexes in the index snapshots; odd sales taken out of the signals before the snapshots; missing product pictures: own files and stand-ins; nightly update writes a copy and swaps it in; /store_link reads the store database; Lorcana pass in the nightly update; collect-only job without Lorcana; pipeline steps checked 2026-11-06)
+Last reviewed: 2026-12-26 (PriceCharting Lorcana graded prices; set logo small copies; api.py split: snapshot_history in market_data_routes.py; PriceCharting Chinese cards table; market indexes in the index snapshots; odd sales taken out of the signals before the snapshots; missing product pictures: own files and stand-ins; nightly update writes a copy and swaps it in; /store_link reads the store database; Lorcana pass in the nightly update; collect-only job without Lorcana; pipeline steps checked 2026-11-06)
 
 Recent Data/Serving Changes (March 2026)
 ----------------------------------------
@@ -124,7 +124,8 @@ High-level flow
    cleaned price (the signal snapshot's latest_price), while card pages and charts show
    TCGplayer's own price (market_price in the signal snapshot, prices_json in the series
    snapshot; clean_prices_json there feeds the 6-Month Hold and price records).
-6. Download PriceCharting graded prices (English pass only; covers both markets)
+6. Download PriceCharting graded prices (English pass: the Pokemon file, covering both
+   markets; Lorcana pass: the Lorcana file, `--game lorcana`)
 7. Export partitioned parquet history
 8. Build market-index snapshots (these read parquet, so they must come after step 7).
    Cards whose price flip-flops (4+ day-to-day jumps of 3x in a year) are left out.
@@ -677,12 +678,19 @@ Purpose:
   `pricecharting_chinese_prices`, keyed by PriceCharting id (pc_id), since 2026-12-13; each
   run also loads any saved raw CSV day missing from it, so its history starts 2026-10-09.
   Not shown on the site yet; for blog research (Poké Ball / Master Ball comparisons)
+- Lorcana (since 2026-12-26): the Lorcana pass downloads PriceCharting's separate Lorcana CSV
+  (`--game lorcana`), matches rows to Lorcana printings ("[Foil]" -> Cold Foil, or Holofoil for
+  foil-only cards; untagged -> Normal) after giving id-less rows their sibling row's TCGplayer
+  id, and keeps them in `pricecharting_lorcana_prices`. A table of its own: the Pokemon graded
+  pages read `pricecharting_prices` without a game filter, and Lorcana is admin-only. Not shown
+  on any page yet
 
 Storage:
 
 - raw CSVs (gzipped): `/app/data/pricecharting/raw/` (ignored by git)
 - matched rows: DuckDB `pricecharting_prices`
 - Chinese cards: DuckDB `pricecharting_chinese_prices`
+- Lorcana: DuckDB `pricecharting_lorcana_prices` (raw files `lorcana-cards-<date>.csv.gz`)
 - graded market indexes (admin-only since 2026-12-03): the nightly index step builds
   `<slug>_graded_*_index_overview_snapshot.json` from this table (see
   docs/index_overview_maintenance.md); they are PriceCharting data too, and go if it goes

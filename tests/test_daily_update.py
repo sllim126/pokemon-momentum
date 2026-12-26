@@ -56,5 +56,20 @@ class DailyUpdatePipelineTests(unittest.TestCase):
         self.assertFalse(run_daily_update.can_fall_back_to_cached_metadata("Rebuild joined price/name export"))
 
 
+    def test_pricecharting_steps_per_market(self):
+        """English downloads the Pokemon file, Lorcana its own; Japanese neither."""
+        for category_id, expected in ((3, ["fetch_pricecharting.py"]), (71, ["fetch_pricecharting.py", "--game", "lorcana"]), (85, None)):
+            with patch("sys.argv", ["run_daily_update.py", "--category-id", str(category_id)]):
+                steps = run_daily_update.build_steps(run_daily_update.parse_args())
+            commands = [cmd[1:] for name, cmd in steps if "PriceCharting" in name]
+            if expected is None:
+                self.assertEqual(commands, [])
+            else:
+                self.assertEqual(len(commands), 1)
+                self.assertEqual(commands[0][0].rsplit("/", 1)[-1], expected[0])
+                self.assertEqual(commands[0][1:], expected[1:])
+        self.assertTrue(run_daily_update.can_fall_back_to_cached_metadata("Download PriceCharting Lorcana graded prices"))
+
+
 if __name__ == "__main__":
     unittest.main()

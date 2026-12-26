@@ -1,4 +1,5 @@
-"""Parse PriceCharting's daily Pokemon CSV and match rows to TCGplayer product + printing.
+"""Parse PriceCharting's daily card CSVs (Pokemon, Lorcana) and match rows to TCGplayer
+product + printing.
 
 PriceCharting keys products by its own id and gives one TCGplayer id per row, but a
 TCGplayer product can have several PriceCharting rows that differ only by a bracket tag
@@ -100,6 +101,28 @@ def choose_subtype(tags: list[str], subtypes: set[str], sibling_has_first_editio
     return None
 
 
+def choose_lorcana_subtype(tags: list[str], subtypes: set[str], sibling_has_first_edition: bool = False) -> str | None:
+    """Pick the Lorcana printing (Normal, Cold Foil or Holofoil) a PriceCharting row describes.
+
+    PriceCharting tags foil rows "[Foil]"; TCGplayer calls the standard foil "Cold Foil" and
+    uses "Holofoil" for cards that come only in foil (Enchanted, many promos). An untagged
+    row is Normal, or the card's only printing when it has just one. Anything else is left
+    unmatched rather than guessed. (`sibling_has_first_edition` is unused; it keeps the same
+    signature as choose_subtype.)
+    """
+    if not subtypes:
+        return None
+    joined = " ".join(tags)
+    if "foil" in joined or "holo" in joined:
+        foils = [s for s in subtypes if s in ("Cold Foil", "Holofoil")]
+        if len(foils) == 1:
+            return foils[0]
+        return "Cold Foil" if "cold" in joined and "Cold Foil" in subtypes else None
+    if "Normal" in subtypes:
+        return "Normal"
+    return next(iter(subtypes)) if len(subtypes) == 1 else None
+
+
 def parse_row(row: dict) -> dict | None:
     """Normalize one CSV row; returns None for rows without a PriceCharting id."""
     pc_id = parse_int(row.get("id"))
@@ -120,8 +143,37 @@ def parse_row(row: dict) -> dict | None:
     return out
 
 
-def match_rows(rows: list[dict], subtypes_by_product: dict[int, set[str]]) -> tuple[list[dict], dict[str, int]]:
+def fill_ids_from_siblings(rows: list[dict]) -> int:
+    """Give rows without a TCGplayer id the id of their sibling rows, in place.
+
+    PriceCharting's Lorcana file often leaves out the tcg-id on one printing of a whole set
+    (every "[Foil]" row of Winterspell, every plain row of Attack of the Vine), while the other
+    printing of the same card has it. Siblings share a set and a name once the bracket tags
+    are removed ("Anna - Ice Breaker [Foil] #72" -> "Anna - Ice Breaker #72"). A row is filled
+    only when its siblings agree on exactly one id. Returns how many rows were filled.
+    """
+    def key(row: dict) -> tuple[str, str]:
+        return row["set_name"], " ".join(_TAG.sub(" ", row["product_name"]).split())
+
+    ids: dict[tuple[str, str], set[int]] = {}
+    for row in rows:
+        if row["tcg_id"] is not None:
+            ids.setdefault(key(row), set()).add(row["tcg_id"])
+    filled = 0
+    for row in rows:
+        if row["tcg_id"] is None:
+            candidates = ids.get(key(row), set())
+            if len(candidates) == 1:
+                row["tcg_id"] = next(iter(candidates))
+                filled += 1
+    return filled
+
+
+def match_rows(rows: list[dict], subtypes_by_product: dict[int, set[str]], chooser=choose_subtype) -> tuple[list[dict], dict[str, int]]:
     """Map parsed rows to (productId, subTypeName); one PriceCharting row per printing.
+
+    `chooser` picks the printing from a row's tags: choose_subtype for Pokemon,
+    choose_lorcana_subtype for Lorcana.
 
     When several rows land on the same printing (e.g. a base card and a "[Prize Pack]"
     reprint sharing a TCGplayer id), the row with the fewest extra tags wins, then the
@@ -143,7 +195,7 @@ def match_rows(rows: list[dict], subtypes_by_product: dict[int, set[str]]) -> tu
             stats["not_in_catalog"] += 1
             continue
         tags = printing_tags(row["product_name"])
-        subtype = choose_subtype(tags, subtypes, tcg_id in first_edition_tagged)
+        subtype = chooser(tags, subtypes, tcg_id in first_edition_tagged)
         if subtype is None:
             stats["ambiguous_printing"] += 1
             continue
