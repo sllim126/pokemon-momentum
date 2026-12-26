@@ -302,6 +302,36 @@ def tracking_session_delete(request: Request, authorization: str | None = Header
     return response
 
 
+def _clean_tag_item(item) -> dict:
+    """One tag from a request, checked and coerced, or a 400 saying what is wrong.
+
+    product_id and tag are required; category_id defaults to 3 (English Pokemon) and
+    sub_type_name to "" as they always have for PUT /tracking/tags. Without this, a hand-made
+    request missing a field reached item["..."] in tracking_store and answered 500.
+    """
+    if not isinstance(item, dict):
+        raise HTTPException(status_code=400, detail="each tag must be an object")
+    try:
+        product_id = int(item["product_id"])
+    except (KeyError, TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="product_id must be a number") from None
+    raw_category = item.get("category_id")
+    try:
+        category_id = 3 if raw_category is None else int(raw_category)
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="category_id must be a number") from None
+    tag = item.get("tag")
+    if not isinstance(tag, str) or not tag.strip():
+        raise HTTPException(status_code=400, detail="tag must be non-empty text")
+    sub_type_name = item.get("sub_type_name")
+    return {
+        "category_id": category_id,
+        "product_id": product_id,
+        "sub_type_name": "" if sub_type_name is None else str(sub_type_name),
+        "tag": tag,
+    }
+
+
 @router.get("/tracking/tags")
 def tracking_tags(authorization: str | None = Header(default=None)):
     session_user = require_tracking_user(authorization)
@@ -311,14 +341,8 @@ def tracking_tags(authorization: str | None = Header(default=None)):
 @router.put("/tracking/tags")
 def tracking_tags_upsert(payload: dict, authorization: str | None = Header(default=None)):
     session_user = require_tracking_user(authorization)
-    set_tag(
-        user_id=session_user.user_id,
-        category_id=int(payload.get("category_id", 3)),
-        product_id=int(payload["product_id"]),
-        sub_type_name=str(payload.get("sub_type_name", "")),
-        tag=str(payload["tag"]),
-        enabled=bool(payload.get("enabled", True)),
-    )
+    fields = _clean_tag_item(payload)
+    set_tag(user_id=session_user.user_id, enabled=bool(payload.get("enabled", True)), **fields)
     return {"ok": True}
 
 
@@ -328,8 +352,16 @@ def tracking_tags_merge(payload: dict, authorization: str | None = Header(defaul
     items = payload.get("items", [])
     if not isinstance(items, list):
         raise HTTPException(status_code=400, detail="items must be a list")
-    merge_tags(session_user.user_id, items)
-    return {"ok": True, "count": len(items)}
+    # Check every item before saving any, so a bad item in the middle doesn't leave half the
+    # list merged (found 2026-12-12: a missing field answered 500).
+    cleaned = []
+    for index, item in enumerate(items):
+        try:
+            cleaned.append(_clean_tag_item(item))
+        except HTTPException as error:
+            raise HTTPException(status_code=400, detail=f"items[{index}]: {error.detail}") from None
+    merge_tags(session_user.user_id, cleaned)
+    return {"ok": True, "count": len(cleaned)}
 
 
 def _normalize_tracking_view_state(payload: dict | None) -> dict:
