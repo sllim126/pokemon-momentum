@@ -212,7 +212,9 @@ def data_downloads(m: Metrics) -> None:
     """
     help_text = "When this data source was last downloaded or rebuilt"
     sources = {
-        "pricecharting_csv": _newest_mtime(ROOT / "data/pricecharting/raw"),
+        # One file per game a day; each is checked on its own so one can't hide the other.
+        "pricecharting_csv": _newest_mtime(ROOT / "data/pricecharting/raw", "pokemon-cards-*"),
+        "pricecharting_lorcana_csv": _newest_mtime(ROOT / "data/pricecharting/raw", "lorcana-cards-*"),
         "tcgcsv_archive": _newest_mtime_dirs(ROOT / "data/tcgcsv_archive"),
         "tcgcsv_catalogue": _newest_mtime_dirs(ROOT / "data/tcgcsv_catalogue"),
         "parquet_history": _newest_mtime_dirs(ROOT / "data/parquet"),

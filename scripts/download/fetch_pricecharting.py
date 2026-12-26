@@ -1,4 +1,13 @@
-"""Download PriceCharting's daily Pokemon price CSV and add it to the graded-price history.
+"""Download PriceCharting's daily price CSV for one game and add it to the graded-price history.
+
+Two games, one CSV each a day (`--game`, default pokemon):
+- pokemon: the `pokemon-cards` file, matched to English and Japanese printings, into
+  `pricecharting_prices` (plus the Chinese table below).
+- lorcana: the `lorcana-cards` file, matched to Lorcana printings (category 71), into its own
+  table `pricecharting_lorcana_prices`. Lorcana is admin-only until it is published
+  (docs/lorcana_market_plan.md), and the Pokemon graded pages read `pricecharting_prices`
+  without a game filter, so Lorcana rows must never go in that table. The owner said
+  PriceCharting OK'd obtaining and using the Lorcana data (2026-12-26).
 
 PriceCharting only publishes current prices (no history), so each nightly snapshot
 is kept: the raw CSV (gzipped) under data/pricecharting/raw/ and the matched rows in
@@ -32,7 +41,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.common.category_config import get_category_config
-from scripts.common.pricecharting import chinese_rows, match_rows, parse_row
+from scripts.common.pricecharting import chinese_rows, choose_lorcana_subtype, choose_subtype, fill_ids_from_siblings, match_rows, parse_row
 
 DATA_DIR = Path("/app/data")
 RAW_DIR = DATA_DIR / "pricecharting" / "raw"
@@ -42,7 +51,14 @@ TABLE = "pricecharting_prices"
 CHINESE_TABLE = "pricecharting_chinese_prices"
 CSV_URL = "https://www.pricecharting.com/price-guide/download-custom"
 USER_AGENT = "Poke6sMarket/1.0.0"
-CATEGORY_IDS = (3, 85)  # English and Japanese; one PriceCharting CSV covers both
+
+# game -> PriceCharting CSV category, our TCGplayer categories, table, and printing chooser.
+GAMES = {
+    # English and Japanese: one PriceCharting CSV covers both.
+    "pokemon": {"pc_category": "pokemon-cards", "category_ids": (3, 85), "table": "pricecharting_prices", "chinese": True, "chooser": choose_subtype, "fill_ids": False},
+    "lorcana": {"pc_category": "lorcana-cards", "category_ids": (71,), "table": "pricecharting_lorcana_prices", "chinese": False, "chooser": choose_lorcana_subtype, "fill_ids": True},
+}
+CATEGORY_IDS = GAMES["pokemon"]["category_ids"]
 
 # Price columns kept from the CSV (see scripts/common/pricecharting.py for the mapping).
 PRICE_FIELDS = ["ungraded", "grade7", "grade8", "grade9", "grade9_5", "psa10", "bgs10", "cgc10", "sgc10"]
@@ -51,6 +67,7 @@ PRICE_FIELDS = ["ungraded", "grade7", "grade8", "grade9", "grade9_5", "psa10", "
 def parse_args() -> argparse.Namespace:
     """--date records a snapshot under another date; --reload re-matches a saved file."""
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--game", choices=sorted(GAMES), default="pokemon", help="Which PriceCharting CSV (default: pokemon).")
     parser.add_argument("--date", help="Snapshot date to record (default: today, UTC).")
     parser.add_argument("--reload", action="store_true", help="Re-match an existing raw file without downloading.")
     return parser.parse_args()
@@ -68,7 +85,7 @@ def api_token() -> str:
     return token
 
 
-def download(raw_path: Path) -> None:
+def download(raw_path: Path, pc_category: str = "pokemon-cards") -> None:
     """Download today's CSV and save it gzipped at raw_path (via a temp file, so a failed
     download never leaves a half-written snapshot behind)."""
     token = api_token()
@@ -76,7 +93,7 @@ def download(raw_path: Path) -> None:
         raise SystemExit("PRICECHARTING_API_TOKEN is not set; skipping PriceCharting download.")
     response = requests.get(
         CSV_URL,
-        params={"t": token, "category": "pokemon-cards"},
+        params={"t": token, "category": pc_category},
         headers={"User-Agent": USER_AGENT},
         timeout=600,
     )
@@ -91,11 +108,12 @@ def download(raw_path: Path) -> None:
     print(f"Downloaded {len(response.content):,} bytes -> {raw_path}")
 
 
-def tracked_subtypes(con: duckdb.DuckDBPyConnection) -> dict[int, set[str]]:
-    """Printings we have prices for, per TCGplayer product, across English and Japanese."""
+def tracked_subtypes(con: duckdb.DuckDBPyConnection, category_ids=CATEGORY_IDS) -> dict[int, set[str]]:
+    """Printings we have prices for, per TCGplayer product, across the given categories
+    (English and Japanese by default)."""
     tables = {row[0] for row in con.execute("SHOW TABLES").fetchall()}
     subtypes: dict[int, set[str]] = defaultdict(set)
-    for category_id in CATEGORY_IDS:
+    for category_id in category_ids:
         category = get_category_config(category_id)
         source = category.product_signal_table
         if source not in tables:
@@ -162,8 +180,11 @@ def backfill_chinese(con: duckdb.DuckDBPyConnection) -> int:
 def main() -> int:
     """Download (once a day), match rows to our printings, and replace that day's rows."""
     args = parse_args()
+    game = GAMES[args.game]
+    table = game["table"]
     snapshot_date = args.date or datetime.now(timezone.utc).date().isoformat()
-    raw_path = RAW_DIR / f"pokemon-cards-{snapshot_date}.csv.gz"
+    # Raw files are named by PriceCharting category, so each game keeps its own daily file.
+    raw_path = RAW_DIR / f"{game['pc_category']}-{snapshot_date}.csv.gz"
 
     if raw_path.exists():
         print(f"Raw snapshot for {snapshot_date} already downloaded; PriceCharting asks for one pull a day.")
@@ -171,16 +192,18 @@ def main() -> int:
         print(f"ERROR: --reload given but {raw_path} does not exist.")
         return 1
     else:
-        download(raw_path)
+        download(raw_path, game["pc_category"])
 
     rows = read_raw(raw_path)
+    filled = fill_ids_from_siblings(rows) if game["fill_ids"] else 0
 
     con = duckdb.connect(str(DB_PATH))
     try:
-        matched, stats = match_rows(rows, tracked_subtypes(con))
+        matched, stats = match_rows(rows, tracked_subtypes(con, game["category_ids"]), chooser=game["chooser"])
+        stats["ids_from_siblings"] = filled
         con.execute(
             f"""
-            CREATE TABLE IF NOT EXISTS {TABLE} (
+            CREATE TABLE IF NOT EXISTS {table} (
                 snapshot_date DATE,
                 productId BIGINT,
                 subTypeName VARCHAR,
@@ -194,25 +217,28 @@ def main() -> int:
             )
             """
         )
-        con.execute(f"DELETE FROM {TABLE} WHERE snapshot_date = ?", [snapshot_date])
+        con.execute(f"DELETE FROM {table} WHERE snapshot_date = ?", [snapshot_date])
         columns = ["productId", "subTypeName", "pc_id", "set_name", "product_name", "printing_tag", *PRICE_FIELDS, "sales_volume", "release_date"]
         # One bulk insert from a DataFrame; row-by-row executemany takes minutes in DuckDB.
         frame = pd.DataFrame([{c: row[c] for c in columns} for row in matched], columns=columns)
         frame.insert(0, "snapshot_date", pd.Timestamp(snapshot_date).date())
         con.register("pc_snapshot", frame)
         try:
-            con.execute(f"INSERT INTO {TABLE} (snapshot_date, {', '.join(columns)}) SELECT snapshot_date, {', '.join(columns)} FROM pc_snapshot")
+            con.execute(f"INSERT INTO {table} (snapshot_date, {', '.join(columns)}) SELECT snapshot_date, {', '.join(columns)} FROM pc_snapshot")
         finally:
             con.unregister("pc_snapshot")
-        chinese_count = store_chinese(con, rows, snapshot_date)
-        chinese_backfilled = backfill_chinese(con)
-        total_dates = con.execute(f"SELECT COUNT(DISTINCT snapshot_date) FROM {TABLE}").fetchone()[0]
+        chinese_count = chinese_backfilled = None
+        if game["chinese"]:
+            chinese_count = store_chinese(con, rows, snapshot_date)
+            chinese_backfilled = backfill_chinese(con)
+        total_dates = con.execute(f"SELECT COUNT(DISTINCT snapshot_date) FROM {table}").fetchone()[0]
     finally:
         con.close()
 
-    print(f"PriceCharting {snapshot_date}: {stats}")
+    print(f"PriceCharting {args.game} {snapshot_date}: {stats}")
     print(f"Stored {len(matched):,} matched printings; history now covers {total_dates} day(s).")
-    print(f"Stored {chinese_count:,} Chinese cards (by PriceCharting id); filled in {chinese_backfilled} earlier day(s).")
+    if chinese_count is not None:
+        print(f"Stored {chinese_count:,} Chinese cards (by PriceCharting id); filled in {chinese_backfilled} earlier day(s).")
     return 0
 
 

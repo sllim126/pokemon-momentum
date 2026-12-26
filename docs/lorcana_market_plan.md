@@ -1,6 +1,6 @@
 # Lorcana Market Plan (working name "Lorcana6s")
 
-Last reviewed: 2026-12-14 (Phase 1 finished: films, inks, rarity menu, phone, Learn)
+Last reviewed: 2026-12-26 (PriceCharting Lorcana graded prices collected; weekly Lorcast images)
 
 A Disney Lorcana version of the Pokemon market research site: prices, movers, set and card
 history, indexes and saved lists. **Research only.** No store, listings, buying or
@@ -49,7 +49,7 @@ Checked 2026-11-05. **None of the choices below adds a cost.**
 | TCGCSV (TCGplayer data) | Prices, products, images | Same etiquette as now: one fetch per file per day, at least 100 ms between requests (code uses 150 ms), stop on 403/429. The FAQ asks people not to build "self-serving" rent-seeking products and treats a free informational site as fine. Attribution isn't required; a thank-you link is appreciated. | **Use.** Lorcana adds about 21 set files a day. Add the TCGCSV thank-you link in the footer. |
 | Lorcast (lorcast.com) | Card images, hosted by us; optional extras TCGplayer lacks (keywords, format legality) | Free, no key; asks for 50-100 ms between API requests and bans IPs that flood it. Images are served from `*.lorcast.io`, which those API limits don't cover. No rule against downloading was found (checked 2026-11-05). States it is not endorsed by Disney or Ravensburger and that it may not charge for Lorcana content. | **Use (owner, 2026-11-05).** Download each card image once and serve it from our own server; then only fetch images for new cards (look up the card list once per set, weekly at most). Keep requests 100 ms+ apart and stop on errors, as with TCGCSV. Images go in `data/lorcana_images/` (not committed). TCGplayer images are the fallback for cards Lorcast lacks. |
 | Scrydex | Card images, prices | The API is paid only: Starter $29/month, Growth $99, Professional $399; no free plan. Its terms (§4) forbid redistributing or mirroring its content and automated or excessive requests without written authorization. | **Do not use for Lorcana** (cost, and downloading its images would be mirroring). Lorcast covers images. |
-| PriceCharting | Graded prices | Same subscription, no extra cost, but the written permission (2026-10-09) was for graded prices on market.poke6s.com. The download script fetches only Pokemon (`CATEGORY_IDS = (3, 85)`). | **Not in scope.** Showing Lorcana graded prices would need a new OK from PriceCharting first. Lorcana grading volume is thin anyway. |
+| PriceCharting | Graded prices | Same subscription, no extra cost. The owner said PriceCharting OK'd obtaining and using the Lorcana data (2026-12-26). | **Collected nightly since 2026-12-26** (`fetch_pricecharting.py --game lorcana`, table `pricecharting_lorcana_prices`), not shown yet. Showing them follows the same rule as Pokemon: every price links back to PriceCharting. |
 | Ravensburger / Disney | Names, card art | Ravensburger's Community Code (in effect since 2023-05-10) has no fan-site section. It forbids "counterfeit or unauthorized Ravensburger names or products", tied to a Marketing Materials Policy that isn't public. Fan sites such as Lorcast and Lorcana Player use a disclaimer: not published, endorsed or approved by Disney or Ravensburger. | Don't use the Lorcana logo or Ravensburger branding. Put the disclaimer in the footer. Before going public, prefer a brand that doesn't start with the trademark (for example "<brand> — Lorcana prices" on a neutral domain) over "Lorcana6s". |
 
 ## Lorcana-specific choices (best judgement; change freely)
@@ -168,7 +168,8 @@ admin-only (`scripts/dashboards/lorcana_routes.py`).
   Discord alerts and the Learn pages.
 
 **Out of scope:** storefront, Squarespace, supplier pricing, listings, the budget builders
-(they recommend purchases), graded prices, and Japanese or other languages.
+(they recommend purchases), and Japanese or other languages. (Graded prices were out of scope
+until 2026-12-26; they are now collected, see Data sources.)
 
 ## Open questions for the owner
 

@@ -7,7 +7,8 @@ failure, except the soft steps in METADATA_FALLBACK_STEPS, which only warn:
     download today's TCGCSV prices -> load them into DuckDB -> refresh set and
     product names (Lorcana: plus its card attributes) -> find odd sales -> rebuild health, signal,
     screener, sparkline, series and market mood snapshots ->
-    PriceCharting graded prices (English pass only) -> export parquet history ->
+    PriceCharting graded prices (English pass: the Pokemon file; Lorcana pass: the Lorcana
+    file) -> export parquet history ->
     build index snapshots (they read the parquet history, so they go last; only for the
     categories in INDEX_CATEGORY_IDS)
 
@@ -35,6 +36,7 @@ METADATA_FALLBACK_STEPS = {
     "Refresh product metadata",
     # Graded prices are supplementary; a PriceCharting outage must not stop the price update.
     "Download PriceCharting graded prices",
+    "Download PriceCharting Lorcana graded prices",
     # Lorcana's film/ink/type table only feeds filters; stale is better than no prices.
     "Build Lorcana card attributes",
 }
@@ -253,6 +255,11 @@ def build_steps(args: argparse.Namespace) -> list[tuple[str, list[str]]]:
         # Expected result: today's PriceCharting snapshot (English and Japanese) is added to the
         # graded-price history. Runs once, in the English pass, after signals are rebuilt.
         steps.append(("Download PriceCharting graded prices", ["python", "scripts/download/fetch_pricecharting.py"]))
+    if args.category_id == 71 and not args.skip_download:
+        # Expected result: today's PriceCharting Lorcana snapshot is added to
+        # pricecharting_lorcana_prices (its own table, so admin-only Lorcana rows never reach the
+        # Pokemon graded pages). Its own CSV, one download a day like the Pokemon file.
+        steps.append(("Download PriceCharting Lorcana graded prices", ["python", "scripts/download/fetch_pricecharting.py", "--game", "lorcana"]))
 
     if not args.skip_parquet:
         # Expected result: parquet history includes the latest processed dates for downstream reads.
