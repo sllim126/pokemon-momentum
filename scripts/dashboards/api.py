@@ -58,6 +58,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote, urlencode
 import sys
 import time
+from contextlib import asynccontextmanager
 
 from fastapi import Cookie, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -165,7 +166,17 @@ IMAGE_DIR_CANDIDATES = [
 ]
 
 
-app = FastAPI()
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    """Runs once when the site starts: kicks off the start-up jobs (_start_background_jobs,
+    near the end of this file) and serves until shutdown. Replaced the deprecated
+    @app.on_event("startup") hook on 2026-12-26; the name resolves when the site starts,
+    after the whole module has loaded."""
+    _start_background_jobs()
+    yield
+
+
+app = FastAPI(lifespan=_lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -853,8 +864,10 @@ def _startup_jobs() -> None:
             print(f"Market mood: warm-up failed (category {cid}): {exc}", flush=True)
 
 
-@app.on_event("startup")
 def _start_background_jobs() -> None:
+    """Warm the search tables, record the Track record picks and warm Market mood in a
+    background thread, so the site answers at once. Called by _lifespan at start-up; skipped
+    in tests and when PM_SKIP_STARTUP_JOBS is set."""
     if os.environ.get("PM_SKIP_STARTUP_JOBS") or "pytest" in sys.modules:
         return
     threading.Thread(target=_startup_jobs, name="startup-jobs", daemon=True).start()

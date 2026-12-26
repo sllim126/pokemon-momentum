@@ -359,6 +359,15 @@ class ApiRouteTests(unittest.TestCase):
         track = r'\{ key: "(track_[a-z]+)", group: "My lists", track: true, tag: "([a-z]+)"'
         self.assertEqual(len(re.findall(track, common)), 5)
 
+    def test_site_start_runs_the_startup_jobs_once(self):
+        # The start-up jobs (search warm-up, Track record picks, Market mood) moved from the
+        # deprecated @app.on_event("startup") to a lifespan handler on 2026-12-26.
+        with patch.object(api, "_start_background_jobs") as start:
+            with TestClient(api.app):
+                start.assert_called_once_with()
+        self.assertEqual(start.call_count, 1)
+        self.assertFalse(api.app.router.on_startup, "no on_event startup hooks left")
+
     def test_tag_routes_answer_400_for_bad_items_and_merge_nothing(self):
         # Found 2026-12-12: POST /tracking/tags/merge answered 500 when an item lacked a field.
         # Bad items now answer 400 naming the item, and nothing from that request is saved.
