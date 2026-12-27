@@ -7,7 +7,7 @@ categories: Market Talk
 tags: Pokémon TCG, Sealed, Singles, TCG Market Analysis, Booster Boxes, Elite Trainer Boxes
 cover: 
 old_path: 
-draft: true
+draft: false
 ---
 Short answer: not really. Sealed products didn't get cheaper after Christmas in either of the last two years, and this Christmas went the same way. Single cards slipped a little around the holidays, but no more than they do in an ordinary couple of weeks, and by mid-January they were mostly heading back up.
 
