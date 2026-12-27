@@ -848,10 +848,9 @@ High Priority
     owner pulls the longer history from PriceCharting's site by hand. Our PriceCharting data starts
     2026-10-09; it shows PSA 10s roughly doubling for about a week after PSA's grading halt
     (Mega Charizard X PSA 10 ~$1,935 Nov 12 -> $4,042 Dec 3 -> $1,978 Dec 17), then falling back.
-  - [next] After-Christmas dip post, moved to Dec 27 (owner, 2026-12-15) so it can use this
-    year's Christmas Day (and if it's in by then, Dec 26) prices. On the morning of Dec 27: refresh
-    the numbers and turn the "As of December 11" section into what Christmas 2026 actually did,
-    compared with Dec 11 like 2024 and 2025. Then "publish it".
+  - [done 2026-12-27] After-Christmas dip post published Dec 27 with a "Christmas 2026" section
+    (prices to Dec 26: sealed flat, 22% cheaper; singles -0.9%; Delta Reign rose over Christmas
+    after dipping in early December). The owner is re-reading it after publishing.
   - [next] Sealed in 2026 post (Dec 29, `pokemon-sealed-in-2026.md`): review notes applied
     2026-12-24 (out-of-print wording, "buying to keep" bullet, Destined Rivals ETB $295 peak,
     climbers sorted by %, the 2024 sets' 6-8% slip). Prices refreshed to Dec 19-25 on 2026-12-26
