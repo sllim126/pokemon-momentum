@@ -19,6 +19,10 @@ title. Covers are cropped to 16:9 from the top (store.css .article-img), so thes
 - thirtieth-etb-vs-special-sets: "30th Celebration, Three Months In". Each recent English special
   set's Elite Trainer Box, change from its second week to ten weeks in (numbers from the post's
   table); 30th Celebration in orange, the others muted.
+- christmas-sealed: a graph inside "Do Pokémon Card Prices Dip After Christmas?". The typical (median) English
+  sealed product worth $20+ on Dec 11, each day as a change from its own Dec 11 price, from
+  Dec 11 to Jan 22 for 2024 and 2025 and to XMAS_END for 2026; read from prices_db.duckdb.
+  Change XMAS_END when the post's prices are refreshed.
 
 Run inside the market container, naming the charts to draw (none: all of them). The container
 runs the live clone, so feed the script on stdin; it writes to the store's data folder, which the
@@ -40,6 +44,7 @@ EN, JP, REST = "#4096f0", "#d95926", "#3a4a66"
 OUT = "/app/data/storefront/chart_tmp/"
 TAX_DATE = "2026-12-13"  # same date as the Pokémon tax post's prices
 OOP_DATE = "2026-12-18"  # last day in the out of print post's Surging Sparks graph
+XMAS_END = "2026-12-26"  # last day of the 2026 line in the after-Christmas cover
 plt.rcParams.update({"font.family": "DejaVu Sans", "text.color": TEXT, "axes.labelcolor": MUTED,
                      "xtick.color": MUTED, "ytick.color": TEXT, "font.size": 20})
 
@@ -140,11 +145,46 @@ def thirtieth_etb_vs_special_sets():
     fig.savefig(OUT + "thirtieth-etb-vs-special-sets.png", facecolor=BG); plt.close(fig)
 
 
+def christmas_sealed():
+    """Typical sealed product vs its own Dec 11 price, around Christmas 2024, 2025 and 2026."""
+    import datetime as dt
+    con = duckdb.connect("/app/data/processed/prices_db.duckdb", read_only=True)
+    fig, ax = canvas("Typical English sealed product ($20+), change from its Dec 11 price. TCGplayer market prices.")
+    fig.subplots_adjust(left=0.08, right=0.88, top=0.93, bottom=0.15)
+    ax.axhline(0, color=FAINT, linewidth=1.5, linestyle=(0, (4, 4)))
+    for year, color, width in ((2024, MUTED, 3), (2025, JP, 3), (2026, EN, 5)):
+        start = dt.date(year, 12, 11)
+        end = dt.date.fromisoformat(XMAS_END) if year == 2026 else dt.date(year + 1, 1, 22)
+        rows = con.execute(
+            """with x as (select n.productId, n.date, max(n.marketPrice) m from pokemon_prices_named n
+                 join pokemon_products p using (productId)
+                 where (p.number is null or p.number = '') and lower(p.name) not like '%case%'
+                   and lower(p.name) not like '%code card%' and n.marketPrice > 0
+                   and n.date between ? and ? group by 1, 2),
+               b as (select productId, m m0 from x where date = ? and m >= 20)
+               select date, median(m / m0 - 1) from x join b using (productId) group by 1 order by 1""",
+            [start, end, start]).fetchall()
+        xs = [(d - start).days for d, _ in rows]; ys = [100 * v for _, v in rows]
+        ax.plot(xs, ys, color=color, linewidth=width, solid_capstyle="round")
+        ax.annotate(f"{year}", (xs[-1], ys[-1]), xytext=(12, -8), textcoords="offset points",
+                    fontsize=24, fontweight="bold", color=TEXT)
+        print("christmas-sealed", year, rows[0][0], rows[-1][0], round(ys[-1], 1), "xmas", round(ys[14], 1))
+    # The three medians sit exactly on 0% until Christmas, so the 2026 line hides the other two there.
+    ax.text(0.3, 0.25, "All three years: no change", fontsize=20, color=MUTED, va="bottom")
+    ax.axvline(14, color=GRID, linewidth=2)
+    ax.set_xlim(0, 42); ax.set_xticks([0, 14, 28, 42])
+    ax.set_xticklabels(["Dec 11", "Christmas", "Jan 8", "Jan 22"])
+    ax.set_ylim(-1.5, 6); ax.set_yticks([0, 2, 4, 6])
+    ax.set_yticklabels(["0%", "+2%", "+4%", "+6%"], color=MUTED)
+    ax.grid(axis="y", color=GRID, linewidth=1.5); ax.set_axisbelow(True)
+    fig.savefig(OUT + "christmas-sealed.png", facecolor=BG); plt.close(fig)
+
+
 if __name__ == "__main__":
     import os
     import sys
     os.makedirs(OUT, exist_ok=True)
     charts = {f.__name__: f for f in (booster_box_per_card, pokemon_tax_prismatic, surging_sparks_etb,
-                                      thirtieth_etb_vs_special_sets)}
+                                      thirtieth_etb_vs_special_sets, christmas_sealed)}
     for name in sys.argv[1:] or charts:
         charts[name]()

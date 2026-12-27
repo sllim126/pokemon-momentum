@@ -44,6 +44,8 @@ The typical sealed product, compared with December 11:
 | Booster boxes | 0% | +2% | +5% |
 | Booster bundles | −1% | 0% | +1% |
 
+![Line graph of the typical sealed product's price compared with December 11: in 2024, 2025 and 2026 it didn't move at all up to Christmas. After Christmas it rose, to +4.5% by January 22 in 2024 and +2.8% in 2025.](/media/1200/christmas-sealed-553c97935d.webp)
+
 On Christmas Day only 14% of sealed products cost less than two weeks before in 2024, and 19% in 2025. In 2024, waiting until mid-January cost you 10–20% on the gift boxes:
 
 - **[Surging Sparks booster box](tcgplayer:565606):** $213 on December 11, $213 on December 26, $247 by January 22
