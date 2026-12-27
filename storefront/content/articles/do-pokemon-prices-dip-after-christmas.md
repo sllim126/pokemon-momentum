@@ -1,7 +1,7 @@
 ---
 title: Do Pokémon Card Prices Dip After Christmas?
 date: 2026-12-27
-description: Sealed prices didn't dip after Christmas in 2024 or 2025. Single cards slipped a little, about as much as in any other two weeks, and were climbing again by mid-January.
+description: Sealed prices didn't dip after Christmas in 2024 or 2025, and didn't at Christmas 2026 either. Single cards slipped a little, about as much as in any other two weeks.
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, Sealed, Singles, TCG Market Analysis, Booster Boxes, Elite Trainer Boxes
@@ -9,9 +9,9 @@ cover:
 old_path: 
 draft: true
 ---
-Short answer: not really. Sealed products didn't get cheaper after Christmas in either of the last two years. Single cards slipped a little around the holidays, but no more than they do in an ordinary couple of weeks, and by mid-January they were mostly heading back up.
+Short answer: not really. Sealed products didn't get cheaper after Christmas in either of the last two years, and this Christmas went the same way. Single cards slipped a little around the holidays, but no more than they do in an ordinary couple of weeks, and by mid-January they were mostly heading back up.
 
-> Prices are TCGplayer market prices. Like the [Black Friday post](/articles/is-pokemon-sealed-cheaper-on-black-friday), each product is compared with its own price two weeks earlier (December 11 for Christmas). Sealed: every English sealed product worth $20 or more, about 970 in 2024 and 1,340 in 2025. Singles: Scarlet & Violet and Mega Evolution cards worth $20 or more (95 in 2024, 227 in 2025). "Typical" means the product in the middle: half moved more, half less. Product names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.
+> Prices are TCGplayer market prices. Like the [Black Friday post](/articles/is-pokemon-sealed-cheaper-on-black-friday), each product is compared with its own price two weeks earlier (December 11 for Christmas). Sealed: every English sealed product worth $20 or more, about 970 in 2024, 1,340 in 2025 and 1,580 in 2026. Singles: Scarlet & Violet and Mega Evolution cards worth $20 or more (95 in 2024, 227 in 2025, 317 in 2026). "Typical" means the product in the middle: half moved more, half less. Product names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.
 
 ## First: what Black Friday 2026 actually did
 
@@ -79,13 +79,22 @@ Individual cards went every which way. Over Christmas 2025, December 11 → Dece
 
 [[market 662184 590027 517045]]
 
-## This year so far
+## Christmas 2026: the same again
 
-As of December 11, the pattern is holding. Sealed is flat: the typical product costs the same as before Black Friday. The typical modern card is about 4% cheaper than in mid-November, still sliding the way it has been since September.
+Compared with December 11:
+
+- **Sealed was flat again.** The typical sealed product cost exactly the same on Christmas Day, and 22% were cheaper (14% in 2024, 19% in 2025). ETBs and booster boxes were up a little; booster bundles didn't move. Japanese sealed didn't move either.
+- **Singles barely slipped.** The typical modern card was 0.9% cheaper, a smaller dip than in 2024 (−2%) or 2025 (−4%). It's about 5% below mid-November, but most of that came before December 11.
+- **The newest set didn't dip this time.** Delta Reign (November) had already dropped in early December, and over Christmas it went back up:
+  - **[Delta Reign booster box](tcgplayer:712094):** $166 on December 11, $171 on Christmas Day, $181 on December 26
+  - **[Delta Reign booster bundle](tcgplayer:712097):** $36 → $38 → $41
+- **A few others:** the [Surging Sparks ETB](tcgplayer:565630) went from $129 to $150, its highest price this year, while the [Phantasmal Flames booster box](tcgplayer:654137) went $363 → $341 → $345.
+
+[[market 712094 712097 565630]]
 
 ## So when should you buy?
 
-- **Buying sealed?** Don't wait for an after-Christmas sale. It didn't come in 2024 or 2025, and in 2024 prices went up in January.
-- **Buying the newest set?** The week after Christmas has been a decent time, but expect a few percent, not a markdown.
+- **Buying sealed?** Don't wait for an after-Christmas sale. It didn't come in 2024 or 2025, it hadn't started by December 26 this year, and in 2024 prices went up in January.
+- **Buying the newest set?** In 2025 it dipped in the week after Christmas. This year Delta Reign's dip came in early December instead, and it was climbing again by December 26. Either way, expect a few percent, not a markdown.
 - **Buying singles?** Buy when you find the card at a price you're happy with. The holidays don't move single-card prices much more than any other two weeks.
 - **Got cards for Christmas?** If you're selling duplicates, there's no rush: January hasn't been a bad month for prices in either year.
