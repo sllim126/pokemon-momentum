@@ -7,7 +7,7 @@ categories: Market Talk
 tags: Pokémon TCG, Sealed, TCG Market Analysis, Booster Boxes, Elite Trainer Boxes
 cover: 
 old_path: 
-draft: true
+draft: false
 ---
 Short answer: sealed had a much better year than single cards. The typical sealed product costs about half again what it did in January, and 95% of them went up. Nearly all of that happened by June, and unlike a lot of singles, sealed kept it. The exception is this year's new sets: almost everything from them costs less than in its second week.
 
