@@ -1415,7 +1415,10 @@ Download/extract layer:
   (`raw/lorcana-cards-<date>.csv.gz`, one a day) into its own table `pricecharting_lorcana_prices`,
   never `pricecharting_prices`, which the public Pokemon graded pages read. About 1,400 rows a
   day come without a TCGplayer id (one printing of a whole set); they take the id of the same
-  card's other row. Collected only: no page shows Lorcana graded prices yet. PriceCharting's
+  card's other row. Shown on the admin-only Lorcana card page (`/lorcana/graded_prices`). Every
+  run, for both games, also loads any saved raw file whose day is missing from the game's table
+  (from disk, no download), so a file downloaded by hand after the night's run still reaches the
+  history. PriceCharting's
   ungraded price for bulk Lorcana cards sits well above TCGplayer's (a $0.10 card shows about
   $1.50), so use its graded columns, not its ungraded one.
   PriceCharting has no history API, so these tables are the only graded history. If the

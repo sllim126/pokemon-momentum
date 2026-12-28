@@ -682,8 +682,10 @@ Purpose:
   (`--game lorcana`), matches rows to Lorcana printings ("[Foil]" -> Cold Foil, or Holofoil for
   foil-only cards; untagged -> Normal) after giving id-less rows their sibling row's TCGplayer
   id, and keeps them in `pricecharting_lorcana_prices`. A table of its own: the Pokemon graded
-  pages read `pricecharting_prices` without a game filter, and Lorcana is admin-only. Not shown
-  on any page yet
+  pages read `pricecharting_prices` without a game filter, and Lorcana is admin-only. Shown on
+  the admin-only Lorcana card page (`/lorcana/graded_prices`)
+- every run (both games) also loads any saved raw file whose day is missing from the game's
+  table, from disk only
 
 Storage:
 

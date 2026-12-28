@@ -114,6 +114,41 @@ class LorcanaTableTests(unittest.TestCase):
         self.assertFalse(fp.GAMES["lorcana"]["chinese"])
 
 
+class BackfillMatchedTests(unittest.TestCase):
+    def test_saved_days_missing_from_the_table_are_loaded_once(self):
+        import csv as csv_module
+        import gzip
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+
+        import duckdb
+
+        from scripts.download import fetch_pricecharting as fp
+
+        game = fp.GAMES["lorcana"]
+        header = ["id", "console-name", "product-name", "tcg-id", "manual-only-price"]
+        with tempfile.TemporaryDirectory() as tmp:
+            raw_dir = Path(tmp)
+            for day in ("2026-12-26", "2026-12-27"):
+                with gzip.open(raw_dir / f"lorcana-cards-{day}.csv.gz", "wt", newline="") as f:
+                    writer = csv_module.writer(f)
+                    writer.writerow(header)
+                    writer.writerow(["1", "Lorcana Test", "Anna #72", "500", "$10.00"])
+                    writer.writerow(["2", "Lorcana Test", "Anna [Foil] #72", "", "$30.00"])
+            # A Pokemon file in the same folder must not be read for Lorcana.
+            with gzip.open(raw_dir / "pokemon-cards-2026-12-25.csv.gz", "wt") as f:
+                f.write(",".join(header) + "\n")
+            con = duckdb.connect()
+            subtypes = {500: {"Normal", "Cold Foil"}}
+            with patch.object(fp, "RAW_DIR", raw_dir):
+                fp.store_matched(con, game, fp.read_raw(raw_dir / "lorcana-cards-2026-12-27.csv.gz"), "2026-12-27", subtypes)
+                self.assertEqual(fp.backfill_matched(con, game, subtypes), ["2026-12-26"])
+                self.assertEqual(fp.backfill_matched(con, game, subtypes), [])
+            days = con.execute("SELECT CAST(snapshot_date AS VARCHAR), COUNT(*) FROM pricecharting_lorcana_prices GROUP BY 1 ORDER BY 1").fetchall()
+            self.assertEqual(days, [("2026-12-26", 2), ("2026-12-27", 2)])
+
+
 if __name__ == "__main__":
     unittest.main()
 
