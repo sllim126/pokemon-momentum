@@ -13,7 +13,7 @@ If you opened some Pokémon cards this Christmas, you're probably wondering if a
 
 **Short answer:** look at the bottom of the card. The little symbol there (the rarity) tells you most of what you need to know. A circle or a diamond is worth cents. A gold star is worth looking up.
 
-> Prices are TCGplayer market prices, the middle price over the week to December 14, 2026, for every card in the eight English sets from Mega Evolution (September 2025) to Delta Reign: 2,121 cards and their shiny "reverse holo" versions. Card names link to TCGplayer through affiliate links (Poke6s may earn a small commission).
+> Prices are TCGplayer market prices, the middle price over the week to December 14, 2026, for every card in the eight English sets from Mega Evolution (September 2025) to Delta Reign: 1,561 cards, plus their shiny "reverse holo" versions. Card names link to TCGplayer through affiliate links (Poke6s may earn a small commission).
 
 ## Step 1: Find out which card you have
 
@@ -31,28 +31,30 @@ Type the card's name and number into [TCGplayer](https://www.tcgplayer.com) or [
 
 Here's what each rarity from the last eight sets sells for:
 
-| Rarity | Symbol | Typical card | Worth $1 or more | Worth $20 or more |
-|---|---|---:|---:|---:|
-| Common | ● | $0.14 | 0% | 0% |
-| Uncommon | ◆ | $0.13 | 0% | 0% |
-| Rare | ★ (black) | $0.19 | 0% | 0% |
-| Double Rare | ★★ (black) | $0.58 | 12% | 0% |
-| Ultra Rare | ★★ (silver) | $1.84 | 83% | 2% |
-| Illustration Rare | ★ (gold) | $2.78 | 95% | 2% |
-| Special Illustration Rare | ★★ (gold) | $34 | 100% | 73% |
-| Mega Hyper Rare | **[Adam: symbol?]** | $132 | 100% | 100% |
+| Rarity | Symbol | Typical card | Worth $1 or more | Worth $20 or more | How often you pull one |
+|---|---|---:|---:|---:|---:|
+| Common | ● | $0.14 | 0% | 0% | every pack |
+| Uncommon | ◆ | $0.13 | 0% | 0% | every pack |
+| Rare | ★ (black) | $0.19 | 0% | 0% | most packs |
+| Double Rare | ★★ (black) | $0.58 | 12% | 0% | 1 pack in 5 |
+| Ultra Rare | ★★ (silver) | $1.84 | 83% | 2% | 1 pack in 12 to 21 |
+| Illustration Rare | ★ (gold) | $2.78 | 95% | 2% | 1 pack in 9 |
+| Special Illustration Rare | ★★ (gold) | $34 | 100% | 73% | 1 pack in 70 to 100 |
+| Mega Hyper Rare | **[Adam: symbol?]** | $132 | 100% | 100% | 1 pack in 540 to 1,800 |
 
-**[Adam: check the symbols column against real cards. I'm not sure the Mega Evolution sets use the same symbols as Scarlet & Violet.]**
+**[Adam: TCGplayer's 30th Celebration chart confirms ● common, black ★ rare, gold ★ Illustration Rare and two gold ★★ Special Illustration Rare. Still to check on a real card: Double Rare (black stars, or white with a black outline?), Ultra Rare, and the Mega Hyper Rare symbol.]**
 
 Shiny versions of the common cards (the "reverse holos", where the whole card shines except the picture) are worth a little more, about 20 to 25 cents.
 
-Altogether, only 16% of the cards from these sets are worth a dollar or more, and about 3% are worth $20 or more. So if you opened a few packs and got nothing but circles, diamonds and black stars, that's normal. A Special Illustration Rare, the full-art cards at the very back of a set, is the one to hope for: about one in **[Adam: rough pull rate, e.g. one per booster box?]**.
+Altogether, only 16% of the cards from these sets are worth a dollar or more, and about 3% are worth $20 or more. So if you opened a few packs and got nothing but circles, diamonds and black stars, that's normal. A Special Illustration Rare, the full-art cards at the very back of a set, is the one to hope for: about one pack in 80 in a regular set (70 to 100 depending on the set), so roughly one for every two booster boxes (36 packs each). Special sets are kinder: in 30th Celebration it's about one pack in 21. Overall, only about one pack in five has anything better than a Double Rare. The gold Mega Hyper Rares are much rarer still: about one pack in 1,000 to 1,800, or one in 540 in Ascended Heroes.
 
 ## Step 3: Condition changes the price
 
 The prices on TCGplayer are for cards in Near Mint condition: straight out of the pack, no scratches, no white marks on the edges, no bends. A card that's been played with, carried in a pocket or dropped on the floor sells for less, sometimes a lot less.
 
 If you pull something good, put it in a sleeve straight away. A penny sleeve costs a few cents and keeps it Near Mint. (More on storage in [There's No Wrong Way to Store Your Pokémon Cards](/articles/theres-no-wrong-way-to-store-your-pokemon-cards).)
+
+One catch with the gold cards, the Mega Hyper Rares: in November, PSA (the biggest card grading company) stopped grading the English ones, because their gold foil can deteriorate. If you pull one, sleeve it, and don't count on getting it graded for now. Their prices were already down about 40% this year ([2026 in Pokémon Cards](/articles/2026-in-pokemon-cards)).
 
 **[Adam: anything you'd add about condition? A photo of a Near Mint card next to a played one would help.]**
 
@@ -93,4 +95,4 @@ Japanese, Chinese and other languages are **not** fakes: Pokémon cards are prin
 
 **[Adam: a closing line in your own words.]**
 
-> About the data: TCGplayer market prices for every card in Mega Evolution, Phantasmal Flames, Ascended Heroes, Perfect Order, Chaos Rising, Pitch Black, 30th Celebration and Delta Reign, the middle price from December 8 to 14, 2026. "Typical card" is the card in the middle: half sell for more, half for less. Reverse holos are counted separately from the normal versions.
+> About the data: TCGplayer market prices for every card in Mega Evolution, Phantasmal Flames, Ascended Heroes, Perfect Order, Chaos Rising, Pitch Black, 30th Celebration and Delta Reign, the middle price from December 8 to 14, 2026. "Typical card" is the card in the middle: half sell for more, half for less. Reverse holos are counted separately from the normal versions. Pull rates are TCGplayer's own counts from opening 2,000 to 8,500 packs of each set (every set here except Delta Reign). The Pokémon Company doesn't publish official ones, so treat them as close, not exact. Where sets differ, the table gives the range.
