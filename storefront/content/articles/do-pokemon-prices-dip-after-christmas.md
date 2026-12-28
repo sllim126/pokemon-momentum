@@ -90,7 +90,7 @@ Compared with December 11:
 - **The newest set didn't dip this time.** Delta Reign (November) had already dropped in early December, and over Christmas it went back up:
   - **[Delta Reign booster box](tcgplayer:712094):** $166 on December 11, $171 on Christmas Day, $181 on December 26
   - **[Delta Reign booster bundle](tcgplayer:712097):** $36 → $38 → $41
-- **A few others:** the [Surging Sparks ETB](tcgplayer:565630) went from $129 to $150, its highest price this year, while the [Phantasmal Flames booster box](tcgplayer:654137) went $363 → $341 → $345.
+- **A few others:** the **[Surging Sparks ETB](tcgplayer:565630)** went from $129 to $150, its highest price this year, while the **[Phantasmal Flames booster box](tcgplayer:654137)** went $363 → $341 → $345.
 
 [[market 712094 712097 565630]]
 
