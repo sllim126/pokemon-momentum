@@ -27,7 +27,7 @@ Type the card's name and number into [TCGplayer](https://www.tcgplayer.com) or [
 
 **[Adam: add a photo of the bottom of a card with the set code, number and rarity symbol labelled.]**
 
-If you just opened the pack, there's an easier way to find the set: look at the front of the pack. The set's name is printed right there. If someone gave you a stack of loose cards instead, you can look up the code or symbol here: **[Adam: link to a set code / symbol lookup site]**.
+If you just opened the pack, there's an easier way to find the set: look at the front of the pack. The set's name is printed right there. If someone gave you a stack of loose cards instead, you can look up the code or symbol on [PokeSymbols](https://pokesymbols.com/tcg/sets). It has every English set back to the 1999 Base Set, with a [Japanese list](https://pokesymbols.com/tcg/japanese-sets) too. Not sure which pack a card came from? Their [pack art page](https://pokesymbols.com/tcg/booster-pack-art) shows the front of every pack.
 
 ## Step 2: The rarity symbol tells you most of it
 
@@ -35,16 +35,18 @@ Here's what each rarity from the last eight sets sells for:
 
 | Rarity | Symbol | Typical card | Worth $1 or more | Worth $20 or more | How often you pull one |
 |---|---|---:|---:|---:|---:|
-| Common | ● | $0.14 | 0% | 0% | every pack |
-| Uncommon | ◆ | $0.13 | 0% | 0% | every pack |
-| Rare | ★ (black) | $0.19 | 0% | 0% | most packs |
-| Double Rare | ★★ (black) | $0.58 | 12% | 0% | 1 pack in 5 |
-| Ultra Rare | ★★ (silver) | $1.84 | 83% | 2% | 1 pack in 12 to 21 |
-| Illustration Rare | ★ (gold) | $2.78 | 95% | 2% | 1 pack in 9 |
-| Special Illustration Rare | ★★ (gold) | $34 | 100% | 73% | 1 pack in 70 to 100 |
-| Mega Hyper Rare | **[Adam: symbol?]** | $132 | 100% | 100% | 1 pack in 540 to 1,800 |
+| Common | ![Black circle](/media/480/rarity-common-4fcc89fdbd.webp) | $0.14 | 0% | 0% | every pack |
+| Uncommon | ![Black diamond](/media/480/rarity-uncommon-4058b60422.webp) | $0.13 | 0% | 0% | every pack |
+| Rare | ![One black star](/media/480/rarity-rare-dab0c2fcc3.webp) | $0.19 | 0% | 0% | most packs |
+| Double Rare | ![Two black stars](/media/480/rarity-double-rare-366139c9f8.webp) | $0.58 | 12% | 0% | 1 pack in 5 |
+| Ultra Rare | ![Two silver stars](/media/480/rarity-ultra-rare-4742dd7990.webp) | $1.84 | 83% | 2% | 1 pack in 12 to 21 |
+| Illustration Rare | ![One gold star](/media/480/rarity-illustration-rare-62769b2a5b.webp) | $2.78 | 95% | 2% | 1 pack in 9 |
+| Special Illustration Rare | ![Two gold stars](/media/480/rarity-special-illustration-rare-c0d4f90fcf.webp) | $34 | 100% | 73% | 1 pack in 70 to 100 |
+| Mega Hyper Rare | ![A gold four-pointed star with a black star inside](/media/480/rarity-mega-hyper-rare-f8e5c4a8f3.webp) | $132 | 100% | 100% | 1 pack in 540 to 1,800 |
 
-**[Adam: TCGplayer's 30th Celebration chart confirms ● common, black ★ rare, gold ★ Illustration Rare and two gold ★★ Special Illustration Rare. Still to check on a real card: Double Rare (black stars, or white with a black outline?), Ultra Rare, and the Mega Hyper Rare symbol.]**
+Black symbols are the everyday cards. Silver and gold mean it's worth looking up. Symbol images are from [PokeSymbols](https://pokesymbols.com/tcg/rarities), which has every rarity, including older ones not in this table.
+
+**[Adam: symbols now match PokeSymbols and TCGplayer's chart. Still worth a glance at a real Double Rare and Mega Hyper Rare before this goes out.]**
 
 Shiny versions of the common cards (the "reverse holos", where the whole card shines except the picture) are worth a little more, about 20 to 25 cents.
 
