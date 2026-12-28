@@ -978,18 +978,26 @@ def hold_check_route(
 
 @router.get("/graded_prices")
 def graded_prices(productId: int, subTypeName: str):
-    """Latest PriceCharting graded prices for one printing, with the history collected so far.
+    """Latest PriceCharting graded prices for one Pokemon printing, with the history collected
+    so far. Lorcana's are at /lorcana/graded_prices (admin-only, lorcana_routes.py).
 
     Shown with permission on the condition that each price links back to its
     PriceCharting product page (`url`).
     """
-    if not db_has_table("pricecharting_prices"):
+    return graded_payload("pricecharting_prices", productId, subTypeName)
+
+
+def graded_payload(table: str, productId: int, subTypeName: str) -> dict:
+    """The /graded_prices answer from one PriceCharting table: pricecharting_prices (Pokemon) or
+    pricecharting_lorcana_prices (Lorcana). Both tables have the same columns
+    (scripts/download/fetch_pricecharting.py); `table` is one of those two names, never user input."""
+    if not db_has_table(table):
         return {"available": False}
     cols, rows = q(
-        """
+        f"""
         SELECT snapshot_date, pc_id, set_name, product_name, ungraded, grade9, grade9_5, psa10,
                cgc10, bgs10, sgc10, sales_volume, grade7, grade8
-        FROM pricecharting_prices
+        FROM {table}
         WHERE productId = ? AND subTypeName = ?
         ORDER BY snapshot_date
         """,

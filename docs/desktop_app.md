@@ -1,6 +1,6 @@
 # Desktop App: Maintainer Guide
 
-Last reviewed: 2026-12-14 (Lorcana Films, Inks and filters)
+Last reviewed: 2026-12-26 (Lorcana graded prices on the card page)
 
 The desktop app is one page that holds the site's five areas (Buy, Discover, Research,
 Track, Learn) in a single three-column layout built for 1080p screens. Since 2026-10-12 it
@@ -114,8 +114,10 @@ in `images/logos/small/`, through `setLogoImg` in `app_common.js`).
   admin; anyone else who opens `?market=LOR` lands on English (`leaveLorcana()`), and the server
   answers 404 to their `category_id=71` requests anyway (`INTERNAL_CATEGORY_IDS` in `api.py`).
   In Lorcana mode the Pokemon-only views are left out of the menu (`POKEMON_ONLY_LISTS`: Sealed
-  Deals, both budget builders, the Pokemon search, Market Stats), the Graded tab and the store
-  button are hidden, and the footer names Disney and Ravensburger (`LEGAL`, `renderLegal()`).
+  Deals, both budget builders, the Pokemon search, Market Stats), the store button is hidden, and
+  the footer names Disney and Ravensburger and credits PriceCharting (`LEGAL`, `renderLegal()`).
+  The Graded tab works as for Pokemon (since 2026-12-26) but reads `/lorcana/graded_prices`
+  (admin-only, table `pricecharting_lorcana_prices`) in place of the public `/graded_prices`.
   Card images are our Lorcast copies (`cardImage()`): only for productIds listed by
   `/lorcana/images.json`, so a card without one uses TCGplayer's image and no request fails.
   Lorcana-only views (`lorcana: true` in `app_common.js`, `LORCANA_ONLY_LISTS`; added

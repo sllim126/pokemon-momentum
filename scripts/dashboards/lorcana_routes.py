@@ -1,6 +1,6 @@
 """Lorcana-only routes for the market apps' Lorcana mode (docs/lorcana_market_plan.md, Phase 1).
 
-Both routes are admin-only while Lorcana is internal, like /lorcana/images.json in api.py. They
+Every route here is admin-only while Lorcana is internal, like /lorcana/images.json in api.py. They
 take no ?category_id=, so the INTERNAL_CATEGORY_IDS gate in api.py doesn't cover them: each
 calls require_admin_user itself.
 
@@ -11,6 +11,11 @@ calls require_admin_user itself.
   ranked by the same breadth score as Research → Sets (build_group_signal_snapshot.py).
 - /lorcana/cards?by=film|ink&name=...: one film's or ink's cards (every printing), with the
   same fields as a set's card list (/group_products), for the page a ranking row opens.
+- /lorcana/graded_prices?productId=&subTypeName=: PriceCharting's graded prices for one
+  Lorcana printing, the same answer as the Pokemon /graded_prices, from
+  pricecharting_lorcana_prices (collected since 2026-12-26). /graded_prices itself is public and
+  cached as public data, so Lorcana's go through this admin-only route. Every price shown links
+  back to PriceCharting (`url`), the condition of their permission.
 
 Ink rows (owner's choice, 2026-12-14): a two-ink card counts under each of its inks, there is
 also a "Dual-ink" row holding just the two-ink cards, and cards with no ink (some promos and
@@ -28,6 +33,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 
 from scripts.common.category_config import LORCANA_CATEGORY_ID
+from scripts.dashboards.market_data_routes import graded_payload
 from scripts.dashboards.query_support import EXTRACTED_DIR, db_has_table, product_signal_from, q
 from scripts.dashboards.tracking_routes import require_admin_user
 
@@ -177,3 +183,20 @@ def lorcana_cards(
     """, [name])
     return JSONResponse(jsonable_encoder({"columns": cols, "rows": [list(r) for r in rows]}),
                         headers={"Cache-Control": "private, max-age=3600"})
+
+
+GRADED_TABLE = "pricecharting_lorcana_prices"
+
+
+@router.get("/lorcana/graded_prices")
+def lorcana_graded_prices(
+    productId: int,
+    subTypeName: str,
+    authorization: str | None = Header(default=None),
+    tracking_token: str | None = Cookie(default=None, alias="pm_tracking_token"),
+):
+    """PriceCharting graded prices for one Lorcana printing (see the module docstring). Private
+    cache: the answer needs an admin sign-in, so shared caches must not keep it."""
+    require_admin_user(authorization=authorization, tracking_token=tracking_token)
+    payload = graded_payload(GRADED_TABLE, productId, subTypeName)
+    return JSONResponse(jsonable_encoder(payload), headers={"Cache-Control": "private, max-age=600"})

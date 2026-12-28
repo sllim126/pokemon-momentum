@@ -123,6 +123,14 @@ Recently Completed
   poke6s.com/privacy has a "Poke6s Market" section, poke6s.com/market-terms is new, and the
   market site's phone and desktop footers link to it. The market container's log is capped at
   2 x 5 MB (about a week), as the privacy text says.
+- 2026-12-26 Lorcana graded prices on the card page (`feature/lorcana-graded-card`): the desktop
+  Graded tab and the phone's Graded prices show PriceCharting's Lorcana prices from the new
+  admin-only `/lorcana/graded_prices` (private cache; the public `/graded_prices` stays Pokemon),
+  each linking back to PriceCharting. The Lorcana footers and Learn guide credit PriceCharting.
+  Checked headless as a stand-in admin at 1920x1080, 1366x768 and phone 390: no page scroll, no
+  errors besides the stand-in's /tracking/tags 401; the Pokemon Graded tab is unchanged. 20
+  Lorcana rows a day stay unmatched (a "[Foil]" row for a card with three printings, or one
+  TCGplayer lists only as Normal), so those printings show "doesn't list graded prices".
 - 2026-12-26 PriceCharting Lorcana graded prices collected nightly
   (`feature/pricecharting-lorcana`): `fetch_pricecharting.py --game lorcana` in the Lorcana pass
   downloads PriceCharting's Lorcana CSV into its own table `pricecharting_lorcana_prices`. First
@@ -1742,10 +1750,6 @@ until the owner decides on a public address. No new costs: TCGCSV/TCGplayer data
 only; Scrydex (paid) is out of scope. PriceCharting graded prices are collected nightly since
 2026-12-26 (owner: PriceCharting OK'd it).
 
-- [planned] Lorcana graded prices on the card page (admin-only), from
-  `pricecharting_lorcana_prices`, each linking back to PriceCharting like the Pokemon Graded
-  tab. History starts 2026-12-26. 20 rows a day stay unmatched (a "[Foil]" row for a card with
-  three printings, or one TCGplayer lists only as Normal).
 - [planned] Phase 2: Lorcana 100, Chase and Sealed indexes; Sealed Deals after the pack
   counts in the plan are checked against product pages.
 - [waiting] Phase 3: publishing includes removing 71 from `INTERNAL_CATEGORY_IDS` in `api.py`.
