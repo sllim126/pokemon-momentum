@@ -234,6 +234,12 @@ from the post): use it for the data note (where the prices come from, the affili
 and reference figures such as MSRP.
 Posts don't use `>` for quotations.
 
+**Sparklines.** `[[spark 0 1.5 6.6 17.2]]` anywhere in an article (a table cell, a sentence)
+becomes a small inline SVG line of those numbers, drawn at load time (`articles.sparklines`,
+styled by `.spark` in store.css): a dashed line at the first value, a dot on the last. Ending the
+tag with `range <low> <high>` puts several lines on one scale. How to use them:
+`docs/blog_guide.md`.
+
 **Market boxes.** A line holding only `[[market <id> <id> ...]]` (TCGplayer product IDs, as
 in `data/storefront/market_reference.json`) shows those products as a row of boxes: TCGplayer's
 picture, today's market price, the 30-day change and a link to the price history on

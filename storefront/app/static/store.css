@@ -277,6 +277,12 @@ main section { margin-top: 32px; }
 .article-body td a { overflow-wrap: normal; }
 /* Market boxes in articles (articles.market_boxes): TCGplayer picture, today's price, 30-day change. */
 .market-boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; margin: 16px 0 20px; }
+/* Sparklines in articles ([[spark ...]], articles.sparklines): a 2px line, a dashed line at the
+   first value, a dot on the last. */
+.spark { display: inline-block; vertical-align: middle; overflow: visible; }
+.spark polyline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark .spark-base { stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 3; }
+.spark circle { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
 .market-box { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .article-body .market-box img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #fff; margin: 0; border-radius: 0; }
 .market-box-text { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; }

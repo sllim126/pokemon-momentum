@@ -24,6 +24,11 @@ a row of boxes with each product's TCGplayer picture, today's market price and 3
 filled in on every page view from market_reference.json (market_boxes below), so the prices in
 an old post stay current. `[[cards <id> ...]]` shows just the pictures, names and sets.
 Products missing from that file are left out.
+Sparklines: `[[spark 0 1.5 6.6 17.2]]` anywhere in the text (a table cell, a sentence) becomes a
+small line drawn from those numbers, with a dashed line at the first value and a dot on the last
+(sparklines below). Each line fills its own height unless the tag ends with `range <low> <high>`,
+which lines that should be compared (rows of one table) must share. The numbers are written
+into the post, so it's drawn once, at load time.
 TCGplayer links: `[Perfect Order ETB](tcgplayer:672401)` links to that product's TCGplayer page
 through the shop's affiliate link, marked rel="sponsored", or to our own page when we have it in
 stock (tcgplayer_links below). A post that
@@ -88,6 +93,55 @@ _md.add_render_rule("table_open", _table_open)
 _md.add_render_rule("table_close", _table_close)
 
 
+# --- sparklines --------------------------------------------------------------------------------
+
+# `[[spark 0 1.5 6.6 17.2]]`: two or more plain numbers (a minus sign is "-", not "−"), and
+# optionally `range <low> <high>` to fix the scale.
+_NUM = r"-?\d+(?:\.\d+)?"
+SPARK_TAG = re.compile(rf"\[\[spark((?:\s+{_NUM}){{2,}})(?:\s+range\s+({_NUM})\s+({_NUM}))?\s*\]\]")
+SPARK_WIDTH, SPARK_HEIGHT, SPARK_PAD = 120, 32, 4
+
+
+def sparkline_svg(values: list[float], scale: tuple[float, float] | None = None) -> str:
+    """A small inline SVG line of `values`, oldest first, scaled to fill its box, or to
+    `scale` (low, high) so several lines can be compared; values outside it are clamped.
+
+    The dashed line marks the first value, so a reader sees at a glance whether it ended above or
+    below where it started; the dot marks the last value. Colours come from store.css (.spark):
+    the article page's CSP allows no inline styles, and SVG presentation attributes aren't needed.
+    The label says the start, high, low and end for screen readers.
+    """
+    lo, hi = min(values), max(values)
+    bottom, top = scale if scale else (lo, hi)
+    span = (top - bottom) or 1.0
+    step = (SPARK_WIDTH - 2 * SPARK_PAD) / (len(values) - 1)
+    points = [(SPARK_PAD + i * step,
+               SPARK_HEIGHT - SPARK_PAD
+               - (min(max(v, bottom), top) - bottom) / span * (SPARK_HEIGHT - 2 * SPARK_PAD))
+              for i, v in enumerate(values)]
+    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
+    base_y = points[0][1]
+    end_x, end_y = points[-1]
+    label = (f"Trend line: starts at {values[0]:g}, highest {hi:g}, lowest {lo:g}, "
+             f"ends at {values[-1]:g}")
+    return (f'<svg class="spark" width="{SPARK_WIDTH}" height="{SPARK_HEIGHT}" '
+            f'viewBox="0 0 {SPARK_WIDTH} {SPARK_HEIGHT}" role="img" aria-label="{label}">'
+            f'<line class="spark-base" x1="{SPARK_PAD}" y1="{base_y:.1f}" '
+            f'x2="{SPARK_WIDTH - SPARK_PAD}" y2="{base_y:.1f}"/>'
+            f'<polyline points="{line}"/><circle cx="{end_x:.1f}" cy="{end_y:.1f}" r="3"/></svg>')
+
+
+def sparklines(html: str) -> str:
+    """Replace every [[spark ...]] tag in rendered article HTML with its line."""
+    if "[[spark" not in html:
+        return html
+    def replace(m: re.Match) -> str:
+        scale = (float(m.group(2)), float(m.group(3))) if m.group(2) else None
+        return sparkline_svg([float(v) for v in m.group(1).split()], scale)
+
+    return SPARK_TAG.sub(replace, html)
+
+
 @dataclass(frozen=True)
 class Article:
     slug: str
@@ -124,7 +178,7 @@ def parse(slug: str, text: str) -> Article:
         cover = first.group(1) if first else None
     # A cover that is also a picture in the text isn't repeated above it.
     cover_in_body = cover is not None and cover in set(MEDIA_IMAGE.findall(body))
-    words = len(re.findall(r"\w+", re.sub(r"!\[[^\]]*\]\([^)]*\)", "", body)))
+    words = len(re.findall(r"\w+", SPARK_TAG.sub("", re.sub(r"!\[[^\]]*\]\([^)]*\)", "", body))))
     title = meta.get("title", slug.replace("-", " ").title())
     return Article(
         slug=slug,
@@ -138,7 +192,7 @@ def parse(slug: str, text: str) -> Article:
         cover_in_body=cover_in_body,
         old_path=meta.get("old_path", "").strip() or None,
         draft=meta.get("draft", "").strip().lower() == "true",
-        html=_md.render(body),
+        html=sparklines(_md.render(body)),
         minutes=max(1, round(words / WORDS_PER_MINUTE)),
         search_text=fold(" ".join([title, meta.get("description", ""), meta.get("tags", ""),
                                    meta.get("categories", "")])),
