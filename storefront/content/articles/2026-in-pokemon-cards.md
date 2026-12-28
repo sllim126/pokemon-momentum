@@ -10,7 +10,7 @@ old_path:
 draft: true
 ---
 
-Short answer: 2026 was a spring boom. Single cards went up more than half by June, then spent the rest of the year coming back down. Sealed product went up too, and didn't come back down. And almost everything released this year is worth less now than in its first weeks. The surprise was old cards: the typical card from the 1999 to 2011 sets went up 70 to 100%, and kept climbing while new cards fell.
+Short answer: 2026 was a spring boom. Single cards went up more than half by June, then spent the rest of the year coming back down. Sealed product went up too, and didn't come back down. And almost everything released this year is worth less now than in its first weeks. The surprise was old cards: the typical card from the 1999 to 2011 sets went up 70 to 100%, and kept climbing while new cards fell. So no, the market isn't dead.
 
 This post is the whole year in one place. I've written about most of these moves as they happened, so each section links to the longer post if you want the details. If you don't follow Pokémon cards closely, here are the two words you'll see the most:
 
@@ -93,6 +93,23 @@ The timing is the interesting part. Vintage started climbing in the spring, alon
 You can see it in real collections, too. A friend's collection went from roughly $30,000 to just over $60,000 on Collectr (an app that tracks what a collection is worth) this year, without adding a single card.
 
 One warning if you look up single vintage cards yourself: a lot of them only sell a few times a month, and condition matters much more on a 25-year-old card, so one card's price can jump around. That's why the table uses the typical card out of hundreds.
+
+## Is the market crashing?
+
+If you watch Pokémon YouTube, you've heard it a lot since September: the market is crashing, the bubble popped, the hobby is dead. Look at the whole market and that doesn't hold up.
+
+![Meme: a man smiling and making a peace sign while crouching by a gravestone labelled 2026, next to a fresh grave labelled Pokémon TCG](/media/1200/2026-not-dead-meme-2440f5c045.webp)
+
+Modern cards, mostly Scarlet & Violet and Mega Evolution, did come down, and that's the part most people buy and talk about. But it's one part of the market:
+
+- **Sealed** is up about half in English and two thirds in Japanese, and was at its highest point of the year in December.
+- **Vintage English cards** are up 72% (1999 to 2003 sets) and 107% (2003 to 2011).
+- **Older Japanese cards** are up too: 83% for the 1996 to 2003 sets, 47% for 2003 to 2011 and 25% for 2011 to 2019.
+- **Even modern singles** are still up 7% on January. They're down from June, not down for the year.
+
+What did end is the easy money. In June you could buy a card at 90% of its market price and sell it for more than full price the next week. That doesn't work anymore, and it was never going to last: nothing goes up 50% in six months, year after year.
+
+*"The rumors of my demise have been greatly exaggerated."* Mark Twain said something close to that in 1897, after a newspaper reported he was dying. It fits 2026 pretty well.
 
 ## Four prices that tell the story
 
