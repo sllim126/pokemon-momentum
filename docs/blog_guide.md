@@ -57,7 +57,7 @@ Last reviewed: 2026-12-28.
   and update every day."* Don't repeat that note under each row.
 - Use `[[market]]` for products the post talks about (sealed or singles), `[[cards]]` when the
   point is the art (pictures, names and sets only).
-- Rows of 3, 4 or 6 products lay out cleanly (3 and 6 go three to a row, 4 fit on one row).
+- Rows of 3, 4 or 6 products lay out cleanly (3 and 6 go three to a row, 4 go four across, all at full width; a row of only single cards keeps its card-sized boxes).
   Five leaves a gap; add or drop one if it makes sense.
 - Product names can link to TCGplayer through the affiliate link: `[Perfect Order](tcgplayer:672401)`.
 - Sparklines: `[[spark 0 1.5 6.6 17.2]]` draws a small line from those numbers, anywhere (a table
