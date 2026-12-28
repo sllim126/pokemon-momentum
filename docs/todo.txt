@@ -123,6 +123,10 @@ Recently Completed
   poke6s.com/privacy has a "Poke6s Market" section, poke6s.com/market-terms is new, and the
   market site's phone and desktop footers link to it. The market container's log is capped at
   2 x 5 MB (about a week), as the privacy text says.
+- 2026-12-28 PriceCharting: each run now loads any saved raw file whose day is missing from its
+  game's table (`backfill_matched`, from disk, no download). Lorcana's first file (2026-12-26,
+  downloaded by hand after that night's run) never reached the table; the next nightly run loads
+  it. Rehearsed on a scratch copy. The Pokemon table had no missing days.
 - 2026-12-26 Lorcana graded prices on the card page (`feature/lorcana-graded-card`): the desktop
   Graded tab and the phone's Graded prices show PriceCharting's Lorcana prices from the new
   admin-only `/lorcana/graded_prices` (private cache; the public `/graded_prices` stays Pokemon),

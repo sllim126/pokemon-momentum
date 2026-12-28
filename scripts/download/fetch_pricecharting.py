@@ -16,8 +16,10 @@ subTypeName). Chinese cards have no TCGplayer product, so they go in their own t
 `pricecharting_chinese_prices`, keyed by PriceCharting id (pc_id). Everything
 PriceCharting-derived lives in that directory and those tables so it can be deleted in one
 step if the subscription ends.
-Each run also loads the Chinese rows of any saved raw CSV whose date is missing from that
-table, so the Chinese history goes back as far as the raw files (2026-10-09). The site keeps
+Each run also loads any saved raw CSV of its game whose date is missing from the game's table
+(backfill_matched; added 2026-12-28 after Lorcana's first, hand-downloaded file missed its
+night), and the Chinese rows of any saved raw CSV missing from that table, so the Chinese
+history goes back as far as the raw files (2026-10-09). The site keeps
 the live database open, so this only works inside the nightly update (which writes to a copy).
 
 The token comes from PRICECHARTING_API_TOKEN in the environment or the repo's .env.
@@ -177,8 +179,68 @@ def backfill_chinese(con: duckdb.DuckDBPyConnection) -> int:
     return added
 
 
+COLUMNS = ["productId", "subTypeName", "pc_id", "set_name", "product_name", "printing_tag", *PRICE_FIELDS, "sales_volume", "release_date"]
+
+
+def store_matched(con: duckdb.DuckDBPyConnection, game: dict, rows: list[dict], snapshot_date: str,
+                  subtypes: dict[int, set[str]]) -> tuple[int, dict]:
+    """Match one day's parsed rows and replace that day in the game's table.
+
+    Returns (printings stored, match stats). `rows` may be changed in place (ids filled from
+    sibling rows, for Lorcana)."""
+    table = game["table"]
+    filled = fill_ids_from_siblings(rows) if game["fill_ids"] else 0
+    matched, stats = match_rows(rows, subtypes, chooser=game["chooser"])
+    stats["ids_from_siblings"] = filled
+    con.execute(
+        f"""
+        CREATE TABLE IF NOT EXISTS {table} (
+            snapshot_date DATE,
+            productId BIGINT,
+            subTypeName VARCHAR,
+            pc_id BIGINT,
+            set_name VARCHAR,
+            product_name VARCHAR,
+            printing_tag VARCHAR,
+            {", ".join(f"{field} DOUBLE" for field in PRICE_FIELDS)},
+            sales_volume BIGINT,
+            release_date VARCHAR
+        )
+        """
+    )
+    con.execute(f"DELETE FROM {table} WHERE snapshot_date = ?", [snapshot_date])
+    # One bulk insert from a DataFrame; row-by-row executemany takes minutes in DuckDB.
+    frame = pd.DataFrame([{c: row[c] for c in COLUMNS} for row in matched], columns=COLUMNS)
+    frame.insert(0, "snapshot_date", pd.Timestamp(snapshot_date).date())
+    con.register("pc_snapshot", frame)
+    try:
+        con.execute(f"INSERT INTO {table} (snapshot_date, {', '.join(COLUMNS)}) SELECT snapshot_date, {', '.join(COLUMNS)} FROM pc_snapshot")
+    finally:
+        con.unregister("pc_snapshot")
+    return len(matched), stats
+
+
+def backfill_matched(con: duckdb.DuckDBPyConnection, game: dict, subtypes: dict[int, set[str]]) -> list[str]:
+    """Load every saved raw file of this game whose day isn't in its table yet; returns those days.
+
+    PriceCharting keeps no history, so a downloaded day that never reached the table would
+    otherwise be lost: for example a file downloaded by hand after that night's run (Lorcana's
+    first file, 2026-12-26). Old days are matched to today's printings. Run after the day's own
+    store_matched, so the table exists. No download: only files already on disk."""
+    prefix = f"{game['pc_category']}-"
+    stored = {str(d) for (d,) in con.execute(f"SELECT DISTINCT snapshot_date FROM {game['table']}").fetchall()}
+    added = []
+    for raw_path in sorted(RAW_DIR.glob(f"{prefix}*.csv.gz")):
+        day = raw_path.name.removeprefix(prefix).removesuffix(".csv.gz")
+        if day not in stored:
+            store_matched(con, game, read_raw(raw_path), day, subtypes)
+            added.append(day)
+    return added
+
+
 def main() -> int:
-    """Download (once a day), match rows to our printings, and replace that day's rows."""
+    """Download (once a day), match rows to our printings, and replace that day's rows; then
+    load any earlier saved day missing from the table."""
     args = parse_args()
     game = GAMES[args.game]
     table = game["table"]
@@ -195,38 +257,12 @@ def main() -> int:
         download(raw_path, game["pc_category"])
 
     rows = read_raw(raw_path)
-    filled = fill_ids_from_siblings(rows) if game["fill_ids"] else 0
 
     con = duckdb.connect(str(DB_PATH))
     try:
-        matched, stats = match_rows(rows, tracked_subtypes(con, game["category_ids"]), chooser=game["chooser"])
-        stats["ids_from_siblings"] = filled
-        con.execute(
-            f"""
-            CREATE TABLE IF NOT EXISTS {table} (
-                snapshot_date DATE,
-                productId BIGINT,
-                subTypeName VARCHAR,
-                pc_id BIGINT,
-                set_name VARCHAR,
-                product_name VARCHAR,
-                printing_tag VARCHAR,
-                {", ".join(f"{field} DOUBLE" for field in PRICE_FIELDS)},
-                sales_volume BIGINT,
-                release_date VARCHAR
-            )
-            """
-        )
-        con.execute(f"DELETE FROM {table} WHERE snapshot_date = ?", [snapshot_date])
-        columns = ["productId", "subTypeName", "pc_id", "set_name", "product_name", "printing_tag", *PRICE_FIELDS, "sales_volume", "release_date"]
-        # One bulk insert from a DataFrame; row-by-row executemany takes minutes in DuckDB.
-        frame = pd.DataFrame([{c: row[c] for c in columns} for row in matched], columns=columns)
-        frame.insert(0, "snapshot_date", pd.Timestamp(snapshot_date).date())
-        con.register("pc_snapshot", frame)
-        try:
-            con.execute(f"INSERT INTO {table} (snapshot_date, {', '.join(columns)}) SELECT snapshot_date, {', '.join(columns)} FROM pc_snapshot")
-        finally:
-            con.unregister("pc_snapshot")
+        subtypes = tracked_subtypes(con, game["category_ids"])
+        stored, stats = store_matched(con, game, rows, snapshot_date, subtypes)
+        backfilled = backfill_matched(con, game, subtypes)
         chinese_count = chinese_backfilled = None
         if game["chinese"]:
             chinese_count = store_chinese(con, rows, snapshot_date)
@@ -236,7 +272,9 @@ def main() -> int:
         con.close()
 
     print(f"PriceCharting {args.game} {snapshot_date}: {stats}")
-    print(f"Stored {len(matched):,} matched printings; history now covers {total_dates} day(s).")
+    print(f"Stored {stored:,} matched printings; history now covers {total_dates} day(s).")
+    if backfilled:
+        print(f"Loaded {len(backfilled)} saved earlier day(s) missing from {table}: {', '.join(backfilled)}")
     if chinese_count is not None:
         print(f"Stored {chinese_count:,} Chinese cards (by PriceCharting id); filled in {chinese_backfilled} earlier day(s).")
     return 0
