@@ -5,7 +5,7 @@ description: Sealed prices didn't dip after Christmas in 2024 or 2025, and didn'
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, Sealed, Singles, TCG Market Analysis, Booster Boxes, Elite Trainer Boxes
-cover: 
+cover: after-christmas-cards-c08a232f80
 old_path: 
 draft: false
 ---
