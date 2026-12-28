@@ -9,7 +9,13 @@ cover: year-2026-desk-7c355982fd
 old_path: 
 draft: true
 ---
+
 Short answer: 2026 was a spring boom. Single cards went up more than half by June, then spent the rest of the year coming back down. Sealed product went up too, and didn't come back down. And almost everything released this year is worth less now than in its first weeks.
+
+This post is the whole year in one place. I've written about most of these moves as they happened, so each section links to the longer post if you want the details. If you don't follow Pokémon cards closely, here are the two words you'll see the most:
+
+- **Singles** are individual cards, bought and sold one at a time. Most of the money in the hobby is in a small number of these "chase" cards.
+- **Sealed** is unopened product: booster boxes (36 packs), Elite Trainer Boxes or "ETBs" (a gift box with nine packs and some extras) and booster bundles (six packs). People buy it to open, to give as a gift, or to keep unopened as an investment.
 
 > Prices are TCGplayer market prices. Each month's number is the typical product (the one in the middle) compared with its own price in early January, measured on the 10th to the 16th of the month. Singles: Scarlet & Violet and Mega Evolution cards from sets released before 2026, worth $20 or more in January (212 English cards, 152 Japanese). Sealed: every sealed product worth $20 or more in January, cases left out. Product names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.
 
@@ -24,21 +30,47 @@ Short answer: 2026 was a spring boom. Single cards went up more than half by Jun
 
 *Each line is the typical product's change from January, one point a month, all four on the same scale. The dashed line is the January price.*
 
-English singles peaked in June. Japanese singles peaked later, in August and September, and never climbed as high. Sealed, in both languages, went up nearly every month.
+The two singles lines look like hills: up through the spring and summer, then back down. The two sealed lines look like ramps: up almost every month, with no real drop at any point in the year.
 
-## How it went
+English singles peaked in June, more than 50% above January. By mid-December the typical card was only 7% above where it started. Japanese singles started climbing later, peaked later (August and September), never got as high, and ended in about the same place. If you bought a modern single in January and still have it, you're probably a little ahead. If you bought it in June, you're probably well behind.
 
-- **January 30: Ascended Heroes.** The year's first set, with a Mega Gengar ex and a Pikachu ex that sold for over $1,400 each in the spring.
-- **March 27: Perfect Order.** Prices were starting to move.
-- **April to June: the boom.** The typical modern card went up a third in two months. Umbreon ex and Mew ex both passed $1,000 (below).
-- **May 22: Chaos Rising.** The Destined Rivals booster box peaked the same month.
-- **July 17: Pitch Black.** Singles had already turned down.
-- **Late August: Walmart starts selling the most wanted products by random drawing** instead of first come, first served ([Dexerto](https://www.dexerto.com/pokemon/pokemon-fans-now-need-lottery-luck-to-buy-cards-at-walmart-3404656/)). Target reportedly followed.
-- **September 16: 30th Celebration.** The anniversary set. Its red RGB Mew sold for $6,000 in its second week. The set's ETB is down a quarter since, and its top cards by about half.
-- **September to November: the slide.** For about ten weeks straight, the typical modern card lost 4 to 6% every two weeks.
-- **November 6: Delta Reign.**
-- **November 25: PSA stops grading English Mega Hyper Rares**, because the gold foil can deteriorate. The English gold Mega cards were already down about 40% since January.
-- **Black Friday:** busy, but prices didn't move.
+Sealed went the other way. The typical English sealed product is up about half for the year and the typical Japanese one about two thirds, and both were still at their highest point of the year in December.
+
+## Winter: a quiet start
+
+The year started slowly. Ascended Heroes came out on January 30, a "special" set without booster boxes. Its Mega Gengar ex and Pikachu ex both sold for over $1,400 each in the spring, but for the first two months the rest of the market barely moved. By mid-March the typical modern card was up about 6%.
+
+Perfect Order came out on March 27, right as prices were starting to move.
+
+## Spring: the boom
+
+April to June is where the whole year happened. In those two months the typical modern card went up by about a third, and by mid-June it was more than half above its January price. In August, Yahoo Finance ran a story saying Pokémon cards had beaten the stock market. At that moment, they had (more on that in [Are Pokémon Cards Actually Better Than the S&P 500?](/articles/are-pokemon-cards-actually-better-than-the-sp-500)).
+
+The big cards led the way. [Umbreon ex](tcgplayer:610516) from Prismatic Evolutions, already a $900 card in January, peaked at $1,602 in June. [Mew ex](tcgplayer:534919) from Paldean Fates went from under $500 to $1,089 by early July. Both passed $1,000 for the first time.
+
+Sealed was climbing too. The [Destined Rivals booster box](tcgplayer:624679) went from $408 in January to $648 in May. Chaos Rising came out on May 22, the same month that box peaked.
+
+## Summer: the turn
+
+Pitch Black came out on July 17. By then singles had already turned down. The June peak was the top, and July and August were each a little lower than the month before.
+
+Sealed kept going. The [Black Bolt ETB](tcgplayer:630686) is a good example: it sat around $85 to $100 for the first three months of the year, then climbed to $183 in July while it was still in print. Older sets did the same, and that's the pattern that makes sealed different from singles. Every box that gets opened is one fewer left sealed, and once a product stops showing up on store shelves, the only place to buy it is from someone who already has one.
+
+In late August, Walmart started selling the most wanted products by random drawing instead of first come, first served ([Dexerto](https://www.dexerto.com/pokemon/pokemon-fans-now-need-lottery-luck-to-buy-cards-at-walmart-3404656/)). Target reportedly followed. That says a lot about how hard new product was to find by the end of the summer.
+
+## Fall: the slide
+
+30th Celebration, the 30th anniversary set, came out on September 16. It was the most talked-about release of the year, and its red RGB Mew sold for $6,000 in its second week. Like every 2026 set, it came down from there: its ETB is down about a quarter since, and its top cards are down by about half. ([30th Celebration, Three Months In](/articles/30th-celebration-three-months-in) has the details.)
+
+Singles kept sliding. From September to November the typical modern card lost 4 to 6% every two weeks, for about ten weeks straight. By December, most of the spring gain was gone.
+
+Delta Reign came out on November 6. On November 25, PSA (the biggest card grading company) stopped grading English Mega Hyper Rares, the gold cards, because their gold foil can deteriorate. Those cards were already down about 40% since January.
+
+## December: where it ended
+
+Black Friday was busy, but prices didn't drop. Christmas didn't move them either. That's now three holiday seasons in a row with no real sale on sealed product ([Do Pokémon Card Prices Dip After Christmas?](/articles/do-pokemon-prices-dip-after-christmas)).
+
+So the year ends with the typical English single up 7%, the typical sealed product up about half, and every set released in 2026 worth less than in its second week.
 
 ## Four prices that tell the story
 
@@ -64,8 +96,14 @@ Each of these has its own post:
 5. **The Pokémon on the card matters more than the rarity.** In a typical set, the top card of a rarity sells for about 12 times the cheapest one. See [The Pokémon Tax](/articles/the-pokemon-tax-same-rarity-different-pokemon).
 6. **Holidays aren't sales.** Sealed prices didn't drop on Black Friday this year, after Christmas in 2024 and 2025, or at Christmas this year. See [Is Pokémon Sealed Cheaper on Black Friday?](/articles/is-pokemon-sealed-cheaper-on-black-friday) and [Do Pokémon Card Prices Dip After Christmas?](/articles/do-pokemon-prices-dip-after-christmas)
 
+## What this means if you're buying
+
+- **New sets:** unless you're opening it the week it comes out, waiting a few months has been cheaper every time this year.
+- **Singles:** the typical modern card is back near its January price, lower than at any point since March.
+- **Sealed:** nothing this year suggests waiting for a sale. Holidays didn't bring one, and the products that left shelves only went up.
+
 ## Heading into 2027
 
 The next English set, Flowing Fists, is listed on TCGplayer for February 6. Going by this year, expect its prices to start high and come down over the first few months.
 
-The bigger question is whether singles keep sliding. They've fallen most weeks since September and are most of the way back to where they started the year. Sealed hasn't followed them down yet.
+The bigger question is whether singles keep sliding. They've fallen most weeks since September and are most of the way back to where they started the year. Sealed hasn't followed them down yet. I'll check in again at the end of January.
