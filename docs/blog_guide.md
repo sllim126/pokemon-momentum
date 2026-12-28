@@ -102,6 +102,9 @@ Last reviewed: 2026-12-28.
     Covers show at 16:9.
   - Card and product pictures come from the `[[market]]` / `[[cards]]` boxes (TCGplayer's own
     images), not uploaded copies.
+  - Rarity symbols: the `rarity-<name>-<hash>` images (from pokesymbols.com, credited with a
+    link in the post). An image inside a table cell shows at text height, so
+    `![Two gold stars](/media/480/<name>.webp)` works in a table's Symbol column.
 - Charts: write a script in `scripts/blog/` (start from `master_sets_part2_charts.py`), render
   with matplotlib in the container, store the PNGs as above. **No chart titles or subtitles**:
   the text around the chart says what it shows. Use the site's dark colours and check the
