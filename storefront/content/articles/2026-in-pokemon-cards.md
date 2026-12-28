@@ -1,7 +1,7 @@
 ---
 title: 2026 in Pokémon Cards: The Year in Prices
 date: 2026-12-31
-description: Single cards climbed about 50% by June and gave most of it back by December. Sealed climbed all year and kept it. Here's 2026 in prices, month by month.
+description: Single cards climbed more than 50% by June and gave most of it back by December. Sealed climbed all year and kept it. Here's 2026 in prices, month by month.
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, Singles, Sealed, Japanese Pokémon Cards, TCG Market Analysis
@@ -9,22 +9,22 @@ cover:
 old_path: 
 draft: true
 ---
-Short answer: 2026 was a spring boom. Single cards went up about half by June, then spent the rest of the year coming back down. Sealed product went up too, and didn't come back down. And almost everything released this year is worth less now than in its first weeks.
+Short answer: 2026 was a spring boom. Single cards went up more than half by June, then spent the rest of the year coming back down. Sealed product went up too, and didn't come back down. And almost everything released this year is worth less now than in its first weeks.
 
-> Prices are TCGplayer market prices. Each month's number is the typical product (the one in the middle) compared with its own price in early January, measured on the 10th to the 16th of the month. Singles: Scarlet & Violet and Mega Evolution cards from sets released before 2026, worth $20 or more in January (244 cards). Sealed: every sealed product worth $20 or more in January, cases left out. Product names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.
+> Prices are TCGplayer market prices. Each month's number is the typical product (the one in the middle) compared with its own price in early January, measured on the 10th to the 16th of the month. Singles: Scarlet & Violet and Mega Evolution cards from sets released before 2026, worth $20 or more in January (212 English cards, 152 Japanese). Sealed: every sealed product worth $20 or more in January, cases left out. Product names link to TCGplayer through affiliate links (Poke6s may earn a small commission). The boxes below show today's prices and update every day.
 
 ## The year in one table
 
 | | January to December | Highest | December |
 |---|---|---:|---:|
-| English singles | [[spark 0 1.5 6.6 17.2 32.1 53.3 48.6 40.2 37.8 27.2 17.9 12.8 range -1 64]] | +53% (June) | +13% |
-| English sealed | [[spark 0 2.5 6.5 10.9 17.2 24.9 30.5 35.1 39.5 43.5 47.1 49.4 range -1 64]] | +49% (December) | +49% |
-| Japanese singles | [[spark 0 -0.5 -0.5 0 5.3 11.1 15.4 20.8 22.7 19.1 14.2 8.1 range -1 64]] | +23% (September) | +8% |
-| Japanese sealed | [[spark 0 1.1 4.7 9.1 17.1 25.7 32.7 41.9 49.2 56.8 60.3 63.9 range -1 64]] | +64% (December) | +64% |
+| English singles | [[spark 0 1.9 6.3 17.9 35.9 55.8 52 40.1 37.2 24.3 12.4 6.8 range -2 64]] | +56% (June) | +7% |
+| English sealed | [[spark 0 2.5 6.5 10.9 17.2 24.9 30.5 35.1 39.5 43.5 47.1 49.4 range -2 64]] | +49% (December) | +49% |
+| Japanese singles | [[spark 0 -1.4 -1.3 -0.3 3.4 10.7 14.5 19.4 19.4 16.7 13.5 5.8 range -2 64]] | +19% (August) | +6% |
+| Japanese sealed | [[spark 0 1.1 4.7 9.1 17.1 25.7 32.7 41.9 49.2 56.8 60.3 63.9 range -2 64]] | +64% (December) | +64% |
 
 *Each line is the typical product's change from January, one point a month, all four on the same scale. The dashed line is the January price.*
 
-English singles peaked in June. Japanese singles peaked later, in September, and never climbed as high. Sealed, in both languages, went up nearly every month.
+English singles peaked in June. Japanese singles peaked later, in August and September, and never climbed as high. Sealed, in both languages, went up nearly every month.
 
 ## How it went
 
