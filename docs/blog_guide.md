@@ -7,7 +7,7 @@ The planned titles and dates also go in `storefront/content/articles_plan.txt` (
 `YYYY-MM-DD | title` per line), which the store admin's Blog drafts page shows as "Not written
 yet"; keep it in step with the todo list when the schedule changes.
 
-Last reviewed: 2026-12-13.
+Last reviewed: 2026-12-28.
 
 ## The arrangement
 
@@ -60,6 +60,12 @@ Last reviewed: 2026-12-13.
 - Rows of 3, 4 or 6 products lay out cleanly (3 and 6 go three to a row, 4 fit on one row).
   Five leaves a gap; add or drop one if it makes sense.
 - Product names can link to TCGplayer through the affiliate link: `[Perfect Order](tcgplayer:672401)`.
+- Sparklines: `[[spark 0 1.5 6.6 17.2]]` draws a small line from those numbers, anywhere (a table
+  cell works best), with a dashed line at the first value and a dot on the last. Like the text,
+  the numbers are fixed: say what they are and when (e.g. "one point a month, January to
+  December"). Lines that a reader will compare, such as the rows of one table, need the same
+  scale: end each tag with `range <low> <high>` (e.g. `range -1 64`). Without it each line fills
+  its own height, which is fine for one product's own path. Use "-" for minus, not "−".
   Add one line to the italic data note saying they're affiliate links (Poke6s may earn a small
   commission). Products we have in stock at or below TCGplayer's market price link to our own shop page
   automatically (whichever is cheaper wins), so the tag can be used for any product.

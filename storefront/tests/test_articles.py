@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from storefront.app import article_import
-from storefront.app.articles import Articles, cheaper_here, market_boxes, parse, tcgplayer_links
+from storefront.app.articles import Articles, cheaper_here, market_boxes, parse, sparklines, tcgplayer_links
 from storefront.app.main import create_app
 
 NEWER = """---
@@ -360,3 +360,19 @@ def test_new_card_replaces_only_its_own_old_one(tmp_path):
     path = social_cards.card_file(folder, "master-sets", "Master Sets", "Collecting", None, None, None)
     assert sorted(p.name for p in folder.iterdir()) == sorted([path.name, "master-sets-part-2-0123456789.png"])
     assert social_cards.card_key("A", "B", None) != social_cards.card_key("A changed", "B", None)
+
+
+
+def test_sparklines_draw_inline_lines():
+    article = parse("year", "---\ntitle: Year\n---\n| Series | 2026 |\n|---|---|\n"
+                            "| Singles | [[spark 0 -0.5 53.3 12.8]] |\n\nA line [[spark 5 3]] in text.\n")
+    assert article.html.count('<svg class="spark"') == 2
+    assert "[[spark" not in article.html
+    assert 'aria-label="Trend line: starts at 0, highest 53.3, lowest -0.5, ends at 12.8"' in article.html
+    # The highest value sits at the top of the box, the lowest at the bottom.
+    svg = sparklines("[[spark 1 3 2]]")
+    assert "4.0,28.0 60.0,4.0 116.0,16.0" in svg
+    # One number isn't a line: left as written.
+    assert sparklines("[[spark 7]]") == "[[spark 7]]"
+    # A shared range: 2 is halfway between 0 and 4, whatever the line's own high and low.
+    assert "4.0,16.0 116.0,16.0" in sparklines("[[spark 2 2 range 0 4]]")
