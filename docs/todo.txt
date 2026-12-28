@@ -859,6 +859,15 @@ High Priority
   - [done 2026-12-27] After-Christmas dip post published Dec 27 with a "Christmas 2026" section
     (prices to Dec 26: sealed flat, 22% cheaper; singles -0.9%; Delta Reign rose over Christmas
     after dipping in early December). The owner is re-reading it after publishing.
+  - [planned] End of January 2027 (after the Jan 22 prices are in, so around Jan 25-31; owner,
+    2026-12-28): update the after-Christmas post's sealed graph so 2026 runs to Jan 22 like 2024
+    and 2025. In scripts/blog/cover_charts.py set XMAS_END = "2027-01-22", redraw only
+    christmas_sealed (`docker-compose exec -T pokemon-momentum python - christmas_sealed <
+    scripts/blog/cover_charts.py`), look at it, store it with app.images.store_original, and
+    swap the image name and alt text in do-pokemon-prices-dip-after-christmas.md. Then add 2026
+    rows (Christmas, Jan 8, Jan 22) to the sealed table, update the "Christmas 2026" section with
+    what January did, and change the note under the graph ("I'll update this graph again at the
+    end of January") to say when it was updated.
   - [next] Sealed in 2026 post (Dec 29, `pokemon-sealed-in-2026.md`): review notes applied
     2026-12-24 (out-of-print wording, "buying to keep" bullet, Destined Rivals ETB $295 peak,
     climbers sorted by %, the 2024 sets' 6-8% slip). Prices refreshed to Dec 19-25 on 2026-12-26
