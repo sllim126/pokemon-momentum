@@ -19,13 +19,15 @@ If you opened some Pokémon cards this Christmas, you're probably wondering if a
 
 Everything you need is printed at the bottom of the card:
 
-- **The set symbol** shows which set it's from.
+- **The set code** shows which set it's from. Older cards have a small symbol; since Scarlet & Violet, cards have a three-letter code instead, like PFL for Phantasmal Flames or PBL for Pitch Black.
 - **The card number**, like 125/094, tells you which card it is. If the first number is bigger than the second, it's a "secret rare", printed after the main set, and those are the ones collectors chase.
 - **The rarity symbol**, next to the number.
 
 Type the card's name and number into [TCGplayer](https://www.tcgplayer.com) or [market.poke6s.com](https://market.poke6s.com) and you'll see what it sells for. Make sure the picture matches: the same Pokémon often has several cards in one set, at very different prices.
 
-**[Adam: add a photo of the bottom of a card with the set symbol, number and rarity symbol labelled.]**
+**[Adam: add a photo of the bottom of a card with the set code, number and rarity symbol labelled.]**
+
+If you just opened the pack, there's an easier way to find the set: look at the front of the pack. The set's name is printed right there. If someone gave you a stack of loose cards instead, you can look up the code or symbol here: **[Adam: link to a set code / symbol lookup site]**.
 
 ## Step 2: The rarity symbol tells you most of it
 
