@@ -5,7 +5,7 @@ description: Single cards climbed more than 50% by June and gave most of it back
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, Singles, Sealed, Japanese Pokémon Cards, TCG Market Analysis
-cover: year-2026-desk-7c355982fd
+cover: year-2026-photo-f7f38c5b8a
 old_path: 
 draft: true
 ---
