@@ -45,6 +45,9 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-29 Sealed in 2026 post refreshed to Dec 22-28 prices and left scheduled for Dec 29.
+  Nothing big moved (all sealed +51%, 95% up; only the Ascended Heroes booster bundle, $79 -> $88,
+  and the Delta Reign ETB, $67 -> $72, moved 5% or more); no conclusion changed.
 - 2026-12-26 Market start-up jobs run from a lifespan handler (api.py `_lifespan`) instead of the
   deprecated `@app.on_event("startup")`; same jobs, same skips. Checked in a preview: the jobs'
   thread starts outside tests.
@@ -872,12 +875,8 @@ High Priority
     rows (Christmas, Jan 8, Jan 22) to the sealed table, update the "Christmas 2026" section with
     what January did, and change the note under the graph ("I'll update this graph again at the
     end of January") to say when it was updated.
-  - [next] Sealed in 2026 post (Dec 29, `pokemon-sealed-in-2026.md`): review notes applied
-    2026-12-24 (out-of-print wording, "buying to keep" bullet, Destined Rivals ETB $295 peak,
-    climbers sorted by %, the 2024 sets' 6-8% slip). Prices refreshed to Dec 19-25 on 2026-12-26
-    (all sealed +51%, Delta Reign box -12%, only two big products above their second week; no
-    conclusion changed). Left for Dec 29: refresh once more if anything big moves, then "publish it".
-    - Still no cover.
+  - [next] Sealed in 2026 post (`pokemon-sealed-in-2026.md`, live 2026-12-29): only the cover is
+    left (`cover:` is empty).
   - Waifu basket bought 2026-12-24 (owner): 10 Japanese girls for $115.70 with shipping and tax
     (Hilda added the same night). The boys are not bought: the post follows them on paper from their
     Dec 18-23 prices (owner, 2026-12-24). Post section filled in
