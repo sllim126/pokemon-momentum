@@ -5,7 +5,7 @@ description: The typical sealed Pokémon product is up about 50% since January, 
 author: Adam Mills
 categories: Market Talk
 tags: Pokémon TCG, Sealed, TCG Market Analysis, Booster Boxes, Elite Trainer Boxes
-cover: 
+cover: sealed-2026-shelf-4a0216334a
 old_path: 
 draft: false
 ---
