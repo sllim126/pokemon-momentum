@@ -413,7 +413,9 @@
     .target-fields input:focus { border-color: var(--accent); }
     .source[hidden] { display: none; }
     .source { display: inline-block; margin-top: 10px; font-size: 12px; color: #8cc8ff; }
-    .actions { display: flex; gap: 8px; padding: 12px 18px 14px; border-top: 1px solid var(--line); margin-top: auto; position: relative; }
+    /* flex-wrap: with "Our store" showing, the buttons were wider than the card column at every
+       width from 1100 px up and "Full data" was cut off (fixed 2026-12-30); now they wrap. */
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 18px 14px; border-top: 1px solid var(--line); margin-top: auto; position: relative; }
     .btn {
       display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; white-space: nowrap;
       border: 1px solid var(--line-strong); background: var(--panel-2); cursor: pointer; text-decoration: none; font-weight: 600;
@@ -446,7 +448,7 @@
       .results-controls select { max-width: 210px; }
       th.col-trend, td.col-trend { display: none; }
       .actions { gap: 6px; padding: 10px 14px 12px; }
-      .actions .btn { padding: 6px 10px; font-size: 13px; }
+      .actions .btn { padding: 6px 9px; font-size: 13px; }   /* 9px: the four buttons fit one row in the 410 px bar */
     }
     /* Narrow screens (an iPad in portrait, a small laptop window): the left list menu would
        squeeze the card table to a sliver, so it folds into the toolbar's "Lists" button and
@@ -466,10 +468,9 @@
       }
       body.nav-open #toolsNav { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, 0.5); }
       body.nav-open .nav-scrim { display: block; position: fixed; inset: 0; z-index: 1000; background: rgba(3, 7, 14, 0.55); }
-      /* Room for the search box: drop the "/" hint and the price date, wrap the card buttons. */
+      /* Room for the search box: drop the "/" hint and the price date. */
       .toolbar kbd, .toolbar .freshness { display: none; }
       .toolbar .search { flex: 1 1 180px; min-width: 0; }
-      .actions { flex-wrap: wrap; }
       /* The list column is narrow here: card names wrap to two lines instead of "Zoroark - …". */
       .card-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
     }
@@ -703,7 +704,7 @@
         <div class="actions">
           <button type="button" class="btn" id="saveBtn" aria-haspopup="true">♡ Save</button>
           <a class="btn primary" id="tcgLink" target="_blank" rel="noopener noreferrer">TCGplayer ↗</a>
-          <a class="btn" id="storeLink" target="_blank" rel="noopener noreferrer" hidden>Our TCGplayer store ↗</a>
+          <a class="btn" id="storeLink" target="_blank" rel="noopener noreferrer" title="This card in the Poke6s store (poke6s.com)" hidden>Our store ↗</a>
           <a class="btn" id="fullDataLink" style="margin-left:auto" title="Everything about this card on one page (or double-click its picture)">Full data →</a>
           <button type="button" class="btn" id="fullBackBtn" style="margin-left:auto" hidden>← Back</button>
           <div class="save-menu" id="saveMenu" hidden></div>
