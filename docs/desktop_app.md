@@ -1,6 +1,6 @@
 # Desktop App: Maintainer Guide
 
-Last reviewed: 2026-12-26 (Lorcana graded prices on the card page)
+Last reviewed: 2026-12-30 (card buttons fit the card column)
 
 The desktop app is one page that holds the site's five areas (Buy, Discover, Research,
 Track, Learn) in a single three-column layout built for 1080p screens. Since 2026-10-12 it
@@ -136,6 +136,10 @@ in `images/logos/small/`, through `setLogoImg` in `app_common.js`).
 - **Hidden buttons need `.btn[hidden]`.** `.btn` sets `display: flex`, which beats the `hidden`
   attribute; the rule `.btn[hidden] { display: none; }` makes `hidden` work. Before it was added
   (2026-11-14), "Our TCGplayer store" showed on every card, linking nowhere for unlisted ones.
+- **The card buttons wrap.** Save, TCGplayer, Our store and Full data fit one row in the card
+  column (1100 px and up: 410 px of room, about 404 px of buttons at 13 px type); `.actions`
+  wraps if a wider font ever pushes them over, so "Full data" is never cut off (it was, from
+  1100 px up, until 2026-12-30). "Our store" was "Our TCGplayer store"; it opens poke6s.com.
 
 - **Graded prices must link back.** PriceCharting allows display only if every price links to
   its PriceCharting product page. The Graded tab hides the link only when no price is shown. Its "Ungraded" box is our
