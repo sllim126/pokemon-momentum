@@ -1,0 +1,86 @@
+Pokemon TCG: Prize Pack - Series Ten Card List (numbers as printed; CSV has the corrections and standard or foil)
+Abra MEG 054 ■
+Alakazam MEG 056 ■
+Banette PBL 034 ■
+Bayleef MEG 009 ■
+Beedrill ex CRI 003 ■
+Buneary PFL 083 ■
+Chikorita MEG 008 ■
+Chi-Yu PBL 059 ■
+Cobalion ex CRI 064 ■
+Crobat CRI 012 ■
+Decidueye ex POR 013 ■
+Delphox CRI 031 ■
+Deoxys CRI 032 ■
+Deoxys CRI 033 ■
+Deoxys CRI 034 ■
+Deoxys CRI 035 ■
+Dhelmise PBL 020 ■
+Froakie CRI 020 ■ ■
+Frogadier CRI 021 ■ ■
+Goodra CRI 068 ■
+Gourgeist ex CRI 041 ■
+Kadabra MEG 055 ■
+Kingambit ASC 148 ■
+Lampent PBL 037 ■
+Litwick PBL 036 ■
+Mega Chandelure ex PBL 038 ■
+Mega Charizard X ex PFL 013 ■
+Mega Darkrai ex PBL 048 ■
+Mega Diancie ex PFL 041 ■
+Mega Feraligatr ex ASC 043 ■
+Mega Floette ex CRI 035 ■
+Mega Froslass ex ASC 047 ■
+Mega Greninja ex CRI 022 ■
+Mega Lopunny ex PFL 084 ■
+Mega Meganium ex ASC 010 ■
+Mega Starmie ex POR 021 ■
+Mega Zeraora ex PBL 027 ■
+Meganium MEG 010 ■
+Meowth ex POR 062 ■
+Miraidon PBL 028 ■
+Morpeko ex PBL 055 ■
+Oricorio ex PFL 018 ■
+Poltchageist PBL 005 ■
+Seviper PFL 062 ■
+Shuppet PBL 033 ■
+Sinistcha PBL 006 ■
+Spiritomb PBL 035 ■
+Toxel PFL 067 ■
+Toxtricity PFL 068 ■ ■
+Trevenant CRI 039 ■
+Xerneas CRI 042 ■
+Yveltal MEG 088 ■
+Yveltal ex POR 053 ■
+Air Balloon ASC 181 ■
+Ange Floette CRI 075 ■
+Boss's Orders (Corbeau) ASC 183 ■ ■
+Dark Bell PBL 075 ■
+Dawn PFL 087 ■ ■
+Great Haul Net CRI 078 ■ ■
+Grimsley's Move PFL 090 ■
+Gwynn PBL 078 ■
+Judge POR 076 ■
+Jumbo Ice Cream PFL 091 ■
+Lillie's Determination MEG 119 ■ ■
+Misty's Vitality PBL 080 ■ ■
+Philippe CRI 079 ■
+Poké Pad POR 081 ■ ■
+Premium Power Pro MEG 124 ■
+Prism Tower CRI 080 ■
+Special Red Card CRI 082 ■ ■
+Surfing Beach MEG 129 ■
+Ultra Ball MEG 131 ■
+Bubbly Water Energy CRI 084 ■ ■
+Magnetic Metal Energy CRI 085 ■ ■
+Nitro Fire Energy CRI 086 ■ ■
+Shadowy Darkness Energy PBL 083 ■ ■
+Voltaic Lightning Energy PBL 084 ■ ■
+Basic Grass Energy MEE 001 ■ ■
+Basic Fire Energy MEE 002 ■ ■
+Basic Water Energy MEE 003 ■ ■
+Basic Lightning Energy MEE 004 ■ ■
+Basic Psychic Energy MEE 005 ■ ■
+Basic Fighting Energy MEE 006 ■ ■
+Basic Darkness Energy MEE 007 ■ ■
+Basic Metal Energy MEE 008 ■ ■

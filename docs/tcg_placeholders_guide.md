@@ -42,6 +42,10 @@ Primary editable files:
   - Prize Pack Series 7 source rows
 - `TCG Placeholders/prize_pack_series8.csv` and `prize_pack_series9.csv`
   - Prize Pack Series 8 and 9 source rows (Series 9 from the official PDF, 2026-11-20; foil or standard in Notes)
+- `TCG Placeholders/prize_pack_series10.csv`
+  - Prize Pack Series 10 source rows (from the official list, 2026-12-30; all Mega-era cards; foil or
+    standard in Notes). The list misprints five numbers (Crobat, Decidueye ex, Delphox, the four Deoxys,
+    Dhelmise); the CSV uses the TCGplayer catalog numbers and Notes say what the list printed.
 
 Historical reference:
 
