@@ -45,6 +45,11 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-30 Prize Pack Series 10 added (TCG Placeholders/prize_pack_series10.csv, 85 cards, all
+  Mega era; standard or foil in Notes) from the official list the owner shared. Five misprinted
+  numbers corrected to the catalog (Crobat CRI051, Decidueye ex POR012, Delphox CRI013, Deoxys
+  CRI031-034, Dhelmise PBL039; Notes keep what the list printed). The nightly sync builds it into the
+  Mega checklists and print sheets; the store's Collector Hub offers the CSV. Release date not set yet.
 - 2026-12-30 Desktop card buttons fit the card column: with "Our store" showing, "Full data" was
   cut off at every width from 1100 px (not only 1366). The button is now "Our store" (it opens
   poke6s.com; phone too), the bar wraps as a fallback, and the buttons fit one row at 1100-1920.
