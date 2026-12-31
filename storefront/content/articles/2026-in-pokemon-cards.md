@@ -7,7 +7,7 @@ categories: Market Talk
 tags: Pokémon TCG, Singles, Sealed, Japanese Pokémon Cards, TCG Market Analysis
 cover: year-2026-photo-f7f38c5b8a
 old_path: 
-draft: true
+draft: false
 ---
 
 Short answer: 2026 was a spring boom. Single cards went up more than half by June, then spent the rest of the year coming back down. Sealed product went up too, and didn't come back down. And almost everything released this year is worth less now than in its first weeks. The surprise was old cards: the typical card from the 1999 to 2011 sets went up 70 to 100%, and kept climbing while new cards fell. So no, the market isn't dead.
@@ -115,10 +115,10 @@ What did end is the easy money. In June you could buy a card at 90% of its marke
 
 | | January to December | Highest | Now |
 |---|---|---:|---:|
-| [Umbreon ex](tcgplayer:610516), Prismatic Evolutions | [[spark 939 999 1196 1499 1457 1558 1511 1495 1423 1270 1187 1015]] | $1,602 (June) | $1,012 |
-| [Mew ex](tcgplayer:534919), Paldean Fates | [[spark 484 462 664 823 884 1012 1065 1014 877 864 814 727]] | $1,089 (July) | $743 |
-| [Destined Rivals booster box](tcgplayer:624679) | [[spark 408 556 522 593 632 595 553 460 432 403 379 373]] | $648 (May) | $367 |
-| [Black Bolt ETB](tcgplayer:630686) | [[spark 84 88 101 117 142 156 182 171 171 165 153 158]] | $183 (July) | $162 |
+| [Umbreon ex](tcgplayer:610516), Prismatic Evolutions | [[spark 939 999 1196 1499 1457 1558 1511 1495 1423 1270 1187 1015]] | $1,602 (June) | $1,009 |
+| [Mew ex](tcgplayer:534919), Paldean Fates | [[spark 484 462 664 823 884 1012 1065 1014 877 864 814 727]] | $1,089 (July) | $739 |
+| [Destined Rivals booster box](tcgplayer:624679) | [[spark 408 556 522 593 632 595 553 460 432 403 379 373]] | $648 (May) | $366 |
+| [Black Bolt ETB](tcgplayer:630686) | [[spark 84 88 101 117 142 156 182 171 171 165 153 158]] | $183 (July) | $171 |
 
 *Each line is that product's price in the middle of each month, on its own scale.* The two big singles rose and gave most of it back. The Destined Rivals box did the same after its reprint. The Black Bolt ETB is the sealed story: up nearly double, and it mostly kept it.
 
