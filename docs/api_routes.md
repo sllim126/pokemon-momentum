@@ -1,6 +1,6 @@
 # Site routes
 
-Last reviewed: 2026-12-26
+Last reviewed: 2026-12-31 (Lorcana indexes)
 
 Every route served by `scripts/dashboards/api.py` (FastAPI, port 8001 in the container,
 public at market.poke6s.com), including the route files in `scripts/dashboards/` it registers
@@ -105,7 +105,7 @@ The public routes below are public for Pokemon (3 and 85) only until a game is p
 | `/good_buys`, `/small_dips`, `/set_dips` | Pullbacks, Small Dips, Whole-set Dips | Pullback screeners; rules in `query_support.build_pullback_sql` (Small Dips: `screener_routes.small_dips`, up 15-60% in 90 days, smoothest climb first from the screener snapshot's `move_climb_drawdown_pct`; Whole-set Dips is grouped by set, the set with the most cards first, in `api.pullback_rows`) |
 | `/time_to_buy` | none (its page was deleted 2026-10-31) | Older Time to Buy screener, dropped from the desktop and mobile apps; the route remains for now |
 | `/product_signals` | no page today | Raw nightly signal rows; kept for scripts and checks |
-| `/index-overview-data` | Market Stats, index pages | Everything one market index page needs (`market_indexes.py`). Public; the rebuild option is admin-only |
+| `/index-overview-data` | Market Stats, index pages | Everything one market index page needs (`market_indexes.py`). Public; the rebuild option is admin-only, and so are the graded and Lorcana (`category_id=71`) indexes |
 | `/api/psa/cert/{cert_number}` | card page | PSA cert details. Fresh cached results are public; a new lookup uses our PSA account and is admin-only |
 
 ## Sign-in and saved lists

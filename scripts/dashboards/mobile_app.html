@@ -737,7 +737,7 @@
     <button type="button" data-tab="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>Menu</button>
   </nav>
 
-  <script src="/app-common.js?v=20261226"></script>
+  <script src="/app-common.js?v=20261231"></script>
   <script>
     /*
      * Poke6s Market Watch, new mobile app (preview at /m-next). Plan, stages and the inventory of
@@ -853,7 +853,10 @@
       list: (() => {
         const wanted = params.get("list") || OLD_TABS[params.get("tab")] || params.get("tab");
         if (wanted === "set" && !(Number(params.get("set") || params.get("group_id")) > 0)) return "sets";
-        if (wanted === "index" && !INDEXES[params.get("market") === "JP" ? "JP" : "EN"].includes(params.get("index"))) return "indexes";
+        // A link to one index opens it when it is one of that market's era or market indexes.
+        const market = ["JP", "LOR"].includes(params.get("market")) ? params.get("market") : "EN";
+        const known = [INDEXES, MARKET_INDEXES].some((table) => (table[market] || []).includes(params.get("index")));
+        if (wanted === "index" && !known) return "indexes";
         return LISTS.some((l) => l.key === wanted) ? wanted : "check";
       })(),
       // Research views (step 1.4); link parameters as on desktop: set=, filter=, q=, era=, index=, from=stats.
@@ -901,9 +904,10 @@
     const isLorcana = () => state.market === "LOR";
     const MARKET_NAMES = { EN: "English", JP: "Japanese", LOR: "Lorcana" };
     // Views for one game only, as on desktop: Pokemon's pack deals, budget builders, Pokémon
-    // lookup and Market Stats; Lorcana's Films and Inks (lorcana: true in app_common.js).
+    // lookup and the Market Stats tabs other than Indexes (Lorcana has had its own indexes since
+    // 2026-12-31); Lorcana's Films and Inks (lorcana: true in app_common.js).
     const POKEMON_ONLY_LISTS = new Set(["sealed_deals", "budget", "graded_budget", "species",
-      "indexes", "index", "set_values", "mood", "track_record", "releases"]);
+      "set_values", "mood", "track_record", "releases"]);
     const LORCANA_ONLY_LISTS = new Set(LISTS.filter((l) => l.lorcana).map((l) => l.key));
     const listAvailable = (key) => !(isLorcana() ? POKEMON_ONLY_LISTS.has(key) : LORCANA_ONLY_LISTS.has(key));
     if (state.list !== "check" && !listAvailable(state.list)) state.list = "check";
@@ -1517,9 +1521,9 @@
           .then((payload) => rowObjects(payload).map((raw) => normalizeRow(raw, list))))
         .then((rows) => rows.filter((r) => (r.productKind === "sealed") === (state.kind === "sealed")));
     }
-    // One index's full payload. jp_* indexes are Japanese (category 85).
+    // One index's full payload. jp_* indexes are Japanese (category 85), lorcana* Lorcana (71).
     function fetchIndex(key) {
-      const category = key.startsWith("jp_") ? 85 : 3;
+      const category = key.startsWith("jp_") ? 85 : key.startsWith("lorcana") ? 71 : 3;
       return cached(`index:${key}`, () => getJson(`/index-overview-data?index=${encodeURIComponent(key)}&category_id=${category}`));
     }
     // Every index for this market: markets, eras (newest first) and, for an admin, graded. One that
@@ -1571,7 +1575,9 @@
         const by = { era: (r) => r.era, change30: (r) => -(sum(r).day30_change?.pct ?? -Infinity), start: (r) => -(sum(r).all_time_index_change?.pct ?? -Infinity) }[sort] || ((r) => r.era);
         const matching = state.rows.filter((r) => !text || String(r.payload.index_name).toLowerCase().includes(text));
         // Markets then Eras; markets keep their own order (whole, singles, sealed) for the era sort.
-        return [["markets", "Markets", "every product, each counting equally"], ["eras", "Eras", "the most valuable cards of each era"],
+        // Lorcana: Markets are Chase and Sealed, and its eras are release years.
+        return [["markets", "Markets", isLorcana() ? "every chase card or booster box, each counting equally" : "every product, each counting equally"],
+          ["eras", isLorcana() ? "Years" : "Eras", isLorcana() ? "the most valuable cards of each year's sets" : "the most valuable cards of each era"],
           ["graded", "Graded (admin only)", "PriceCharting graded prices; not public yet"]]
           .flatMap(([group, title, note]) => {
             const rows = matching.filter((r) => r.group === group)
@@ -1579,7 +1585,7 @@
             if (!rows.length) return [];
             return [el("li", { class: "group-head" }, title, el("span", { text: ` · ${note}` })), ...rows.map((r) => {
               const info = sum(r);
-              return infoRow(el("span", { class: "logo-ph", text: r.key.startsWith("jp_") ? "JP" : "EN" }), r.payload.index_name,
+              return infoRow(el("span", { class: "logo-ph", text: r.key.startsWith("jp_") ? "JP" : r.key.startsWith("lorcana") ? "LOR" : "EN" }), r.payload.index_name,
                 `${r.payload.description || ""}${info.as_of ? ` · as of ${fmtDate(info.as_of)}` : ""}`,
                 [el("span", { class: "price", text: level(info.current_level) }), changePill(info.day30_change?.pct, "30d")],
                 () => openIndex(r.key));
@@ -1987,7 +1993,10 @@
       $("upBtn").hidden = !parent;
       $("upBtn").textContent = parent ? `← ${parent === "set_values" ? "Set values" : LISTS.find((l) => l.key === parent).label}` : "";
       $("statsTabs").hidden = !["indexes", "set_values", ...INSIGHT_VIEWS].includes(list.key);
-      document.querySelectorAll("#statsTabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.stats === list.key)));
+      document.querySelectorAll("#statsTabs button").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.stats === list.key));
+        b.hidden = !listAvailable(b.dataset.stats);  // Lorcana: Indexes only
+      });
       // The tab row scrolls sideways on narrow phones: bring the open tab into view.
       if (!$("statsTabs").hidden) {
         const tab = $("statsTabs").querySelector('[aria-pressed="true"]');
@@ -2024,7 +2033,8 @@
       $("filterInput").placeholder = list.view === "indexes" ? "Filter indexes" : list.view === "rankings" ? `Filter ${list.label.toLowerCase()}` : list.view ? "Filter sets by name or era" : list.key === "set" ? "Filter by name or number" : "Filter by name or set";
       const sorts = SORTS[sortKind(list)];
       const keep = sorts.some(([v]) => v === $("sortSelect").value) ? $("sortSelect").value : sorts[0][0];
-      $("sortSelect").replaceChildren(...sorts.map(([v, label]) => el("option", { value: v, text: label })));
+      // Lorcana's indexes go by release year, not era.
+      $("sortSelect").replaceChildren(...sorts.map(([v, label]) => el("option", { value: v, text: isLorcana() ? label.replace(/\bera\b/, "year") : label })));
       $("sortSelect").value = keep;
       $("listCount").textContent = "";
       renderDesc(list, false);
@@ -2129,7 +2139,7 @@
     // Long descriptions show their first sentence, with "More" for the rest. Lists with a
     // plain-words explanation (LISTS plain, owner 2026-12-04) get "In plain words" too: tap to open.
     function renderDesc(list, expanded) {
-      const desc = list.desc;
+      const desc = (isLorcana() && list.lorcanaDesc) || list.desc;  // lorcanaDesc: Market Stats
       const cut = desc.indexOf(". ");
       const plain = [];
       if (list.plain) {

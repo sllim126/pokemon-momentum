@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2026-12-26 (Lorcana images weekly; PriceCharting Lorcana graded prices; Monitoring: copied Pokemon dashboards, the one-time dashboard switch, install.sh leaves shared parts alone; Deploying the market site: own clone, deploy and preview scripts, host scripts from the clones; set logo small copies; PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2026-12-31 (Lorcana indexes nightly; Lorcana images weekly; PriceCharting Lorcana graded prices; Monitoring: copied Pokemon dashboards, the one-time dashboard switch, install.sh leaves shared parts alone; Deploying the market site: own clone, deploy and preview scripts, host scripts from the clones; set logo small copies; PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -12,7 +12,7 @@ crontab changes). Each job is explained further down in this file.
 
 | When | Job | How it runs | Log |
 | --- | --- | --- | --- |
-| Daily 02:00 | Nightly market update: TCGCSV prices, metadata, snapshots, parquet, PriceCharting, indexes for Pokemon English and Japanese, then Lorcana (no indexes yet; PriceCharting's Lorcana file), all written to a copy of the database that is swapped in at the end, so the site stays up (see "Nightly update: copy and swap"); Discord summary | `pokemon-momentum-daily-update.timer` | `logs/daily_update.log` |
+| Daily 02:00 | Nightly market update: TCGCSV prices, metadata, snapshots, parquet, PriceCharting, indexes for Pokemon English and Japanese, then Lorcana (its indexes since 2026-12-31; PriceCharting's Lorcana file), all written to a copy of the database that is swapped in at the end, so the site stays up (see "Nightly update: copy and swap"); Discord summary | `pokemon-momentum-daily-update.timer` | `logs/daily_update.log` |
 | Daily 03:00 | Storefront market prices (`data/storefront/market_reference.json`, read by the new shop's product pages) | cron: `scripts/build_storefront_market_reference.py` | `logs/storefront_market_reference.log` |
 | Daily 03:15 | Store backup: `store.db`, visit counts, outbox and photos into `data/backups/storefront/` (30 days; see "Store backups") | cron: `storefront/tools/backup_store.py backup` | `logs/storefront_backup.log` |
 | Daily 03:30 | Store repricing: every rule-priced product follows the market, never under its floor (cost + 10% profit + fees from the private costs file, or the rules file's `min_price`); stale market prices change nothing; a change over 30% is held for the owner; products priced by hand in the admin are left alone; Discord lists the changes and anything held (see storefront/README.md "Prices") | cron: `scripts/pipeline/run_store_reprice_host.sh` | `logs/store_reprice.log` |
@@ -1326,8 +1326,10 @@ Lorcana (TCGplayer category 71) runs through the same nightly update as Pokemon,
 pass after the Pokemon passes and the store audit (`EXTRA_CATEGORY_IDS`, default `71`, in
 `scripts/pipeline/run_daily_update_host.sh`). A Lorcana failure can't stop or delay Pokemon,
 but it marks the run failed in Discord. Its prices share the `pokemon_prices` table and the
-parquet store (`category-71.parquet` files); its own tables are `lorcana_*`. No index step yet.
-No website pages yet (Phase 1).
+parquet store (`category-71.parquet` files); its own tables are `lorcana_*`. Its index step
+(since 2026-12-31) builds the admin-only Lorcana indexes, about 40 s; by hand:
+`docker-compose exec -T pokemon-momentum python scripts/indicators/build_index_overview_snapshot.py --category-id 71`.
+Website: the admin-only Lorcana mode of both apps (docs/lorcana_market_plan.md).
 
 - switch Lorcana off for a night: run the host script with `EXTRA_CATEGORY_IDS=""`
 - price history: `data/extracted/` holds Lorcana from 2024-02-08 (filled 2026-11-14). The

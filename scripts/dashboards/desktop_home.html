@@ -739,7 +739,7 @@
   </footer>
 
   <script src="/site-shell.js"></script>
-  <script src="/app-common.js?v=20261226"></script>
+  <script src="/app-common.js?v=20261231"></script>
   <script>
   (function () {
     "use strict";
@@ -914,9 +914,10 @@
     const isLorcana = () => state.market === "LOR";
     // Views that only make sense for Pokemon, hidden in Lorcana mode: pack-count deals and the
     // budget builders (Pokemon rarity rules and PriceCharting), the Pokemon-name search and
-    // Market Stats (indexes, mood, track record, releases are built for Pokemon only).
+    // the Market Stats tabs other than Indexes (set values, mood, track record, releases are
+    // built for Pokemon only). Lorcana has had its own indexes since 2026-12-31.
     const POKEMON_ONLY_LISTS = new Set(["sealed_deals", "budget", "graded_budget", "species",
-      "indexes", "index", "set_values", "mood", "track_record", "releases"]);
+      "set_values", "mood", "track_record", "releases"]);
     // Views only Lorcana has (lorcana: true in app_common.js): Research → Films and Inks.
     const LORCANA_ONLY_LISTS = new Set(LISTS.filter((l) => l.lorcana).map((l) => l.key));
     const listAvailable = (key) => !(isLorcana() ? POKEMON_ONLY_LISTS.has(key) : LORCANA_ONLY_LISTS.has(key));
@@ -1422,9 +1423,9 @@
         return rows;
       });
     }
-    // One index's full payload. jp_* indexes are Japanese (category 85).
+    // One index's full payload. jp_* indexes are Japanese (category 85), lorcana* Lorcana (71).
     function fetchIndex(key) {
-      const category = key.startsWith("jp_") ? 85 : 3;
+      const category = key.startsWith("jp_") ? 85 : key.startsWith("lorcana") ? 71 : 3;
       return cached(`index:${key}`, () => getJson(`/index-overview-data?index=${encodeURIComponent(key)}&category_id=${category}`));
     }
     // Every index for this market: markets, eras (newest first) and, for an admin, graded. One that
@@ -1576,7 +1577,8 @@
       const list = currentList();
       const seq = ++listRequestSeq;
       $("listTitle").textContent = list.label;
-      $("listDesc").replaceChildren(fallbackNote ? `${list.desc} ${fallbackNote}` : list.desc, ...plainWords(list));
+      const desc = (isLorcana() && list.lorcanaDesc) || list.desc;  // lorcanaDesc: Market Stats
+      $("listDesc").replaceChildren(fallbackNote ? `${desc} ${fallbackNote}` : desc, ...plainWords(list));
       const days = /^(\d+) days$/.exec(list.changeLabel);
       $("changeHeader").textContent = list.changeHeader || (days ? `${days[1]}-day change` : `Change (${list.changeLabel})`);
       $("targetHeader").hidden = !list.track;
@@ -1601,7 +1603,10 @@
       $("indexChart").hidden = list.key !== "index" && !setChart;
       if (!$("indexChart").hidden) $("indexChart").replaceChildren();
       $("statsTabs").hidden = !["indexes", "set_values", ...INSIGHT_VIEWS].includes(list.key);
-      document.querySelectorAll("#statsTabs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.stats === list.key)));
+      document.querySelectorAll("#statsTabs button").forEach((b) => {
+        b.setAttribute("aria-pressed", String(b.dataset.stats === list.key));
+        b.hidden = !listAvailable(b.dataset.stats);  // Lorcana: Indexes only
+      });
       $("indexTabs").hidden = list.key !== "index";
       document.querySelectorAll("#indexTabs button").forEach((b) => {
         b.setAttribute("aria-pressed", String(b.dataset.indexTab === state.indexTab));
@@ -1692,7 +1697,9 @@
       const options = SORTS[kind];
       const remembered = chosenSort[kind];
       const value = options.some(([v]) => v === remembered) ? remembered : options[0][0];
-      select.replaceChildren(...options.map(([v, label]) => el("option", { value: v, text: `Sort: ${label}` })));
+      // Lorcana's indexes go by release year, not era.
+      const word = (label) => (isLorcana() ? label.replace(/\bera\b/, "year") : label);
+      select.replaceChildren(...options.map(([v, label]) => el("option", { value: v, text: `Sort: ${word(label)}` })));
       select.value = value;
       select.dataset.kind = kind;
     }
@@ -1968,8 +1975,9 @@
       const sortRows = (group) => rows.filter((r) => r.group === group).sort((a, b) =>
         (ALL_ERA_INDEXES.has(b.key) - ALL_ERA_INDEXES.has(a.key))
         || (group === "markets" && ["era", "era_old"].includes($("sortSelect").value) ? a.era - b.era : by(a) - by(b)));
-      const sections = [["markets", "Markets", "Every product priced $2 or more, each counting equally"],
-        ["eras", "Eras", "The most valuable cards of each era, added up"],
+      // Lorcana's Markets are its Chase and Sealed indexes; its eras are release years.
+      const sections = [["markets", "Markets", isLorcana() ? "Every chase card or booster box, each counting equally" : "Every product priced $2 or more, each counting equally"],
+        ["eras", isLorcana() ? "Years" : "Eras", isLorcana() ? "The most valuable cards of each year's sets, added up" : "The most valuable cards of each era, added up"],
         ["graded", "Graded (admin only)", "PriceCharting graded prices, each card counting equally; not public yet"]];
       $("listCount").textContent = state.indexRows.length ? `${rows.length} indexes` : "";
       $("indexesBody").replaceChildren(...sections.flatMap(([group, title, note]) => {
@@ -2143,7 +2151,8 @@
             el("p", { text: "Expensive cards carry more weight, since the index adds up prices. Cards can enter or leave any day as prices move. Sealed products are left out." }),
             el("p", { text: "When more than 10% of the cards change in one day (a reshuffle), the index is recalibrated so the line stays continuous. Between reshuffles, every move comes from card prices." })),
           el("section", {}, el("h3", { text: "Reading it" }),
-            el("p", { text: "2,000 means this group of top cards is worth twice what it was on day one. Compare indexes to see which era is gaining or cooling, not to price any single card." })),
+            el("p", { text: `2,000 means this group of top cards is worth twice what it was on day one. Compare indexes to see which ${isLorcana() ? "year's sets are" : "era is"} gaining or cooling, not to price any single card.` }),
+            ...(isLorcana() && payload.release_markers_enabled ? [el("p", { text: "A year's index starts on the release date of its first set: before that only presale listings have prices." })] : [])),
           unstableSection(payload));
       }
     }
@@ -2154,7 +2163,10 @@
       const rule = payload.market_rule || {};
       const kinds = payload.kinds || [];
       const gradeLabel = { psa10: "PSA 10", grade9: "grade 9" }[payload.grade] || payload.grade;
-      const what = payload.grade ? `card (${gradeLabel} price)` : kinds.length > 1 ? "single and sealed product" : kinds[0] === "sealed" ? "sealed product" : "single";
+      // Lorcana Chase and Sealed are narrowed to some rarities or to booster boxes.
+      const what = payload.grade ? `card (${gradeLabel} price)` : payload.name_suffix ? payload.name_suffix.trim().toLowerCase()
+        : payload.rarities?.length ? `${payload.rarities.join(", ")} card`
+        : kinds.length > 1 ? "single and sealed product" : kinds[0] === "sealed" ? "sealed product" : "single";
       const floor = `$${rule.min_price ?? 2}`;
       if (payload.grade && state.indexTab === "method") return renderGradedMethod(payload, view, what, floor, rule);
       if (state.indexTab === "breadth") {

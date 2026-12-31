@@ -82,7 +82,9 @@ const LIST_DEFS = [
     desc: "The six inks ranked by how broadly their cards are rising. A two-ink card counts under both of its inks and under Dual-ink." },
   { key: "ink", group: "Research", research: true, lorcana: true, kindless: true, hidden: true, label: "Ink", desc: "" },
   { key: "indexes", group: "Research", research: true, kindless: true, label: "Market Stats",
-    desc: "Like a stock index, every index started at 1,000. Markets follow every product, each counting equally; Eras follow the most valuable cards of an era." },
+    desc: "Like a stock index, every index started at 1,000. Markets follow every product, each counting equally; Eras follow the most valuable cards of an era.",
+    // Shown in Lorcana mode instead of desc (Lorcana's eras are release years).
+    lorcanaDesc: "Like a stock index, every index started at 1,000. Markets follow every chase card or booster box, each counting equally; Years follow the most valuable cards of one year's sets." },
   { key: "set_values", group: "Research", research: true, kindless: true, hidden: true, label: "Market Stats",
     desc: "What it costs to buy every card in a set, and how much of that value sits in its top cards." },
   // Market Stats tabs added 2026-11-06 (render into the guide panel; see loadInsight).
@@ -161,7 +163,13 @@ function lorcanaGuide(section, tapWord, phone = false) {
       ["Graded", "PSA, CGC, BGS and SGC prices from PriceCharting, downloaded once a day with their permission (Lorcana since December 26, 2026), each linking back to PriceCharting. PriceCharting's own ungraded price for cheap cards runs well above TCGplayer's, so the ungraded box shows TCGplayer's."],
       ["Stats", "The 30-day average, the low and high for the chart range, and printing details."],
     ]),
-    section("Pokémon only, for now", "Sealed Deals, the budget builders and Market Stats (indexes, market mood, track record, releases) aren't in Lorcana mode. Lorcana indexes and sealed deals are planned."),
+    section("Market Stats: indexes", "Like a stock index, each started at 1,000, so 2,000 means its cards doubled.", [
+      ["Lorcana 100", "The 100 most valuable cards across every set and promo, added up, so the priciest cards carry the most weight."],
+      ["Years (2023 to 2026)", "The same for the sets released in one year, starting on the release date of that year's first set."],
+      ["Lorcana Chase", "Every Enchanted, Iconic and Epic card priced $2 or more, each counting equally: a $40 Epic moves it as much as a $1,300 Enchanted."],
+      ["Lorcana Sealed", "Every set's booster box, each counting equally, so a new box joins without making the line jump."],
+    ]),
+    section("Pokémon only, for now", "Sealed Deals, the budget builders and the other Market Stats tabs (set values, market mood, track record, releases) aren't in Lorcana mode. Lorcana sealed deals are planned."),
     section("About these prices", "The market price is not a Near Mint price: it follows whichever condition sells most. Use it as one guide among several: check recent sold listings and the card itself before you buy or sell."),
     el("p", { class: "fine", text: "Disney Lorcana names, characters and card art belong to Disney and Ravensburger. Poke6s Market Watch is independent and not published, endorsed or approved by them. Market data for research only, not financial advice." }),
   ];
@@ -222,19 +230,24 @@ const SET_FILTER_LABELS = {
   ball_pattern: "Ball Pattern", energy_symbol_pattern: "Energy Symbol Pattern",
 };
 const SPECIES_SUGGESTIONS = ["Charizard", "Pikachu", "Umbreon", "Gengar", "Mew", "Rayquaza", "Lugia", "Eevee"];
-// The Top 151 indexes span every era, so they're listed first in Market Stats → Eras. (Until
-// 2026-12-03 they were tagged "Overall market"; the Markets group's Whole Market is that now.)
-const ALL_ERA_INDEXES = new Set(["pokemon100", "jp_pokemon100"]);
-// Era indexes per market (index_config), newest era first.
+// The Top 151 indexes (and Lorcana 100) span every era, so they're listed first in Market
+// Stats → Eras. (Until 2026-12-03 they were tagged "Overall market"; the Markets group's Whole
+// Market is that now.)
+const ALL_ERA_INDEXES = new Set(["pokemon100", "jp_pokemon100", "lorcana100"]);
+// Era indexes per market (index_config), newest era first. Lorcana (LOR, admin-only) has no
+// eras: one index per release year, listed under "Years".
 const INDEXES = {
   EN: ["mega100", "sv100", "swsh100", "sm100", "xy100", "bw100", "dp100", "ex100", "ecard100", "neo100", "wotc100", "pokemon100"],
   JP: ["jp_sv100", "jp_pokemon100"],
+  LOR: ["lorcana_2026", "lorcana_2025", "lorcana_2024", "lorcana_2023", "lorcana100"],
 };
 // Market indexes (index_config.MARKET_INDEX_DEFINITIONS): every product priced $2+, equal-
 // weighted. Market Stats → Indexes lists them in their own "Markets" group, above the eras.
 const MARKET_INDEXES = {
   EN: ["market_all", "market_singles", "market_sealed"],
   JP: ["jp_market_all", "jp_market_singles", "jp_market_sealed"],
+  // Lorcana: every chase card (Enchanted, Iconic, Epic) and every set's booster box.
+  LOR: ["lorcana_chase", "lorcana_sealed"],
 };
 // Graded market indexes (PriceCharting graded prices, equal-weighted): admin-only until the
 // owner publishes them. The server answers 404 to anyone else; each app lists them only once

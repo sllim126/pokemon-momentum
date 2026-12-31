@@ -10,6 +10,8 @@ docs/index_overview_maintenance.md. Three kinds, built by _build_index_overview_
   parquet history with the night's odd-sale overrides (cleaned prices);
 - graded indexes (graded_psa10, ...): the same method over PriceCharting's graded prices
   (pricecharting_prices), admin only for now.
+Lorcana's indexes (category 71, admin-only) are era-style (Lorcana 100, one per release year)
+and market-style (Chase, Sealed: narrowed by rarity or product name).
 
 The nightly job (scripts/indicators/build_index_overview_snapshot.py) builds every index and
 saves a JSON snapshot per index; the route answers from a 15-minute memory cache, then the
@@ -45,6 +47,11 @@ router = APIRouter()
 
 # pricecharting_prices columns that hold a graded price (the graded indexes pick one).
 PRICECHARTING_GRADE_COLUMNS = frozenset(_PRICECHARTING_PRICE_COLUMNS.values()) - {"ungraded"}
+
+
+# Markets with indexes: English (3), Japanese (85) and Lorcana (71, admin-only: the api.py gate
+# answers 404 to anyone else asking for category 71).
+INDEX_CATEGORY_IDS = frozenset(int(d.get("category_id") or 3) for d in INDEX_DEFINITIONS.values())
 
 
 INDEX_OVERVIEW_CACHE_TTL_SECONDS = 15 * 60
@@ -194,8 +201,9 @@ def _resolve_index_group_ids(index_key: str, category_id: int) -> list[int]:
 
     Resolution priority is intentional:
     1) explicit `group_ids` (exact historical boundaries, no ambiguity),
-    2) `all_active_groups` (the global Pokemon Top 151 indexes, every set with prices),
-    3) `generation` bucket from build_generation_case (modern eras).
+    2) `all_active_groups` (the global Top 151 and Lorcana 100 indexes, every set with prices),
+    3) `release_year` (Lorcana: the main sets released that year),
+    4) `generation` bucket from build_generation_case (modern eras).
     """
     definition = INDEX_DEFINITIONS.get(index_key)
     if definition is None:
@@ -210,6 +218,21 @@ def _resolve_index_group_ids(index_key: str, category_id: int) -> list[int]:
         SELECT DISTINCT CAST(groupId AS BIGINT) AS groupId
         FROM {price_source}
         WHERE categoryId = {int(category_id)}
+        ORDER BY groupId
+        """
+        cols, rows = q(sql)
+        return [int(row[0]) for row in rows]
+
+    release_year = definition.get("release_year")
+    if release_year:
+        # Lorcana's year indexes: main sets (abbreviation a set number, so no promo groups or
+        # Illumineer's Quest) released that year, with prices.
+        sql = f"""
+        SELECT DISTINCT CAST(g.groupId AS BIGINT) AS groupId
+        FROM {groups_from(category_id)} g
+        WHERE year(CAST(g.publishedOn AS DATE)) = {int(release_year)}
+          AND regexp_full_match(trim(CAST(g.abbreviation AS VARCHAR)), '[0-9]+')
+          AND g.groupId IN (SELECT DISTINCT groupId FROM {prices_from(category_id)} WHERE categoryId = {int(category_id)})
         ORDER BY groupId
         """
         cols, rows = q(sql)
@@ -445,9 +468,19 @@ def _build_market_index_payload(category_id: int, index_key: str, definition: di
     as in market mood, since TCGplayer prices often sit still for days). holdings are the 100
     most valuable products in the index on the latest day, for the "Most valuable" tab;
     there are no reshuffles or set lists, since every product is in.
+    A definition's "rarities" or "name_suffix" (the Lorcana Chase and Sealed indexes) narrows
+    "every product" to those cards or products, in the index and in its holdings alike.
     """
     kinds = [str(kind) for kind in definition.get("kinds") or ["card"]]
     kinds_sql = ", ".join("'" + kind.replace("'", "''") + "'" for kind in kinds)
+    narrow = ""  # extra conditions on the metadata row `m`
+    rarities = [str(r) for r in definition.get("rarities") or []]
+    if rarities:
+        narrow += " AND lower(trim(COALESCE(m.rarity, ''))) IN (" + ", ".join(
+            "'" + r.strip().lower().replace("'", "''") + "'" for r in rarities) + ")"
+    name_suffix = str(definition.get("name_suffix") or "")
+    if name_suffix:
+        narrow += " AND lower(trim(COALESCE(m.productName, ''))) LIKE '%" + name_suffix.strip().lower().replace("'", "''") + "'"
     price_source = prices_from(category_id)
     metadata_cte = build_metadata_cte(category_id, include_classification=True, cte_name="metadata")
     overrides = category_config(category_id).odd_sale_overrides_table
@@ -466,7 +499,7 @@ def _build_market_index_payload(category_id: int, index_key: str, definition: di
     WITH
     {metadata_cte},
     kinds AS (
-      SELECT DISTINCT productId FROM metadata WHERE lower(COALESCE(productKind, '')) IN ({kinds_sql})
+      SELECT DISTINCT productId FROM metadata m WHERE lower(COALESCE(m.productKind, '')) IN ({kinds_sql}){narrow}
     ),
     p AS (
       SELECT p.productId, COALESCE(p.subTypeName, '') AS subTypeName, p.date, {clean_price} AS price
@@ -515,7 +548,7 @@ def _build_market_index_payload(category_id: int, index_key: str, definition: di
       JOIN metadata m ON m.productId = p.productId AND m.groupId = p.groupId
       WHERE p.categoryId = {int(category_id)} AND p.date = DATE '{latest_date}'
         AND p.marketPrice >= {floor}
-        AND lower(COALESCE(m.productKind, '')) IN ({kinds_sql})
+        AND lower(COALESCE(m.productKind, '')) IN ({kinds_sql}){narrow}
     )
     SELECT r.rn AS rank, r.productId, r.subTypeName, r.groupId, r.marketPrice,
       COALESCE(NULLIF(trim(m.groupName), ''), 'Group ' || CAST(r.groupId AS VARCHAR)) AS groupName,
@@ -541,6 +574,8 @@ def _build_market_index_payload(category_id: int, index_key: str, definition: di
         "group": "markets",
         "method": "equal_weight",
         "kinds": kinds,
+        "rarities": rarities,
+        "name_suffix": name_suffix,
         "market_rule": {
             "min_price": MARKET_INDEX_MIN_PRICE,
             "max_gap_days": MARKET_INDEX_MAX_GAP_DAYS,
@@ -588,6 +623,15 @@ def _build_index_overview_payload(category_id: int = 3, index_key: str = "sv100"
     base_level = float(definition.get("base_level") or 1000.0)
     price_source = prices_from(category_id)
     metadata_cte = build_metadata_cte(category_id, include_classification=True, cte_name="metadata")
+    # A Lorcana year index starts on its first set's release date. Before that only presale
+    # listings have prices: Lorcana 2025's first day held 4 cards worth $22 in all, and each
+    # card priced after it raised the total, so the line climbed about 3x before Archazia's
+    # Island was even out.
+    start_filter = ""
+    if definition.get("release_year"):
+        start_rows = q(f"SELECT MIN(CAST(publishedOn AS DATE)) FROM {groups_from(category_id)} WHERE groupId IN ({group_ids_sql})")[1]
+        if start_rows and start_rows[0][0]:
+            start_filter = f"AND p.date >= DATE '{start_rows[0][0]}'"
 
     # Step 1: Build daily ranked constituents for the selected set universe.
     # We intentionally rank by raw marketPrice DESC per date to match the
@@ -612,6 +656,7 @@ def _build_index_overview_payload(category_id: int = 3, index_key: str = "sv100"
         AND p.marketPrice IS NOT NULL
         AND p.marketPrice > 0
         AND lower(COALESCE(m.productKind, '')) = 'card'
+        {start_filter}
         AND NOT EXISTS (
           SELECT 1 FROM unstable u
           WHERE u.productId = p.productId AND u.subTypeName = COALESCE(p.subTypeName, '')
@@ -986,8 +1031,8 @@ def index_overview_data(
     if refresh:
         require_admin_user(authorization=authorization, tracking_token=tracking_token)
     requested_category = int(category_id)
-    if requested_category not in (3, 85):
-        raise HTTPException(status_code=400, detail="Index overview is only configured for category_id in {3, 85}.")
+    if requested_category not in INDEX_CATEGORY_IDS:
+        raise HTTPException(status_code=400, detail=f"Index overview is only configured for category_id in {sorted(INDEX_CATEGORY_IDS)}.")
     index_key = str(index or "sv100").strip().lower()
     if index_key not in INDEX_DEFINITIONS:
         raise HTTPException(status_code=404, detail=f"Unknown index key: {index_key}")

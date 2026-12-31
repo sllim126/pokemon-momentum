@@ -2,6 +2,7 @@
 
 Three groups (see "group" below): the era indexes (top N cards by price), the market indexes
 (MARKET_INDEX_DEFINITIONS) and the admin-only graded indexes (GRADED_INDEX_DEFINITIONS).
+Lorcana's (LORCANA_INDEX_DEFINITIONS, admin-only) use the first two methods.
 """
 
 SV100_GROUP_IDS = [
@@ -12,6 +13,7 @@ SV100_GROUP_IDS = [
 # Contract:
 # - group_ids: exact set universe for intentionally narrow historical indexes.
 # - generation: category-specific era bucket resolved from set metadata.
+# - release_year: (Lorcana) the main sets released that year; see LORCANA_INDEX_DEFINITIONS.
 # - exclude_group_ids: preconstructed, reprint, or catch-all buckets outside the
 #   expansion-card scope of generation indexes.
 # - all_active_groups: global market index across every group with price data.
@@ -196,8 +198,62 @@ GRADED_INDEX_DEFINITIONS = {
 INDEX_DEFINITIONS.update(GRADED_INDEX_DEFINITIONS)
 
 
+# Lorcana indexes (docs/lorcana_market_plan.md, Phase 2; built 2026-12-31). Admin-only like the
+# rest of Lorcana ("internal"; the category-71 gate in api.py also hides them). Lorcana has no
+# eras, so the top-N indexes go by the year a main set came out ("release_year": the groups whose
+# publishedOn falls in that year and whose abbreviation is a set number, which leaves out the
+# promo groups and Illumineer's Quest). Lorcana 100 covers every group. Its top 100 are mostly
+# Enchanted and Iconic cards, so Chase counts every chase card equally instead (owner,
+# 2026-12-31), and Sealed counts each set's booster box equally: added-up box prices would be
+# Fabled's box (about $800) plus noise, and each new box would make the line jump.
+# - rarities: for an equal-weighted index, only cards of these TCGplayer rarities.
+# - name_suffix: for an equal-weighted index, only products whose name ends this way
+#   ("... Booster Box", which leaves out "... Booster Box Case").
+LORCANA_CATEGORY_ID = 71
+
+
+def _lorcana_year_index(year: int) -> dict:
+    return {
+        "index_name": f"Lorcana {year} Sets",
+        "description": f"Top 100 cards by market price from the sets released in {year}",
+        "base_level": 1000.0,
+        "release_year": year,
+        "release_markers_enabled": True,
+        "internal": True,
+        "category_id": LORCANA_CATEGORY_ID,
+    }
+
+
+LORCANA_INDEX_DEFINITIONS = {
+    "lorcana100": {
+        "index_name": "Lorcana 100",
+        "description": "Top 100 cards by market price (every Lorcana set and promo)",
+        "base_level": 1000.0,
+        "all_active_groups": True,
+        "constituent_limit": 100,
+        "release_markers_enabled": False,
+        "internal": True,
+        "category_id": LORCANA_CATEGORY_ID,
+    },
+    **{f"lorcana_{year}": _lorcana_year_index(year) for year in (2023, 2024, 2025, 2026)},
+    "lorcana_chase": {
+        **_market_index("Lorcana Chase", ["card"], "", LORCANA_CATEGORY_ID),
+        "description": "Every Enchanted, Iconic and Epic card priced $2 or more, each counting equally",
+        "rarities": ["Enchanted", "Iconic", "Epic"],  # lorcana_rarity.LORCANA_RARITY_TIERS["chase"]
+        "internal": True,
+    },
+    "lorcana_sealed": {
+        **_market_index("Lorcana Sealed", ["sealed"], "", LORCANA_CATEGORY_ID),
+        "description": "Every set's booster box, each counting equally",
+        "name_suffix": " Booster Box",
+        "internal": True,
+    },
+}
+INDEX_DEFINITIONS.update(LORCANA_INDEX_DEFINITIONS)
+
+
 def index_keys_for_category(category_id: int) -> list[str]:
-    """Every index key of one market (category 3 = English, 85 = Japanese), eras then markets."""
+    """Every index key of one market (3 = English, 85 = Japanese, 71 = Lorcana), eras then markets."""
     requested = int(category_id)
     return [
         key

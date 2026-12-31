@@ -1,6 +1,6 @@
 # Lorcana Market Plan (working name "Lorcana6s")
 
-Last reviewed: 2026-12-26 (PriceCharting Lorcana graded prices collected and on the card page; weekly Lorcast images)
+Last reviewed: 2026-12-31 (Lorcana indexes built; PriceCharting Lorcana graded prices collected and on the card page; weekly Lorcast images)
 
 A Disney Lorcana version of the Pokemon market research site: prices, movers, set and card
 history, indexes and saved lists. **Research only.** No store, listings, buying or
@@ -112,7 +112,7 @@ checklist like `data/sealed_pack_checklist.csv`:
    productId for every one of them, so no matching by set and number was needed. TCGplayer
    lists about 3,800 Lorcana cards; the rest use TCGplayer's image.
 4. Nightly: Lorcana is a last pass of the nightly update (`EXTRA_CATEGORY_IDS`), with the index
-   step skipped (`INDEX_CATEGORY_IDS`). The collect-only job no longer fetches 71. Tested on a
+   step skipped (`INDEX_CATEGORY_IDS`) until its indexes were built on 2026-12-31. The collect-only job no longer fetches 71. Tested on a
    copy of the database: the first run loaded 1,007 days (3.8 million rows) in 4.5 minutes,
    all snapshots built, and Pokemon's rows were unchanged.
 5. Rarity tiers: `scripts/common/lorcana_rarity.py` (Python and SQL). Nothing in the pipeline
@@ -140,7 +140,8 @@ Pages built 2026-11-14 (owner chose an admin-only switch over a separate page): 
 app has a third market button, "Lorcana", for a signed-in admin. It reuses Discover (all the
 mover and dip lists), Research → Sets, the card page (chart, 6-Month Hold, Targets, Stats) and
 the saved lists, with our Lorcast images. Left out for Lorcana: Sealed Deals, budget builders,
-the Pokemon search and Market Stats (the Graded tab too until 2026-12-26). Details: `docs/desktop_app.md`, "Rules
+the Pokemon search and Market Stats (the Graded tab too until 2026-12-26; Market Stats → Indexes
+since 2026-12-31). Details: `docs/desktop_app.md`, "Rules
 worth knowing".
 
 Finished 2026-12-14 (owner's choices that day): Research → Films and Inks, ranked like Sets
@@ -161,7 +162,12 @@ admin-only (`scripts/dashboards/lorcana_routes.py`).
   disclaimer.
 
 **Phase 2: indexes and sealed.**
-- Lorcana 100, Chase and Sealed indexes.
+- Lorcana 100, Chase and Sealed indexes: built 2026-12-31 (admin-only, Research → Market Stats in
+  Lorcana mode on both apps). Lorcana 100 and one index per release year (2023 to 2026, main sets
+  only, starting on the year's first release date) use the Pokemon era method; Chase (every
+  Enchanted, Iconic and Epic card, owner's choice) and Sealed (each set's booster box) are
+  equal-weighted like the Pokemon market indexes. Details and the first readings:
+  `docs/index_overview_maintenance.md`, "Lorcana indexes".
 - Sealed Deals (price-per-pack research only, no buy links) once the pack counts are checked.
 
 **Phase 3: going public (owner decision).**

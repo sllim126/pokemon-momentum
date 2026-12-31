@@ -86,11 +86,11 @@ class DailyUpdateIndexStepTests(unittest.TestCase):
         )
         return [name for name, _ in run_daily_update.build_steps(args)]
 
-    def test_lorcana_skips_the_index_step_until_it_has_indexes(self):
+    def test_lorcana_builds_its_indexes_after_the_parquet_export(self):
+        # Lorcana has had indexes since 2026-12-31; they read the parquet history, so they go last.
         names = self.steps(71)
-        self.assertFalse(any("index overview" in n for n in names))
         self.assertIn("Build Lorcana product signal snapshot", names)
-        self.assertIn("Export parquet partitions", names)
+        self.assertEqual(names[-2:], ["Export parquet partitions", "Build Lorcana index overview snapshots"])
 
     def test_pokemon_keeps_the_index_step(self):
         self.assertTrue(any("index overview" in n for n in self.steps(3)))
