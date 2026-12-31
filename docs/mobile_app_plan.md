@@ -1,6 +1,6 @@
 # New mobile app: plan
 
-Last reviewed: 2026-12-26 (Lorcana graded prices on the card screen)
+Last reviewed: 2026-12-31 (Lorcana indexes in Market Stats; Lorcana graded prices on the card screen)
 
 The owner asked on 2026-10-21 for a full rebuild of the phone site: same features as today,
 in the desktop app's look, and a layout that fills any screen from a phone in portrait to a
@@ -57,7 +57,10 @@ phone the site is a quick "is this a good deal?" tool at a card table, not a res
   Ink menus, a set gets the Lorcana rarity menu, cards use our Lorcast images, the card screen
   has no store link, and the footer names Disney and Ravensburger and credits PriceCharting.
   Graded prices show as for Pokemon (since 2026-12-26), from the admin-only
-  `/lorcana/graded_prices`. Search and
+  `/lorcana/graded_prices`. Market Stats shows only Indexes (since 2026-12-31): Lorcana's
+  Chase, Sealed, Lorcana 100 and year indexes, as on desktop, with a "LOR" badge; a
+  `?market=LOR&list=index&index=<key>` link opens one (era and market indexes of the link's
+  market). Search and
   the Deal Checker work as for Pokemon (owner, 2026-12-14). Lorcana mode is purple, as on desktop
   (`:root[data-game="lorcana"]`; see `docs/desktop_app.md`).
 

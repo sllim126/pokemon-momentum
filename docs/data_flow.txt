@@ -1,7 +1,7 @@
 Pokemon Momentum Data Flow
 ==========================
 
-Last reviewed: 2026-12-26 (PriceCharting Lorcana graded prices; set logo small copies; api.py split: snapshot_history in market_data_routes.py; PriceCharting Chinese cards table; market indexes in the index snapshots; odd sales taken out of the signals before the snapshots; missing product pictures: own files and stand-ins; nightly update writes a copy and swaps it in; /store_link reads the store database; Lorcana pass in the nightly update; collect-only job without Lorcana; pipeline steps checked 2026-11-06)
+Last reviewed: 2026-12-31 (Lorcana indexes in the nightly Lorcana pass; PriceCharting Lorcana graded prices; set logo small copies; api.py split: snapshot_history in market_data_routes.py; PriceCharting Chinese cards table; market indexes in the index snapshots; odd sales taken out of the signals before the snapshots; missing product pictures: own files and stand-ins; nightly update writes a copy and swaps it in; /store_link reads the store database; Lorcana pass in the nightly update; collect-only job without Lorcana; pipeline steps checked 2026-11-06)
 
 Recent Data/Serving Changes (March 2026)
 ----------------------------------------
@@ -768,8 +768,9 @@ Lorcana (category 71, since 2026-11-14; docs/lorcana_market_plan.md):
 - the nightly update runs the same steps for 71 after the Pokemon passes and the store audit
   (`EXTRA_CATEGORY_IDS` in run_daily_update_host.sh): per-set TCGCSV download, load into
   `pokemon_prices` (categoryId 71), `lorcana_groups` / `lorcana_products`, the `lorcana_*`
-  snapshots, and `data/parquet/date=*/category-71.parquet`. No index step
-  (`INDEX_CATEGORY_IDS` in run_daily_update.py) until Lorcana has indexes
+  snapshots, and `data/parquet/date=*/category-71.parquet`, then (since 2026-12-31) the index
+  step: `data/extracted/lorcana_<key>_index_overview_snapshot.json` for Lorcana 100, the release
+  years, Chase and Sealed (`INDEX_CATEGORY_IDS` in run_daily_update.py; admin-only)
 - after the product refresh (which keeps Lorcana's fetched product lists whole in
   `data/extracted/lorcana_products_raw/`),
   [build_lorcana_card_attributes.py](/opt/pokemon-momentum/scripts/indicators/build_lorcana_card_attributes.py)

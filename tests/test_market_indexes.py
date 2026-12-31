@@ -2,7 +2,8 @@
 
 market_indexes._build_market_index_payload (TCGplayer prices) and market_indexes._build_graded_index_payload
 (PriceCharting graded prices) run against a few made-up products in an in-memory DuckDB, so
-each rule can be checked with numbers worked out by hand. Also: graded indexes are admin-only,
+each rule can be checked with numbers worked out by hand, including Lorcana's Chase, Sealed and
+year indexes. Also: graded and Lorcana indexes are admin-only,
 and an index page's own ?tab= link isn't forwarded as an old dashboard link.
 """
 
@@ -121,6 +122,72 @@ class MarketIndexTests(unittest.TestCase):
         self.assertTrue(all(k.startswith("jp_") for k in japanese))  # the apps pick category 85 by the prefix
 
 
+class LorcanaIndexTests(MarketIndexTests):
+    """Lorcana's indexes (index_config.LORCANA_INDEX_DEFINITIONS, category 71): Chase and Sealed
+    narrow the equal-weighted method by rarity or product name, and a year index takes the main
+    sets released that year and starts on the first one's release date."""
+
+    def setUp(self):
+        super().setUp()
+        self.con.execute("CREATE TABLE groups_t (groupId BIGINT, name VARCHAR, abbreviation VARCHAR, publishedOn VARCHAR)")
+        patcher = mock.patch.object(market_indexes, "groups_from", lambda _category: "groups_t")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def add_lorcana(self, product_id, prices, kind="card", rarity="", name=None, group_id=1, start=0):
+        """One Lorcana product (category 71) with a price per day from day(start)."""
+        self.con.execute(
+            "INSERT INTO meta_t VALUES (?, ?, ?, 'Set', '', ?, '', ?)",
+            [product_id, group_id, name or f"Product {product_id}", rarity, kind],
+        )
+        for n, price in enumerate(prices):
+            self.con.execute("INSERT INTO prices_t VALUES (71, ?, ?, 'Normal', ?, ?)", [group_id, product_id, day(start + n), price])
+
+    def build71(self, key):
+        return market_indexes._build_index_overview_payload(71, key)
+
+    def test_chase_counts_only_enchanted_iconic_and_epic(self):
+        self.add_lorcana(1, [100, 150], rarity="Enchanted")
+        self.add_lorcana(2, [10, 10], rarity="Epic")
+        self.add_lorcana(3, [10, 40], rarity="Legendary")  # not a chase card: its 4x is ignored
+        payload = self.build71("lorcana_chase")
+        self.assertEqual(self.levels(payload), [1000.0, 1250.0])
+        self.assertEqual(sorted(h["productId"] for h in payload["holdings"]), [1, 2])
+        self.assertEqual(payload["rarities"], ["Enchanted", "Iconic", "Epic"])
+
+    def test_sealed_counts_each_booster_box_but_not_cases(self):
+        self.add_lorcana(1, [100, 120], kind="sealed", name="Disney Lorcana: Fabled Booster Box")
+        self.add_lorcana(2, [500, 2000], kind="sealed", name="Disney Lorcana: Fabled Booster Box Case")
+        self.add_lorcana(3, [40, 80], kind="sealed", name="Disney Lorcana: Fabled Gift Box - Elsa")
+        payload = self.build71("lorcana_sealed")
+        self.assertEqual(self.levels(payload), [1000.0, 1200.0])
+        self.assertEqual([h["productId"] for h in payload["holdings"]], [1])
+
+    def test_year_index_takes_that_years_main_sets_from_release(self):
+        self.con.execute("""INSERT INTO groups_t VALUES
+            (1, 'Set Seven', '7', '2025-03-07T00:00:00'),
+            (2, 'Promo Cards', 'DLPC', '2025-01-01T00:00:00'),
+            (3, 'Set Six', '6', '2024-11-15T00:00:00')""")
+        release = (date(2025, 3, 7) - D0).days  # day number of 2025-03-07
+        # Set Seven: presale prices from two days before release; only release day on counts.
+        self.add_lorcana(1, [1, 5, 50, 100], group_id=1, start=release - 2)
+        self.add_lorcana(2, [999] * 4, group_id=2, start=release - 2)  # promo group: not a main set
+        self.add_lorcana(3, [999] * 4, group_id=3, start=release - 2)  # released in 2024
+        payload = self.build71("lorcana_2025")
+        self.assertEqual([s["name"] for s in payload["included_sets"]], ["Set Seven"])
+        self.assertEqual(payload["series"][0]["date"], "2025-03-07")
+        self.assertEqual(self.levels(payload), [1000.0, 2000.0])
+
+    def test_lorcana_indexes_are_admin_only_category_71(self):
+        keys = market_indexes.index_overview_keys_for_category(71)
+        self.assertEqual(keys, ["lorcana100", "lorcana_2023", "lorcana_2024", "lorcana_2025", "lorcana_2026",
+                                "lorcana_chase", "lorcana_sealed"])
+        for key in keys:
+            self.assertTrue(INDEX_DEFINITIONS[key].get("internal"), key)
+            self.assertTrue(key.startswith("lorcana"), key)  # the apps pick category 71 by the prefix
+        self.assertIn(71, market_indexes.INDEX_CATEGORY_IDS)
+
+
 class GradedIndexTests(unittest.TestCase):
     """Graded market indexes (market_indexes._build_graded_index_payload) over a made-up PriceCharting table."""
 
@@ -194,6 +261,14 @@ class GradedIndexAccessTests(unittest.TestCase):
                 mock.patch.object(market_indexes, "_index_overview_payload_cached", return_value=payload):
             response = market_indexes.index_overview_data(self.request(), category_id=3, index="graded_psa10")
         self.assertEqual(response.headers["cache-control"], "private, no-store")
+
+    def test_lorcana_index_not_admin_gets_404(self):
+        from fastapi import HTTPException
+
+        with mock.patch.object(market_indexes, "_is_admin_request", return_value=False):
+            with self.assertRaises(HTTPException) as caught:
+                market_indexes.index_overview_data(self.request(), category_id=71, index="lorcana100")
+        self.assertEqual(caught.exception.status_code, 404)
 
     def test_public_indexes_need_no_sign_in(self):
         with mock.patch.object(market_indexes, "_is_admin_request", side_effect=AssertionError("not checked")), \

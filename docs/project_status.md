@@ -1,6 +1,6 @@
 # Pokemon Momentum Project Status
 
-Last reviewed: 2026-12-14
+Last reviewed: 2026-12-31 (Lorcana indexes)
 
 This is the concise map of what exists, what is operational, and what was in progress
 when development paused. Detailed implementation and operating instructions remain in
@@ -57,7 +57,8 @@ schedule opens `docs/operator_runbook.txt`. Start with `AGENTS.md` and `docs/tod
   (collect only, since 2026-10-12; no site yet) in `data/tcgcsv_archive/`
 - Lorcana research site (`docs/lorcana_market_plan.md`, internal first, research only):
   Phase 0 data foundation and Phase 1 admin-only desktop mode built 2026-11-14/15 (nightly
-  Lorcana pass, history from 2024-02-08, card attributes and 3,369 Lorcast images)
+  Lorcana pass, history from 2024-02-08, card attributes and 3,369 Lorcast images); Phase 2's
+  indexes (Lorcana 100, release years, Chase, Sealed) built 2026-12-31, admin-only
 - Storage: DuckDB working database, partitioned Parquet history, and generated snapshots
 - Frontend: static HTML/CSS/JavaScript pages served by FastAPI; a new single-page desktop
   app (`/` on desktop, `docs/desktop_app.md`) covers Buy, Discover, Research, Track and Learn;

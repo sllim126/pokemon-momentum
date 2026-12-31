@@ -1,6 +1,6 @@
 # Index Overview Maintenance Guide
 
-Last reviewed: 2026-12-12
+Last reviewed: 2026-12-31 (Lorcana indexes)
 
 This document explains how the market indexes are built and shown, and how to add one.
 
@@ -9,7 +9,7 @@ This document explains how the market indexes are built and shown, and how to ad
 The indexes are shown in both apps under Research → Market Stats → Indexes (desktop:
 `desktop_home.html`, phone: `mobile_app.html`). Both read one data route:
 
-- `/index-overview-data?index=<key>&category_id=<3|85>`
+- `/index-overview-data?index=<key>&category_id=<3|85|71>` (71 = Lorcana, admin-only)
 
 The desktop app shows the level chart with set-release markers, the top cards, included
 sets, reshuffles and a method summary; the phone shows the same in its own layout. The
@@ -34,6 +34,7 @@ rebuild the snapshots by hand:
 ```bash
 docker-compose exec -T pokemon-momentum python scripts/indicators/build_index_overview_snapshot.py --category-id 3
 docker-compose exec -T pokemon-momentum python scripts/indicators/build_index_overview_snapshot.py --category-id 85
+docker-compose exec -T pokemon-momentum python scripts/indicators/build_index_overview_snapshot.py --category-id 71
 ```
 
 The API also keeps each payload in memory for a while; restart the app to pick up new
@@ -180,3 +181,35 @@ Titles, counts, methodology text and data come from the API.
 
 - Holdings are capped to each index definition's constituent limit; the all-English Pokemon index uses 151 while era-specific indexes generally use 100.
 - Card title dedupe handles number formatting differences like `48/108` vs `048/108`.
+
+## Lorcana indexes (admin-only, since 2026-12-31)
+
+`LORCANA_INDEX_DEFINITIONS` in `index_config.py` (category 71, all `internal: True`; the
+`INTERNAL_CATEGORY_IDS` gate in `api.py` also answers 404 to anyone else asking for category
+71). The nightly Lorcana pass builds them (`INDEX_CATEGORY_IDS` in `run_daily_update.py`), in
+about 40 s. Both apps list them in Lorcana mode, where Market Stats shows only its Indexes tab;
+the key prefix `lorcana` tells the apps to ask for category 71.
+
+- **Years** (the era group, headed "Years" in Lorcana mode): `lorcana100` (top 100 cards across
+  every set and promo) and `lorcana_2023` to `lorcana_2026` (`release_year`: the main sets,
+  abbreviation a set number, whose `publishedOn` falls in that year; promo groups and
+  Illumineer's Quest are left out). The same top-N method as the Pokemon eras, flip-flop rule
+  included. A year index starts on its first set's release date: before that only presale
+  listings have prices, and Lorcana 2025 climbed from 1,000 to about 3,000 on presale alone
+  (first day: 4 cards, $22 in all). Into the Inkdark (set 15) is dated 2027 and joins a
+  `lorcana_2027` index once one is added (config, `INDEXES.LOR` in `app_common.js`, the test).
+- **Markets**: `lorcana_chase`, every Enchanted, Iconic and Epic card priced $2+, equal-weighted
+  (`rarities`; owner, 2026-12-31: a top-100 chase index would repeat Lorcana 100, whose top 100
+  were 79 Enchanted or Iconic), and `lorcana_sealed`, each set's booster box equal-weighted
+  (`name_suffix: " Booster Box"`, which leaves out "Booster Box Case"; 15 boxes on 2026-12-29).
+  Added-up box prices would be mostly Fabled's (about $800), and each new box would jump the line.
+- Known weakness: the year indexes add up only $10k to $27k, so one odd TCGplayer price moves
+  them 20-30% for a day or two (for example 2026-05-19 in Lorcana 2025), and Lorcana 100 has
+  days of up to 27% from bad prices more than a year back (Captain Hook - Forceful Duelist
+  Holofoil, $0.25 to $650 in December 2025), outside the flip-flop rule's 365-day window.
+  Using the cleaned prices (odd-sale overrides) in the top-N method would help; see todo.
+- Readings on 2026-12-29: Lorcana 100 3,995 (+300% since 2024-02-08), 2023 818, 2024 351,
+  2025 3,555, 2026 3,182, Chase 411 (-59% since 2024-11-14: new chase cards fall after
+  release), Sealed 1,044.
+- To publish: remove `internal` from these definitions with the rest of Phase 3 (take 71 out
+  of `INTERNAL_CATEGORY_IDS`).

@@ -45,10 +45,10 @@ METADATA_FALLBACK_STEPS = {
 # If finding odd sales fails, the snapshots use yesterday's overrides table (or raw prices
 # without one), which is better than no update.
 SOFT_STEP_SUFFIXES = ("market mood snapshot", "odd sales")
-# Categories that have market indexes (index_keys_for_category in scripts/dashboards/api.py).
-# The index step exits 1 for a category with none, so it is left out for the others, such
-# as Lorcana (71) until its indexes are built (docs/lorcana_market_plan.md, Phase 2).
-INDEX_CATEGORY_IDS = {3, 85}
+# Categories that have market indexes (index_keys_for_category in scripts/dashboards/index_config.py).
+# The index step exits 1 for a category with none, so it is left out for the others. Lorcana
+# (71) has had its indexes since 2026-12-31 (docs/lorcana_market_plan.md, Phase 2).
+INDEX_CATEGORY_IDS = {3, 85, 71}
 
 
 def parse_args() -> argparse.Namespace:

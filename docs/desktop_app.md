@@ -1,6 +1,6 @@
 # Desktop App: Maintainer Guide
 
-Last reviewed: 2026-12-30 (card buttons fit the card column)
+Last reviewed: 2026-12-31 (Lorcana indexes in Market Stats; card buttons fit the card column)
 
 The desktop app is one page that holds the site's five areas (Buy, Discover, Research,
 Track, Learn) in a single three-column layout built for 1080p screens. Since 2026-10-12 it
@@ -114,10 +114,15 @@ in `images/logos/small/`, through `setLogoImg` in `app_common.js`).
   admin; anyone else who opens `?market=LOR` lands on English (`leaveLorcana()`), and the server
   answers 404 to their `category_id=71` requests anyway (`INTERNAL_CATEGORY_IDS` in `api.py`).
   In Lorcana mode the Pokemon-only views are left out of the menu (`POKEMON_ONLY_LISTS`: Sealed
-  Deals, both budget builders, the Pokemon search, Market Stats), the store button is hidden, and
+  Deals, both budget builders, the Pokemon search, and Market Stats' Set values, Market mood,
+  Track record and Releases tabs), the store button is hidden, and
   the footer names Disney and Ravensburger and credits PriceCharting (`LEGAL`, `renderLegal()`).
   The Graded tab works as for Pokemon (since 2026-12-26) but reads `/lorcana/graded_prices`
   (admin-only, table `pricecharting_lorcana_prices`) in place of the public `/graded_prices`.
+  Market Stats shows only its Indexes tab (since 2026-12-31): Lorcana's `MARKET_INDEXES.LOR`
+  (Chase, Sealed) and `INDEXES.LOR` (Lorcana 100 and the release years, headed "Years", sorted
+  by "year"), read with `category_id=71` (key prefix `lorcana`); see
+  `docs/index_overview_maintenance.md`. The Market Stats text is the list's `lorcanaDesc`.
   Card images are our Lorcast copies (`cardImage()`): only for productIds listed by
   `/lorcana/images.json`, so a card without one uses TCGplayer's image and no request fails.
   Lorcana-only views (`lorcana: true` in `app_common.js`, `LORCANA_ONLY_LISTS`; added
