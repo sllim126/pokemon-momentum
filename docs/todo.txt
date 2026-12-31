@@ -45,6 +45,9 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2026-12-31 2026 in Pokémon Cards post published (live Dec 31). Pre-publish check on Dec 30 prices
+  found nothing to hold; only the "Now" prices changed (Black Bolt ETB $162 -> $171, the rest
+  within $5).
 - 2026-12-30 Prize Pack Series 10 added (TCG Placeholders/prize_pack_series10.csv, 85 cards, all
   Mega era; standard or foil in Notes) from the official list the owner shared. Five misprinted
   numbers corrected to the catalog (Crobat CRI051, Decidueye ex POR012, Delphox CRI013, Deoxys
