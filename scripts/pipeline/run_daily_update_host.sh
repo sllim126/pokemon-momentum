@@ -22,6 +22,9 @@
 #    still swaps in what it finished, as long as the copy checks out.
 # 6. posts a pass/fail summary to Discord, even if a step failed.
 #
+# The copy and swap code is in scripts/pipeline/db_copy_swap.sh (shared with the Monday
+# placeholder refresh since 2027-01-01).
+#
 # If the copy can't be made (not enough disk space, or the live file has a write-ahead log),
 # it falls back to the old way: stop the site, write the live file, start the site.
 #
@@ -53,20 +56,7 @@ PIPELINE_ARGS="${PIPELINE_ARGS:-}"
 DAILY_CATEGORY_IDS="${DAILY_CATEGORY_IDS-3 85}"
 # ${VAR-default} (no colon): an empty EXTRA_CATEGORY_IDS="" really means none.
 EXTRA_CATEGORY_IDS="${EXTRA_CATEGORY_IDS-71}"
-SWAP="${SWAP:-1}"
 NOTIFY="${NOTIFY:-1}"
-LIVE_DB="$ROOT/data/processed/prices_db.duckdb"
-NEXT_DIR="$ROOT/data/processed_next"
-NEXT_DB="$NEXT_DIR/prices_db.duckdb"
-PREV_DIR="$ROOT/data/processed_prev"
-# Room to leave on the disk beyond the copy itself (bytes).
-SPARE_BYTES=$((5 * 1024 * 1024 * 1024))
-# Set while running: extra `docker-compose run` flags (the copy's mount), whether a copy is
-# waiting to be swapped in, the live file's identity when copied, whether the site was stopped.
-MOUNT_ARGS=()
-SWAP_PENDING=0
-LIVE_ID=""
-SITE_STOPPED=0
 
 mkdir -p "$LOG_DIR" "$LOCK_DIR"
 
@@ -119,91 +109,9 @@ log() {
   echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] $*" | tee -a "$LOG_DIR/daily_update.log"
 }
 
-stop_site() {
-  # The old way, used only when no copy can be made: release the DuckDB lock by stopping.
-  log "Stopping $SERVICE_NAME to release the DuckDB lock (no copy this run)"
-  market_compose stop "$SERVICE_NAME" >> "$LOG_DIR/daily_update.log" 2>&1
-  SITE_STOPPED=1
-}
-
-prepare_copy() {
-  # Expected result: data/processed_next/prices_db.duckdb is a copy of the live database and
-  # every pipeline container below writes to it, or (no room, or an unfinished write-ahead
-  # log on the live file) the site is stopped and the live file is written as before.
-  if [[ "$SWAP" != "1" ]]; then
-    stop_site
-    return
-  fi
-  if [[ -e "$LIVE_DB.wal" ]]; then
-    log "Warning: $LIVE_DB.wal exists (an unfinished write); updating in place this time"
-    stop_site
-    return
-  fi
-  local size avail
-  size="$(stat -c %s "$LIVE_DB")"
-  avail="$(df --output=avail -B1 "$ROOT/data" | tail -1 | tr -d ' ')"
-  if (( avail < size + SPARE_BYTES )); then
-    log "Warning: not enough disk space for a copy ($((avail / 1073741824)) GB free); updating in place this time"
-    stop_site
-    return
-  fi
-  rm -rf "$NEXT_DIR"
-  mkdir -p "$NEXT_DIR"
-  LIVE_ID="$(stat -c '%d-%i-%Y-%s' "$LIVE_DB")"
-  log "Copying the price database ($((size / 1073741824)) GB) so the site stays up"
-  if ! cp --sparse=always --preserve=mode,ownership,timestamps "$LIVE_DB" "$NEXT_DB"; then
-    log "Warning: copying the database failed; updating in place this time"
-    rm -rf "$NEXT_DIR"
-    stop_site
-    return
-  fi
-  MOUNT_ARGS=(-v "$NEXT_DIR:/app/data/processed")
-  SWAP_PENDING=1
-  log "Copy ready; the pipeline writes to it while the site serves the old file"
-}
-
-swap_in() {
-  # Expected result: the updated copy replaces the live file in one rename, or the live file
-  # is left alone and the reason is logged (returns 1).
-  SWAP_PENDING=0
-  if [[ -e "$NEXT_DB.wal" ]]; then
-    log "ERROR: the copy has an unfinished write-ahead log; not swapping it in (site keeps last night's data)"
-    return 1
-  fi
-  if [[ "$(stat -c '%d-%i-%Y-%s' "$LIVE_DB")" != "$LIVE_ID" ]]; then
-    log "ERROR: the live database changed during the run (another job wrote it); not swapping in tonight's copy"
-    return 1
-  fi
-  if ! market_compose run --rm -T "${MOUNT_ARGS[@]}" "$SERVICE_NAME" python -c "
-import duckdb
-con = duckdb.connect('/app/data/processed/prices_db.duckdb', read_only=True)
-tables = {row[0] for row in con.execute('SHOW TABLES').fetchall()}
-table = 'pokemon_prices' if 'pokemon_prices' in tables else 'prices'
-rows, latest = con.execute(f'SELECT COUNT(*), MAX(date) FROM {table}').fetchone()
-assert rows > 0, 'no price rows'
-print(f'Copy checks out: {rows} price rows, latest {latest}')
-" 2>&1 | tee -a "$LOG_DIR/daily_update.log"; then
-    log "ERROR: the copy failed its check; not swapping it in (site keeps last night's data)"
-    return 1
-  fi
-  local extra
-  # Expected extras, not swapped: .open (query_support's per-file links) and empty
-  # tracking/visitors databases created when a step imports the web server's modules.
-  extra="$(find "$NEXT_DIR" -mindepth 1 -maxdepth 1 ! -name prices_db.duckdb ! -name .open \
-    ! -name tracking.sqlite3 ! -name visitors.sqlite3 -printf '%f ' 2>/dev/null)"
-  [[ -z "$extra" ]] || log "Warning: the pipeline also wrote $extra into its processed folder; those are not swapped in"
-  chown --reference="$LIVE_DB" "$NEXT_DB" && chmod --reference="$LIVE_DB" "$NEXT_DB" || true
-  mkdir -p "$PREV_DIR"
-  # Yesterday's file stays reachable for a rollback; linking over the older one frees it.
-  ln -f "$LIVE_DB" "$PREV_DIR/prices_db.duckdb"
-  # rename(2): the live name points at the new file in one step; the site's open file is
-  # untouched until it reopens.
-  mv -fT "$NEXT_DB" "$LIVE_DB"
-  rm -rf "$NEXT_DIR"
-  log "Swapped in the new price database; the site stayed up"
-  # Wake the site so it reopens the new file now rather than on the next visitor.
-  curl -s -o /dev/null --max-time 120 "http://127.0.0.1:8001/health" || true
-}
+# stop_site, prepare_copy and swap_in (and SWAP, LIVE_DB, NEXT_DIR, PREV_DIR, MOUNT_ARGS,
+# SWAP_PENDING, SITE_STOPPED): shared with the Monday placeholder refresh since 2027-01-01.
+source "$(dirname "$(readlink -f "$0")")/db_copy_swap.sh"
 
 cleanup() {
   local status=$?

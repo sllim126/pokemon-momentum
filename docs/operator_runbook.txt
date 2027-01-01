@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2026-12-31 (Lorcana indexes nightly; Lorcana images weekly; PriceCharting Lorcana graded prices; Monitoring: copied Pokemon dashboards, the one-time dashboard switch, install.sh leaves shared parts alone; Deploying the market site: own clone, deploy and preview scripts, host scripts from the clones; set logo small copies; PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2027-01-01 (Monday placeholder cleanup keeps the site up: shared copy and swap; Lorcana indexes nightly; Lorcana images weekly; PriceCharting Lorcana graded prices; Monitoring: copied Pokemon dashboards, the one-time dashboard switch, install.sh leaves shared parts alone; Deploying the market site: own clone, deploy and preview scripts, host scripts from the clones; set logo small copies; PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -27,7 +27,7 @@ crontab changes). Each job is explained further down in this file.
 | Daily 15:05 | Announce newly live blog posts in Discord #general-site-updates (reads the store's sitemap; one message per post; first run only records what's already live) | cron: `scripts/utilities/announce_articles_discord.py` | `logs/discord_articles.log` |
 | Sat 10:00 | Lorcana card images from Lorcast: re-reads the card lists and downloads only the images not saved yet (see "card images" under Lorcana) | cron: `scripts/download/fetch_lorcast_images.py --refresh` | `logs/lorcast_images.log` |
 | Sun 11:00 | Weekly full metadata refresh | `pokemon-momentum-weekly-refresh.timer` | journal |
-| Mon 11:00 | Weekly placeholder-name cleanup (product metadata + snapshot) | `pokemon-momentum-weekly-placeholder-refresh.timer` | journal |
+| Mon 11:00 | Weekly placeholder-name cleanup (product metadata + snapshot), written to a copy of the database and swapped in like the nightly update, so the site stays up (since 2027-01-01) | `pokemon-momentum-weekly-placeholder-refresh.timer` | journal |
 
 Check timers with `systemctl list-timers | grep pokemon`.
 
@@ -353,13 +353,12 @@ These checks were added after a performance and UX pass on the older research da
 3. Placeholder name triage (`Product <id>`)
 - First check whether API now resolves names:
   - `GET /group_products?groupId=<id>&limit=...`
-- If placeholder names still appear broadly, run metadata+snapshot refresh:
+- If placeholder names still appear broadly, run the Monday metadata+snapshot refresh now (the
+  site stays up; it writes a copy of the database and swaps it in):
 
 ```bash
-cd /opt/pokemon-momentum
-sudo docker-compose exec -T pokemon-momentum python scripts/utilities/export_products_for_my_groups.py --category-id 3
-sudo docker-compose exec -T pokemon-momentum python scripts/indicators/build_product_signal_snapshot.py --category-id 3
-sudo docker-compose restart pokemon-momentum
+sudo systemctl start pokemon-momentum-weekly-placeholder-refresh.service
+tail -f /opt/pokemon-momentum/logs/daily_update.log
 ```
 
 - Expected result:
@@ -1869,6 +1868,13 @@ UTC (7 PM in Utah). Now:
 
 Tested 2026-11-19: a full English and Japanese run with a request every second, 748 checks,
 none failed.
+
+The Monday placeholder cleanup (`scripts/pipeline/run_metadata_placeholder_refresh_host.sh`)
+works the same way since 2027-01-01; before, it stopped the site while it wrote. The copy and
+swap code is shared in `scripts/pipeline/db_copy_swap.sh` (tests: `tests/test_db_copy_swap.py`).
+The Monday job waits for the nightly update's lock (up to 3 hours), so the two never copy at
+the same time. `EXPORT=0` skips its metadata fetch, for a manual test that doesn't ask TCGCSV
+again.
 
 If the copy can't be made (not enough space, or the live file has a `.wal`), the script falls
 back to the old way for that night: stop the site, write the live file, start the site. The
