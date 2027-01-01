@@ -14,8 +14,17 @@ class CollectSummaryTests(unittest.TestCase):
         ]
         status, _, fields = notify_discord.collect_summary(argparse.Namespace(exit_code=0), lines)
         self.assertIn("succeeded", status)
-        self.assertEqual(fields[0]["value"], "71 Disney Lorcana: 21 groups, 6,326 price rows, 0.6 MB")
+        self.assertEqual(fields[0]["value"], "1 games, 21 sets, 6,326 price rows, 0.6 MB\nDisney Lorcana")
         self.assertIn("Yu-Gi-Oh", fields[1]["value"])
+
+    def test_many_games_fit_in_one_field(self):
+        # ~35 games since 2027-01-02: totals, then names, well under Discord's 1,024 characters.
+        lines = [f"ARCHIVED {i} Game number {i}: 100 groups, 1,000 price rows, 1.5 MB in 9s -> /app/data/x.tar.gz"
+                 for i in range(35)]
+        _, _, fields = notify_discord.collect_summary(argparse.Namespace(exit_code=0), lines)
+        self.assertTrue(fields[0]["value"].startswith("35 games, 3,500 sets, 35,000 price rows, 52.5 MB\n"))
+        self.assertIn("Game number 34", fields[0]["value"])
+        self.assertLess(len(fields[0]["value"]), 1024)
 
     def test_failure_quotes_errors(self):
         lines = ["ERROR 1: boom"]

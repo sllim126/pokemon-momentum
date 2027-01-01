@@ -45,6 +45,13 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2027-01-01 Collect-only job extended from 3 to 35 card games (owner): every card game of real
+  size, after TCGCSV removed its all-games archive, so their daily prices are kept (~96% of
+  the old archive with the site's games). About 3,700 requests a night in all, ~6,700 on
+  Sundays. The Discord summary now gives totals and names instead of a line per game.
+  [next] Check the first runs (Jan 2, and Sunday Jan 3 with product lists): requests, time,
+  any game that fails. [idea] Rebuilt monthly archive files / torrents from this: ask
+  CptSpaceToaster first (docs/private TCGCSV notes).
 - 2027-01-01 Monthly torrent job: a day TCGCSV never published (NEVER_PUBLISHED, empty for now)
   no longer holds a torrent back; it's left out and the README and post name it. The builder's
   README no longer tells people to fetch newer days from tcgcsv.com, since the archive is gone.
