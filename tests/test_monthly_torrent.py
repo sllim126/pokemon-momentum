@@ -53,11 +53,13 @@ class YearEndTests(unittest.TestCase):
 
 
 class NeverPublishedTests(unittest.TestCase):
-    """TCGCSV removed its archive before 2026-12-31's file came out (2027-01-01): the 2026
-    torrent is built without that day instead of waiting for it, and says so."""
+    """A day TCGCSV never published (NEVER_PUBLISHED) is left out instead of waited for, and the
+    README and post say so. 2026-12-31 nearly was one (archive removed 2027-01-01, file later
+    sent by hand), so the tests use it as the example."""
 
     def test_dec_31_2026_is_left_out_not_waited_for(self):
-        with tempfile.TemporaryDirectory() as raw, mock.patch.object(job, "RAW_DIR", Path(raw)):
+        with tempfile.TemporaryDirectory() as raw, mock.patch.object(job, "RAW_DIR", Path(raw)), \
+                mock.patch.dict(job.NEVER_PUBLISHED, {date(2026, 12, 31): "test"}):
             for day in job.period_days("2026-12")[:-1]:   # all of 2026 but the 31st
                 (Path(raw) / f"prices-{day.isoformat()}.ppmd.7z").touch()
             self.assertEqual(job.missing_days("2026-12"), [])
@@ -78,6 +80,7 @@ class NeverPublishedTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(job, "TORRENTS_DIR", Path(folder)), \
                 mock.patch.object(job, "missing_days", return_value=[]), \
                 mock.patch.object(job, "unpublished_days", return_value=[date(2026, 12, 31)]), \
+                mock.patch.dict(job.NEVER_PUBLISHED, {date(2026, 12, 31): "test"}), \
                 mock.patch.object(job, "build") as build, mock.patch.object(job, "copy_to_share", return_value=10**9) as copy, \
                 mock.patch.object(job, "seed"), mock.patch.object(job, "log"), mock.patch("builtins.print") as printed:
             (Path(folder) / "tcgcsv-archive-2026.magnet.txt").write_text("magnet:?xt=urn:btih:abc&dn=x\n")

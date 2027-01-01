@@ -13,8 +13,8 @@ Steps, each safe to repeat (a rerun skips what's already done):
    so the last day of a month lands here around 21:30 UTC on the 1st (the archive backfill).
    If a day is still missing, exit 3 ("waiting": grey in Discord, no ping) and try again the
    next day; on the 5th it becomes a failure, because by then the day isn't coming. Days TCGCSV
-   never published (NEVER_PUBLISHED, e.g. 2026-12-31, lost when the archive was removed) don't
-   count as missing: the torrent is built without them and its README and post name them.
+   never published (NEVER_PUBLISHED) don't count as missing: the torrent is built without them
+   and its README and post name them.
 2. Build the torrent with build_archive_torrent.py in a throwaway python:3.12-slim container
    (libtorrent isn't in the site's container or on the host). It runs as root, because the
    site's container wrote some data/raw files as root and only root may hard-link them; the
@@ -86,12 +86,12 @@ DISCORD_THREAD = "TCGCSV Discord, #useful-shares, the TCGCSV archive torrents th
 EXIT_WAITING = 3
 # Days TCGCSV never published, so no archive file will ever come. A period counts as complete
 # without them; the builder leaves them out (--allow-gaps) and its README lists them.
-NEVER_PUBLISHED = {
-    # TCGCSV removed its price archive on the evening of 2026-12-31 to cut server costs
-    # (announced in its Discord), before that day's file came out. Our own download of
-    # that day covers only the games we follow, so it isn't a substitute (owner, 2027-01-01).
-    date(2026, 12, 31): "TCGCSV removed its price archive on 2026-12-31, before this day's file came out",
-}
+# A listed day only matters while its file is absent. Empty for now: TCGCSV removed its price
+# archive on 2026-12-31 before that day's file came out, but CptSpaceToaster sent it to the
+# owner directly (2027-01-01), so 2026 is complete. Add a day here, with the reason, if one is
+# ever lost for good; our own per-group downloads cover only some games, so they aren't a
+# substitute for an archive file.
+NEVER_PUBLISHED: dict[date, str] = {}
 
 
 class Failed(Exception):
