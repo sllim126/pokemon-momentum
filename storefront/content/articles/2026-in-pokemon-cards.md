@@ -143,6 +143,6 @@ Each of these has its own post:
 
 ## Heading into 2027
 
-The next English set, Flowing Fists, is listed on TCGplayer for February 6. Going by this year, expect its prices to start high and come down over the first few months. A Japanese special set, MEGA x MEGA Parade, is expected in Japan on February 19. There's no English date for it yet.
+The next English set, Flowing Fists, is listed on TCGplayer for February 6. Going by this year, expect its prices to start high and come down over the first few months. A Japanese special set, MEGA x MEGA Parade, is expected in Japan on February 19, and an English version is [reported for April 3](https://www.pokebeach.com/2026/12/special-english-tcg-set-to-release-in-april-ending-the-mega-evolution-series). That would be the last set of the Mega Evolution series, though Pokémon hasn't confirmed it yet.
 
 The bigger question is whether singles keep sliding. They've fallen most weeks since September and are most of the way back to where they started the year. Sealed hasn't followed them down yet, and vintage is still climbing. I'll check in again at the end of January.
