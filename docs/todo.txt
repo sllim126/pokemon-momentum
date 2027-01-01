@@ -48,6 +48,10 @@ Recently Completed
 - 2026-12-31 2026 in Pokémon Cards post published (live Dec 31). Pre-publish check on Dec 30 prices
   found nothing to hold; only the "Now" prices changed (Black Bolt ETB $162 -> $171, the rest
   within $5).
+- 2027-01-01 The Monday 11:00 UTC placeholder refresh keeps the site up: it writes a copy of the
+  database and swaps it in like the nightly update. The copy and swap moved out of
+  run_daily_update_host.sh into scripts/pipeline/db_copy_swap.sh, shared by both (tests:
+  tests/test_db_copy_swap.py); the Monday job waits for the nightly lock. EXPORT=0 for manual tests.
 - 2027-01-01 Placeholder Library build output untracked: checklists_sv/, checklists_mega/,
   output_combined/, output_mega/, auto_mega_promos.csv and the generated title cards are git-ignored
   (the nightly sync rewrote them, so /opt always showed ~110 changed files). The sites read them from
@@ -1414,11 +1418,9 @@ Market Site: Lists, Research and Data
 - [planned] Track record: "how much of the move comes early", the share of a pick's 30-day move
   already made by day 7 and day 14. Needs scored picks first (from 2026-12-05). Owner agreed
   2026-11-07.
-- [planned] Market site: the Monday 11:00 UTC placeholder refresh
-  (run_metadata_placeholder_refresh_host.sh) still stops the site while it writes; it could use
-  the same copy and swap as the nightly update. A friendly "updating, back in a minute" page
-  for the rare stops (deploys, restarts) would need a Caddy change on 192.168.1.30, which is
-  the separate project's machine: owner's call.
+- [planned] Market site: a friendly "updating, back in a minute" page for the rare stops
+  (deploys, restarts) would need a Caddy change on 192.168.1.30, which is the separate project's
+  machine: owner's call. (The Monday placeholder refresh no longer stops the site, 2027-01-01.)
 - [done 2026-11-20] Host `.venv` rebuilt on Python 3.14 (the system Python had moved from
   3.12): requirements.txt plus playwright 1.63.0, beautifulsoup4, pillow, pyyaml, psutil;
   DuckDB stays 1.5.4. Screenshot checks work again. The old one was deleted the same day.
