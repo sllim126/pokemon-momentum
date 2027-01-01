@@ -97,7 +97,9 @@ applies to it too, plus the following.
   PSA and keep PSA's answer (the card and grade) so the next lookup is quicker. It isn't linked
   to you or your account.
 - **Visit counts.** The Market counts visits the same private way as the store (see
-  "Cookies and visit counts" above): daily totals only, no tracking cookies or scripts.
+  "Cookies and visit counts" above): daily totals only, no tracking cookies or scripts. It also
+  counts how many people open each of its lists (such as Top Movers), from the list named in
+  the page's address, in the same daily totals.
 - **Server logs.** Like most websites, the Market's server writes a short log of each request,
   including the IP address it came from, to find faults and abuse. The log is overwritten as
   it fills up, so it covers about the last week.

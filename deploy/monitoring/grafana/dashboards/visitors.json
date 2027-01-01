@@ -951,17 +951,156 @@
       "id": 14
     },
     {
+      "type": "table",
+      "title": "App lists opened",
+      "description": "Which lists of the phone and desktop apps people open: one per person per list per UTC day (someone who opens a list on two days counts twice). Read from the ?list= in the app's address on page loads and data requests; check = the phone app's Check a card screen, and the desktop app's unpinned opening list counts as sma30_holds. Limits: scripts/dashboards/visitors.py.",
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 24,
+        "h": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (view, list, market) (site_list_views{app=\"market\",period=\"30d\"})",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (view, list, market) (site_list_views{app=\"market\",period=\"7d\"})",
+          "legendFormat": "",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "view": "App",
+              "list": "List",
+              "market": "Market",
+              "Value #A": "People, 30 days",
+              "Value #B": "People, 7 days"
+            },
+            "indexByName": {
+              "view": 0,
+              "list": 1,
+              "market": 2,
+              "Value #A": 3,
+              "Value #B": 4
+            },
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "instance": true,
+              "job": true,
+              "runner": true
+            },
+            "includeByName": {
+              "view": true,
+              "list": true,
+              "market": true,
+              "Value #A": true,
+              "Value #B": true
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #A"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Value #B"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "People, 30 days",
+            "desc": true
+          }
+        ]
+      },
+      "id": 15
+    },
+    {
       "type": "row",
       "title": "New storefront (not public yet: LAN visits only)",
       "collapsed": false,
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 29,
+        "y": 41,
         "w": 24,
         "h": 1
       },
-      "id": 15
+      "id": 16
     },
     {
       "type": "stat",
@@ -969,7 +1108,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 30,
+        "y": 42,
         "w": 3,
         "h": 4
       },
@@ -1024,7 +1163,7 @@
         "justifyMode": "center",
         "wideLayout": true
       },
-      "id": 16
+      "id": 17
     },
     {
       "type": "stat",
@@ -1032,7 +1171,7 @@
       "description": "",
       "gridPos": {
         "x": 3,
-        "y": 30,
+        "y": 42,
         "w": 3,
         "h": 4
       },
@@ -1087,7 +1226,7 @@
         "justifyMode": "center",
         "wideLayout": true
       },
-      "id": 17
+      "id": 18
     },
     {
       "type": "stat",
@@ -1095,7 +1234,7 @@
       "description": "",
       "gridPos": {
         "x": 6,
-        "y": 30,
+        "y": 42,
         "w": 3,
         "h": 4
       },
@@ -1150,7 +1289,7 @@
         "justifyMode": "center",
         "wideLayout": true
       },
-      "id": 18
+      "id": 19
     },
     {
       "type": "stat",
@@ -1158,7 +1297,7 @@
       "description": "Daily visitors added up: someone who came on two days counts twice.",
       "gridPos": {
         "x": 9,
-        "y": 30,
+        "y": 42,
         "w": 3,
         "h": 4
       },
@@ -1213,7 +1352,7 @@
         "justifyMode": "center",
         "wideLayout": true
       },
-      "id": 19
+      "id": 20
     },
     {
       "type": "stat",
@@ -1221,7 +1360,7 @@
       "description": "Daily visitors added up: someone who came on two days counts twice.",
       "gridPos": {
         "x": 12,
-        "y": 30,
+        "y": 42,
         "w": 3,
         "h": 4
       },
@@ -1276,7 +1415,7 @@
         "justifyMode": "center",
         "wideLayout": true
       },
-      "id": 20
+      "id": 21
     },
     {
       "type": "stat",
@@ -1284,7 +1423,7 @@
       "description": "",
       "gridPos": {
         "x": 15,
-        "y": 30,
+        "y": 42,
         "w": 3,
         "h": 4
       },
@@ -1339,7 +1478,7 @@
         "justifyMode": "center",
         "wideLayout": true
       },
-      "id": 21
+      "id": 22
     },
     {
       "type": "stat",
@@ -1347,7 +1486,7 @@
       "description": "",
       "gridPos": {
         "x": 18,
-        "y": 30,
+        "y": 42,
         "w": 3,
         "h": 4
       },
@@ -1402,7 +1541,7 @@
         "justifyMode": "center",
         "wideLayout": true
       },
-      "id": 22
+      "id": 23
     },
     {
       "type": "stat",
@@ -1410,7 +1549,7 @@
       "description": "Crawlers, link previews and monitoring probes; not counted as visitors.",
       "gridPos": {
         "x": 21,
-        "y": 30,
+        "y": 42,
         "w": 3,
         "h": 4
       },
@@ -1465,14 +1604,14 @@
         "justifyMode": "center",
         "wideLayout": true
       },
-      "id": 23
+      "id": 24
     },
     {
       "type": "barchart",
       "title": "Visitors and page views per day",
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 46,
         "w": 16,
         "h": 10
       },
@@ -1574,14 +1713,14 @@
           "sort": "none"
         }
       },
-      "id": 24
+      "id": 25
     },
     {
       "type": "bargauge",
       "title": "Devices (new visitors, 7 days)",
       "gridPos": {
         "x": 16,
-        "y": 34,
+        "y": 46,
         "w": 8,
         "h": 10
       },
@@ -1626,7 +1765,7 @@
           "values": false
         }
       },
-      "id": 25
+      "id": 26
     },
     {
       "type": "table",
@@ -1634,7 +1773,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 44,
+        "y": 56,
         "w": 12,
         "h": 10
       },
@@ -1732,7 +1871,7 @@
           }
         ]
       },
-      "id": 26
+      "id": 27
     },
     {
       "type": "table",
@@ -1740,7 +1879,7 @@
       "description": "The site a new visitor arrived from. (direct) = typed the address, a bookmark, an app that hides the referrer, or one of our own sites.",
       "gridPos": {
         "x": 12,
-        "y": 44,
+        "y": 56,
         "w": 12,
         "h": 10
       },
@@ -1838,7 +1977,7 @@
           }
         ]
       },
-      "id": 27
+      "id": 28
     }
   ],
   "templating": {
