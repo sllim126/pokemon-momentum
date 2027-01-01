@@ -151,17 +151,24 @@ def daily_update_summary(args: argparse.Namespace, lines: list[str]) -> tuple[st
 
 
 def collect_summary(args: argparse.Namespace, lines: list[str]) -> tuple[str, int, list[dict]]:
-    """Status, color and fields for the collect-only archive: one line per game archived."""
-    archived = [re.sub(r" in \d+s -> .*$", "", line.strip()[len("ARCHIVED "):])
-                for line in lines if line.startswith("ARCHIVED ")]
+    """Status, color and fields for the collect-only archive. Since 2027-01-02 it collects ~35
+    games, too many for a line each (Discord cuts a field at 1,024 characters), so it gives
+    totals, then the games by name."""
+    archived = [line.strip()[len("ARCHIVED "):] for line in lines if line.startswith("ARCHIVED ")]
     skipped = [line.strip()[len("SKIP "):] for line in lines if line.startswith("SKIP ")]
-    fields = [{
-        "name": "Archived",
-        "value": "\n".join(archived)[:1000] if archived else "nothing new",
-        "inline": False,
-    }]
+    if archived:
+        # Each line: "<id> <name>: <n> groups, <n> price rows, <x> MB in <s>s -> <path>"
+        sets = sum(int(m.group(1)) for a in archived if (m := re.search(r": ([\d,]+) groups", a)))
+        rows = sum(int(m.group(1).replace(",", "")) for a in archived if (m := re.search(r"([\d,]+) price rows", a)))
+        size = sum(float(m.group(1)) for a in archived if (m := re.search(r"([\d.]+) MB", a)))
+        names = ", ".join(re.sub(r"^\d+ ", "", a.split(":", 1)[0]) for a in archived)
+        value = f"{len(archived)} games, {sets:,} sets, {rows:,} price rows, {size:.1f} MB\n{names}"
+    else:
+        value = "nothing new"
+    fields = [{"name": "Archived", "value": value[:1000], "inline": False}]
     if skipped:
-        fields.append({"name": "Already archived", "value": "\n".join(skipped)[:1000], "inline": False})
+        skip_names = ", ".join(re.sub(r"^\d+ ", "", s.split(":", 1)[0]) for s in skipped)
+        fields.append({"name": f"Already archived ({len(skipped)})", "value": skip_names[:1000], "inline": False})
     if args.exit_code != 0:
         fields.append(error_field(lines))
         return f"❌ FAILED (exit {args.exit_code})", RED, fields

@@ -1,6 +1,6 @@
 # Pokemon Momentum Project Status
 
-Last reviewed: 2027-01-01 (app list views counted)
+Last reviewed: 2027-01-01 (app list views counted; collect-only job: 35 card games)
 
 This is the concise map of what exists, what is operational, and what was in progress
 when development paused. Detailed implementation and operating instructions remain in
@@ -53,8 +53,9 @@ schedule opens `docs/operator_runbook.txt`. Start with `AGENTS.md` and `docs/tod
   `deploy/monitoring/`, `scripts/monitoring/`
 - Alerts: the nightly update, other-games archive and catalogue crawl post summaries to
   Discord
-- Other games: Magic, Yu-Gi-Oh and One Piece prices are archived nightly
-  (collect only, since 2026-10-12; no site yet) in `data/tcgcsv_archive/`
+- Other games: Magic, Yu-Gi-Oh and One Piece prices are archived nightly (collect only, since
+  2026-10-12; no site yet) in `data/tcgcsv_archive/`, and since 2027-01-02 32 more card games
+  (35 in all), after TCGCSV removed its all-games archive
 - Lorcana research site (`docs/lorcana_market_plan.md`, internal first, research only):
   Phase 0 data foundation and Phase 1 admin-only desktop mode built 2026-11-14/15 (nightly
   Lorcana pass, history from 2024-02-08, card attributes and 3,369 Lorcast images); Phase 2's
@@ -213,7 +214,7 @@ Added 2026-10:
 - Card views answer in about 0.01-0.05 s: cached table checks, one shared DuckDB
   connection, a weekly long-history snapshot for "All" and the 6-Month Hold, browser caching
 - Discover lists scale their activity thresholds to feed gaps
-- Nightly collect-only archive of Magic, Yu-Gi-Oh, One Piece and Lorcana prices
+- Nightly collect-only archive of 35 other card games' prices (Magic, Yu-Gi-Oh, One Piece and more)
 - Sign-in sessions expire and are stored hashed; public endpoints that cost money or
   rebuild data are admin-only or rate-limited
 - Full card page in the desktop app (`&card=1`), release-date sorting for sets, 29 more

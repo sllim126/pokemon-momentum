@@ -3,7 +3,8 @@
 # pokemon-momentum-tcgcsv-collect.timer, 03:30 UTC, as user adam; catches up after downtime).
 #
 # Runs scripts/download/collect_tcgcsv_categories.py in a one-off container. It saves
-# Magic, Yu-Gi-Oh, One Piece and Lorcana prices to data/tcgcsv_archive/ and never touches
+# the other card games' prices (35 games since 2027-01-02: COLLECT_CATEGORIES in that script)
+# to data/tcgcsv_archive/ and never touches
 # DuckDB, so the website keeps running. It waits for the Pokemon nightly update's lock
 # first, so the two jobs never fetch from TCGCSV at the same time, then posts a summary
 # to Discord.

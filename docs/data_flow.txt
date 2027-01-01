@@ -1,7 +1,7 @@
 Pokemon Momentum Data Flow
 ==========================
 
-Last reviewed: 2026-12-31 (Lorcana indexes in the nightly Lorcana pass; PriceCharting Lorcana graded prices; set logo small copies; api.py split: snapshot_history in market_data_routes.py; PriceCharting Chinese cards table; market indexes in the index snapshots; odd sales taken out of the signals before the snapshots; missing product pictures: own files and stand-ins; nightly update writes a copy and swaps it in; /store_link reads the store database; Lorcana pass in the nightly update; collect-only job without Lorcana; pipeline steps checked 2026-11-06)
+Last reviewed: 2027-01-01 (collect-only job: 35 card games; Lorcana indexes in the nightly Lorcana pass; PriceCharting Lorcana graded prices; set logo small copies; api.py split: snapshot_history in market_data_routes.py; PriceCharting Chinese cards table; market indexes in the index snapshots; odd sales taken out of the signals before the snapshots; missing product pictures: own files and stand-ins; nightly update writes a copy and swaps it in; /store_link reads the store database; Lorcana pass in the nightly update; collect-only job without Lorcana; pipeline steps checked 2026-11-06)
 
 Recent Data/Serving Changes (March 2026)
 ----------------------------------------
@@ -754,7 +754,8 @@ Collect-only archive for other games (03:30 UTC, systemd timer pokemon-momentum-
 - waits until the Pokemon nightly update has released its lock, so the two never fetch
   from TCGCSV at the same time
 - [collect_tcgcsv_categories.py](/opt/pokemon-momentum/scripts/download/collect_tcgcsv_categories.py)
-  saves Magic (1), Yu-Gi-Oh (2) and One Piece (68) (Lorcana (71) until 2026-11-14, when it
+  saves Magic (1), Yu-Gi-Oh (2), One Piece (68) and, since 2027-01-02, 32 more card games
+  (35 in all; `COLLECT_CATEGORIES`) (Lorcana (71) until 2026-11-14, when it
   moved into the nightly update, below): each game's set list and
   every set's prices (plus product lists on Sundays and on a game's first run), byte for
   byte, into `data/tcgcsv_archive/<date>/tcgcsv-<date>-<categoryId>.tar.gz`

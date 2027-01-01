@@ -1,10 +1,19 @@
 """Collect-only daily archive of TCGCSV prices for games the site doesn't show yet.
 
 Started while TCGCSV's daily price archive was offline (2026-09-16 to 2026-10-31), when a
-game's price history only existed from the day we saved it. The archive is back (data/raw
-holds every game's prices), so this overlaps it; kept running until the owner decides. This job saves one day of TCGCSV data per game
-(Magic, Yu-Gi-Oh and One Piece by default; Lorcana until 2026-11-14) exactly as served, so a future site for
-those games can be built on real history. Nothing here touches DuckDB or the website.
+game's price history only existed from the day we saved it. TCGCSV removed the archive for good
+on 2026-12-31, so this is again the only record of those games' daily prices. Since
+2027-01-02 it collects every trading card game of real size, 35 of TCGplayer's 91 categories
+(owner, 2027-01-01): with the site's Pokemon and Lorcana that is about 96% of what the old
+archive held. Left out: non-card categories (sleeves, boxes, board games, miniatures, paints)
+and card games under ~0.2 MB of prices a day. It saves one day of TCGCSV data per game exactly
+as served, so a future site for those games, or rebuilt archive files, can use real history.
+Nothing here touches DuckDB or the website.
+
+Requests: one per set a night (about 3,000 for these games, plus about 740 for the site's
+games in the nightly update), doubled on Sundays and a game's first night by the product
+lists (about 6,700 then). That stays under the 10,000 a day per application that TCGCSV's
+owner watches for (TCGCSV Discord, 2026-12-11).
 
 For each game and day it writes one compressed file:
 
@@ -52,10 +61,46 @@ from scripts.utilities.tcgcsv_client import TcgcsvBlockedError, build_tcgcsv_ses
 # not here: the nightly pipeline downloads and loads them, and collecting them here too would
 # fetch the same TCGCSV files twice a day. Lorcana's archives from 2026-10-11 to 2026-11-13
 # stay in data/tcgcsv_archive/.
+# Largest first (by the size of a day's prices in the 2026-12-31 archive file), so a run that
+# stops early has the biggest games. To add a game: its id from categories above, and mind the
+# request count in the module docstring.
 COLLECT_CATEGORIES = {
     1: "Magic: The Gathering",
     2: "Yu-Gi-Oh",
     68: "One Piece Card Game",
+    # Added 2027-01-01, after TCGCSV removed its archive (owner: card games of real size).
+    20: "Weiss Schwarz",
+    16: "Cardfight Vanguard",
+    62: "Flesh and Blood TCG",
+    27: "Dragon Ball Super: Masters",
+    17: "Force of Will",
+    79: "Star Wars: Unlimited",
+    24: "Final Fantasy TCG",
+    25: "UniVersus",
+    63: "Digimon Card Game",
+    19: "Future Card BuddyFight",
+    74: "Grand Archive TCG",
+    81: "Union Arena",
+    73: "Shadowverse: Evolve",
+    80: "Dragon Ball Super: Fusion World",
+    13: "WoW",
+    67: "WIXOSS",
+    66: "MetaZoo",
+    83: "Elestrals",
+    77: "Sorcery: Contested Realm",
+    78: "Alpha Clash",
+    23: "Dragon Ball Z TCG",
+    89: "Riftbound: League of Legends Trading Card Game",
+    86: "Gundam Card Game",
+    87: "hololive OFFICIAL CARD GAME",
+    72: "Battle Spirits Saga",
+    90: "CookieRun: Braverse TCG",
+    94: "Rush of Ikorr",
+    26: "Star Wars: Destiny",
+    65: "Gate Ruler",
+    88: "Godzilla Card Game",
+    58: "Bakugan TCG",
+    61: "Argent Saga TCG",
 }
 
 ARCHIVE_ROOT = Path("/app/data/tcgcsv_archive")
