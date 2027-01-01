@@ -12,7 +12,9 @@ Steps, each safe to repeat (a rerun skips what's already done):
 1. Wait for the month to be complete. TCGCSV publishes a day's archive file the next evening,
    so the last day of a month lands here around 21:30 UTC on the 1st (the archive backfill).
    If a day is still missing, exit 3 ("waiting": grey in Discord, no ping) and try again the
-   next day; on the 5th it becomes a failure, because by then the day isn't coming.
+   next day; on the 5th it becomes a failure, because by then the day isn't coming. Days TCGCSV
+   never published (NEVER_PUBLISHED, e.g. 2026-12-31, lost when the archive was removed) don't
+   count as missing: the torrent is built without them and its README and post name them.
 2. Build the torrent with build_archive_torrent.py in a throwaway python:3.12-slim container
    (libtorrent isn't in the site's container or on the host). It runs as root, because the
    site's container wrote some data/raw files as root and only root may hard-link them; the
@@ -82,6 +84,14 @@ DEFAULT_TO = "admin@poke6s.com"
 DEFAULT_FROM = "Poke6s <orders@poke6s.com>"
 DISCORD_THREAD = "TCGCSV Discord, #useful-shares, the TCGCSV archive torrents thread"
 EXIT_WAITING = 3
+# Days TCGCSV never published, so no archive file will ever come. A period counts as complete
+# without them; the builder leaves them out (--allow-gaps) and its README lists them.
+NEVER_PUBLISHED = {
+    # TCGCSV removed its price archive on the evening of 2026-12-31 to cut server costs
+    # (announced in its Discord), before that day's file came out. Our own download of
+    # that day covers only the games we follow, so it isn't a substitute (owner, 2027-01-01).
+    date(2026, 12, 31): "TCGCSV removed its price archive on 2026-12-31, before this day's file came out",
+}
 
 
 class Failed(Exception):
@@ -138,13 +148,26 @@ def period_days(month: str) -> list[date]:
     return [date(year, number, day) for day in range(1, calendar.monthrange(year, number)[1] + 1)]
 
 
-def missing_days(month: str) -> list[date]:
+def _absent(month: str) -> list[date]:
     return [day for day in period_days(month) if not (RAW_DIR / f"prices-{day.isoformat()}.ppmd.7z").exists()]
 
 
-def build(month: str, name: str) -> None:
-    """Step 2: run the builder in a throwaway container, then give the files back to uid 1000."""
+def missing_days(month: str) -> list[date]:
+    """Days still to wait for: absent files, except days TCGCSV never published."""
+    return [day for day in _absent(month) if day not in NEVER_PUBLISHED]
+
+
+def unpublished_days(month: str) -> list[date]:
+    """Days the torrent leaves out because TCGCSV never published them (NEVER_PUBLISHED)."""
+    return [day for day in _absent(month) if day in NEVER_PUBLISHED]
+
+
+def build(month: str, name: str, allow_gaps: bool = False) -> None:
+    """Step 2: run the builder in a throwaway container, then give the files back to uid 1000.
+    allow_gaps: some days were never published; the builder leaves them out."""
     period = f"--year {month[:4]}" if is_year_end(month) else f"--month {month}"
+    if allow_gaps:
+        period += " --allow-gaps"
     if (TORRENTS_DIR / f"{name}.torrent").exists():
         log(f"Torrent already built: {name}.torrent")
         return
@@ -280,12 +303,17 @@ def seed(name: str, info_hash: str) -> None:
         time.sleep(15)
 
 
-def discord_post(name: str, label: str, days: int, size: int, magnet: str) -> str:
-    """The message the owner pastes into the #useful-shares thread (plus the .torrent file)."""
+def discord_post(name: str, label: str, days: int, size: int, magnet: str,
+                 left_out: list[date] | None = None) -> str:
+    """The message the owner pastes into the #useful-shares thread (plus the .torrent file).
+    left_out: days TCGCSV never published, named so nobody goes looking for them."""
     kind = "yearly" if label.startswith("all of") else "monthly"
+    gap = (f"Not included: {', '.join(day.isoformat() for day in left_out)} (TCGCSV removed the archive "
+           f"before that file was published).\n") if left_out else ""
     return (f"New {kind} torrent: **TCGCSV archive, {label}** ({days} days, {size / 1e6:,.0f} MB), "
             f"with the product list (sets and products, every game). "
             f"Same layout as the others: one prices-YYYY-MM-DD.ppmd.7z per day, a README and SHA256SUMS.\n"
+            f"{gap}"
             f"```\n{magnet}\n```\n"
             f"The .torrent is attached. Thanks again to CptSpaceToaster for the archive.")
 
@@ -361,14 +389,18 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
         log(f"WAITING: {len(missing)} day(s) of {month} not downloaded yet ({days}); trying again tomorrow")
         return EXIT_WAITING
 
+    left_out = unpublished_days(month)
+    if left_out:
+        log(f"Leaving out {len(left_out)} day(s) TCGCSV never published: "
+            + "; ".join(f"{day.isoformat()} ({NEVER_PUBLISHED[day]})" for day in left_out))
     try:
-        days = len(period_days(month))
-        build(month, name)
+        days = len(period_days(month)) - len(left_out)
+        build(month, name, allow_gaps=bool(left_out))
         magnet = (TORRENTS_DIR / f"{name}.magnet.txt").read_text().strip()
         info_hash = magnet.split("xt=urn:btih:", 1)[1].split("&", 1)[0].lower()
         size = copy_to_share(name, days)
         seed(name, info_hash)
-        post = discord_post(name, label, days, size, magnet)
+        post = discord_post(name, label, days, size, magnet, left_out)
         if args.no_email:
             log("Email skipped (--no-email); the month isn't marked done")
             print(post)
