@@ -19,7 +19,7 @@ crontab changes). Each job is explained further down in this file.
 | Daily 03:30 | Other games price archive (collect only: Magic, Yu-Gi-Oh, One Piece) | `pokemon-momentum-tcgcsv-collect.timer` | see "Other games archive" |
 | Daily 04:30 | Placeholder Library sync (new Mega-era sets and promos; then title cards and printable checklists, ~3 min, when `TCG Placeholders/fonts/AGENCYB.TTF` is there) | cron: `scripts/utilities/sync_placeholder_library.py` | `logs/placeholder_sync.log` |
 | Daily 12:00 | TCGCSV catalogue crawl (sets and products for every game, at most 4,000 requests a day; Discord summary) | cron: `scripts/pipeline/run_tcgcsv_catalogue_host.sh` | `logs/tcgcsv_catalogue.log` |
-| Daily 21:30 | TCGCSV archive backfill, from 2026-11-01 (one request a night while the archive is offline; downloads the gap when it returns; Discord summary) | cron: `scripts/pipeline/run_archive_backfill_host.sh` | `logs/archive_backfill.log` |
+| (off) | TCGCSV archive backfill: switched off 2027-01-01, when TCGCSV removed its archive (commented out in the crontab; see "Backfill missing TCGCSV archive days") | cron: `scripts/pipeline/run_archive_backfill_host.sh` | `logs/archive_backfill.log` |
 | 2nd-5th of the month, 01:30 | TCGCSV monthly torrent, from 2026-12-02: builds last month's torrent, copies it to the share, has qBittorrent check and seed it, emails the owner the .torrent and a post for #useful-shares; the 3rd-5th only retry if a day was missing (see "TCGCSV archive torrents"; Discord summary) | cron: `scripts/pipeline/run_monthly_torrent_host.sh` | `logs/monthly_torrent.log` |
 | Every 5 min | Keep market.poke6s.com's A record on the current home IP (Cloudflare API; Discord note when it changes) | cron: `scripts/utilities/update_market_dns.py` | `logs/market_dns.log` |
 | Every 15 min | Copy Discord #bug-reports into the review queue | cron: `scripts/utilities/import_discord_bug_reports.py` | `logs/discord_bug_import.log` |
@@ -1075,7 +1075,11 @@ Backfill missing TCGCSV archive days
 ------------------------------------
 **Archive removed 2026-12-31.** TCGCSV took the price archive offline for good on the evening of
 2026-12-31 (server costs; it may come back as a paid service). The 21:30 backfill now gets a 403
-and stops, as the rules require, with a Discord alert each night. `data/raw` ends at
+and stopped, as the rules require, so it was switched off on 2027-01-01 (commented out in the
+crontab and deploy/crontab.txt, and out of the monitoring JOBS list). The owner is on TCGCSV's
+Patreon and expects the archive's return to be announced there and in its Discord; no monthly
+check was set up. To restore: uncomment the line and put archive-backfill back in JOBS.
+`data/raw` ends at
 2026-12-31: that day's file was never published, but CptSpaceToaster sent it to the owner on
 2027-01-01 (checked: it opens cleanly, and its Pokemon and Lorcana prices match our own Dec 31
 download exactly). The nightly update doesn't use the archive and is unaffected.
@@ -1141,7 +1145,7 @@ TCGCSV archive torrents
 Since 2027-01-01 the archive is gone (see "Backfill missing TCGCSV archive days"), so these
 torrents may be the only public copy of the history. 2026 is complete (Dec 31 was sent by
 CptSpaceToaster directly), and the 2027-01-02 run builds tcgcsv-archive-2026 from all 365 days;
-the owner posts it only once CptSpaceToaster OKs it. If a day is ever lost for good, add it to
+the owner posts it in #useful-shares as before (sharing OK'd in effect, 2027-01-01). If a day is ever lost for good, add it to
 NEVER_PUBLISHED in publish_monthly_torrent.py: the job then builds without it, and the README
 and the post name it. With no new archive files, later monthly runs will wait and then fail.
 Owner's plan (2026-11-02): seed TCGCSV's daily archive as torrents to take load off TCGCSV,
@@ -1199,7 +1203,8 @@ though qBittorrent still uploads on connections it opens itself.
   for the #useful-shares thread (store's Microsoft 365 sender; `TORRENT_NOTIFY_TO` in `.env`
   changes the address). The owner pastes that message by hand. Finished months get
   `data/torrents/<name>.published`, so the later runs stop at once.
-  - The last day of a month arrives with the archive backfill around 21:30 UTC on the 1st. If
+  - (Until 2027-01-01, while the archive existed.) The last day of a month arrived with the
+    archive backfill around 21:30 UTC on the 1st. If
     a day is still missing, the run says "waiting" (grey in Discord, no ping) and tries again
     the next day; on the 5th it fails instead. Then check the backfill log, or build by hand
     with `--allow-gaps` (the README lists the gap).
