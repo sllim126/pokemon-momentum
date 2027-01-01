@@ -25,6 +25,10 @@ Product and Product Type. The next run sees the number there and drops it from
 `auto_mega_promos.csv`. Prize Pack series are still added by hand (their card lists come
 as PDFs), as are corrections in `data/checklist_mega_overrides.csv`.
 
+Everything this job writes except `data/set_release_dates.csv` is git-ignored (2027-01-01): the
+store and the market read the files from this folder, so there is nothing to commit after a run.
+New rows in `set_release_dates.csv` are sources; commit them with the next related change.
+
 Runs in the site container, which can read the catalog while the site is up:
 
     docker-compose exec -T pokemon-momentum python scripts/utilities/sync_placeholder_library.py

@@ -282,3 +282,16 @@ TCG Placeholders/fonts/
 # TCGplayer exports (inventory, prices, sale files): business data, never committed
 data/tcgplayer_exports/
 data/black_friday/
+
+# Placeholder Library build output (untracked 2027-01-01). The nightly sync
+# (scripts/utilities/sync_placeholder_library.py) rebuilds these in /opt/pokemon-momentum, and the
+# store and market serve them from there, not from a git checkout. Sources (the CSVs, data/,
+# tools/, the hand-made title card files) stay tracked.
+/TCG Placeholders/checklists_sv/
+/TCG Placeholders/checklists_mega/
+/TCG Placeholders/output_combined/
+/TCG Placeholders/output_mega/
+/TCG Placeholders/auto_mega_promos.csv
+/TCG Placeholders/title_cards/*_grandmaster_title_cards.pdf
+/TCG Placeholders/title_cards/checklists/
+/TCG Placeholders/title_cards/csv/
