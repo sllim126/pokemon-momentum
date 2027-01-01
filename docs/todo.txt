@@ -48,6 +48,13 @@ Recently Completed
 - 2026-12-31 2026 in Pokémon Cards post published (live Dec 31). Pre-publish check on Dec 30 prices
   found nothing to hold; only the "Now" prices changed (Black Bolt ETB $162 -> $171, the rest
   within $5).
+- 2027-01-01 Placeholder Library build output untracked: checklists_sv/, checklists_mega/,
+  output_combined/, output_mega/, auto_mega_promos.csv and the generated title cards are git-ignored
+  (the nightly sync rewrote them, so /opt always showed ~110 changed files). The sites read them from
+  /opt's folder, so nothing moved; docs/tcg_placeholders_guide.md section 3 explains, including the
+  catch when an older branch that still tracks them is checked out in /opt.
+- 2026-12-31 December blog posts all live (Dec 27, 29, 31): the "refresh before it goes live" item
+  is done.
 - 2026-12-30 Prize Pack Series 10 added (TCG Placeholders/prize_pack_series10.csv, 85 cards, all
   Mega era; standard or foil in Notes) from the official list the owner shared. Five misprinted
   numbers corrected to the catalog (Crobat CRI051, Decidueye ex POR012, Delphox CRI013, Deoxys
@@ -850,9 +857,6 @@ High Priority
   turns out boring.
   - "Master Sets, Part 2" published 2026-11-21 (charts re-rendered without titles).
   - How to write and publish one (any agent): `docs/blog_guide.md`.
-  - [next] Before each remaining December draft goes live (27, 29, 31): refresh its numbers,
-    then "publish it". The 2026 movers draft's +7% (Jan 1-14 vs Dec 5-18 medians) and the year
-    review's +13% (mid-month snapshot) measure singles differently; make them match when refreshing.
   - [watching] Market price boxes: scripts/build_storefront_market_reference.py used to read
     articles from the /opt checkout, so while /opt was on another branch the nightly build dropped
     cards that only new posts on main use. It runs inside the market container, which reads the

@@ -89,6 +89,10 @@ Reference files:
 The important maintenance rule is: edit source files, then regenerate outputs.
 Do not “fix” generated HTML by hand unless you are debugging the builder itself.
 
+The nightly-rebuilt folders (`checklists_sv/`, `checklists_mega/`, `output_combined/`,
+`output_mega/`, `auto_mega_promos.csv` and the generated title cards) are git-ignored since
+2027-01-01; see `docs/tcg_placeholders_guide.md` in the main repo, section 3.
+
 ## Current Print Logic
 
 Each placeholder card is rendered from workbook fields only:

@@ -119,6 +119,16 @@ Why it is here:
 
 ## 3. Generated Output Folders
 
+**Not in git (since 2027-01-01).** `checklists_sv/`, `checklists_mega/`, `output_combined/`,
+`output_mega/`, `auto_mega_promos.csv` and the generated title cards (`title_cards/*_grandmaster_title_cards.pdf`,
+`title_cards/checklists/`, `title_cards/csv/`) are git-ignored. The nightly sync rebuilds them in
+`/opt/pokemon-momentum/TCG Placeholders`, and the store, the market and the branch preview all mount
+that folder, so nothing is published by committing. A fresh clone has none of them until the sync
+(or the commands in `TCG Placeholders/docs/publishing.md`) runs. One catch: checking out an older
+branch in /opt that still tracks these files, then coming back to main, deletes them from disk; run
+the sync again afterwards. The older `output/`, `output_swsh/`, `output_prize_pack_series7/8/` and
+`output_xlsx_check/` folders are one-off builds the sync doesn't touch, so they stay tracked.
+
 (`TCG Placeholders/title_cards/` isn't written by the nightly sync. It holds the owner's
 hand-made Journey Together promo title cards and, since 2026-11-25, the "grandmaster" title
 cards and printable checklists from `tools/build_title_cards.py` (rebuilt nightly by the sync
@@ -251,7 +261,8 @@ When source data changes:
 3. Review the validation report.
 4. Run the checklist builder if checklist pages are affected.
 5. Review the review queue and compare reports.
-6. Publish or commit the updated generated outputs.
+6. Nothing to commit for the outputs: they're git-ignored, and the store serves the rebuilt
+   files straight from the folder. Commit only the source CSVs you changed.
 
 ## Expected Developer Questions
 
@@ -284,7 +295,7 @@ system is built.
   - nested `.git`
   - nested `.agents`
   - `tools/__pycache__`
-- generated outputs are large and should stay intentionally curated if committed
+- generated outputs are git-ignored (2027-01-01); only sources are committed
 - checklist quality still depends on review queue follow-up and manual overrides
 - release-block and set-code grouping rules should be treated as product
   decisions, not just implementation details
