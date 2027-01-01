@@ -24,7 +24,9 @@ POKEMON_MOMENTUM_HOME=/opt/pokemon-momentum
 5 15 * * * cd /opt/pokemon-momentum && /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py discord-articles -- /usr/bin/python3 /home/adam/poke6s-market/scripts/utilities/announce_articles_discord.py >> logs/discord_articles.log 2>&1
 30 4 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py placeholder-sync -- docker-compose exec -T pokemon-momentum python scripts/utilities/sync_placeholder_library.py >> logs/placeholder_sync.log 2>&1
 0 3 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py storefront-market-reference -- docker-compose exec -T pokemon-momentum python scripts/build_storefront_market_reference.py >> logs/storefront_market_reference.log 2>&1
-30 21 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py archive-backfill -- /home/adam/poke6s-market/scripts/pipeline/run_archive_backfill_host.sh
+# Off since 2027-01-01: TCGCSV removed its archive (runbook, "Backfill missing TCGCSV archive days").
+# Remove the "# " to restore it, and put archive-backfill back in JOBS (scripts/monitoring/collect_status.py).
+# 30 21 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py archive-backfill -- /home/adam/poke6s-market/scripts/pipeline/run_archive_backfill_host.sh
 0 12 * * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py tcgcsv-catalogue -- /home/adam/poke6s-market/scripts/pipeline/run_tcgcsv_catalogue_host.sh
 30 1 2-5 * * cd /opt/pokemon-momentum && PATH=/usr/local/bin:/usr/bin:/bin /usr/bin/python3 /home/adam/poke6s-market/scripts/monitoring/run_job.py monthly-torrent -- /home/adam/poke6s-market/scripts/pipeline/run_monthly_torrent_host.sh
 # Lorcana card images from Lorcast, Saturdays 10:00 UTC (the day after Friday releases): re-reads

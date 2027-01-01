@@ -159,8 +159,8 @@ def build_steps(args: argparse.Namespace) -> list[tuple[str, list[str]]]:
 
     if not args.skip_download:
         # Expected result: today's TCGCSV prices land in the extracted layout for this category.
-        # (Per set, not the daily archive file: Download_new_day.py is unused since 2026-09.
-        # The archive itself is kept in data/raw by backfill_tcgcsv_archive.py.)
+        # (Per set, not the daily archive file, which TCGCSV removed on 2026-12-31. data/raw
+        # holds every archive file to that day; backfill_tcgcsv_archive.py fetched them.)
         steps.append(
             (
                 "Download latest TCGCSV prices",

@@ -96,7 +96,7 @@ JOBS = {
     "store-reprice": ("cron", DAY),
     "placeholder-sync": ("cron", DAY),
     "tcgcsv-catalogue": ("cron", DAY),
-    "archive-backfill": ("cron", DAY),
+    # archive-backfill: off since 2027-01-01 (TCGCSV removed its archive); add it back to restore.
     "monthly-torrent": ("cron", 32 * DAY),   # the 2nd of each month (runs to the 5th if waiting)
     "discord-bug-import": ("cron", 15 * 60),
     "market-dns": ("cron", 5 * 60),
