@@ -1,6 +1,6 @@
 # Pokemon Momentum Project Status
 
-Last reviewed: 2026-12-31 (Lorcana indexes)
+Last reviewed: 2027-01-01 (app list views counted)
 
 This is the concise map of what exists, what is operational, and what was in progress
 when development paused. Detailed implementation and operating instructions remain in
@@ -42,7 +42,7 @@ schedule opens `docs/operator_runbook.txt`. Start with `AGENTS.md` and `docs/tod
 - Monitoring: Grafana on this host (http://192.168.1.240:3000, since 2026-11-05) shows the
   website, jobs, data downloads, server, containers, todo list and bug reports; Prometheus
   collects it. Also the Proxmox cluster, the UniFi network, visitors per day for each site
-  (counted by the apps themselves, no cookies), and a Store dashboard for the new storefront's
+  (counted by the apps themselves, no cookies; on the market also which app lists people open), and a Store dashboard for the new storefront's
   orders, sales and stock (live orders only by default), with poke6s.com's Google search numbers
   from Search Console (clicks, searches, pages indexed). The Proxmox, network and server
   dashboards sit in a separate "Home lab" folder, which also covers the backup server and its

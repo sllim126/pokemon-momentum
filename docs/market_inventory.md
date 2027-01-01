@@ -1,6 +1,6 @@
 # market.poke6s.com inventory: what to keep, move or retire
 
-Last reviewed: 2026-11-22 (Supplier Pricing moved; owner chose option B; Binder Art Maker, Collector Hub and Placeholder Library moved; Supplier Profitability into the admin)
+Last reviewed: 2027-01-01 (app list views counted; Supplier Pricing moved; owner chose option B; Binder Art Maker, Collector Hub and Placeholder Library moved; Supplier Profitability into the admin)
 
 ## Why this exists
 
@@ -28,9 +28,10 @@ From the sites' own privacy-preserving visit counts (`data/processed/visitors.sq
 
 - **market.poke6s.com**: about 510 visitors in 16 days, 57% desktop, 41% phone, nearly all
   coming direct (few from search). About 600 of ~700 page views are `/`, the app itself.
-  **Views inside the app (Discover lists, Sets, Market Stats, Track...) aren't counted
-  separately**: they change the address's `?list=` part, which the counter drops. So the numbers
-  say which standalone pages are used, not which app views are.
+  Views inside the app (Discover lists, Sets, Market Stats, Track...) weren't counted
+  separately at first: they change only the address's `?list=` part. **Since 2027-01-01 they
+  are**: people per list per day, phone and desktop apps apart (Grafana, Visitors, "App lists
+  opened"; how and the limits: `scripts/dashboards/visitors.py`).
 - Standalone pages, 16 days: Collector Hub 15, Account 15, Binder Art Maker 14, Placeholder
   Library 8, area landing pages under 5 each, Set Explorer 2, Budget Builder 1, market index
   pages a handful, printable checklists a few each.
@@ -38,9 +39,8 @@ From the sites' own privacy-preserving visit counts (`data/processed/visitors.sq
   probably many undetected bots; treat it as "has traffic", not as a count. Its `/sets` pages
   (which already show market data) and articles get steady views.
 
-**Suggested first step before deciding:** count app views by `?list=` for two to four weeks
-(a small change to `visitors.py`: record the `list` value for `/` page loads). Then the
-Discover / Research / Track decisions below rest on numbers.
+**First step before deciding:** let the list counts run two to four weeks (from 2027-01-01, so
+late January), then base the Discover / Research / Track decisions below on them.
 
 ## The parts, and where each could live
 

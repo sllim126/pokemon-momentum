@@ -2,7 +2,7 @@
 
 No cookies, no tracking script, nothing sent to anyone: the server counts what it already
 sees. The storefront has its own copy of this file (storefront/app/visitors.py), because its
-container can see only storefront/; keep the two in step.
+container can see only storefront/; keep the two in step (list views, below, are market only).
 
 What counts:
 
@@ -16,6 +16,16 @@ What counts:
 * For each new visitor it also notes where they came from (the other site's domain from the
   Referer header, or "(direct)") and the kind of device (phone, tablet, desktop). For each
   page view it notes the page path (no query string).
+* **List views** (market only, since 2027-01-01): which lists of the phone and desktop apps
+  people open. Both apps switch lists without loading a new page, but they write the list
+  into the address (?list=top_movers) and every data request the page then makes carries that
+  address in its Referer header. So the server counts, per UTC day, one view per person per
+  list (and market: EN, JP, LOR), from page loads and from the app's own data requests. No
+  script is added to the pages; the same daily scrambled code tells people apart, and it is
+  kept in memory only and forgotten at midnight UTC with the rest. Limits: a list opened again
+  from the app's cache, or the phone app's Check a card and How it works screens opened in
+  mid-visit, send no request and aren't counted (until the next request from that screen); on
+  desktop an unpinned list isn't in the address, so it counts as the default list.
 
 The real visitor address: public traffic comes through the Caddy proxy (192.168.1.30), which
 puts it last in X-Forwarded-For. That header is trusted only when the request itself comes
@@ -38,7 +48,7 @@ import time
 from contextlib import closing, contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from prometheus_client.core import REGISTRY, GaugeMetricFamily
 
@@ -57,6 +67,18 @@ _PRIVATE = [ipaddress.ip_network(n) for n in
             ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "::1/128", "fc00::/7")]
 # Our own sites: moving between them is not a referral.
 _OWN_DOMAINS = ("poke6s.com",)
+
+# List views (see the module docstring). /mobile and /m-next are always the phone app; / and
+# /dashboard give phones and tablets the phone app and computers the desktop app, using the
+# same browser markers as api.py's is_mobile_request.
+PHONE_APP_PATHS = ("/mobile", "/m-next")
+SHARED_HOME_PATHS = ("/", "/dashboard")
+_APP_MARKERS = ("android", "iphone", "ipad", "ipod", "mobile", "tablet", "silk/", "kindle")
+# The list an app shows when the address has none: the phone app opens on Check a card, the
+# desktop app on SMA30 holds (DEFAULT_LIST in desktop_home.html).
+DEFAULT_LIST = {"phone": "check", "desktop": "sma30_holds"}
+MARKETS = ("EN", "JP", "LOR")
+LIST_MEMORY_CAP = 200_000  # (person, list) pairs remembered per day; past this, start over
 
 
 def _today() -> str:
@@ -85,6 +107,34 @@ def referrer_of(referer: str, own_host: str) -> str:
     return host[:80]
 
 
+def list_keys_from(js_path: Path) -> frozenset[str]:
+    """Every list key the apps know, read from LIST_DEFS in app_common.js (one `{ key: "..."`
+    per line), plus the phone app's home screen, "check". Only these are counted, so made-up
+    ?list= values can't add rows."""
+    text = Path(js_path).read_text(encoding="utf-8")
+    return frozenset(re.findall(r'^\s*\{ key: "([a-z0-9_]+)"', text, re.M)) | {"check"}
+
+
+def app_list_of(url: str, user_agent: str, list_keys: frozenset[str]) -> tuple[str, str, str] | None:
+    """(app, list, market) for an address of the phone or desktop app, e.g. ("phone",
+    "top_movers", "JP"); None for any other page or an unknown list."""
+    parts = urlsplit(url)
+    path = parts.path or "/"
+    if path in PHONE_APP_PATHS:
+        app = "phone"
+    elif path in SHARED_HOME_PATHS:
+        ua = (user_agent or "").lower()
+        app = "phone" if any(m in ua for m in _APP_MARKERS) else "desktop"
+    else:
+        return None
+    query = parse_qs(parts.query)
+    key = (query.get("list") or [""])[0] or DEFAULT_LIST[app]
+    if key not in list_keys:
+        return None
+    market = (query.get("market") or [""])[0]
+    return app, key, market if market in MARKETS else "EN"
+
+
 def client_ip(scope) -> str:
     peer = (scope.get("client") or ("", 0))[0]
     headers = dict(scope.get("headers") or [])
@@ -102,9 +152,12 @@ def client_ip(scope) -> str:
 class VisitorTracker:
     """Owns the small SQLite file; every method is safe to call from any request."""
 
-    def __init__(self, db_path: Path, app_name: str):
+    def __init__(self, db_path: Path, app_name: str, list_keys: frozenset[str] = frozenset()):
         self.db_path = Path(db_path)
         self.app_name = app_name
+        self.list_keys = list_keys  # empty: list views aren't counted (the storefront)
+        self._list_day = None
+        self._list_seen: set[tuple[str, str]] = set()  # today's (scrambled code, list) pairs
         self._lock = threading.Lock()
         self._day = None
         self._salt = b""
@@ -118,7 +171,8 @@ class VisitorTracker:
                 CREATE TABLE IF NOT EXISTS seen (day TEXT NOT NULL, hash TEXT NOT NULL,
                                                  PRIMARY KEY (day, hash));
                 -- Daily totals: kind is 'pageviews', 'visitors', 'bot_pageviews', 'page',
-                -- 'referrer' or 'device'; key is '' for the totals.
+                -- 'referrer', 'device' or 'list' (key 'app|list|market', people per list);
+                -- key is '' for the totals.
                 CREATE TABLE IF NOT EXISTS daily (day TEXT NOT NULL, kind TEXT NOT NULL,
                                                   key TEXT NOT NULL, count INTEGER NOT NULL,
                                                   PRIMARY KEY (day, kind, key));
@@ -172,6 +226,25 @@ class VisitorTracker:
                 self._bump(con, day, "referrer", referrer_of(referer, own_host))
                 self._bump(con, day, "device", device_of(user_agent))
 
+    def record_list(self, *, ip: str, user_agent: str, app: str, list_key: str, market: str) -> None:
+        """Count one view of this list for this person today, however many requests they make."""
+        if _BOT.search(user_agent or ""):
+            return
+        day = _today()
+        key = f"{app}|{list_key}|{market}"
+        with self._lock:
+            if self._day != day:
+                with self._db() as con:
+                    self._salt_for(con, day)
+            if self._list_day != day or len(self._list_seen) >= LIST_MEMORY_CAP:
+                self._list_day, self._list_seen = day, set()
+            person = hashlib.sha256(self._salt + f"{ip}|{user_agent}".encode()).hexdigest()[:16]
+            if (person, key) in self._list_seen:
+                return
+            self._list_seen.add((person, key))
+            with self._db() as con:
+                self._bump(con, day, "list", key)
+
     # --- Prometheus ------------------------------------------------------------------------
 
     def collect(self):
@@ -200,6 +273,12 @@ class VisitorTracker:
                     "SELECT key, sum(count) AS n FROM daily WHERE kind = ? AND day >= date('now', '-6 days') "
                     "GROUP BY key ORDER BY n DESC LIMIT ?", (kind, TOP_N)).fetchall()
                 for kind in ("page", "referrer", "device")
+            }
+            lists = {
+                period: con.execute(
+                    "SELECT key, sum(count) FROM daily WHERE kind = 'list' AND day >= date('now', ?) "
+                    "GROUP BY key", (f"-{days - 1} days",)).fetchall()
+                for period, days in (("7d", 7), ("30d", 30))
             }
         today = _today()
         per_day = GaugeMetricFamily("site_daily_total", "Visitors and page views per UTC day (last 35 days)",
@@ -232,7 +311,15 @@ class VisitorTracker:
         for kind, rows in breakdown.items():
             for key, n in rows:
                 week.add_metric([app, kind, key], n)
-        return [per_day, today_f, periods, week]
+        # List views: people per list, a person who opens a list on two days counting twice.
+        list_views = GaugeMetricFamily("site_list_views",
+                                       "People who opened each app list: last 7 and 30 days including today",
+                                       labels=["app", "view", "list", "market", "period"])
+        for period, rows in lists.items():
+            for key, n in rows:
+                view, list_key, market = (key.split("|") + ["", ""])[:3]
+                list_views.add_metric([app, view, list_key, market, period], n)
+        return [per_day, today_f, periods, week, list_views]
 
 
 class _PageViewMiddleware:
@@ -256,7 +343,10 @@ class _PageViewMiddleware:
             await send(message)
 
         await self.app(scope, receive, send_wrapper)
-        if seen.get("status") != 200 or not seen.get("html"):
+        if seen.get("status") != 200:
+            return
+        # Anything but a full page only matters for list views: a data request from the app.
+        if not seen.get("html") and not self.tracker.list_keys:
             return
         ip = client_ip(scope)
         try:
@@ -269,14 +359,28 @@ class _PageViewMiddleware:
         # Browsers announce link prefetches; those aren't views.
         if b"prefetch" in headers.get(b"sec-purpose", b"") or b"prefetch" in headers.get(b"purpose", b""):
             return
+        user_agent = headers.get(b"user-agent", b"").decode("latin-1")
+        referer = headers.get(b"referer", b"").decode("latin-1")
+        own_host = headers.get(b"host", b"").decode("latin-1").split(":")[0].lower().removeprefix("www.")
         try:
-            self.tracker.record(
-                ip=ip,
-                user_agent=headers.get(b"user-agent", b"").decode("latin-1"),
-                path=scope.get("path", "/"),
-                referer=headers.get(b"referer", b"").decode("latin-1"),
-                own_host=headers.get(b"host", b"").decode("latin-1").split(":")[0].lower().removeprefix("www."),
-            )
+            if seen.get("html"):
+                self.tracker.record(ip=ip, user_agent=user_agent, path=scope.get("path", "/"),
+                                    referer=referer, own_host=own_host)
+            if not self.tracker.list_keys:
+                return
+            if seen.get("html"):
+                # A page load: its own address says which list it opens on.
+                query = scope.get("query_string", b"").decode("latin-1")
+                shown = f"{scope.get('path', '/')}?{query}"
+            elif (urlsplit(referer).hostname or "").lower().removeprefix("www.") == own_host:
+                # A data request: the Referer is the app's address, list included.
+                shown = referer
+            else:
+                return
+            found = app_list_of(shown, user_agent, self.tracker.list_keys)
+            if found:
+                self.tracker.record_list(ip=ip, user_agent=user_agent, app=found[0],
+                                         list_key=found[1], market=found[2])
         except Exception:  # counting must never break a page
             pass
 
@@ -299,13 +403,15 @@ class _LatestTracker:
 _COLLECTORS: dict[str, _LatestTracker] = {}
 
 
-def install_visitor_counting(app, app_name: str, db_path: Path) -> VisitorTracker | None:
-    """Count page views and visitors for this app and publish them on /metrics.
+def install_visitor_counting(app, app_name: str, db_path: Path,
+                             list_keys: frozenset[str] = frozenset()) -> VisitorTracker | None:
+    """Count page views and visitors for this app and publish them on /metrics. list_keys
+    (the market app's, from list_keys_from) also turns on list views.
 
     If the counts file can't be created (a missing or read-only data folder), the app runs
     without counting rather than failing to start; the reason is printed once."""
     try:
-        tracker = VisitorTracker(db_path, app_name)
+        tracker = VisitorTracker(db_path, app_name, list_keys)
     except (OSError, sqlite3.Error) as exc:
         print(f"visitor counting off for {app_name}: {exc}", flush=True)
         return None

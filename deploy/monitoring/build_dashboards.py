@@ -1198,6 +1198,25 @@ def breakdown_table(title, app, kind, heading, pos, value_heading, description="
                  overrides=[col("Value", decimals=0)], sort=(value_heading, True), cell_color=False)
 
 
+def app_lists_table(pos):
+    """People per list of the market's phone and desktop apps (site_list_views, counted since
+    2027-01-01 to decide what stays in docs/market_inventory.md)."""
+    q = lambda period: (f'sum by (view, list, market) '
+                        f'(site_list_views{{app="market",period="{period}"}})')
+    return table("App lists opened",
+                 [target(q("30d"), ref="A", instant=True, table=True),
+                  target(q("7d"), ref="B", instant=True, table=True)],
+                 pos, {"view": "App", "list": "List", "market": "Market",
+                       "Value #A": "People, 30 days", "Value #B": "People, 7 days"},
+                 description="Which lists of the phone and desktop apps people open: one per person per "
+                             "list per UTC day (someone who opens a list on two days counts twice). Read "
+                             "from the ?list= in the app's address on page loads and data requests; "
+                             "check = the phone app's Check a card screen, and the desktop app's unpinned "
+                             "opening list counts as sma30_holds. Limits: scripts/dashboards/visitors.py.",
+                 overrides=[col("Value #A", decimals=0), col("Value #B", decimals=0)],
+                 sort=("People, 30 days", True), cell_color=False)
+
+
 def visitors():
     p = []
     explain = ("**How visitors are counted** (no cookies, nothing sent anywhere): a page view is a full "
@@ -1207,7 +1226,7 @@ def visitors():
                "`scripts/dashboards/visitors.py`.")
     for i, (app, label) in enumerate((("market", "market.poke6s.com"),
                                       ("storefront", "New storefront (not public yet: LAN visits only)"))):
-        y = i * 29
+        y = 0 if i == 0 else 41  # the market rows end with the app lists table (y 29-41)
         p.append(row(label, y))
         v = lambda kind, period=None: (f'sum(site_today_total{{app="{app}",kind="{kind}"}})' if period is None
                                        else f'sum(site_period_total{{app="{app}",kind="{kind}",period="{period}"}})')
@@ -1245,6 +1264,7 @@ def visitors():
                                              "a bookmark, an app that hides the referrer, or one of our own sites."))
         if i == 0:
             p.append(text("", explain, g(0, y + 25, 24, 4)))
+            p.append(app_lists_table(g(0, y + 29, 24, 12)))
     return dashboard("momentum-visitors", "Pokemon Momentum: Visitors", p, refresh="5m",
                      time_from="now-30d", tags=("visitors",))
 

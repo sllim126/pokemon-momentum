@@ -2,7 +2,8 @@
 
 No cookies, no tracking script, nothing sent to anyone: the server counts what it already
 sees. The market app has its own copy of this file (scripts/dashboards/visitors.py), because
-this container can see only storefront/; keep the two in step.
+this container can see only storefront/; keep the two in step (the market's copy also counts
+its apps' list views, which the store has no use for).
 
 What counts:
 

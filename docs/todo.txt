@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2026-12-31 (Lorcana indexes; old trend-line route deleted; phone Sealed Deals checked; trend lines load with a GET; search speed; market privacy section and terms live; Search Console access; host scripts run from the clones; deploy switch-over done; Lorcana Phase 1 set for Dec 16; market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2027-01-01 (app list views counted; Lorcana indexes; old trend-line route deleted; phone Sealed Deals checked; trend lines load with a GET; search speed; market privacy section and terms live; Search Console access; host scripts run from the clones; deploy switch-over done; Lorcana Phase 1 set for Dec 16; market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,11 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2027-01-01 The market now counts which app lists people open: one per person per list per
+  UTC day, phone and desktop apps apart, with the market (EN, JP, LOR). Read from the ?list= in
+  the address on page loads and in the Referer of the app's data requests, so no script was
+  added to the pages (the privacy page says "no tracking scripts"; its Market section now
+  mentions list counts). Grafana, Visitors: "App lists opened" (30 and 7 days).
 - 2026-12-31 2026 in Pokémon Cards post published (live Dec 31). Pre-publish check on Dec 30 prices
   found nothing to hold; only the "Now" prices changed (Black Bolt ETB $162 -> $171, the rest
   within $5).
@@ -1192,8 +1197,9 @@ Left for the owner: the first real Pirate Ship shipments CSV upload (below). His
   - [done 2026-11-20] Market inventory "Decide" rows (owner): Sealed Deals and Budget Builder
     kept ("those are fun to look at"); End of Day and Embed retired (pages, /eod/* routes and
     the MS_Scripts EOD adapter removed; old addresses 301 to /admin).
-  - [planned] Count the market app's views by ?list= for 2-4 weeks (visitors.py records page
-    paths without the query string, so app views are invisible), to inform the inventory.
+  - [next] Late January 2027: read Grafana's Visitors → "App lists opened" (counting began
+    2027-01-01) and use it for the Discover / Research / Track decisions in
+    docs/market_inventory.md. Limits of the count: scripts/dashboards/visitors.py docstring.
   - [idea] Bigger, a project of its own (owner, 2026-11-20): fold market.poke6s.com into
     poke6s.com (e.g. poke6s.com/market). The market site existed because Squarespace couldn't
     host those tools; now the store is ours, it may not need its own site. Many of its tools were

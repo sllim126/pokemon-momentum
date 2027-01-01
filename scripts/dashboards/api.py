@@ -122,7 +122,7 @@ from scripts.dashboards.tracking_routes import (
 )
 # Sealed-product pack counts, mixes and product types (sealed_packs.py; moved 2026-12-12).
 from scripts.dashboards.metrics import install_metrics
-from scripts.dashboards.visitors import install_visitor_counting
+from scripts.dashboards.visitors import install_visitor_counting, list_keys_from
 from scripts.dashboards.query_support import PROCESSED_DIR as _PROCESSED_DIR
 from prometheus_client import Gauge
 from scripts.dashboards.psa_service import (
@@ -217,8 +217,9 @@ def _refresh_market_freshness() -> None:
 
 install_metrics(app, "market", refresh=_refresh_market_freshness)
 # Visitors and page views per day (no cookies; see scripts/dashboards/visitors.py). The
-# counts live in data/processed/visitors.sqlite3, which is never committed.
-install_visitor_counting(app, "market", _PROCESSED_DIR / "visitors.sqlite3")
+# counts live in data/processed/visitors.sqlite3, which is never committed. The list keys turn on
+# the per-list counts of the phone and desktop apps (people per ?list=, for docs/market_inventory.md).
+install_visitor_counting(app, "market", _PROCESSED_DIR / "visitors.sqlite3", list_keys_from(APP_COMMON_JS))
 
 
 def is_mobile_request(request: Request) -> bool:
