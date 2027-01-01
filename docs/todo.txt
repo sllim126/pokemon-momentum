@@ -1,7 +1,7 @@
 Pokemon Momentum TODO
 =====================
 
-Last updated: 2027-01-01 (app list views counted; Lorcana indexes; old trend-line route deleted; phone Sealed Deals checked; trend lines load with a GET; search speed; market privacy section and terms live; Search Console access; host scripts run from the clones; deploy switch-over done; Lorcana Phase 1 set for Dec 16; market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
+Last updated: 2027-01-01 (TCGCSV archive removed; app list views counted; Lorcana indexes; old trend-line route deleted; phone Sealed Deals checked; trend lines load with a GET; search speed; market privacy section and terms live; Search Console access; host scripts run from the clones; deploy switch-over done; Lorcana Phase 1 set for Dec 16; market site runs from its own clone: deploy and preview scripts; set logos: small copies; load-time check: set logos, search, phone Sealed Deals; api.py split stage 7, split finished: market_data_routes.py, insights_routes.py; api.py split stage 6: catalog_routes.py, screener_routes.py; api.py split stage 5: budget_builders.py; api.py split stage 4: market_indexes.py; api.py split stage 3: feedback_routes.py; api.py split stage 2: tracking_routes.py; api.py split stage 1: sealed_packs.py; Advisor page in the store admin; Old standalone pages deleted; Responses gzip-compressed; shared app code, step 1; market image pinned; Sealed pack checklist loaded; Discover lists reworked: Starting to move, Confirmed, Consistent, Top Movers, Pullbacks, Small Dips, Whole-set Dips)
 
 This is the single list of what to work on next. Whoever picks up the project (a person,
 Claude, Codex or any other coding agent) should be able to start from this file without
@@ -45,6 +45,9 @@ Current Focus (2026-11-22)
 Recently Completed
 ------------------
 
+- 2027-01-01 Monthly torrent job: a day TCGCSV never published (NEVER_PUBLISHED, empty for now)
+  no longer holds a torrent back; it's left out and the README and post name it. The builder's
+  README no longer tells people to fetch newer days from tcgcsv.com, since the archive is gone.
 - 2027-01-01 The market now counts which app lists people open: one per person per list per
   UTC day, phone and desktop apps apart, with the market (EN, JP, LOR). Read from the ?list= in
   the address on page loads and in the Referer of the app's data requests, so no script was
@@ -1087,6 +1090,13 @@ High Priority
   Crontab line installed 2026-11-25. First run 2026-12-02 failed at 0%: qBittorrent adds
   torrents stopped; fixed the same day (the job checks and starts them), and November was
   published and emailed. [owner] Paste the emailed post into #useful-shares.
+  2027-01-01: TCGCSV removed the archive (server costs) on Dec 31 before that day's file came
+  out; CptSpaceToaster sent the file to the owner directly, so 2026 is complete and the
+  2 January run builds tcgcsv-archive-2026 from all 365 days (owner: build it as usual).
+  [owner] Post it only after CptSpaceToaster OKs sharing now that he plans a paid archive
+  (asked 2027-01-01). [next] After his answer: decide the January 2027 monthly run (no archive
+  files will exist, so it would fail on Feb 5) and the nightly 21:30 archive backfill (403
+  every night until switched off).
 
 Storefront (poke6s.com)
 -----------------------
@@ -1527,9 +1537,10 @@ is not built yet ("Card scanning" below).
 TCGCSV
 ------
 
-- [idea] Switch the daily price fetch (~1,900 per-group requests) to TCGCSV's one archive file
+- [parked] Switch the daily price fetch (~1,900 per-group requests) to TCGCSV's one archive file
   per day, which is lighter on TCGCSV, and retire the other-games collector then (step 5 of the
-  closed offsite-copy plan, 2026-10-19). Confirm with TCGCSV first.
+  closed offsite-copy plan, 2026-10-19). Confirm with TCGCSV first. Parked since 2027-01-01:
+  TCGCSV removed the archive.
 
 Home Lab and Grafana
 --------------------

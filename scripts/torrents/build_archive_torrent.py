@@ -85,8 +85,8 @@ TCGplayer if you use them, and please follow TCGCSV's usage guidelines
 (https://tcgcsv.com/docs#usage-guidelines) for anything you fetch from TCGCSV directly.
 This torrent exists to take download load off TCGCSV: prefer it to fetching the whole
 archive from tcgcsv.com. Torrents cover 2024 and 2025 (a year each), 2026 so far, and each
-month after that, posted in the TCGCSV Discord's #useful-shares. Take those, then fetch only
-the days after the newest torrent from tcgcsv.com, once each.
+month after that, posted in the TCGCSV Discord's #useful-shares. TCGCSV removed its price
+archive on 2026-12-31 to cut server costs, so for now there are no newer files to fetch.
 
 Packaged by Poke6s Market Watch.
 """
@@ -206,7 +206,8 @@ def main() -> int:
         packed = next(folder.glob("tcgcsv-products-*.tar.xz"))
         sums.append(f"{sha256(packed)}  {packed.name}")
     (folder / "SHA256SUMS.txt").write_text("\n".join(sums) + "\n")
-    gaps = f"\nMissing days (TCGCSV has no file for them): {', '.join(d.isoformat() for d in missing)}\n" if missing else ""
+    # 2026-12-31 is the known case: TCGCSV removed the archive before that day's file came out.
+    gaps = f"\nMissing days (TCGCSV never published a file for them): {', '.join(d.isoformat() for d in missing)}\n" if missing else ""
     label = name.removeprefix("tcgcsv-archive-")
     (folder / "README.txt").write_text(README.format(
         label=label, underline="=" * (len("TCGCSV daily price archive: ") + len(label)),

@@ -52,6 +52,46 @@ class YearEndTests(unittest.TestCase):
         self.assertIn("New yearly torrent: **TCGCSV archive, all of 2026** (365 days", post)
 
 
+class NeverPublishedTests(unittest.TestCase):
+    """A day TCGCSV never published (NEVER_PUBLISHED) is left out instead of waited for, and the
+    README and post say so. 2026-12-31 nearly was one (archive removed 2027-01-01, file later
+    sent by hand), so the tests use it as the example."""
+
+    def test_dec_31_2026_is_left_out_not_waited_for(self):
+        with tempfile.TemporaryDirectory() as raw, mock.patch.object(job, "RAW_DIR", Path(raw)), \
+                mock.patch.dict(job.NEVER_PUBLISHED, {date(2026, 12, 31): "test"}):
+            for day in job.period_days("2026-12")[:-1]:   # all of 2026 but the 31st
+                (Path(raw) / f"prices-{day.isoformat()}.ppmd.7z").touch()
+            self.assertEqual(job.missing_days("2026-12"), [])
+            self.assertEqual(job.unpublished_days("2026-12"), [date(2026, 12, 31)])
+            # An ordinary absent day is still waited for.
+            (Path(raw) / "prices-2026-06-01.ppmd.7z").unlink()
+            self.assertEqual(job.missing_days("2026-12"), [date(2026, 6, 1)])
+
+    def test_build_allows_the_gap(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(job, "TORRENTS_DIR", Path(folder)), \
+                mock.patch.object(job.subprocess, "run") as run, mock.patch.object(job, "log"):
+            run.return_value = mock.Mock(returncode=1, stdout="", stderr="")
+            with self.assertRaises(job.Failed):
+                job.build("2026-12", "tcgcsv-archive-2026", allow_gaps=True)
+        self.assertIn("build_archive_torrent.py --year 2026 --allow-gaps ", run.call_args.args[0][-1])
+
+    def test_main_builds_364_days_and_the_post_names_the_gap(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(job, "TORRENTS_DIR", Path(folder)), \
+                mock.patch.object(job, "missing_days", return_value=[]), \
+                mock.patch.object(job, "unpublished_days", return_value=[date(2026, 12, 31)]), \
+                mock.patch.dict(job.NEVER_PUBLISHED, {date(2026, 12, 31): "test"}), \
+                mock.patch.object(job, "build") as build, mock.patch.object(job, "copy_to_share", return_value=10**9) as copy, \
+                mock.patch.object(job, "seed"), mock.patch.object(job, "log"), mock.patch("builtins.print") as printed:
+            (Path(folder) / "tcgcsv-archive-2026.magnet.txt").write_text("magnet:?xt=urn:btih:abc&dn=x\n")
+            self.assertEqual(job.main(["--no-email"], today=date(2027, 1, 2)), 0)
+        build.assert_called_once_with("2026-12", "tcgcsv-archive-2026", allow_gaps=True)
+        self.assertEqual(copy.call_args.args[1], 364)
+        post = printed.call_args_list[-1].args[0]
+        self.assertIn("(364 days", post)
+        self.assertIn("Not included: 2026-12-31", post)
+
+
 class WaitOrFailTests(unittest.TestCase):
     """A missing day is a wait (exit 3) until the 5th, then a failure; done months stop at once."""
 
