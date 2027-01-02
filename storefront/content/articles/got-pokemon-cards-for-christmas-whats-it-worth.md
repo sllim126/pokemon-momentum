@@ -13,7 +13,7 @@ If you opened some Pokémon cards this Christmas, you're probably wondering if a
 
 **Short answer:** look at the bottom of the card. The little symbol there (the rarity) tells you most of what you need to know. A circle or a diamond is worth cents. A gold star is worth looking up.
 
-> Prices are TCGplayer market prices, the middle price over the week to December 14, 2026, for every card in the eight English sets from Mega Evolution (September 2025) to Delta Reign: 1,561 cards, plus their shiny "reverse holo" versions. Card names link to TCGplayer through affiliate links (Poke6s may earn a small commission).
+> Prices are TCGplayer market prices, the middle price over the week to January 1, 2027, for every card in the eight English sets from Mega Evolution (September 2025) to Delta Reign: 1,561 cards, plus their shiny "reverse holo" versions. Card names link to TCGplayer through affiliate links (Poke6s may earn a small commission).
 
 ## Step 1: Find out which card you have
 
@@ -37,11 +37,11 @@ Here's what each rarity from the last eight sets sells for:
 |---|---|---:|---:|---:|---:|
 | Common | ![Black circle](/media/480/rarity-common-4fcc89fdbd.webp) | $0.14 | 0% | 0% | every pack |
 | Uncommon | ![Black diamond](/media/480/rarity-uncommon-4058b60422.webp) | $0.13 | 0% | 0% | every pack |
-| Rare | ![One black star](/media/480/rarity-rare-dab0c2fcc3.webp) | $0.19 | 0% | 0% | most packs |
-| Double Rare | ![Two black stars](/media/480/rarity-double-rare-366139c9f8.webp) | $0.58 | 12% | 0% | 1 pack in 5 |
-| Ultra Rare | ![Two silver stars](/media/480/rarity-ultra-rare-4742dd7990.webp) | $1.84 | 83% | 2% | 1 pack in 12 to 21 |
-| Illustration Rare | ![One gold star](/media/480/rarity-illustration-rare-62769b2a5b.webp) | $2.78 | 95% | 2% | 1 pack in 9 |
-| Special Illustration Rare | ![Two gold stars](/media/480/rarity-special-illustration-rare-c0d4f90fcf.webp) | $34 | 100% | 73% | 1 pack in 70 to 100 |
+| Rare | ![One black star](/media/480/rarity-rare-dab0c2fcc3.webp) | $0.18 | 0% | 0% | most packs |
+| Double Rare | ![Two black stars](/media/480/rarity-double-rare-366139c9f8.webp) | $0.62 | 13% | 0% | 1 pack in 5 |
+| Ultra Rare | ![Two silver stars](/media/480/rarity-ultra-rare-4742dd7990.webp) | $1.74 | 84% | 1% | 1 pack in 12 to 21 |
+| Illustration Rare | ![One gold star](/media/480/rarity-illustration-rare-62769b2a5b.webp) | $2.76 | 96% | 1% | 1 pack in 9 |
+| Special Illustration Rare | ![Two gold stars](/media/480/rarity-special-illustration-rare-c0d4f90fcf.webp) | $32 | 100% | 73% | 1 pack in 70 to 100 |
 | Mega Hyper Rare | ![A gold four-pointed star with a black star inside](/media/480/rarity-mega-hyper-rare-f8e5c4a8f3.webp) | $132 | 100% | 100% | 1 pack in 540 to 1,800 |
 
 Black symbols are the everyday cards. Silver and gold mean it's worth looking up. Symbol images are from [PokeSymbols](https://pokesymbols.com/tcg/rarities), which has every rarity, including older ones not in this table.
@@ -99,4 +99,4 @@ Japanese, Chinese and other languages are **not** fakes: Pokémon cards are prin
 
 **[Adam: a closing line in your own words.]**
 
-> About the data: TCGplayer market prices for every card in Mega Evolution, Phantasmal Flames, Ascended Heroes, Perfect Order, Chaos Rising, Pitch Black, 30th Celebration and Delta Reign, the middle price from December 8 to 14, 2026. "Typical card" is the card in the middle: half sell for more, half for less. Reverse holos are counted separately from the normal versions. Pull rates are TCGplayer's own counts from opening 2,000 to 8,500 packs of each set (every set here except Delta Reign): [Mega Evolution](https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Mega-Evolution-Pull-Rates/40cbeedc-21ce-473b-aef1-74e3969d9f91/), [Phantasmal Flames](https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Phantasmal-Flames-Pull-Rates/9abae60d-b7fb-448f-874e-176f78d6a6ca/), [Ascended Heroes](https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Ascended-Heroes-Pull-Rates/60143d94-88a7-42ce-8e73-babd7b3fabd6/), [Perfect Order](https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Perfect-Order-Pull-Rates/73148119-ebcb-40b7-84b6-52b3a6d0c631/), [Chaos Rising](https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Chaos-Rising-Pull-Rates/304e8bfc-175a-4d31-93fe-5bb1be11e5d2/), [Pitch Black](https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Pitch-Black-Pull-Rates/069a5fda-2d1f-44a1-97de-b6dcdc5abfb8/), [30th Celebration](https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-30th-Celebration-Pull-Rates/587b3657-481a-4ab8-827c-68cd3ab585b0/). The Pokémon Company doesn't publish official ones, so treat them as close, not exact. Where sets differ, the table gives the range.
+> About the data: TCGplayer market prices for every card in Mega Evolution, Phantasmal Flames, Ascended Heroes, Perfect Order, Chaos Rising, Pitch Black, 30th Celebration and Delta Reign, the middle price from December 26, 2026 to January 1, 2027. "Typical card" is the card in the middle: half sell for more, half for less. Reverse holos are counted separately from the normal versions. Pull rates are TCGplayer's own counts from opening 2,000 to 8,500 packs of each set (every set here except Delta Reign): [Mega Evolution](https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Mega-Evolution-Pull-Rates/40cbeedc-21ce-473b-aef1-74e3969d9f91/), [Phantasmal Flames](https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Phantasmal-Flames-Pull-Rates/9abae60d-b7fb-448f-874e-176f78d6a6ca/), [Ascended Heroes](https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Ascended-Heroes-Pull-Rates/60143d94-88a7-42ce-8e73-babd7b3fabd6/), [Perfect Order](https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Perfect-Order-Pull-Rates/73148119-ebcb-40b7-84b6-52b3a6d0c631/), [Chaos Rising](https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Chaos-Rising-Pull-Rates/304e8bfc-175a-4d31-93fe-5bb1be11e5d2/), [Pitch Black](https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-Pitch-Black-Pull-Rates/069a5fda-2d1f-44a1-97de-b6dcdc5abfb8/), [30th Celebration](https://www.tcgplayer.com/content/article/Pok%C3%A9mon-TCG-30th-Celebration-Pull-Rates/587b3657-481a-4ab8-827c-68cd3ab585b0/). The Pokémon Company doesn't publish official ones, so treat them as close, not exact. Where sets differ, the table gives the range.
