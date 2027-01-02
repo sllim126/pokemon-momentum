@@ -3,10 +3,12 @@
 #
 # Runs scripts/torrents/publish_monthly_torrent.py on the host: builds last month's torrent,
 # copies it to the PlexVault share, has qBittorrent check and seed it, and emails the owner
-# the .torrent with a ready-to-paste #useful-shares post. The last day of a month arrives
-# with the archive backfill at ~21:30 UTC on the 1st, so the run on the 2nd normally does it
-# all; the runs on the 3rd to the 5th then see the .published marker and stop at once.
-# A day still missing means "waiting" (exit 3, grey in Discord, no ping) until the 5th, when
+# the .torrent with a ready-to-paste #useful-shares post. From 2027 it first packs our own
+# nightly downloads into one archive-style file per day (TCGCSV removed its archive on
+# 2026-12-31); the month's last night is downloaded by ~03:45 UTC on the 1st, so the run on
+# the 2nd normally does it all; the runs on the 3rd to the 5th then see the .published marker
+# and stop at once. A last night still missing means "waiting" (exit 3, grey in Discord, no
+# ping) until the 5th, when
 # it becomes a failure. The result goes to Discord, like the other jobs.
 #
 # Manual run: scripts/pipeline/run_monthly_torrent_host.sh   (or the Python script with --month)

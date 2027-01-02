@@ -7,6 +7,13 @@ archive files, built on the 2nd of the next month and posted in the TCGCSV Disco
 year instead, e.g. tcgcsv-archive-2026 (owner, 2026-12-02). This script does everything except
 that post, which the owner makes by hand (it's someone else's server). See docs/operator_runbook.txt "TCGCSV archive torrents".
 
+From January 2027 the torrents carry our own downloads (owner, 2027-01-02, with
+CptSpaceToaster's OK), because TCGCSV removed its archive on 2026-12-31: first each day is
+packed into an archive-style file (pack_snapshot_days.py), then the torrent is named
+tcgcsv-snapshots-2027-01 (and tcgcsv-snapshots-2027 for the year). For those months step 1
+waits only for the period's last night (both nightly downloads done); an earlier day with
+nothing saved is left out for good, and the README and post name it.
+
 Steps, each safe to repeat (a rerun skips what's already done):
 
 1. Wait for the month to be complete. TCGCSV publishes a day's archive file the next evening,
@@ -68,6 +75,9 @@ from pathlib import Path
 # POKEMON_MOMENTUM_HOME to it. Unset, it is the checkout this file is in, as before.
 ROOT = Path(os.environ.get("POKEMON_MOMENTUM_HOME") or Path(__file__).resolve().parents[2])
 CODE_DIR = Path(__file__).resolve().parents[2]  # the builder script comes from this checkout
+if str(CODE_DIR) not in sys.path:
+    sys.path.insert(0, str(CODE_DIR))
+from scripts.torrents import pack_snapshot_days  # noqa: E402  (standard library and 7z only)
 RAW_DIR = ROOT / "data" / "raw"
 TORRENTS_DIR = ROOT / "data" / "torrents"
 SHARE_DIR = Path(os.environ.get("TORRENT_SHARE_DIR", "/mnt/media/TCGCSV"))
@@ -92,6 +102,7 @@ EXIT_WAITING = 3
 # ever lost for good; our own per-group downloads cover only some games, so they aren't a
 # substitute for an archive file.
 NEVER_PUBLISHED: dict[date, str] = {}
+FIRST_SNAPSHOT_YEAR = 2027   # from here on the torrents carry our own downloads
 
 
 class Failed(Exception):
@@ -133,9 +144,16 @@ def is_year_end(month: str) -> bool:
     return month.endswith("-12")
 
 
+def is_snapshots(month: str) -> bool:
+    """2027 on: our own downloads, packed by pack_snapshot_days.py, not TCGCSV's archive files."""
+    return int(month[:4]) >= FIRST_SNAPSHOT_YEAR
+
+
 def torrent_name(month: str) -> str:
-    """tcgcsv-archive-2026-11 for a month; tcgcsv-archive-2026 for a December run (the year)."""
-    return f"tcgcsv-archive-{month[:4]}" if is_year_end(month) else f"tcgcsv-archive-{month}"
+    """tcgcsv-archive-2026-11 for a month; tcgcsv-archive-2026 for a December run (the year).
+    From 2027: tcgcsv-snapshots-2027-01 and tcgcsv-snapshots-2027."""
+    prefix = "tcgcsv-snapshots" if is_snapshots(month) else "tcgcsv-archive"
+    return f"{prefix}-{month[:4]}" if is_year_end(month) else f"{prefix}-{month}"
 
 
 def period_days(month: str) -> list[date]:
@@ -149,23 +167,55 @@ def period_days(month: str) -> list[date]:
 
 
 def _absent(month: str) -> list[date]:
+    if is_snapshots(month):
+        return [day for day in period_days(month)
+                if not pack_snapshot_days.snapshot_path(day).exists() and not pack_snapshot_days.has_sources(day)]
     return [day for day in period_days(month) if not (RAW_DIR / f"prices-{day.isoformat()}.ppmd.7z").exists()]
 
 
 def missing_days(month: str) -> list[date]:
-    """Days still to wait for: absent files, except days TCGCSV never published."""
+    """Days still to wait for: absent files, except days TCGCSV never published. For our own
+    downloads only the period's last night can still come (a missed night can't be fetched
+    later: TCGCSV serves only the current day), so only that one is waited for."""
+    if is_snapshots(month):
+        last = period_days(month)[-1]
+        done = pack_snapshot_days.snapshot_path(last).exists() or pack_snapshot_days.night_complete(last)
+        return [] if done else [last]
     return [day for day in _absent(month) if day not in NEVER_PUBLISHED]
 
 
 def unpublished_days(month: str) -> list[date]:
-    """Days the torrent leaves out because TCGCSV never published them (NEVER_PUBLISHED)."""
+    """Days the torrent leaves out: TCGCSV never published them (NEVER_PUBLISHED), or, from
+    2027, nothing was downloaded that night."""
+    if is_snapshots(month):
+        waiting = set(missing_days(month))
+        return [day for day in _absent(month) if day not in waiting]
     return [day for day in _absent(month) if day in NEVER_PUBLISHED]
+
+
+def left_out_reason(month: str, day: date) -> str:
+    if is_snapshots(month):
+        return "nothing was downloaded that night"
+    return NEVER_PUBLISHED.get(day, "TCGCSV never published it")
+
+
+def pack(month: str) -> None:
+    """Step 1b, from 2027: pack each day of the period into an archive-style file (skips days
+    already packed, so a yearly run only packs what the monthly ones didn't)."""
+    log(f"Packing the days of {month[:4] if is_year_end(month) else month} (data/tcgcsv_snapshots)")
+    try:
+        for day in period_days(month):
+            pack_snapshot_days.pack_day(day)
+    except RuntimeError as exc:
+        raise Failed(str(exc)) from None
 
 
 def build(month: str, name: str, allow_gaps: bool = False) -> None:
     """Step 2: run the builder in a throwaway container, then give the files back to uid 1000.
     allow_gaps: some days were never published; the builder leaves them out."""
     period = f"--year {month[:4]}" if is_year_end(month) else f"--month {month}"
+    if is_snapshots(month):
+        period += " --snapshots"
     if allow_gaps:
         period += " --allow-gaps"
     if (TORRENTS_DIR / f"{name}.torrent").exists():
@@ -303,11 +353,34 @@ def seed(name: str, info_hash: str) -> None:
         time.sleep(15)
 
 
+def snapshot_games(month: str) -> int:
+    """How many games the period's packed days hold between them (from their .json sidecars)."""
+    games: set[int] = set()
+    for day in period_days(month):
+        sidecar = pack_snapshot_days.SNAPSHOT_DIR / f"prices-{day.isoformat()}.json"
+        if sidecar.exists():
+            games.update(json.loads(sidecar.read_text())["categories"])
+    return len(games)
+
+
 def discord_post(name: str, label: str, days: int, size: int, magnet: str,
-                 left_out: list[date] | None = None) -> str:
+                 left_out: list[date] | None = None, games: int = 0) -> str:
     """The message the owner pastes into the #useful-shares thread (plus the .torrent file).
-    left_out: days TCGCSV never published, named so nobody goes looking for them."""
+    left_out: days TCGCSV never published (or, from 2027, days nothing was downloaded),
+    named so nobody goes looking for them. games: how many games a 2027-on torrent holds."""
     kind = "yearly" if label.startswith("all of") else "monthly"
+    if name.startswith("tcgcsv-snapshots-"):
+        gap = (f"Not included: {', '.join(day.isoformat() for day in left_out)} "
+               f"(nothing was downloaded that night).\n") if left_out else ""
+        return (f"New {kind} torrent: **TCGCSV daily prices, {label}** ({days} days, {size / 1e6:,.0f} MB), "
+                f"with the product list (sets and products, every game). "
+                f"Since TCGCSV's archive is gone, these are our own nightly downloads of {games} card games, "
+                f"packed the same way: one prices-YYYY-MM-DD.ppmd.7z per day, a README (which games, and "
+                f"any gaps) and SHA256SUMS.\n"
+                f"{gap}"
+                f"```\n{magnet}\n```\n"
+                f"The .torrent is attached. Prices are TCGplayer data via TCGCSV; thanks to CptSpaceToaster "
+                f"for the OK.")
     gap = (f"Not included: {', '.join(day.isoformat() for day in left_out)} (TCGCSV removed the archive "
            f"before that file was published).\n") if left_out else ""
     return (f"New {kind} torrent: **TCGCSV archive, {label}** ({days} days, {size / 1e6:,.0f} MB), "
@@ -391,16 +464,19 @@ def main(argv: list[str] | None = None, today: date | None = None) -> int:
 
     left_out = unpublished_days(month)
     if left_out:
-        log(f"Leaving out {len(left_out)} day(s) TCGCSV never published: "
-            + "; ".join(f"{day.isoformat()} ({NEVER_PUBLISHED[day]})" for day in left_out))
+        log(f"Leaving out {len(left_out)} day(s): "
+            + "; ".join(f"{day.isoformat()} ({left_out_reason(month, day)})" for day in left_out))
     try:
         days = len(period_days(month)) - len(left_out)
+        if is_snapshots(month) and not (TORRENTS_DIR / f"{name}.torrent").exists():
+            pack(month)
         build(month, name, allow_gaps=bool(left_out))
         magnet = (TORRENTS_DIR / f"{name}.magnet.txt").read_text().strip()
         info_hash = magnet.split("xt=urn:btih:", 1)[1].split("&", 1)[0].lower()
         size = copy_to_share(name, days)
         seed(name, info_hash)
-        post = discord_post(name, label, days, size, magnet, left_out)
+        post = discord_post(name, label, days, size, magnet, left_out,
+                            games=snapshot_games(month) if is_snapshots(month) else 0)
         if args.no_email:
             log("Email skipped (--no-email); the month isn't marked done")
             print(post)

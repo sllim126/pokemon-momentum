@@ -27,15 +27,23 @@ For a period it makes, under data/torrents/ (gitignored):
 Archive files never change once published, so a period's torrent never needs rebuilding.
 A period with missing days is refused unless --allow-gaps (the README then lists them).
 
+From 2027 (--snapshots): TCGCSV removed its archive on 2026-12-31, so the torrents carry our own
+nightly downloads instead (owner, 2027-01-02, with CptSpaceToaster's OK), packed one file per
+day by pack_snapshot_days.py into data/tcgcsv_snapshots/ in the old archive's format. Those
+torrents are named tcgcsv-snapshots-<period> and their README says what they cover (38 card
+games, not all 91 categories) and which days lack a game.
+
 Needs libtorrent (`pip install libtorrent`; not in the site's container). Run on the host:
 
     python scripts/torrents/build_archive_torrent.py --year 2024
     python scripts/torrents/build_archive_torrent.py --month 2026-11
     python scripts/torrents/build_archive_torrent.py --months 2026-01:2026-10
+    python scripts/torrents/build_archive_torrent.py --snapshots --month 2027-01
 """
 
 import argparse
 import hashlib
+import json
 import os
 import sys
 import tarfile
@@ -54,6 +62,8 @@ RAW_DIR = ROOT / "data" / "raw"
 TORRENTS_DIR = ROOT / "data" / "torrents"
 CATALOGUE_DIR = ROOT / "data" / "tcgcsv_catalogue"  # written by scripts/download/crawl_tcgcsv_catalogue.py
 FIRST_ARCHIVE_DAY = date(2024, 2, 8)  # TCGCSV's archive starts here
+SNAPSHOT_DIR = ROOT / "data" / "tcgcsv_snapshots"  # written by pack_snapshot_days.py
+FIRST_SNAPSHOT_DAY = date(2027, 1, 1)  # the first day after the archive, and of all 38 games
 
 # Free public trackers; peers also find each other through DHT. Trackers sit outside the
 # torrent's info section, so changing them later doesn't change the magnet link's hash.
@@ -91,6 +101,65 @@ archive on 2026-12-31 to cut server costs, so for now there are no newer files t
 Packaged by Poke6s Market Watch.
 """
 
+SNAPSHOT_README = """TCGCSV daily price snapshots: {label}
+{underline}
+
+One file per day, {first} to {last} ({count} days). TCGCSV (https://tcgcsv.com) removed its
+daily price archive on 2026-12-31. These files carry on from it: Poke6s downloads TCGCSV's
+prices every night, and each file holds one day of them, packed the way the archive was.
+Shared with CptSpaceToaster's OK (TCGCSV's owner).
+
+Same format as the old prices-YYYY-MM-DD.ppmd.7z files, so the same tools open them: one
+solid 7z file per day (PPMd), laid out as <date>/<categoryId>/<groupId>/prices, each prices
+file byte-for-byte as TCGCSV served it. The date is TCGCSV's own (its last-updated.txt); we
+fetch each day in the night after TCGCSV's refresh (about 02:00-03:45 UTC).
+
+What differs from the old archive:
+- {games} card games, not all of TCGplayer's ~90 categories. Left out: sleeves, boxes,
+  board games, miniatures and other non-card categories, and card games with under about
+  0.2 MB of prices a day. Together these games held about 96% of the old archive's prices.
+- They are our downloads, not TCGCSV's files, so they aren't on tcgcsv.com and their
+  checksums differ from anything TCGCSV published.
+
+Games ({games}):
+{game_list}
+{game_gaps}
+Open with 7-Zip (7z x prices-2027-01-01.ppmd.7z). Check a download with: sha256sum -c SHA256SUMS.txt
+Product and set names are not in the price files; they are in the product list below.
+{gaps}{catalogue}
+Prices are TCGplayer data, shared by TCGCSV with TCGplayer's permission. Credit TCGCSV and
+TCGplayer if you use them, and please follow TCGCSV's usage guidelines
+(https://tcgcsv.com/docs#usage-guidelines) for anything you fetch from TCGCSV directly.
+Older days: the tcgcsv-archive-2024, -2025 and -2026 torrents (TCGCSV's own archive files),
+posted in the TCGCSV Discord's #useful-shares, like these.
+
+Packaged by Poke6s Market Watch.
+"""
+
+
+def game_names() -> dict[int, str]:
+    """categoryId -> game name, from the catalogue crawl's categories.json (empty if absent)."""
+    path = CATALOGUE_DIR / "categories.json"
+    try:
+        results = json.loads(path.read_text()).get("results", [])
+    except (OSError, ValueError):
+        return {}
+    return {int(row["categoryId"]): row.get("displayName") or row.get("name", "") for row in results}
+
+
+def snapshot_readme_parts(present: list[date]) -> dict[str, str]:
+    """The games list and the days a game is missing, from each day's sidecar .json."""
+    per_day = {day: set(json.loads((SNAPSHOT_DIR / f"prices-{day.isoformat()}.json").read_text())["categories"])
+               for day in present}
+    every = sorted(set().union(*per_day.values()))
+    names = game_names()
+    game_list = "\n".join(f"  {cid:>3}  {names.get(cid, '(name not in the product list)')}" for cid in every)
+    gaps = [(day, sorted(set(every) - games)) for day, games in per_day.items() if set(every) - games]
+    game_gaps = ("\nDays missing some games (that night's download failed for them):\n"
+                 + "".join(f"  {day}: {', '.join(names.get(cid, str(cid)) for cid in cids)}\n" for day, cids in gaps)
+                 ) if gaps else ""
+    return {"games": str(len(every)), "game_list": game_list, "game_gaps": game_gaps}
+
 
 CATALOGUE_README = """
 Product list: {name}
@@ -102,7 +171,7 @@ Product list: {name}
   Open with 7-Zip, or: tar -xJf {name}
   It is a starting point: sets and products added after {last} are missing, so top up from
   https://tcgcsv.com/tcgplayer/<categoryId>/groups and .../<groupId>/products. It holds no
-  prices; those are the archive files.
+  prices; those are the daily price files.
 """
 
 
@@ -142,6 +211,8 @@ def parse_args() -> argparse.Namespace:
     period.add_argument("--months", help="FIRST:LAST months, YYYY-MM:YYYY-MM, e.g. 2026-01:2026-10")
     parser.add_argument("--allow-gaps", action="store_true", help="Build even if some days are missing.")
     parser.add_argument("--no-catalogue", action="store_true", help="Leave the product list out.")
+    parser.add_argument("--snapshots", action="store_true",
+                        help="Our own day files (data/tcgcsv_snapshots, 2027 on) instead of TCGCSV's archive.")
     return parser.parse_args()
 
 
@@ -151,7 +222,8 @@ def month_end(year: int, month: int) -> date:
 
 
 def period_days(args: argparse.Namespace) -> tuple[str, list[date]]:
-    """The torrent's name and every day it should cover (never before the archive's first day)."""
+    """The torrent's name and every day it should cover (never before the archive's first day).
+    With --snapshots the name starts tcgcsv-snapshots- and days start on 2027-01-01."""
     if args.year:
         start, end, name = date(args.year, 1, 1), date(args.year, 12, 31), f"tcgcsv-archive-{args.year}"
     elif args.month:
@@ -167,7 +239,9 @@ def period_days(args: argparse.Namespace) -> tuple[str, list[date]]:
         # e.g. tcgcsv-archive-2026-01-to-10, or tcgcsv-archive-2025-11-to-2026-02 across a year
         name = (f"tcgcsv-archive-{y1}-{m1:02d}-to-{m2:02d}" if y1 == y2
                 else f"tcgcsv-archive-{y1}-{m1:02d}-to-{y2}-{m2:02d}")
-    start = max(start, FIRST_ARCHIVE_DAY)
+    start = max(start, FIRST_SNAPSHOT_DAY if getattr(args, "snapshots", False) else FIRST_ARCHIVE_DAY)
+    if getattr(args, "snapshots", False):
+        name = name.replace("tcgcsv-archive-", "tcgcsv-snapshots-", 1)
     return name, [start + timedelta(days=i) for i in range((end - start).days + 1)]
 
 
@@ -182,7 +256,8 @@ def sha256(path: Path) -> str:
 def main() -> int:
     args = parse_args()
     name, days = period_days(args)
-    files = {day: RAW_DIR / f"prices-{day.isoformat()}.ppmd.7z" for day in days}
+    source = SNAPSHOT_DIR if args.snapshots else RAW_DIR
+    files = {day: source / f"prices-{day.isoformat()}.ppmd.7z" for day in days}
     missing = [day for day, path in files.items() if not path.exists()]
     if missing and not args.allow_gaps:
         print(f"Refusing {name}: {len(missing)} day(s) missing, first {missing[0]}. Use --allow-gaps to build anyway.")
@@ -206,12 +281,19 @@ def main() -> int:
         packed = next(folder.glob("tcgcsv-products-*.tar.xz"))
         sums.append(f"{sha256(packed)}  {packed.name}")
     (folder / "SHA256SUMS.txt").write_text("\n".join(sums) + "\n")
-    # 2026-12-31 is the known case: TCGCSV removed the archive before that day's file came out.
-    gaps = f"\nMissing days (TCGCSV never published a file for them): {', '.join(d.isoformat() for d in missing)}\n" if missing else ""
-    label = name.removeprefix("tcgcsv-archive-")
-    (folder / "README.txt").write_text(README.format(
-        label=label, underline="=" * (len("TCGCSV daily price archive: ") + len(label)),
-        first=present[0], last=present[-1], count=len(present), gaps=gaps, catalogue=catalogue))
+    label = name.removeprefix("tcgcsv-archive-").removeprefix("tcgcsv-snapshots-")
+    if args.snapshots:
+        gaps = f"\nMissing days (nothing was downloaded that night): {', '.join(d.isoformat() for d in missing)}\n" if missing else ""
+        title = "TCGCSV daily price snapshots: "
+        text = SNAPSHOT_README.format(label=label, underline="=" * (len(title) + len(label)), first=present[0],
+                                      last=present[-1], count=len(present), gaps=gaps, catalogue=catalogue,
+                                      **snapshot_readme_parts(present))
+    else:
+        gaps = f"\nMissing days (TCGCSV never published a file for them): {', '.join(d.isoformat() for d in missing)}\n" if missing else ""
+        title = "TCGCSV daily price archive: "
+        text = README.format(label=label, underline="=" * (len(title) + len(label)), first=present[0],
+                             last=present[-1], count=len(present), gaps=gaps, catalogue=catalogue)
+    (folder / "README.txt").write_text(text)
 
     storage = lt.file_storage()
     lt.add_files(storage, str(folder))
@@ -221,7 +303,8 @@ def main() -> int:
     for tier, tracker in enumerate(TRACKERS):
         torrent.add_tracker(tracker, tier)
     torrent.set_creator("Poke6s Market Watch")
-    torrent.set_comment(f"TCGCSV daily price archive, {label} (https://tcgcsv.com)")
+    kind = "snapshots" if args.snapshots else "archive"
+    torrent.set_comment(f"TCGCSV daily price {kind}, {label} (https://tcgcsv.com)")
     lt.set_piece_hashes(torrent, str(folder.parent))
     torrent_path = TORRENTS_DIR / f"{name}.torrent"
     torrent_path.write_bytes(lt.bencode(torrent.generate()))

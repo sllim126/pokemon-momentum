@@ -7,7 +7,8 @@ on 2026-12-31, so this is again the only record of those games' daily prices. Si
 (owner, 2027-01-01): with the site's Pokemon and Lorcana that is about 96% of what the old
 archive held. Left out: non-card categories (sleeves, boxes, board games, miniatures, paints)
 and card games under ~0.2 MB of prices a day. It saves one day of TCGCSV data per game exactly
-as served, so a future site for those games, or rebuilt archive files, can use real history.
+as served, so a future site for those games can use real history. Since 2027 its prices also go
+into the monthly torrents (scripts/torrents/pack_snapshot_days.py packs each day).
 Nothing here touches DuckDB or the website.
 
 Requests: one per set a night (about 3,000 for these games, plus about 740 for the site's

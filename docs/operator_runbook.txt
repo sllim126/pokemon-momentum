@@ -1,7 +1,7 @@
 Pokemon Momentum Operator Runbook
 =================================
 
-Last reviewed: 2027-01-01 (TCGCSV archive removed, Dec 31 sent by hand; Monday placeholder cleanup keeps the site up: shared copy and swap; Lorcana indexes nightly; Lorcana images weekly; PriceCharting Lorcana graded prices; Monitoring: copied Pokemon dashboards, the one-time dashboard switch, install.sh leaves shared parts alone; Deploying the market site: own clone, deploy and preview scripts, host scripts from the clones; set logo small copies; PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
+Last reviewed: 2027-01-02 (TCGCSV archive torrents: our own snapshots from 2027; TCGCSV archive removed, Dec 31 sent by hand; Monday placeholder cleanup keeps the site up: shared copy and swap; Lorcana indexes nightly; Lorcana images weekly; PriceCharting Lorcana graded prices; Monitoring: copied Pokemon dashboards, the one-time dashboard switch, install.sh leaves shared parts alone; Deploying the market site: own clone, deploy and preview scripts, host scripts from the clones; set logo small copies; PriceCharting: Chinese cards table; Upgrading Python packages: everything pinned; PriceCharting deletion includes the graded index snapshots; Storefront linking: Squarespace export removed; TCGCSV archive torrents: torrents added stopped, January builds the year; store price targets read store.db and rebuild nightly; Odd sales (cleaned prices); Squarespace scripts deleted; Nightly store repricing; TCGCSV archive torrents: the monthly job; Supplier Pricing moved to the store admin; Store review request emails; Store Pricing Ops after Squarespace; Retire a monitored job; Nightly update keeps the site up: copy and swap; TCGCSV archive torrents: 2026 so far; Upgrading DuckDB; Lorcana in the nightly update, collect-only job drops Lorcana, Lorcana images; Store marketing emails; Monitoring: home lab machines, Plex, PBS, ZFS, Slowheim, SMART, internet uptime, Store, Google search; poke6s.com hosting)
 
 Schedule at a glance (all times UTC)
 ------------------------------------
@@ -20,7 +20,7 @@ crontab changes). Each job is explained further down in this file.
 | Daily 04:30 | Placeholder Library sync (new Mega-era sets and promos; then title cards and printable checklists, ~3 min, when `TCG Placeholders/fonts/AGENCYB.TTF` is there) | cron: `scripts/utilities/sync_placeholder_library.py` | `logs/placeholder_sync.log` |
 | Daily 12:00 | TCGCSV catalogue crawl (sets and products for every game, at most 4,000 requests a day; Discord summary) | cron: `scripts/pipeline/run_tcgcsv_catalogue_host.sh` | `logs/tcgcsv_catalogue.log` |
 | (off) | TCGCSV archive backfill: switched off 2027-01-01, when TCGCSV removed its archive (commented out in the crontab; see "Backfill missing TCGCSV archive days") | cron: `scripts/pipeline/run_archive_backfill_host.sh` | `logs/archive_backfill.log` |
-| 2nd-5th of the month, 01:30 | TCGCSV monthly torrent, from 2026-12-02: builds last month's torrent, copies it to the share, has qBittorrent check and seed it, emails the owner the .torrent and a post for #useful-shares; the 3rd-5th only retry if a day was missing (see "TCGCSV archive torrents"; Discord summary) | cron: `scripts/pipeline/run_monthly_torrent_host.sh` | `logs/monthly_torrent.log` |
+| 2nd-5th of the month, 01:30 | TCGCSV monthly torrent, from 2026-12-02: builds last month's torrent, copies it to the share, has qBittorrent check and seed it, emails the owner the .torrent and a post for #useful-shares; from 2027 it first packs our own nightly downloads into day files; the 3rd-5th only retry if a day was missing (see "TCGCSV archive torrents"; Discord summary) | cron: `scripts/pipeline/run_monthly_torrent_host.sh` | `logs/monthly_torrent.log` |
 | Every 5 min | Keep market.poke6s.com's A record on the current home IP (Cloudflare API; Discord note when it changes) | cron: `scripts/utilities/update_market_dns.py` | `logs/market_dns.log` |
 | Every 15 min | Copy Discord #bug-reports into the review queue | cron: `scripts/utilities/import_discord_bug_reports.py` | `logs/discord_bug_import.log` |
 | Fri 15:00 | Weekly Discord posts | cron: `scripts/utilities/post_weekly_discord.py` | `logs/discord_weekly.log` |
@@ -1147,7 +1147,24 @@ torrents may be the only public copy of the history. 2026 is complete (Dec 31 wa
 CptSpaceToaster directly), and the 2027-01-02 run builds tcgcsv-archive-2026 from all 365 days;
 the owner posts it in #useful-shares as before (sharing OK'd in effect, 2027-01-01). If a day is ever lost for good, add it to
 NEVER_PUBLISHED in publish_monthly_torrent.py: the job then builds without it, and the README
-and the post name it. With no new archive files, later monthly runs will wait and then fail.
+and the post name it.
+
+From 2027 the torrents carry our own downloads (owner, 2027-01-02; CptSpaceToaster OK'd it).
+`scripts/torrents/pack_snapshot_days.py` packs each night into
+`data/tcgcsv_snapshots/prices-<date>.ppmd.7z` in the old archive's format (solid 7z, PPMd,
+`<date>/<categoryId>/<groupId>/prices`, each prices file byte-for-byte as TCGCSV served it),
+from the site's nightly download (`data/extracted/`: Pokemon, Pokemon Japan, Lorcana) and the
+collect-only job (`data/tcgcsv_archive/`: 35 more games), 38 games in all, about 4 MB a day.
+A `prices-<date>.json` beside it lists the day's games. Each day is packed once and never
+changed; the same downloads always pack to the same bytes. The torrents are named
+`tcgcsv-snapshots-2027-01` (and `tcgcsv-snapshots-2027` on 2028-01-02), and their README says
+they are our downloads, lists the games and names any day or game that's missing. The
+monthly job packs the month's days before the build, then runs as before. It waits only for the
+month's last night (both downloads done, normally by 03:45 UTC on the 1st, so the run on the
+2nd finds it); an earlier night with nothing saved can't be fetched later, so it's left out
+and named. By hand: `python3 scripts/torrents/pack_snapshot_days.py 2027-01-01 2027-01-31`,
+then `build_archive_torrent.py --snapshots --month 2027-01` (same container as below).
+Don't delete `data/extracted/` or `data/tcgcsv_archive/` days before they're packed.
 Owner's plan (2026-11-02): seed TCGCSV's daily archive as torrents to take load off TCGCSV,
 one per finished year (2024, 2025; 2026 on 2027-01-02) and one per month from November
 2026 on (built on the 2nd of the next month: November on 2026-12-02). December gets no

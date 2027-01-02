@@ -1,7 +1,7 @@
 Pokemon Momentum Data Flow
 ==========================
 
-Last reviewed: 2027-01-01 (collect-only job: 35 card games; Lorcana indexes in the nightly Lorcana pass; PriceCharting Lorcana graded prices; set logo small copies; api.py split: snapshot_history in market_data_routes.py; PriceCharting Chinese cards table; market indexes in the index snapshots; odd sales taken out of the signals before the snapshots; missing product pictures: own files and stand-ins; nightly update writes a copy and swaps it in; /store_link reads the store database; Lorcana pass in the nightly update; collect-only job without Lorcana; pipeline steps checked 2026-11-06)
+Last reviewed: 2027-01-02 (monthly torrents from our own day files; collect-only job: 35 card games; Lorcana indexes in the nightly Lorcana pass; PriceCharting Lorcana graded prices; set logo small copies; api.py split: snapshot_history in market_data_routes.py; PriceCharting Chinese cards table; market indexes in the index snapshots; odd sales taken out of the signals before the snapshots; missing product pictures: own files and stand-ins; nightly update writes a copy and swaps it in; /store_link reads the store database; Lorcana pass in the nightly update; collect-only job without Lorcana; pipeline steps checked 2026-11-06)
 
 Recent Data/Serving Changes (March 2026)
 ----------------------------------------
@@ -763,6 +763,12 @@ Collect-only archive for other games (03:30 UTC, systemd timer pokemon-momentum-
 - nothing is loaded into DuckDB, no snapshots, no website pages; the archive exists so
   those games have real history if a site for them is built later
 - Discord summary: "Other games price archive"
+- from 2027 the monthly torrent job (2nd of the month) packs each day's prices from here and
+  from `data/extracted/` (Pokemon, Pokemon Japan, Lorcana) into one archive-style
+  `data/tcgcsv_snapshots/prices-<date>.ppmd.7z`
+  ([pack_snapshot_days.py](/opt/pokemon-momentum/scripts/torrents/pack_snapshot_days.py)),
+  38 games, and seeds the month as a `tcgcsv-snapshots-<month>` torrent (runbook "TCGCSV
+  archive torrents")
 
 Lorcana (category 71, since 2026-11-14; docs/lorcana_market_plan.md):
 
